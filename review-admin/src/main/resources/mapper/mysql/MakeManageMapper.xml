@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.MakeManageDao">
+
+    <select id="findMakeManageList" resultType="com.yirong.review.entity.MakeManage">
+        select * from rm_make_manage t
+        <include refid="querywhere"/>
+        order by t.create_time desc
+    </select>
+
+
+    <select id="findMakeExecuteBackList" resultType="com.yirong.review.entity.MakeManage">
+        SELECT t.* FROM rm_make_manage t  LEFT JOIN rm_make_execute e ON t.id = e.make_id
+        <include refid="querywhere"/>
+        <if test="r.groupIdList!=null">
+            and e.group_id in
+            <foreach collection="r.groupIdList" item="groupId" index="index" open="(" close=")" separator=",">
+                #{groupId}
+            </foreach>
+        </if>
+
+        order by t.create_time desc
+    </select>
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.province != null and r.province != ''">
+                and t.province  =  #{r.province}
+            </if>
+            <if test="r.city != null and r.city != ''">
+                and t.city  =  #{r.city}
+            </if>
+            <if test="r.country != null and r.country != ''">
+                and t.country  =  #{r.country}
+            </if>
+            <if test="r.unitId != null and r.unitId != ''">
+                and t.unit_id  =  #{r.unitId}
+            </if>
+
+            <if test="r.id != null and r.id != ''">
+                and t.id  =  #{r.id}
+            </if>
+
+            <if test="r.title != null and r.title != ''">
+                and t.title  like  CONCAT('%', #{r.title}, '%')
+            </if>
+            <if test="r.delFlag != null and r.delFlag != ''">
+                and t.del_flag  =  #{r.delFlag}
+            </if>
+            <if test="r.publishStatus != null and r.publishStatus != ''">
+                and t.publish_status  =  #{r.publishStatus}
+            </if>
+            <if test="r.executeStatus != null and r.executeStatus != ''">
+                and t.execute_status  =  #{r.executeStatus}
+            </if>
+
+            <if test="r.startCreateTime != null and r.startCreateTime != ''">
+                and t.create_time <![CDATA[>=]]> #{r.startCreateTime}
+            </if>
+            <if test="r.endCreateTime != null and r.endCreateTime != ''">
+                and t.create_time <![CDATA[<=]]> #{r.endCreateTime}
+            </if>
+
+            <if test="r.publishBeginTime != null and r.publishBeginTime != ''">
+                and t.publish_time <![CDATA[>=]]> #{r.publishBeginTime}
+            </if>
+            <if test="r.publishEndTime != null and r.publishEndTime != ''">
+                and t.publish_time <![CDATA[<=]]> #{r.publishEndTime}
+            </if>
+
+            <if test="r.gtEndTime != null and r.gtEndTime != ''">
+                and t.end_time <![CDATA[>=]]> #{r.gtEndTime}
+            </if>
+
+            <if test="r.createBy != null and r.createBy != ''">
+                and t.create_by  =  #{r.createBy}
+            </if>
+
+        </where>
+
+    </sql>
+
+
+</mapper>

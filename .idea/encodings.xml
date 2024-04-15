@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding" defaultCharsetForPropertiesFiles="UTF-8">
+    <file url="file://$PROJECT_DIR$/review-admin/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-admin/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/review-douyin-sdk/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/review-douyin-sdk/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/review-tbschedule-sdk/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/review-tbschedule-sdk/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/review-weibo-sdk/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/review-weibo-sdk/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/review-wx-sdk/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/review-wx-sdk/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-integration-sdk/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/review-embedded-parent/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/review-embedded-parent/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/review-java-parent/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/review-java-parent/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/review-microservices-parent/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/review-microservices-parent/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/review-web-parent/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/review-web-parent/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-parent/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-uniapp/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-uniapp/src/main/resources" charset="UTF-8" />
+    <file url="PROJECT" charset="UTF-8" />
+  </component>
+</project>

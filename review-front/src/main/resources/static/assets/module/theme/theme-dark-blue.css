@@ -1,0 +1,440 @@
+/********导航样式begin********/
+
+/*****顶部***/
+.layui-layout-factory .layui-header a{color: #fff;}
+
+.layui-layout-factory .layui-header,.layui-layout-admin .layui-header .layui-logo{background: #0076F6;}
+.layui-layout-admin .layui-header .layui-logo{
+    padding-left: 19px;
+    display: flex;
+    align-items: center;
+}
+.layui-layout-factory .layui-header .layui-layout-left .layui-this{background: rgba(0,0,0,.15);}
+
+.layui-layout-admin .layui-header .layui-nav .layui-nav-more{border-color: #fff transparent transparent;}
+
+.layui-layout-admin .layui-header{
+    height: 57px;
+    background: #0076F6;
+}
+.layui-layout-admin .layui-header a{
+    color: rgba(255,255,255,.8);
+}
+
+.layui-layout-admin .layui-header .layui-this a{
+    color: rgb(255,255,255);
+}
+
+.layui-layout-admin .layui-header .layui-nav-bar{
+    background: #FFFFFF !important;
+    color: #FFFFFF !important;
+}
+/*****侧边***/
+.layui-side-scroll{background-color: #FFFFFF}
+
+.layui-layout-admin .layui-side{background-color: #e8f9f9;}
+
+.layui-nav-tree .layui-nav-item .layui-nav-child {background-color: #FFFFFF !important;padding-top: 0;}
+
+.layui-nav-tree .layui-nav-child dd.layui-this, .layui-nav-tree .layui-nav-child dd.layui-this a, .layui-nav-tree .layui-this, .layui-nav-tree .layui-this>a, .layui-nav-tree .layui-this>a:hover {background: #E5F1FE;}
+
+.layui-nav-tree .layui-nav-child dd{
+    padding-left: 3px;
+}
+.layui-nav-tree .layui-nav-child dd.layui-this{
+    padding-left: 3px;
+    position: relative;
+}
+.layui-nav-tree .layui-nav-child dd.layui-this:before{
+    content:'';
+    padding-left: 3px;
+    position: absolute;
+    background: #0075F6;
+    height: 100%;
+    left: 0;
+    top: 0;
+}
+
+.layui-side .layui-nav .layui-nav-more {border-color: #606266 transparent transparent;}
+.layui-side .layui-nav-itemed>a{background: #0075F6 !important;}
+.layui-side .layui-nav-itemed>a i,.layui-side .layui-nav-itemed>a cite{color: #fff;}
+.layui-side .layui-nav-itemed>a .layui-nav-more{border-color:transparent transparent #FFFFFF;color: #FFFFFF;}
+
+.layui-side .layui-nav-item:hover{background:rgba(255, 255, 255, .3);}
+
+.layui-side .layui-nav  li.layui-this a,.layui-side .layui-nav .layui-nav-item dd.layui-this a{color: #0076F6 !important;}
+
+.layui-nav-tree .layui-nav-bar{ width: 4px;background: #0076F6;}
+
+.layui-layout-admin.admin-nav-mini .layui-side .layui-nav .admin-nav-hover > .layui-nav-child:before {background: #fff;}
+
+@media screen and (min-width: 768px){
+    .layui-layout-admin.admin-nav-mini .layui-side .layui-nav li.layui-nav-itemed > a{background:#fff;}
+}
+
+
+/********导航样式end********/
+
+/*****主体begin***/
+.layui-fluid{padding: 0;}
+
+.ball-loader > span, .signal-loader > span {background-color: #0076F6;}
+/*****主体end*****/
+
+
+/*******通用表格begin********/
+.layui-btn-opt{background: none;color: #0076F6;cursor: pointer;font-weight: 500;}
+.layui-btn-opt:hover{color: #0076F6;}
+/*******通用表格end********/
+
+/** 主题颜色 begin*/
+
+/** 按钮 */
+/*重置按钮样式*/
+button[type="reset"]{
+    background-color: #fff !important;
+    border: 1px solid #0076F6;
+    color: #333;
+}
+button[type="reset"]:hover{
+    color: #333;
+}
+.layui-btn:not(.layui-btn-primary):not(.layui-btn-normal):not(.layui-btn-warm):not(.layui-btn-danger):not(.layui-btn-disabled) {
+    background-color: #0076F6;
+    border-radius: 4px;
+}
+
+.layui-btn.layui-btn-primary:hover {
+    border-color: #0076F6;
+}
+
+/** 开关 */
+.layui-form-onswitch {
+    border-color: #0076F6;
+    background-color: #0076F6;
+}
+
+/** tab选中 */
+.layui-layout-admin .layui-body > .layui-tab > .layui-tab-title li.layui-this, .layui-layout-admin .layui-body > .layui-tab > .layui-tab-title li:hover{
+    background-color: #0076F6;
+    color: #fff;
+}
+
+/** 分页插件 */
+.layui-laypage .layui-laypage-curr .layui-laypage-em {
+    background-color: #0076F6;
+    font-style: normal !important;
+    top: 0px;
+}
+
+.layui-table-page .layui-laypage input:focus {
+    border-color: #0076F6 !important;
+}
+
+.layui-table-view select:focus {
+    border-color: #0076F6 !important;
+}
+
+.layui-table-page .layui-laypage a:hover {
+    color: #0076F6;
+}
+
+/** 单选按钮 */
+.layui-form-radio > i:hover, .layui-form-radioed > i {
+    color: #0076F6 !important;
+}
+
+/** 下拉条目选中 */
+.layui-form-select dl dd.layui-this {
+    background-color: #0076F6;
+}
+
+/** 选项卡 */
+.layui-tab-brief > .layui-tab-title .layui-this {
+    color: #0076F6;
+}
+
+.layui-tab-brief > .layui-tab-more li.layui-this:after, .layui-tab-brief > .layui-tab-title .layui-this:after {
+    border-color: #0076F6 !important;
+}
+
+/** 面包屑导航 */
+.layui-breadcrumb a:hover {
+    color: #0076F6 !important;
+}
+
+/** 主体标题 */
+.layui-body-header-title {
+    border-left-color: #0076F6;
+}
+
+/** 日期选择器按钮 */
+.laydate-footer-btns span:hover {
+    color: #0076F6 !important;
+}
+
+/** 时间轴 */
+.layui-timeline-axis {
+    color: #0076F6;
+}
+
+/** 主题切换 */
+.btnTheme:hover, .btnTheme.active ,.btnLayout:hover, .btnLayout.active{
+    border-color: #0076F6;
+}
+
+/** 侧边栏文字颜色 */
+.layui-side .layui-nav .layui-nav-item a {
+    color: #2A2A2A !important;
+}
+
+.layui-side .layui-nav-itemed > a, .layui-nav-tree .layui-nav-title a, .layui-nav-tree .layui-nav-title a:hover {
+    color: #606266 !important;
+}
+
+/** header线条 */
+.layui-layout-admin .layui-header .layui-nav .layui-this:after, .layui-layout-admin .layui-header .layui-nav-bar {
+    background-color: #0076F6;
+}
+
+/** tab下划线 */
+.layui-layout-admin .layui-body > .layui-tab > .layui-tab-title li.layui-this:after {
+    /* background-color: #0076F6; */
+    top: 0px;
+}
+
+/** 复选框 */
+.layui-form-checked[lay-skin=primary] i {
+    border-color: #0076F6;
+    background-color: #0076F6;
+}
+
+.layui-form-checkbox[lay-skin=primary] i:hover {
+    border-color: #0076F6;
+}
+
+/** PC端折叠鼠标经过样式 */
+.layui-layout-admin.admin-nav-mini .layui-side .layui-nav .layui-nav-item.admin-nav-hover > .layui-nav-child {
+    background: #fff !important;
+}
+
+/** 移动设备样式 */
+@media screen and (max-width: 750px) {
+    /** 去掉PC端折叠鼠标经过样式 */
+    .layui-layout-admin.admin-nav-mini .layui-side .layui-nav .layui-nav-item.admin-nav-hover > .layui-nav-child {
+        background-color: rgba(0, 0, 0, .3) !important;
+    }
+}
+
+/** admin风格弹窗样式 */
+.layui-layer.layui-layer-admin .layui-layer-title {
+    /* background-color: #3A3D49;
+    color: #ffffff; */
+}
+
+/** 按钮颜色 */
+.layui-layer.layui-layer-admin .layui-layer-setwin a {
+    color: #fff;
+}
+
+/* 最小化按钮 */
+.layui-layer.layui-layer-admin .layui-layer-setwin .layui-layer-min cite {
+    background-color: #dddddd;
+}
+
+/** 弹窗确定按钮 */
+.layui-layer.layui-layer-admin .layui-layer-btn .layui-layer-btn0 {
+    border-color: #0076F6;
+    background-color: #0076F6;
+}
+
+/* 圆形按钮 */
+.btn-circle {
+    background: #0076F6;
+}
+
+/*下拉菜单*/
+.xm-form-selected .xm-select, .xm-form-selected .xm-select:hover {
+    border-color: #0076F6!important;
+}
+/*表格操作按钮 */
+.layui-inline a:hover{color: #0076F6;}
+.layui-inline a.active{color: #0076F6;}
+.layui-inline div>span:hover{color: #0076F6;}
+/*换一批*/
+.layui-material-related-item-change:hover{
+    color:#0076F6;
+}
+/** 策划单选中 */
+.selected-li{
+    background-color:#0076F6;
+    color: #fff;
+}
+/** layer弹窗 */
+.layui-layer-title{
+    background-color:#0076F6;
+    color: #fff;
+}
+
+.layui-layer-btn .layui-layer-btn0{
+    border-color:#0076F6;
+    background-color:#0076F6;
+}
+/** 素材文件上传*/
+.layui-material-upload-file-btn i:hover{
+    color:#0076F6;
+}
+.layui-form-checkbox span:hover{
+    color:#0076F6;
+}
+.layui-form-checked[lay-skin="primary"] i{
+    border-color: #0076F6 !important;
+}
+.layui-material-upload-file .layui-form-checkbox span:hover{
+    color:#0076F6;
+}
+.layui-material-upload-file > li > a > i:hover{
+    color:#0076F6;
+}
+.layui-flow-list ul li:hover{
+    background-color:#0076F6;
+}
+/**标签头的关闭*/
+.layui-tab-title li .layui-tab-close:hover{
+    background-color:#0076F6;
+}
+.project-list-item-tips{
+    background-color:#0076F6;
+}
+/** 时间控件样式*/
+.layui-laydate .layui-this {
+    background-color: #0076F6 !important;
+}
+.layui-material-ul li:hover{
+    color: #0076F6;
+}
+.layui-material-ul li{
+    border-right: 1px solid #0076F6;
+}
+/** 编辑器样式 */
+.rmt-edt-top{
+    background-color: #0076F6;
+}
+.editor-menus{
+    background-color: #E4FAF9;
+    color: #0076F6;
+}
+#editor-styles .editor-menus > li > a{
+    color: #0076F6;
+    font-weight: 600;
+}
+#editor-styles .editor-menus > li.active, #editor-styles .editor-menus > li > a:hover{
+    background-color: #B5E0DD;
+}
+.layui-btn-group .layui-btn-total:hover,.layui-btn-video:hover,.layui-btn-audio:hover,.layui-btn-picture:hover,.layui-btn-document:hover {
+    color: #0076F6;
+}
+.layui-btn-group .layui-btn-this{
+    color: #0076F6;
+}
+/** 微博编辑器 */
+.rmt-edt-menus{
+    background-color: #E4FAF9;
+}
+.rmt-edt-menus > ul li{
+    color: #0076F6;
+    font-weight: 600;
+}
+.rmt-edt-menus > ul li:hover{
+    background-color: #B5E0DD;
+}
+.rmt-edt-menus .active{
+    background-color: #B5E0DD;
+}
+/** 主题颜色 end*/
+/*账号待办页面的选择渠道弹窗 begin*/
+.account-todolist-channel:hover{
+    background-color: #B5E0DD;
+}
+.account-todolist-channel-selected{
+    background-color: #0076F6;
+}
+/*账号待办页面的选择渠道弹窗  end*/
+/* tagsinput 标签*/
+div.tagsinput span.tag{
+    background: #0076F6;
+    height: 24px;
+    line-height: 24px;
+}
+/*layui-table*/
+.layui-table-hover,.layui-table-click{
+    color:#0076F6;
+    background-color: #fff !important;
+}
+.layui-badge-datetime{
+    background-color: #fff;
+    cursor: pointer;
+    padding: 5px 10px;
+    margin-left: 5px;
+    color: #333;
+    border: 1px solid #0076F6;
+    height: auto;
+}
+/*个人工作台页面*/
+.layui-text a:not(.layui-btn){
+    color: #0076F6;
+}
+.layui-icon-s4{
+    color: #0076F6
+}
+.layui-card-header-icon{
+    background-color: #0076F6;
+}
+.admin-carousel .layui-carousel-ind li.layui-this{
+    background-color: #0076F6;
+}
+/*表格工具*/
+.layui-table-tool .layui-inline[lay-event]{
+    border-color: #0076F6;
+    color: #0076F6;
+}
+.layui-table-tool .layui-inline[lay-event]:hover{
+    border-color: #0076F6
+}
+/*通讯录*/
+.address-book{
+    right: 5px;
+    bottom: 50px;
+    overflow: hidden;
+    z-index: 9999;
+    position: fixed;
+    cursor: pointer;
+    background: url("./img/address-book-sgcc-green.png");
+    background-size: 48px 48px;
+    background-position: center;
+    background-repeat: no-repeat;
+    width: 48px;
+    height: 48px;
+}
+/*编辑器右侧菜单*/
+.rmt-edt-content-left-btn li a:hover {
+    background-color: #0076F6;
+    color: #fff;
+}
+.dropdown-menu .layui-btn-primary{
+    border-color: #0076F6;
+    color: #0076F6;
+    height: 26px;
+    line-height: 26px;
+    width: auto;
+    padding: 0 8px;
+}
+
+/*全局自定义表头样式*/
+.layui-table-tool{
+    background: #fff;
+}
+/*全局自定义表头工具栏样式*/
+.layui-table-header,.layui-table thead tr{
+    background:#EEF6FF ;
+}

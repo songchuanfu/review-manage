@@ -1,0 +1,1000 @@
+<noscript>
+    <meta content="0; url=/components/noscript.html" http-equiv="refresh"/>
+</noscript>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>网评管理系统</title>
+    <meta charset="utf-8"/>
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1" name="viewport">
+    <link href="/assets/images/favicon.ico" rel="icon"/>
+    <link href="/assets/libs/layui/css/layui.css" rel="stylesheet" type="text/css"/>
+    <link href="/assets/module/layui-icon-extend/iconfont.css" rel="stylesheet" type="text/css"/>
+    <link href="/assets/module/admin.css?v=312" rel="stylesheet"/>
+    <link href="/assets/css/com.css" rel="stylesheet">
+
+    <style>
+
+        .wpy-index-wrap {
+            background: url("/assets/images/index/bg.png");
+            background-position: top;
+            background-repeat: no-repeat;
+            background-size: 100% 206px;
+            height: 100%;
+            padding-top: 57px;
+            box-sizing: border-box;
+            min-width: 1360px;
+        }
+
+        .hello {
+            width: 100%;
+            font-size: 29px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #FFFFFF;
+            padding-top: 20px;
+            box-sizing: border-box;
+        }
+
+        .hello div div:last-child {
+            font-size: 16px;
+            font-family: Source Han Sans CN;
+            font-weight: 500;
+            color: #FFFFFF;
+            /*margin-top: 10px;*/
+        }
+
+        .wpy-menu-wrap {
+            width: 100%;
+            background: #FFFFFF;
+            border-radius: 8px;
+            margin-top: 20px;
+            margin-bottom: 42px;
+        }
+
+        .wpy-menu-wrap .wpy-menu-item {
+            padding: 28px 25px 34px 42px;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .wpy-menu-wrap .wpy-menu-item img {
+            max-width: 78px;
+            max-height: 78px;
+        }
+
+        .wpy-menu-wrap .wpy-menu-item .res-name {
+            font-size: 24px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #2A2A2A;
+        }
+
+
+
+        .wpy-menu-wrap .wpy-menu-item .res-desc {
+            font-size: 14px;
+            font-family: Source Han Sans CN;
+            font-weight: 400;
+            color: #838D9D;
+            margin-top: 10px;
+        }
+
+        .task-news, .task-statistics {
+            min-height: 302px;
+            background: #FFFFFF;
+            padding: 0 19px;
+            border: 1px solid #DDE6E9;
+            /*opacity: 0.8;*/
+            border-radius: 8px;
+        }
+
+        .task-news {
+            /*width: 64%;*/
+        }
+
+        .task-statistics {
+            /*width: 33%;*/
+            margin-bottom: 26px;
+        }
+
+        .title-wrap {
+            font-size: 20px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #3C3C3C;
+            padding: 16px 0 10px;
+            border-bottom: 1px solid #DDE6E9;
+        }
+
+        .title-wrap .more {
+            font-size: 16px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #838D9D;
+            cursor: pointer;
+        }
+
+        .task-item-desc {
+            width: 55%;
+            font-size: 14px;
+            color: #2A2A2A;
+            padding-right: 20px;
+            box-sizing: border-box;
+        }
+
+        .task-item-content {
+            width: 30%;
+            box-sizing: border-box;
+            font-size: 14px;
+            color: #2A2A2A;
+            position: relative;
+            padding-left: 15px;
+            box-sizing: border-box;
+        }
+
+        .task-item-content:before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #0076F6;
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translate(0, -50%);
+        }
+
+        .task-item-time {
+            width: 15%;
+            font-size: 14px;
+            color: #838D9D;
+        }
+
+        .news-task-list {
+            padding-bottom: 18px;
+        }
+
+        .news-task-list li {
+            padding-top: 18px;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .news-task-list .task-status {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 10px;
+            font-family: Source Han Sans CN;
+            font-weight: 400;
+            color: #FFFFFF;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 9px;
+        }
+
+        .news-task-list span {
+            display: inline-block;
+        }
+
+        .wait {
+            background: #0076F6;
+        }
+
+        .todo {
+            background: #16C6B0;
+        }
+
+        .done {
+            background: #D6D9DD;
+            color: #2A2A2A;
+        }
+
+        .task-statistics-menu .wpy-menu-item {
+            padding: 20px 10px 18px 0;
+            cursor: pointer;
+        }
+
+        .task-statistics-menu .wpy-menu-item img {
+            width: 48px;
+            height: 48px;
+            margin-right: 12px;
+        }
+
+        .task-statistics-menu .wpy-menu-item .res-desc {
+            margin-top: 12px;
+            font-size: 24px;
+        }
+        .task-statistics-menu .wpy-menu-item .res-name {
+            font-size: 18px;
+            font-family: Source Han Sans CN;
+            color: #2A2A2A;
+        }
+        .integral-ranking-wrap{
+            width: 40%;
+            margin-left: 40px;
+            background: #FFFFFF;
+            border-radius: 10px;
+            height: 100%;
+            min-height: 620px;
+            padding: 0 20px 21px;
+            box-sizing: border-box;
+        }
+        .integral-ranking-wrap .layui-table-body tbody tr{
+            border-bottom: 1px dashed #E6E8F0;
+        }
+        .integral-ranking-wrap .layui-table-header{
+            border: none;
+        }
+        .integral-ranking-wrap .layui-table-view{
+            border: none;
+        }
+        .content{
+            width: 100%;
+            min-width: 1080px;
+            max-width: 1360px;
+            margin: 0 auto;
+        }
+    </style>
+
+</head>
+<body>
+<div class="layui-layout layui-layout-admin">
+    <!-- 头部 -->
+    <div class="layui-header">
+        <div class="layui-logo">
+            <img src="/assets/images/logo.png"/>
+            <cite id="appName"></cite>
+        </div>
+        <ul class="layui-nav layui-layout-right" style="padding-right: 19px;">
+            <li class="layui-nav-item" lay-unselect>
+                <a ew-event="message" title="消息">
+                    <i class="layui-icon layui-icon-notice"></i>
+                    <span class="layui-badge-dot"></span><!--小红点-->
+                </a>
+            </li>
+
+            <li class="layui-nav-item" lay-unselect>
+                <a>
+                    <img class="layui-nav-img" src="/assets/images/head.png">
+                    <cite id="huName"></cite>
+                </a>
+                <dl class="layui-nav-child">
+                    <div id="userMenuBox">
+                        <dd lay-unselect>
+                            <a href="#/personal/userInfo"><i
+                                    class="layui-icon">&#xe66f;</i> 个人中心</a> <!-- perm-show="personal-center" -->
+                        </dd>
+                        <!-- <dd lay-unselect><a href="#/personal/userInfo" perm-show="personal-center"><i class="layui-icon">&#xe66f;</i>  个人中心</a></dd>-->
+                        <dd lay-unselect><a ew-event="psw" perm-show="psw"><i class="layui-icon">&#xe673;</i> 修改密码</a>
+                        </dd>
+                        <hr>
+                    </div>
+                    <dd lay-unselect><a data-url="" ew-event="logout" id="btnLogout"><i class="layui-icon">&#xe63f;</i>
+                        安全退出</a></dd>
+                </dl>
+            </li>
+        </ul>
+
+    </div>
+
+    <!--  首页主体内容 -->
+    <div class="wpy-index-wrap layui-row u-flex u-col-top u-row-center">
+        <div class="content">
+            <!-- 提示语-->
+            <div class="hello"></div>
+            <!--  任务菜单tab -->
+            <div class="wpy-menu-wrap layui-row"></div>
+            <!--  最新任务、任务统计-->
+            <div class="u-flex u-row-between u-col-top" style="padding-bottom: 20px;">
+                <div style="width: 60%;">
+                    <div class="task-statistics">
+                        <div class="title-wrap">
+                            <div>任务统计</div>
+                        </div>
+                        <div class="task-statistics-menu layui-row">
+                            <ul class="u-flex u-flex-wrap">
+                                <li class="wpy-menu-item u-flex layui-col-md6 u-flex-wrap m-icli-card-pane" lay-href="#/main/publishTodoList">
+                                    <div>
+                                        <img src="/assets/images/index/issue_menu_icon.png" alt="">
+                                    </div>
+                                    <div>
+                                        <p class="res-name">当前待办</p>
+                                        <p class="res-desc" style="color:#FA6F4B;">
+                                            <span id="taskBackWaitCount">112</span>
+                                            <span style="font-size: 14px">条</span>
+                                        </p>
+                                    </div>
+                                </li>
+
+                                <li class="wpy-menu-item u-flex layui-col-md6 u-flex-wrap m-icli-card-pane" lay-href="#/main/publishTodoList">
+                                    <div>
+                                        <img src="/assets/images/index/task_todo_icon.png" alt="">
+                                    </div>
+                                    <div>
+                                        <p class="res-name">当前进行中</p>
+                                        <p class="res-desc" style="color:#0076F6;">
+                                            <span id="taskManageTodoCount">36</span>
+                                            <span style="font-size: 14px">条</span>
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="wpy-menu-item u-flex layui-col-md6 u-flex-wrap m-icli-card-pane" lay-href="#/task/executeTaskList" perm-show="home-AllDoneBack">
+                                    <div>
+                                        <img src="/assets/images/index/task_done_icon.png" alt="">
+                                    </div>
+                                    <div>
+                                        <p class="res-name">累计办理</p>
+                                        <p class="res-desc" style="color:#F3B933;">
+                                            <span id="taskBackDoneCount">331</span>
+                                            <span style="font-size: 14px">条</span>
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="wpy-menu-item u-flex layui-col-md6 u-flex-wrap m-icli-card-pane" lay-href="#/task/executeTaskList" perm-show="home-CurWeekDoneBack">
+                                    <div>
+                                        <img src="/assets/images/index/todo_menu_icon.png" alt="">
+                                    </div>
+                                    <div>
+                                        <p class="res-name">本周办理</p>
+                                        <p class="res-desc" style="color:#16C6B0;">
+                                            <span id="taskBackCurWeekDoneCount">215</span>
+                                            <span style="font-size: 14px">条</span>
+                                        </p>
+                                    </div>
+                                </li>
+
+
+                                <li class="wpy-menu-item u-flex layui-col-md6 u-flex-wrap m-icli-card-pane" lay-href="#/task/publishTaskList" perm-show="home-AllPublish">
+                                    <div>
+                                        <img src="/assets/images/index/task_done_icon.png" alt="">
+                                    </div>
+                                    <div>
+                                        <p class="res-name">累计发布</p>
+                                        <p class="res-desc" style="color:#F3B933;">
+                                            <span id="taskAllPublishCount">331</span>
+                                            <span style="font-size: 14px">条</span>
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="wpy-menu-item u-flex layui-col-md6 u-flex-wrap m-icli-card-pane" lay-href="#/task/publishTaskList" perm-show="home-CurWeekPublish">
+                                    <div>
+                                        <img src="/assets/images/index/todo_menu_icon.png" alt="">
+                                    </div>
+                                    <div>
+                                        <p class="res-name">本周发布</p>
+                                        <p class="res-desc" style="color:#16C6B0;">
+                                            <span id="taskCurWeekPublishCount">215</span>
+                                            <span style="font-size: 14px">条</span>
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="task-news">
+                        <div class="u-flex u-row-between title-wrap">
+                            <div>最新待办</div>
+                            <div class="more m-icli-card-pane" lay-href="#/main/publishTodoList">更多 ></div>
+                        </div>
+                        <div>
+                            <ul class="news-task-list">
+
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="integral-ranking-wrap">
+                    <div class="u-flex u-row-between title-wrap">
+                        <div>积分排行</div>
+                        <div class="more m-icli-card-pane" lay-href="">更多 ></div>
+                    </div>
+                    <table id="integralTable"></table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- 加载动画 -->
+<div class="page-loading">
+    <div class="ball-loader">
+        <span></span><span></span><span></span><span></span>
+    </div>
+</div>
+
+
+<style>
+    .integral-info{
+        font-size: 24px;
+        opacity: 0.8;
+        margin-left: 12px;
+    }
+    .add-task-wrap{
+        width: 200px;
+        min-height: 114px;
+        background: url("/assets/images/task/add_task_bg.png") no-repeat;
+        background-size: 100% 100%;
+        position: absolute;
+        bottom: -114px;
+        left: 0;
+        z-index: 4;
+        box-sizing: border-box;
+        padding: 20px 9px;
+        padding-top: 30px;
+    }
+    .add-task-wrap a{
+        display: block;
+        height: 32px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 500;
+        color: #2A2A2A;
+        line-height: 32px;
+    }
+    .add-task-wrap a:hover{
+        background: #F6F6F6;
+        color: #0076F6;
+    }
+</style>
+<script id="hello" type="text/html">
+    {{# }}
+    <div class="u-flex u-row-between">
+        <div>
+            <div>Hi，{{d.fullName}}</div>
+            <div class="u-flex" style="margin-top: 13px;">
+                <img src="../../assets/images/index/integral_icon.png" alt="" width="30px" height="28px">
+                <div class="integral-info">积分：1008</div>
+            </div>
+        </div>
+        <div style="cursor: pointer;position: relative;" id="slices-add-task-div">
+            <img src="../../assets/images/index/add_task_btn.png" alt="" width="200px" height="68px" class="add-task">
+            <div class="add-task-wrap">
+                <!--                perm-show=""-->
+                <a href="/components/task/addTaskForm.html?eventWay=add" target="_blank" perm-show="taskPublish-list-done">网评任务</a>
+                <a href="/components/makeTask/addMakeTaskForm.html?eventWay=add" target="_blank" perm-show="makePublish-list-done">制作任务</a>
+            </div>
+        </div>
+    </div>
+    {{# }}
+</script>
+
+<script id="menuItems" type="text/html">
+    <div>
+        {{# }}
+        <ul class="u-flex u-flex-wrap">
+            {{# layui.each(d, function(index, item){ }}
+                {{#  if(!item.permShow){ }}
+                    <li class="wpy-menu-item u-flex layui-col-md3 m-icli-card-pane" lay-href="{{ item.url }}" style="{{ item.style }}">
+                {{#  } else { }}
+                    <li class="wpy-menu-item u-flex layui-col-md3 m-icli-card-pane" lay-href="{{ item.url }}" style="{{ item.style }}" perm-show="{{item.permShow}}">
+                {{#  } }}
+                <div>
+                    <img src="{{item.icon}}" alt="">
+                </div>
+                <div style="margin-left: 10px;">
+                    <p class="res-name">{{item.resName}}</p>
+                    <p class="res-desc">{{!item.remark?"":item.remark}}</p>
+                </div>
+            </li>
+            {{# }); }}
+        </ul>
+        {{# }}
+    </div>
+</script>
+
+<!--<script id="taskMenuItems" type="text/html">-->
+    <!--<div>-->
+        <!--{{# }}-->
+        <!--<ul class="u-flex u-flex-wrap">-->
+            <!--{{# layui.each(d, function(index, item){ }}-->
+            <!--<li class="wpy-menu-item u-flex layui-col-md6 u-flex-wrap m-icli-card-pane" lay-href="{{ item.url }}">-->
+                <!--<div>-->
+                    <!--<img src="{{item.icon}}" alt="">-->
+                <!--</div>-->
+                <!--<div style="margin-left: 10px;">-->
+                    <!--<p class="res-name">{{item.resName}}</p>-->
+                    <!--<p class="res-desc" style="{{ item.style }}">-->
+                        <!--<span>{{item.num}}</span>-->
+                        <!--<span style="font-size: 14px">条</span>-->
+                    <!--</p>-->
+                <!--</div>-->
+            <!--</li>-->
+            <!--{{# }); }}-->
+        <!--</ul>-->
+        <!--{{# }}-->
+    <!--</div>-->
+<!--</script>-->
+
+
+<script src="/assets/libs/layui/layui.js" type="text/javascript"></script>
+<script src="/assets/js/main.js?v=1.0.0.0" type="text/javascript"></script>
+<script src="/assets/js/com.js?v=1.0.0.0" type="text/javascript"></script>
+<script type="text/javascript">
+    layui.config({
+        version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
+        base: '/assets/module/'
+    }).use(['jquery', 'layer', 'config', 'admin', 'laytpl','table'], function () {
+        var $ = layui.jquery,
+            layer = layui.layer,
+            config = layui.config,
+            admin = layui.admin,
+            laytpl = layui.laytpl,
+            table = layui.table;
+
+        if (window.history && window.history.pushState) {
+            //监听浏览器前进后退事件
+            $(window).on('popstate', function () {
+                //do something...
+                console.log(window.location);
+            });
+        }
+
+        var userResUrl=[];
+
+        var user = config.getUser();
+        var token = config.getToken();
+
+        if (!user || !token) {//检查是否登录
+            window.location.href = '/login.html';
+        }
+
+        $("#userMenuBox dd a").attr("href", `/index-${config.defaultLayout}.html#/personal/userInfo`)
+
+        laytpl(hello.innerHTML).render(user, function (html) {
+            // console.log(html)
+            $('.hello').append(html);
+        });
+
+        // $(".add-task-btn").on("click",function (){
+        //     window.open(config.base_server.replace("review/","") + "components/task/addTaskForm.html?eventWay=add");
+        // })
+
+        let wpgl = "网评管理";
+        let zzgl = "制作管理";
+        let indexMenuList = [
+        //  {
+        //     icon: "/assets/images/index/user_menu_icon.png",
+        //     resName: "个人中心",
+        //     remark: "",
+        //     url: "#/personal/userInfo",
+        //     permShow:"",
+        //     subRes:[]
+        // },
+            {
+            icon: "/assets/images/index/issue_menu_icon.png",
+            resName: wpgl,
+            remark: "",
+            url: "#/task/publishTaskList",
+            permShow:"",
+            subRes:[]
+        },{
+            icon: "/assets/images/index/statistics_menu_icon.png",
+            resName: "统计分析",
+            remark: "",
+            url: "#/statisAnalys/statisAnalys",
+            permShow:""
+        },  {
+            icon: "/assets/images/index/todo_menu_icon.png",
+            resName: zzgl,
+            remark: "",
+            url: "#/makeTask/makeTaskList",
+            permShow:""
+        }, {
+            icon: "/assets/images/index/manage_menu_icon.png",
+            resName: "管理中心",
+            remark: "",
+            url: "#/fileConfig/fileConfigList",
+            permShow:""
+        }
+        ]
+        renderSlices();
+        //渲染
+        function renderSlices(){
+            admin.req(config.ms_user_api + 'res/current', {}, function (res) {
+                // 移除loading动画
+                setTimeout(function () {
+                    admin.removeLoading();
+                }, 300);
+                if(res && res.length > 0){
+                    let resource = res;
+                    loopSlices(res)
+                    loadData(resource);
+                    setTimeout(function() {
+                        bindEvent();
+                    }, 500);
+                }
+            },'GET');
+        }
+
+        function loopSlices(datas) {
+            var temps = [];
+            var menus = indexMenuList;
+            for (var i = 1; i < datas.length; i++) {
+                var isExist = false;
+                for (var k = 0; k < menus.length; k++) {
+                    if (datas[i].resName.trim() == menus[k].resName.trim()) {
+                        if (menus[k].ignore) {
+                            continue;
+                        }
+                        datas[i].icon = menus[k].icon || 'fa fa-home';
+                        datas[i].remark = menus[k].remark || '';
+                        datas[i].style = menus[k].style || '';
+
+                        if (datas[i].subRes) {
+                            var url = getMenuOpenDefaultUrl(datas[i].subRes);
+                            if (url != null && url.trim() != '') {
+                                datas[i].url = url;
+                            } else {
+                                datas[i].url = getMenuFirstUrl(datas[i].subRes);
+                            }
+                        }
+                        userResUrl.push({'resName':datas[i].resName.trim(),'resUrl':datas[i].url});
+                        // if (datas[i].resName.trim() == '网评管理'){
+                        //     $(".task-news .title-wrap .more").attr("lay-href",datas[i].url)
+                        // }
+                        isExist = true;
+                        temps.push(datas[i]);
+                    }
+                }
+
+                // if (!isExist) {
+                //     datas[i].icon = 'fa fa-server';
+                //     if (datas[i].subRes) {
+                //         var url = getMenuOpenDefaultUrl(datas[i].subRes);
+                //         if (url != null && url.trim() != '') {
+                //             datas[i].url = url;
+                //         } else {
+                //             datas[i].url = getMenuFirstUrl(datas[i].subRes);
+                //         }
+                //     }
+                //     temps.push(datas[i]);
+                // }
+            }
+            // console.log(temps)
+
+            // temps.unshift(indexMenuList[0]);
+            laytpl(menuItems.innerHTML).render(temps, function (html) {
+                $('.wpy-menu-wrap').append(html);
+                admin.renderPerm();
+
+                if(!admin.hasPerm('taskPublish-list-done') && !admin.hasPerm('taskPublish-list-done')){
+                    $("#slices-add-task-div").hide();
+                }
+            });
+
+            //根据当前用户权限赋值最新任务右侧更新的调转链接
+            // $.each(userResUrl,function (i,item) {
+            //     if (item.resName == wpgl){
+            //         $(".task-news .title-wrap .more").attr("lay-href",item.resUrl)
+            //         return false
+            //     }else if (item.resName == zzgl){
+            //         $(".task-news .title-wrap .more").attr("lay-href",item.resUrl)
+            //         return false
+            //     }
+            //
+            // })
+
+        }
+
+        //获取第一个url
+        function getMenuFirstUrl(menus) {
+            var url = '';
+            if (menus && menus.length > 0) {
+                for (var i = 0; i < menus.length; i++) {
+                    if (menus[i].url && menus[i].url.trim() != 'javascript:;' && menus[i].url.trim() != '' && menus[i].url.trim().indexOf('#') == 0) {
+                        url = menus[i].url.trim();
+                        break;
+                    } else if (menus[i].subRes) {
+                        url = getMenuFirstUrl(menus[i].subRes);
+                        if (url != 'javascript:;' && url != '' && url.indexOf('#') == 0) {
+                            break;
+                        }
+                    }
+                }
+            }
+            return url;
+        }
+
+        //获取设置为默认展开的
+        function getMenuOpenDefaultUrl(menus) {
+            var url = '';
+            if (menus && menus.length > 0) {
+                for (var i = 0; i < menus.length; i++) {
+                    if (menus[i].url && menus[i].url.trim() != 'javascript:;' && menus[i].url.trim() != '' && menus[i].url.trim().indexOf('#') == 0 && menus[i].path && menus[i].path.trim() == 'open-default') {
+                        url = menus[i].url.trim();
+                        break;
+                    } else if (menus[i].subRes) {
+                        url = getMenuOpenDefaultUrl(menus[i].subRes);
+                        if (url != 'javascript:;' && url != '' && url.indexOf('#') == 0) {
+                            break;
+                        }
+                    }
+                }
+            }
+            return url;
+        }
+
+        function loadData(resources){
+            //加载最新任务5条数据
+            admin.req('statis/getHomepageNewData', {'page':1,'limit':5,'status':'0'}, function (res) {
+                if (res.code === 0) {
+                    let data = res.data;
+                    if (data && data.length>0){
+                        $.each(data,function (i,item) {
+                            // let eventWay = item.backStatus == '1' ? 'view' : 'edit';
+                            // let html= `<li class="u-flex m-icli-card-pane" lay-href="/components/task/executeTaskForm.html?eventWay=${eventWay}&taskId=${item.taskId}">`
+                            //     + `<div class="u-flex task-item-desc">`
+                            //     +`<span class="task-status ${item.backStatus == '1'? 'done':'wait'}">${item.backStatus == '1'? '已办':'待办'}</span>`
+                            //     +`<span class="line-1-hide " style="width: 90%;">${item.title}</span>`
+                            //     +`</div>`
+                            //     +`<div class="task-item-content line-1-hide">${item.demandName}</div>`
+                            //     +`<div class="task-item-time u-text-right line-1-hide">${item.publishTime?item.publishTime:''}</div>`
+                            //     +`</li>`;
+                            let datahref = '';
+                            let dataSource = "";
+                            if (item.dataType=='1'){//数据类型 1网评任务发布 2网评任务反馈 3制作任务发布 4制作任务反馈
+                                datahref = "/components/task/addTaskForm.html?eventWay=edit&id="+item.dataId
+                                dataSource = "网评任务发布"
+                            }else if (item.dataType=='2'){
+                                datahref = "/components/task/executeTaskForm.html?eventWay=edit&taskId="+item.dataId
+                                dataSource = "网评任务反馈"
+                            }else if (item.dataType=='3'){
+                                datahref = "/components/makeTask/addMakeTaskForm.html?eventWay=edit&id="+item.dataId
+                                dataSource = "制作任务发布"
+                            }else if (item.dataType=='4'){
+                                datahref = "/components/makeTask/makeBackForm.html?eventWay=edit&makeId="+item.dataId
+                                dataSource = "制作任务反馈"
+                            }
+
+                            let html= `<li class="u-flex m-icli-card-pane" lay-href="${datahref}">`
+                                + `<div class="u-flex task-item-desc">`
+                                +`<span class="task-status wait">待办</span>`
+                                +`<span class="line-1-hide " style="width: 50%;">${item.title}</span>`
+                                +`</div>`
+                                +`<div class="task-item-content line-1-hide" style="width: 20%;">${item.demandName}</div>`
+                                +`<div class="task-item-time line-1-hide" style="width: 20%;">${item.dataTime?item.dataTime:''}</div>`
+                                +`<span class="line-1-hide " style="width: 12%">${dataSource}</span>`
+                                +`</li>`;
+                            $('.news-task-list').append(html);
+                        })
+                    }else{
+                        let html= `<li><div style="text-align: center">暂无数据</div></li>`;
+                        $('.news-task-list').append(html);
+                    }
+                    //当前待办数
+                    $('#taskBackWaitCount').text(res.count);
+                }else{
+                    admin.error(res.msg);
+                }
+            },'GET');
+
+
+            // let indexStatisticsMenuList = [{
+            //     icon: "/assets/images/index/task_wait_icon.png",
+            //     resName: "当前待办",
+            //     num: 1,
+            //     url: "",
+            //     style: "color:#FA6F4B;"
+            // }, {
+            //     icon: "/assets/images/index/task_todo_icon.png",
+            //     resName: "当前进行中",
+            //     num: 6,
+            //     url: "",
+            //     style: "color:#0076F6;"
+            // }, {
+            //     icon: "/assets/images/index/task_done_icon.png",
+            //     resName: "累计办理",
+            //     num: 699,
+            //     url: "",
+            //     style: "color:#F3B933;"
+            // }, {
+            //     icon: "/assets/images/index/todo_menu_icon.png",
+            //     resName: "本周办理",
+            //     num: 66,
+            //     url: "",
+            //     style: "color:#16C6B0;"
+            // }]
+            //
+            // laytpl(taskMenuItems.innerHTML).render(indexStatisticsMenuList, function (html) {
+            //     $('.task-statistics-menu').append(html);
+            // });
+
+            //当前待办任务执行反馈
+            // admin.req('taskBack/findTaskBackList', {'page':1,'limit':1,'backStatus':'0'}, function (res) {
+            //     if (res.code === 0) {
+            //         $('#taskBackWaitCount').text(res.count);
+            //     }
+            // });
+
+            //当前进行中任务，统计规则按期限结束时间
+            admin.req('statis/getHomeTodo', {}, function (res) {
+                if (res.code === 0) {
+                    $('#taskManageTodoCount').text(res.data);
+                }
+            });
+
+             if (admin.hasPerm("home-AllDoneBack")){
+                 //累计办理任务执行反馈
+                 admin.req('statis/getAllDoneBack', {}, function (res) {
+                     if (res.code === 0) {
+                         $('#taskBackDoneCount').text(res.data);
+                     }
+                 });
+             }
+
+            if (admin.hasPerm("home-CurWeekDoneBack")){
+                //当前本周办理任务执行反馈
+                admin.req('statis/getCurWeekDoneBack', {}, function (res) {
+                    if (res.code === 0) {
+                        $('#taskBackCurWeekDoneCount').text(res.data);
+
+                    }
+                });
+
+            }
+
+            if (admin.hasPerm('home-AllPublish')){
+                //累计发布
+                admin.req('statis/getAllPublish', {}, function (res) {
+                    if (res.code === 0) {
+                        $('#taskAllPublishCount').text(res.data);
+                    }
+                });
+
+            }
+
+            if (admin.hasPerm('home-CurWeekPublish')){
+                //当前本周发布
+                admin.req('statis/getCurWeekPublish', {}, function (res) {
+                    if (res.code === 0) {
+                        $('#taskCurWeekPublishCount').text(res.data);
+                    }
+                });
+
+            }
+
+        }
+        function bindEvent(){
+            $('.m-icli-card-pane').click(function(){
+                var href = $(this).attr('lay-href');
+                if(href.indexOf('javascript') > -1){
+                    var id = new Date().getTime();
+                    $('body').append('<a id="' + id + '" href="' + href + '" style="display:none"></a>');
+                    document.getElementById(id).click();
+                    $('body').find('#' + id).remove();
+                }else{
+                    if(href.search("components")>-1){
+                        window.open(href);
+                        return false;
+                    }
+                    location.replace('/index-' + config.getLayout() + '.html' + href);
+                }
+            });
+        }
+
+        //渲染积分排行表格
+        renderRanking();
+        function renderRanking(){
+            let col = [
+                {
+                    field:"",
+                    title: '排名',
+                    width:60,
+                    templet:function (d){
+                        let bgColor = d.LAY_INDEX==1?'#E55048':d.LAY_INDEX==2?'#EBAA44':d.LAY_INDEX==3?'#2EBFA3':'#666666';
+                        let spStyle ="display:inline-block;width: 24px;height: 24px;border-radius: 50%;color:#FFF;text-align: center;line-height:24px;font-size:16px;"
+                        let html = `<span style="${spStyle}background: ${bgColor};">${d.LAY_INDEX}</span>`
+                        return html
+                    }
+                },
+                {
+                    field : 'username',
+                    title : '用户名称',
+                    // width:240,
+                    templet: function (d) {
+                        let html = `<div style="font-size: 18px;">
+                                        <span style="color: #2A2A2A;">${d.username}</span>
+                                        <span style="color: #999999;">[${d.companyName}]</span>
+                                    </div>`
+                        return html;
+                    }
+                },
+                {
+                    field : 'integral',
+                    align : 'center',
+                    title : '积分数',
+                    width:80
+                },
+            ];
+            let tableData = [{
+                username:"李雷 ",
+                companyName:"国网北京市电力公司",
+                integral:"1023"
+            },{
+                username:"林丽丽 ",
+                companyName:"国网北京市电力公司",
+                integral:"999"
+            },{
+                username:"曹飞 ",
+                companyName:"国网天津市电力公司",
+                integral:"888"
+            },{
+                username:"刘蓓 ",
+                companyName:"国网山西省电力公司",
+                integral:"712"
+            },{
+                username:"关雨 ",
+                companyName:"国网上海市电力公司",
+                integral:"698"
+            },{
+                username:"张一飞 ",
+                companyName:"国网江苏省电力公司",
+                integral:"666"
+            },{
+                username:"马杰 ",
+                companyName:"国网浙江省电力公司",
+                integral:"634"
+            },{
+                username:"韩梅梅 ",
+                companyName:"国网安徽省电力公司",
+                integral:"598"
+            },{
+                username:"黄小红 ",
+                companyName:"国网福建省电力有限公司",
+                integral:"576"
+            },{
+                username:"周明明 ",
+                companyName:"国网黑龙江省电力有限公司",
+                integral:"542"
+            }];
+            table.render({
+                elem: '#integralTable',
+                skin: "nob",
+                // where : {
+                //     backStatus:backStatus
+                // },
+                method: 'get',
+                // url: config.base_server+ 'makeBack/findMakeBackList',
+                // page: {
+                //     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                // },
+                // toolbar : '#feedBack-list-table-toolbar',
+                // defaultToolbar : [ 'filter', 'print', 'exports'],
+                height: admin.calTableHeight('integralTable'),
+                // cellMinWidth: 100,
+                headers:config.getAjaxHeadersJo(),
+                data:tableData,
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                },
+                done:function(){
+                    admin.renderPerm();
+                },
+                cols: [col]
+            });
+        }
+        $(".add-task-wrap").hide();
+        $(".add-task").mouseover(function (){
+            $(".add-task-wrap").show();
+        })
+        $(".add-task").mouseout(function (){
+            $(".add-task-wrap").hide();
+        })
+        $(".add-task-wrap").mouseover(function (){
+            $(".add-task-wrap").show();
+        })
+        $(".add-task-wrap").mouseout(function (){
+            $(".add-task-wrap").hide();
+        })
+    })
+</script>
+
+</body>
+</html>

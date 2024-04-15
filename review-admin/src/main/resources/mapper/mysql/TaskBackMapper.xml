@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.TaskBackDao">
+    <select id="findById" resultType="com.yirong.review.entity.TaskBack">
+        select * from ${excuteBackTable} where id = #{id}
+    </select>
+
+    <select id="selectByTaskId" resultType="com.yirong.review.entity.TaskBack">
+        select * from ${r.excuteBackTable} where task_id=#{r.taskid}
+        <if test="r.backStatus != null and r.backStatus != ''">
+            and back_status = #{r.backStatus}
+        </if>
+        <if test="r.unitId != null and r.unitId != ''">
+            and unit_id = #{r.unitId}
+        </if>
+    </select>
+
+    <select id="selectCountByTaskId" resultType="int">
+        select count(1) from ${excuteBackTable} where task_id=#{taskId}
+        <if test="backStatus != null and backStatus != ''">
+            and back_status = #{backStatus}
+        </if>
+    </select>
+
+
+    <select id="getBackCountByTaskId" resultType="com.yirong.review.entity.TaskBack">
+        select back_status,count(1) tmpNum from ${excuteBackTable} where task_id=#{taskId} group by back_status
+
+    </select>
+
+    <insert id="insertData">
+        INSERT INTO ${f.excuteBackTable}(
+            id,
+            task_id,
+            execute_id,
+            user_id,
+            user_name,
+            unit_id,
+            unit_name,
+            dept_id,
+            dept_name,
+            province,
+            city,
+            country,
+            create_by,
+            create_time,
+            comment_txt,
+            update_by,
+            update_time,
+            back_status,
+            score,
+            score_flag
+        )
+        VALUES(
+        #{f.id},
+        #{f.taskId},
+        #{f.executeId},
+        #{f.userId},
+        #{f.userName},
+        #{f.unitId},
+        #{f.unitName},
+        #{f.deptId},
+        #{f.deptName},
+        #{f.province},
+        #{f.city},
+        #{f.country},
+        #{f.createBy},
+        #{f.createTime},
+        #{f.commentTxt},
+        #{f.updateBy},
+        #{f.updateTime},
+        #{f.backStatus},
+        #{f.score},
+        #{f.scoreFlag}
+        );
+    </insert>
+
+    <update id="updateDataById">
+        UPDATE ${f.excuteBackTable} 
+        <trim prefix="set" suffixOverrides=",">
+            <if test="f.taskId != null and f.taskId != ''">
+                task_id = #{f.taskId},
+            </if>
+            <if test="f.executeId != null and f.executeId != ''">
+                execute_id = #{f.executekId},
+            </if>
+            <if test="f.userId != null and f.userId != ''">
+                user_id = #{f.userId},
+            </if>
+            <if test="f.userName != null and f.userName != ''">
+                user_name = #{f.userName},
+            </if>
+            <if test="f.unitId != null and f.unitId != ''">
+                unit_id = #{f.unitId},
+            </if>
+            <if test="f.unitName != null and f.unitName != ''">
+                unit_name = #{f.unitName},
+            </if>
+            <if test="f.deptId != null and f.deptId != ''">
+                dept_id = #{f.deptId},
+            </if>
+            <if test="f.deptName != null and f.deptName != ''">
+                dept_name = #{f.deptName},
+            </if>
+            <if test="f.province != null and f.province != ''">
+                province = #{f.province},
+            </if>
+            <if test="f.city != null and f.city != ''">
+                city = #{f.city},
+            </if>
+            <if test="f.country != null and f.country != ''">
+                country = #{f.country},
+            </if>
+            <if test="f.commentTxt != null and f.commentTxt != ''">
+                comment_txt = #{f.commentTxt},
+            </if>
+            <if test="f.backStatus != null and f.backStatus != ''">
+                back_status = #{f.backStatus},
+            </if>
+            <if test="f.score != null and f.score != ''">
+                score = #{f.score},
+            </if>
+            <if test="f.scoreFlag != null and f.scoreFlag != ''">
+                score_flag = #{f.scoreFlag},
+            </if>
+            <if test="f.createBy != null and f.createBy != ''">
+                create_by = #{f.createBy},
+            </if>
+            <if test="f.createTimestr != null and f.createTimestr != ''">
+                create_time = #{f.createTimestr},
+            </if>
+            <if test="f.updateBy != null and f.updateBy != ''">
+                update_by = #{f.updateBy},
+            </if>
+            <if test="f.updateTimestr != null and f.updateTimestr != ''">
+                update_time = #{f.updateTimestr},
+            </if>
+
+        </trim>
+        where id=#{f.id}
+    </update>
+    <delete id="deleteDataById">
+      delete from ${excuteBackTable} where id = #{id}
+    </delete>
+
+
+</mapper>

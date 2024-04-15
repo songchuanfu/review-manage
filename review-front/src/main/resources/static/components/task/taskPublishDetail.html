@@ -1,0 +1,210 @@
+<noscript><meta http-equiv="refresh" content="0; url=/components/noscript.html" /></noscript>
+<form id="task-publish-detail-form" lay-filter="task-publish-detail-form" class="layui-form">
+    <input name="taskId" type="hidden"/>
+    <div class="layui-form layui-form-collapse">
+        <div class="layui-form-item" style="padding: 10px 0px 0px 10px">
+            <div class="layui-inline">
+                <label class="layui-form-label w-auto">已完成:</label>
+                <div class="layui-input-inline mr10">
+                    <input name="doneNum" class="layui-input" type="text" maxlength="20" readonly/>
+                </div>
+
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label w-auto">未完成:</label>
+                <div class="layui-input-inline mr10">
+                    <input name="todoNum" class="layui-input" type="text" maxlength="20" readonly/>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <div class="model-form-body-noscroll">
+        <table class="layui-table" id="task-publish-detail-table" lay-filter="task-publish-detail-table"></table>
+
+    </div>
+
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" id="task-publish-detail-form-close" type="button" ew-event="closeDialog">取消</button>
+    </div>
+</form>
+
+<script type="text/html" id="task-publish-detail-table-operate">
+
+    {{#  if(1==d.backStatus){ }}
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="edit" perm-show="taskScore-list-done">评分</a>
+    {{#  } else { }}
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="query">查看</a>
+    {{#  } }}
+</script>
+
+<script>
+    layui.use([ 'layer', 'form', 'table', 'util','admin','config'], function() {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var config = layui.config;
+        var admin = layui.admin;
+
+        let tableId = "task-publish-detail-table";
+        let closeId = "task-publish-detail-form-close";
+        var tmpParam = admin.getLayerData("#task-publish-detail-form");
+        $("#task-publish-detail-form input[name=taskId]").val(tmpParam.taskId);
+        function openWorkForm(data,eventWay,reloadTableId) {
+            var sURL = '/components/task/taskScoreForm.html?eventWay='+eventWay+"&reloadTableId="+reloadTableId;
+            if(data){
+                sURL = sURL +"&taskId="+data.taskId;
+                sURL = sURL +"&backId="+data.id;
+            }
+            window.open(sURL);
+        }
+
+        table.on('tool('+tableId+')',function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if(layEvent ==='edit'){
+                openWorkForm(data,'edit',tableId);
+            }else if(layEvent==='query'){
+                openWorkForm(data,'view',tableId);
+            }else if(layEvent==='del'){
+                del(data.id,tableId);
+            }
+        });
+
+        // form.on('submit('+tableId+'-search)', function(data) {
+        //     table.reload(tableId+ "-table", {
+        //         where : {
+        //             backStatus:'1',
+        //             scoreFlag:flag,
+        //             taskUserId: taskUserId,
+        //             title : data.field.taskScoreTitle,
+        //         }
+        //     });
+        //     return false;
+        // });
+        //获取当前已完成、未完成数量
+        admin.req('taskBack/getBackCountByTaskId', {'taskId' : $("#task-publish-detail-form input[name=taskId]").val()}, function (res) {
+            if (res.code === 0) {
+                let data = res.data;
+                $("#task-publish-detail-form input[name=todoNum]").val(data.todoNum?data.todoNum:'0')
+                $("#task-publish-detail-form input[name=doneNum]").val(data.doneNum?data.doneNum:'0')
+            }
+        })
+
+
+        // 渲染表格
+        var renderTable = function (param) {
+            table.render({
+                elem: `#${tableId}`,
+                skin: "line",
+                where : param,
+                method: 'get',
+                url: config.base_server+ 'taskBack/selectByTaskId',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                // toolbar : '#feedBack-list-table-toolbar',
+                defaultToolbar : [ 'filter', 'print', 'exports'],
+                height: admin.calTableHeight(tableId),
+                cellMinWidth: 100,
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                },
+                done:function(){
+                    admin.renderPerm();
+                },
+                cols: [[
+                    {
+                        type : 'checkbox',
+                        fixed: 'left'
+                    },
+                    {   type: 'numbers',
+                        title: '序号',
+                        fixed: 'left'
+                    },
+                    {
+                        align : 'center',
+                        toolbar : '#task-publish-detail-table-operate',
+                        title : '操作',
+                        width : 160,
+                        fixed : 'left'
+                    },
+                    {
+                        field : 'unitName',
+                        align : 'left',
+                        width : 200,
+                        sort : true,
+                        title : '执行单位',
+                        fixed: 'left',
+                        event: 'view',
+                        style:'cursor: pointer;'
+                    },
+                    {
+                        field : 'userName',
+                        align : 'center',
+                        width: 120,
+                        title : '执行人'
+                    },
+                    // {
+                    //     field : 'taskUrl',
+                    //     align : 'center',
+                    //     width: 300,
+                    //     title : '任务链接',
+                    //     templet: function (d) {
+                    //         if(d.taskUrl){
+                    //             return `<a href="${d.taskUrl}" class="layui-table-link" target="_blank">${d.taskUrl}</a>`;
+                    //         }
+                    //         return "";
+                    //     }
+                    // },
+                    // {
+                    //     field : 'demandName',
+                    //     align : 'center',
+                    //     title : '任务要求'
+                    // },
+                    {
+                        field : '',
+                        align : 'center',
+                        title : '执行时间',
+                        templet: function (d) {
+                            if(d.createTime){
+                                return layui.util.toDateString(d.createTime, 'yyyy-MM-dd');
+                            }
+                            return "";
+                        }
+                    },
+                    {
+                        field : '',
+                        align : 'center',
+                        title : '执行状态',
+                        templet: function (d) {
+                            if(d.backStatus == '1'){
+                                return '已完成';
+                            }else{
+                                return "未完成";
+                            }
+
+                        }
+                    },
+                    {
+                        field : 'score',
+                        align : 'center',
+                        width: 80,
+                        title : '评分'
+                    },
+                ]]
+            });
+        };
+
+        renderTable({taskid:$("#task-publish-detail-form input[name=taskId]").val()});
+
+        //刷新表格方法,供外层使用
+        window.reloadMainTable = function(tableId){
+            table.reload(tableId);
+        }
+    })
+</script>

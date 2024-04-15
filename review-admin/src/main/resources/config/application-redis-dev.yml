@@ -1,0 +1,23 @@
+#公共配置文件，请勿修改提交
+spring:
+  # redis单机配置，需要将【单机】配置根节点改成redis，并将【集群】配置根节点改成redis-media-cluster。
+  redis:
+    database: 5
+    #host: 27.196.143.14
+    host: 192.168.11.140
+    port: 6379
+    password: 123456
+    timeout: 2000
+  # redis集群配置，需要将【集群】配置根节点改成redis，并将【单机】配置根节点改成redis-media-single。
+#  redis-cluster:
+#    database: 4
+#    cluster:
+#      nodes: 192.168.146.128:16379,192.168.146.129:16379,192.168.146.131:16379,192.168.146.129:16380,192.168.146.131:16380,192.168.146.128:16380
+#    password: P@ssw0rd_redis
+#    timeout: 2000
+#    lettuce:
+#      cluster:
+#        #开启redis集群的拓扑动态感应不支持springboot2.3之前的版本
+#        refresh:
+#          adaptive: true
+#          period: 30000

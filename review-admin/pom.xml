@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<parent>
+		<groupId>com.yirong.review</groupId>
+		<artifactId>review-embedded-parent</artifactId>
+		<version>1.0.0.0-SNAPSHOT</version>
+		<relativePath>../review-parent/review-embedded-parent/pom.xml</relativePath>
+	</parent>
+
+	<modelVersion>4.0.0</modelVersion>
+	<artifactId>review-admin</artifactId>
+	<packaging>jar</packaging>
+
+	<description>网评管理后台服务</description>
+
+	<properties>
+		<!-- 构建工程路径 -->
+		<buildProjectDir>${basedir}/../review-build</buildProjectDir>
+		<!-- 启动类 -->
+		<startMainClass>com.yirong.review.ReviewAdminApplication</startMainClass>
+		<!-- Docker容器对外暴露端口 -->
+		<docker.server.port>8012</docker.server.port>
+
+		<assemblyClasses>com/yirong/csp/admin/service/impl/UserServiceImpl.class,com/yirong/csp/admin/service/impl/IscRBACServiceImpl.class,com/yirong/csp/admin/vo/OrgCompanyVo.class</assemblyClasses>
+		<!--<assemblyType>war</assemblyType>-->
+		<!--<assemblyDescriptorXmlFile>assembly-${assemblyType}-only.xml</assemblyDescriptorXmlFile>-->
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.squareup.okhttp3</groupId>
+			<artifactId>okhttp</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-java</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.jsoup</groupId>
+			<artifactId>jsoup</artifactId>
+		</dependency>
+		<dependency>
+		    <groupId>javax.jws</groupId>
+		    <artifactId>javax.jws-api</artifactId>
+		    <!--<version>1.1</version>-->
+		</dependency>
+		<dependency>
+			<groupId>javax.xml.ws</groupId>
+			<artifactId>jaxws-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+		<!--数据库驱动包 -->
+		<dependency>
+			<groupId>com.kingbase8</groupId>
+			<artifactId>kingbase8</artifactId>
+		</dependency>
+		<!--图片处理开源库 -->
+		<dependency>
+			<groupId>net.coobird</groupId>
+			<artifactId>thumbnailator</artifactId>
+		</dependency>
+
+		<!--  ES-->
+		<dependency>
+			<groupId>org.elasticsearch</groupId>
+			<artifactId>elasticsearch</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.elasticsearch.client</groupId>
+			<artifactId>elasticsearch-rest-high-level-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.elasticsearch.plugin</groupId>
+			<artifactId>transport-netty4-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.yirong.commons</groupId>
+			<artifactId>yr-commons-es</artifactId>
+		</dependency>
+
+		<!--  kafka消息队列-->
+		<dependency>
+			<groupId>org.springframework.kafka</groupId>
+			<artifactId>spring-kafka</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-java</artifactId>
+		</dependency>
+
+		<!--微博 -->
+		<dependency>
+			<groupId>com.yirong.review</groupId>
+			<artifactId>review-weibo-sdk</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>log4j</groupId>
+			<artifactId>log4j</artifactId>
+			<!--<version>1.2.17</version>-->
+			<!--<scope>compile</scope>-->
+		</dependency>
+		<dependency>
+			<groupId>cn.hutool</groupId>
+			<artifactId>hutool-all</artifactId>
+			<!--<version>5.1.0</version>-->
+		</dependency>
+
+		<!-- TongWeb 依赖包管理 -->
+		<!--<dependency>-->
+			<!--<groupId>com.tongweb</groupId>-->
+			<!--<artifactId>tongweb-jsp</artifactId>-->
+		<!--</dependency>-->
+		<!--<dependency>
+			<groupId>com.tongweb</groupId>
+			<artifactId>tongweb-embed</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.tongweb</groupId>
+			<artifactId>tongweb-gmssl</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.tongweb.springboot</groupId>
+			<artifactId>tongweb-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.tongweb.springboot</groupId>
+			<artifactId>tongweb-spring-boot-websocket</artifactId>
+		</dependency>-->
+	</dependencies>
+
+	<!--<dependencyManagement>
+		<dependencies>
+			&lt;!&ndash; 自定义依赖包版本管理声明 &ndash;&gt;
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-web</artifactId>
+				&lt;!&ndash; 去除内嵌tomcat &ndash;&gt;
+				<exclusions>
+					<exclusion>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-starter-tomcat</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>-->
+	<profiles>
+		<profile>
+			<id>boot</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+					</plugin>
+					<!--<plugin>-->
+						<!--<groupId>com.tongweb.springboot</groupId>-->
+						<!--<artifactId>tongweb-spring-boot-maven-plugin</artifactId>-->
+						<!--<version>${tongweb.version}</version>-->
+						<!--<executions>-->
+							<!--<execution>-->
+								<!--<goals>-->
+									<!--<goal>repackage</goal>-->
+								<!--</goals>-->
+							<!--</execution>-->
+						<!--</executions>-->
+					<!--</plugin>-->
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>appassembler-maven-plugin</artifactId>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-assembly-plugin</artifactId>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+					</plugin>
+
+				</plugins>
+
+			</build>
+
+
+
+		</profile>
+	</profiles>
+
+</project>

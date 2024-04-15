@@ -1,0 +1,4 @@
+#如果激活prod则使用引入下面的配置文件
+spring:
+  profiles:
+    include: csp,csp-admin,csp-auth-server,csp-engine,csp-isc,csp-safety,csp-security,csp-swagger,csp-wechat-mini,database,redis-prod,csp-custom,review-admin-prod

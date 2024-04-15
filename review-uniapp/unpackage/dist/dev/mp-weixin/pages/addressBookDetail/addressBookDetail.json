@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "通讯录",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "u-gap": "/uview-ui/components/u-gap/u-gap",
+    "u-line": "/uview-ui/components/u-line/u-line",
+    "u-icon": "/uview-ui/components/u-icon/u-icon"
+  }
+}

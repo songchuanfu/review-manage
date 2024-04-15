@@ -1,0 +1,96 @@
+.login-body{
+    background: url('/assets/images/login/login_bg.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-color: #f0f2f5;
+    height: 100%;
+}
+.layui-body{
+    height: 100%;
+    left: 0;
+    top: 0 !important;
+}
+.form-wrap{
+    background: url("/assets/images/login/form_bg.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    padding: 30px;
+    box-sizing: border-box;
+}
+.layui-form{
+    padding-bottom: 100px;
+}
+.u-form{
+    padding-top: 80px;
+    box-sizing: border-box;
+}
+.layui-form-item{
+    width: 100%;
+    max-width: 428px;
+}
+.u-input-wrap{
+    border-bottom: 1px solid #E1E1E1;
+    padding-bottom: 24px;
+    margin-bottom: 32px;
+}
+.login-title{
+    font-size: 38px;
+    font-family: Source Han Sans CN;
+    font-weight: 500;
+    color: #0075F6;
+    margin-bottom: 78px;
+}
+.form-icon{
+    height: 36px;
+    width: 36px;
+    margin-right: 16px;
+}
+.layui-input{
+    height: 36px;
+    width: 100%;
+    border: 0;
+    color: #2a2a2a;
+    font-size: 18px;
+    background: rgba(0,0,0,0);
+}
+.layui-input::placeholder{
+    color: #999999;
+    font-size: 18px;
+}
+.custom-btn{
+    width: 100%;
+    height: 84px;
+    line-height: 84px;
+    background: url("/assets/images/login/sigin_btn_bg.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    font-size: 29px;
+    font-family: Source Han Sans CN;
+    color: #FFFFFF;
+}
+.layui-form-item .layui-form-checkbox[lay-skin=primary]{
+    margin-top: 0;
+}
+.layui-form-checkbox[lay-skin=primary] span{
+    font-size: 19px;
+    color: #838382;
+}
+.layui-form-checked[lay-skin=primary] i{
+    border-color: #0075F6!important;
+    background-color: #0075F6;
+}
+
+.footer-btns{
+    padding: 0 26px;
+    box-sizing: border-box;
+    color: #838382;
+    font-size: 19px;
+}
+.forget{
+    margin-left: 158px;
+    text-decoration: underline;
+    cursor: pointer;
+}

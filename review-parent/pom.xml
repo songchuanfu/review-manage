@@ -1,0 +1,242 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<parent>
+		<groupId>com.yirong.csp</groupId>
+		<artifactId>csp-parent</artifactId>
+		<version>2.3.2.3</version>
+		<relativePath/>
+	</parent>
+	
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>com.yirong.review</groupId>
+	<artifactId>review-parent</artifactId>
+	<version>1.0.0.0-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<description>基于统一开发平台csp的依赖声明的微网站父pom工程</description>
+
+	<modules>
+		<!-- 基于统一开发平台csp的依赖声明的微网站父pom单体工程 -->
+		<module>review-embedded-parent</module>
+		<!-- 基于统一开发平台csp的依赖声明的微网站父pom微服务工程 -->
+		<module>review-microservices-parent</module>
+		<!-- 基于统一开发平台csp的依赖声明的微网站父pom Java工程 -->
+		<module>review-java-parent</module>
+		<!-- 基于统一开发平台csp的依赖声明的微网站父pom web工程-->
+		<module>review-web-parent</module>
+		<!--迁移到研发网，暂时屏蔽统一管理，需要在互联网构建编译-->
+		<!-- 基于统一开发平台csp的依赖声明的微网站父pom uniapp工程-->
+		<!--<module>review-uniapp-parent</module>-->
+	</modules>
+
+	<properties>
+		<!-- 父构建工程路径，各项目子模块需要自行调整 -->
+		<buildProjectDir>${basedir}/../review-build</buildProjectDir>
+
+		<!-- appassembler-maven-plugin插件生成启动脚本的jvm参数 -->
+		<extraJvmArguments>-server -Xms1024M -Xmx1024M -Xss512k -XX:MetaspaceSize=256M -XX:MaxMetaspaceSize=256M -XX:+UseG1GC</extraJvmArguments>
+		<!-- 定义csp的版本号 -->
+		<csp.version>2.3.2.3</csp.version>
+		
+		<!-- Docker的镜像仓库地址、命名空间 -->
+		<docker.repository.url>cr.registry.res.sgsc.sgcc.com.cn</docker.repository.url>
+		<docker.repository.namespace>Review_registry</docker.repository.namespace>
+		<docker.repository.username>Review_username</docker.repository.username>
+		<!-- 应用解压的目录、赋权的用户名及组名、启停应用的密码 -->
+		<app.unzip.folder>review-apps</app.unzip.folder>
+		<app.chown.user.group>root:root</app.chown.user.group>
+		<app.start-stop.password>review@2021</app.start-stop.password>
+
+		<!-- 自定义依赖包版本属性声明 -->
+		<review.version>${project.version}</review.version>
+		<!-- es依赖包 -->
+		<elasticsearch.version>6.6.0</elasticsearch.version>
+		<yr-commons-es.version>2.0.0-SNAPSHOT</yr-commons-es.version>
+
+		<kingbase8.version>8.2.0</kingbase8.version>
+
+		<coobird.version>0.4.8</coobird.version>
+
+		<selenium.version>3.141.59</selenium.version>
+
+		<!-- J2EE依赖库(包括jsp、servlet api)-->
+		<javaee-api.version>6.0</javaee-api.version>
+		<jstl.version>1.2</jstl.version>
+		<jsp-api.version>2.1</jsp-api.version>
+
+		<unitils.version>2.3</unitils.version>
+
+		<tongweb.version>7.0.E.4</tongweb.version>
+		<tongweb.spring-boot.version>2.x-7.0.E.4</tongweb.spring-boot.version>
+
+		<jws.version>1.1</jws.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-annotations</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-core</artifactId>
+		</dependency>
+	</dependencies>
+	<dependencyManagement>
+		<dependencies>
+			<!-- 自定义依赖包版本管理声明 -->
+
+			<!--数据库驱动包 -->
+			<dependency>
+				<groupId>com.kingbase8</groupId>
+				<artifactId>kingbase8</artifactId>
+				<version>${kingbase8.version}</version>
+			</dependency>
+			<!--生成图像缩略图依赖包 -->
+			<dependency>
+				<groupId>net.coobird</groupId>
+				<artifactId>thumbnailator</artifactId>
+				<version>${coobird.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.seleniumhq.selenium</groupId>
+				<artifactId>selenium-java</artifactId>
+				<version>${selenium.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.elasticsearch</groupId>
+				<artifactId>elasticsearch</artifactId>
+				<version>${elasticsearch.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>javax.jws</groupId>
+				<artifactId>javax.jws-api</artifactId>
+				<version>${jws.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.elasticsearch.client</groupId>
+				<artifactId>elasticsearch-rest-high-level-client</artifactId>
+				<version>${elasticsearch.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>elasticsearch</artifactId>
+						<groupId>org.elasticsearch</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>org.elasticsearch.plugin</groupId>
+				<artifactId>transport-netty4-client</artifactId>
+				<version>${elasticsearch.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.unitils</groupId>
+				<artifactId>unitils</artifactId>
+				<version>${unitils.version}</version>
+				<scope>test</scope>
+				<exclusions>
+					<exclusion>
+						<artifactId>ognl</artifactId>
+						<groupId>ognl</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>com.yirong.commons</groupId>
+				<artifactId>yr-commons-es</artifactId>
+				<version>${yr-commons-es.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>elasticsearch</artifactId>
+						<groupId>org.elasticsearch</groupId>
+					</exclusion>
+					<exclusion>
+						<artifactId>fastjson</artifactId>
+						<groupId>com.alibaba</groupId>
+					</exclusion>
+					<exclusion>
+						<artifactId>guava</artifactId>
+						<groupId>com.google.guava</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+
+			<!-- J2EE依赖库      begin (包括jsp、servlet api)-->
+			<dependency>
+				<groupId>javax</groupId>
+				<artifactId>javaee-api</artifactId>
+				<version>${javaee-api.version}</version>
+				<scope>provided</scope>
+			</dependency>
+			<dependency>
+				<groupId>javax.servlet</groupId>
+				<artifactId>jstl</artifactId>
+				<version>${jstl.version}</version>
+				<scope>provided</scope>
+			</dependency>
+			<dependency>
+				<groupId>javax.servlet.jsp</groupId>
+				<artifactId>jsp-api</artifactId>
+				<version>${jsp-api.version}</version>
+				<scope>provided</scope>
+			</dependency>
+			<!-- J2EE依赖库    end -->
+
+			<!-- TongWeb 依赖包管理 -->
+			<dependency>
+				<groupId>com.tongweb</groupId>
+				<artifactId>tongweb-embed</artifactId>
+				<version>${tongweb.version}</version>
+			</dependency>
+			<!--<dependency>-->
+				<!--<groupId>com.tongweb</groupId>-->
+				<!--<artifactId>tongweb-gmssl</artifactId>-->
+				<!--<version>1.0.0</version>-->
+			<!--</dependency>-->
+
+			<dependency>
+				<groupId>com.tongweb.springboot</groupId>
+				<artifactId>tongweb-spring-boot-starter</artifactId>
+				<version>${tongweb.spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.tongweb.springboot</groupId>
+				<artifactId>tongweb-spring-boot-websocket</artifactId>
+				<version>${tongweb.spring-boot.version}</version>
+			</dependency>
+
+
+			<!--<dependency>-->
+				<!--<groupId>com.yirong.review</groupId>-->
+				<!--<artifactId>review-douyin-sdk</artifactId>-->
+				<!--<version>${review.version}</version>-->
+			<!--</dependency>-->
+			<dependency>
+				<groupId>com.yirong.review</groupId>
+				<artifactId>review-weibo-sdk</artifactId>
+				<version>${review.version}</version>
+			</dependency>
+			<!--<dependency>-->
+				<!--<groupId>com.yirong.review</groupId>-->
+				<!--<artifactId>review-front</artifactId>-->
+				<!--<version>${review.version}</version>-->
+			<!--</dependency>-->
+			<!-- 分布式任务调度 -->
+			<!--<dependency>-->
+				<!--<groupId>com.yirong.review</groupId>-->
+				<!--<artifactId>review-tbschedule-sdk</artifactId>-->
+				<!--<version>${review.version}</version>-->
+			<!--</dependency>-->
+
+			<!--<dependency>-->
+				<!--<groupId>com.yirong.review</groupId>-->
+				<!--<artifactId>review-wx-sdk</artifactId>-->
+				<!--<version>${review.version}</version>-->
+			<!--</dependency>-->
+		</dependencies>
+	</dependencyManagement>
+
+</project>

@@ -1,0 +1,446 @@
+<noscript><meta http-equiv="refresh" content="0; url=/components/noscript.html" /></noscript>
+<style type="text/css">
+    /*#unit-statis .layui-table td {*/
+    /*    border-left: 1px solid #e6e6e6 !important;*/
+    /*    border-right: 1px solid #e6e6e6 !important;*/
+    /*}*/
+
+    .model-form .layui-form-item{
+        display: flex;
+        align-items: center;
+    }
+    .model-form .layui-form-item .layui-form-label{
+        width: 120px;
+    }
+    .model-form .layui-form-item .layui-input-block{
+        margin-left:0px;
+        width: 60%;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- 正文开始 -->
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row" style="overflow-y: auto;">
+                <div class="layui-col-md12">
+                    <div class="layui-form layui-form-collapse layui-col-md12">
+                        <form class="layui-form custom-form" action="" id="task-channel-search"
+                              lay-filter="task-channel--search">
+                            <div class="layui-form-item custom-form-item">
+                                <label class="layui-form-label">渠道名称</label>
+                                <div class="layui-inline">
+                                    <div class="layui-input-inline mr0">
+                                        <input name="channelName" class="layui-input" type="text" maxlength="20" placeholder="渠道名称"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="task-channel-btn-search"
+                                            lay-filter="task-channel-btn-search" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="layui-col-md12 custom-table" id="task-channel">
+                        <table id="task-channel-list-table"
+                               lay-filter="task-channel-list-table" class="layui-table "></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 渠道栏目编辑框 -->
+<script type="text/html" id="task-channel-model-tpl">
+    <form id="task-channel-model-form" lay-filter="task-channel-model-form" class="layui-form model-form">
+        <input type="hidden" name="id">
+        <fieldset class="layui-elem-field layui-field-title site-title">
+            <legend><a href="javascript:;" style="font-size:14px;">基础配置</a></legend>
+        </fieldset>
+        <div class="layui-col-md12">
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
+                    <label class="layui-form-label form-item-required">渠道名称：</label>
+                    <div class="layui-input-block">
+                        <input name="channelName" type="text" class="layui-input" lay-verify="required|channelName"/>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
+                    <label class="layui-form-label form-item-required">渠道编码：</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="channelCode" class="layui-input" lay-verify="required|channelCode"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
+                    <label class="layui-form-label form-item-required">是否需要认证：</label>
+                    <div class="layui-input-block">
+                        <select name="authType" id="task-channel-model-form-channel-type"
+                                lay-filter="task-channel-model-form-channel-type" lay-verify="required">
+                            <option value="0">否</option>
+                            <option value="1">是</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
+                    <label class="layui-form-label form-item-required">排序号：</label>
+                    <div class="layui-input-block">
+                        <input type="number" name="sort" class="layui-input" lay-verify="number">
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
+                    <label class="layui-form-label form-item-required">启用状态：</label>
+                    <div class="layui-input-block">
+                        <select name="disableType">
+                            <option value="0">启用</option>
+                            <option value="1">停用</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="task-channel-auth-config-div">
+            <fieldset class="layui-elem-field layui-field-title site-title">
+                <legend><a href="javascript:;" style="font-size:14px;">认证配置</a></legend>
+            </fieldset>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">账号类型：</label>
+                <div class="layui-input-block" >
+                    <input lay-filter="accountType" type="radio" name="accountType" value="0" title="无须回调" checked>
+                    <input lay-filter="accountType" type="radio" name="accountType" value="1" title="自动回调">
+                    <input lay-filter="accountType" type="radio" name="accountType" value="2" title="手动回调">
+                </div>
+            </div>
+            <div class="layui-form-item task-channel-type-select">
+                <label class="layui-form-label form-item-required">客户端ID：</label>
+                <div class="layui-input-block" >
+                    <input name="client_id" class="layui-input" type="text" placeholder="输入客户端ID"/>
+                </div>
+            </div>
+            <div class="layui-form-item task-channel-type-select">
+                    <label class="layui-form-label">客户端secret：</label>
+                    <div class="layui-input-block">
+                        <input name="client_secret" class="layui-input" type="text" placeholder="客户端secret"
+                               lay-verify="clientSecret"/>
+                    </div>
+            </div>
+            <div class="layui-form-item task-channel-type-select">
+                    <label class="layui-form-label form-item-required">认证地址：</label>
+                    <div class="layui-input-block" >
+                        <input name="redirect_uri" class="layui-input" type="text" placeholder="输入回调地址"/>
+                    </div>
+                    <!--<a id="task-channel-popup-config-redirecturi" style="cursor: pointer;line-height:32px;">查看</a>-->
+            </div>
+        </div>
+        <a class="layui-btn" style="display:none" lay-filter="task-channel-model-form-submit" lay-submit>保存</a>
+    </form>
+</script>
+
+<!-- 表格操作按钮 -->
+<script type="text/html" id="task-channel-list-table-toolbar">
+    <div class="layui-btn" style="width: auto;border-radius: 4px"  lay-event="add" title="新增"><i class="layui-icon">&#xe654;</i>
+        新增
+    </div>
+</script>
+<script type="text/html" id="task-channel-list-table-operate">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">修改</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="del">删除</a>
+
+</script>
+<!--<script src="/assets/module/xmSelect/xm-select.js"></script>-->
+<script type="text/javascript">
+    layui.use(['jquery', 'layer', 'element', 'admin', 'form', 'table','laydate', 'config', 'treeSelect', 'layuiRowspan'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var element = layui.element;
+        var admin = layui.admin;
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var user = config.getUser();
+
+
+
+        $(function () {
+            rendermanuscriptCountTable();
+        });
+
+        function rendermanuscriptCountTable(params) {
+            var where = getReqParams(params);
+            table.render({
+                url: config.base_server + 'task/channel/findChannelList',
+                method: 'get',
+                skin:"nob",
+                elem: '#task-channel-list-table',
+                toolbar: '#task-channel-list-table-toolbar',
+                where: where,
+                cellMinWidth: 100,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                height: admin.calTableHeight("task-channel-list-table"),
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res);
+                },
+                done: function (res, curr, count) {
+                    // layuiRowspan(['orgName'], "task-channel-list-table", true, "numbers");
+                    admin.renderPerm();
+                },
+                cols: [[
+                    {type: "numbers", align: "center"},
+                    {
+                        align : 'center',
+                        toolbar : '#task-channel-list-table-operate',
+                        title : '操作',
+                        width : 160,
+                        fixed : 'left'
+                    },
+                    {field: "channelName", title: "渠道名称", align: "center"},
+                    {field: "channelCode", title: "渠道编号", align: "center"},
+                    {field: "createTime", title: "创建时间", align: "center",
+                        templet: function (d) {
+                            if(d.createTime){
+                                return layui.util.toDateString(d.createTime, 'yyyy-MM-dd');
+                            }
+                            return "";
+                        }},
+                    {field: "createName", title: "创建人", align: "center"},
+
+                ]]
+            });
+
+            //表格头操作
+            table.on('toolbar(task-channel-list-table)', function (obj) {
+                if (obj.event == 'add') {
+                    showChannelModel();
+                }
+            });
+            //表格行操作
+            table.on('tool(task-channel-list-table)', function (obj) {
+                var data = obj.data;
+                var layEvent = obj.event;
+                if (layEvent === 'edit') { // 修改
+                    showChannelModel(data);
+                }else if (layEvent === 'del') { //删除
+                    doDelete(data);
+                }
+            });
+
+        }
+        /**
+         * 删除聚集媒体
+         */
+        function doDelete(res) {
+            var id = res.id;
+            layer.confirm("确定要删除吗?:&nbsp;<span style='color:red;font-size: 14px;'>" + res.channelName + "</span>", function (i) {
+                admin.req('task/channel/deleteById', {id: id}, function (result) {
+                    if (result.code == 0) {
+                        admin.success(result.msg);
+                        table.reload('mediaFocusListTable');
+                        layer.closeAll('page');
+                    } else {
+                        admin.error(result.msg);
+                    }
+                }, 'post')
+            });
+        }
+
+        //渠道栏目编辑窗
+        function showChannelModel(data) {
+            //debugger;
+            admin.popupCenter({
+                title: data ? '修改渠道栏目' : '新增渠道栏目',
+                type: 1,
+                area: ['50%', '530px'],
+                content: $('#task-channel-model-tpl').html(),
+                btn: ['保存', '取消'],
+                success: function (layero, dIndex) {
+                    form.render();
+                    renderFormData(data);
+                },
+                yes: function () {
+                    $('a[lay-filter="task-channel-model-form-submit"]').click();
+                }
+            });
+        }
+
+        //保存
+        form.on('submit(task-channel-model-form-submit)', function (data) {
+            var $form = $('#task-channel-model-form');
+            //图标微章
+            // data.field.icon = $form.find('img[name="icon"]').attr('src');
+            //认证配置
+            let client_id = data.field.client_id;
+            let redirect_uri = data.field.redirect_uri;
+            let client_secret = data.field.client_secret;
+            let authType = data.field.authType;
+            let accountType = data.field.accountType;
+            if (accountType !== '0' && authType == '1'){
+                if (!client_id){
+                    admin.info("请输入客户端ID");
+                    return false;
+                }
+
+                if (!redirect_uri){
+                    admin.info("请输入认证地址");
+                    return false;
+                }
+                //如果包含*号，说明没有修改，则直接关闭弹窗
+                if (redirect_uri.indexOf('*') == -1 && client_id.indexOf('*') == -1 && client_secret.indexOf('*') == -1) {
+                    var configInfo = JSON.stringify({
+                        client_id: client_id,
+                        client_secret: client_secret,
+                        redirect_uri: redirect_uri
+                    })
+                    data.field.configInfo = configInfo;
+                }
+            }
+
+            layer.load(2);
+            let url ='task/channel/saveOrUpdateChannel';
+            admin.req(url, data.field, function (res) {
+                layer.closeAll('loading');
+                if (res.code == 0) {
+                    admin.success("操作成功");
+                    selectChannelList();
+                    //var mediaType = $("select[name=mediaType]").val();
+                    // renderTable({'province': user.province});
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(res.msg);
+                }
+            }, 'post');
+
+        });
+        //保存和修改成功后-查询
+        function selectChannelList(){
+            rendermanuscriptCountTable();
+        }
+
+        // 搜索(查询)
+        form.on('submit(task-channel-btn-search)', function (data) {
+
+            rendermanuscriptCountTable(data);
+            return false;
+        });
+
+        //查看配置明文
+        // $('#task-channel-popup-config-redirecturi').click(function (e) {
+        //     admin.req(config.ms_multimedia_api + 'multimedia/channel/findConfigPlaintext', {id: data.id}, function (res) {
+        //         form.val("multimedia-channel-popup-config-form", res.data);
+        //     }, 'post');
+        // });
+
+        function getReqParams(param) {
+            var params = {}
+            var channelName = $('#task-channel-search').find('input[name="channelName"]').val();
+            channelName ? params.channelName = channelName : '';
+
+            return  params;
+        }
+
+
+        //自定义表单验证
+        form.verify({
+            channelName: function (value, item) {
+                if (value.length >= 20) {
+                    return "渠道名称长度不超过20";
+                }
+                var regRule = "^[a-zA-Z0-9\u4e00-\u9fa5-_@]+$";
+                var reg = new RegExp(regRule);
+                if (!reg.test(value)) {
+                    return "请输入中英文、数字或-_@";
+                }
+            },
+            channelCode: function (value, item) {
+                if (!value){
+                    return "请输入渠道编码";
+                }
+                if (value.length >= 20) {
+                    return "渠道编码长度不超过20";
+                }
+                // var regRule = "^[a-zA-Z.]\\w+$";
+                // var reg = new RegExp(regRule);
+                // if (!reg.test(value)) {
+                //     return "请输入英文字母";
+                // }
+            }
+        });
+
+        /** 监听账号不同类型的选中 **/
+        form.on('radio(accountType)', function (data) {
+            accountSelectType(data.value)
+        });
+
+        /**根据账号选择的类型不同显示不同的页面 **/
+        function accountSelectType(value) {
+            if (value == 0) {
+                $('.task-channel-type-select').hide();
+            } else {
+                $('.task-channel-type-select').show();
+            }
+        }
+
+        //渲染表单
+        function renderFormData(data) {
+            // var $form = $('#task-channel-model-form');
+            if (data) {//修改
+                if (data.configInfo){
+                    let item = admin.parseJSON(data.configInfo);
+                    if (item){
+                        data.client_id= item.client_id;
+                        data.redirect_uri= item.redirect_uri;
+                        data.client_secret= item.client_secret;
+                    }
+                }
+
+                form.val('task-channel-model-form', data);
+                if (data.authType == '0'){
+                    $("#task-channel-auth-config-div").hide();
+                }
+                form.render();
+            }else{
+                $("#task-channel-auth-config-div").hide();
+            }
+            // else {//新增
+            //     form.val('task-channel-model-form', {
+            //         'sort': 99,
+            //     });
+            // }
+
+            //监听渠道选择事件
+            form.on('select(task-channel-model-form-channel-type)', function (obj) {
+                if (obj.value == '1'){
+                    $("#task-channel-auth-config-div").show();
+                    let authTypeVal = $("#task-channel-model-form").find("input[name=accountType]:checked").val();
+                    accountSelectType(authTypeVal);
+                }else{
+                    $("#task-channel-auth-config-div").hide();
+                }
+            });
+        }
+    });
+
+</script>

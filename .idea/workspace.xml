@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="cf34ee2c-69f8-4944-a434-e3cf07a20198" name="更改" comment="更改">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CompilerWorkspaceConfiguration">
+    <option name="AUTO_SHOW_ERRORS_IN_EDITOR" value="false" />
+  </component>
+  <component name="DefaultGradleProjectSettings">
+    <option name="isMigrated" value="true" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="JUnit4 &amp; Mockito" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="JsBowerSettings">
+    <node-interpreter value="project" />
+    <exe-path />
+    <config-path />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="localRepository" value="D:\2024\rywl\project_code\project_lib" />
+        <option name="mavenHome" value="$PROJECT_DIR$/../../../../2023/apache-maven-3.6.3" />
+        <option name="useMavenConfig" value="true" />
+        <option name="userSettingsFile" value="D:\2023\apache-maven-3.6.3\conf\settings.xml" />
+      </MavenGeneralSettings>
+    </option>
+    <option name="importingSettings">
+      <MavenImportingSettings>
+        <option name="jdkForImporter" value="#JAVA_HOME" />
+        <option name="vmOptionsForImporter" value="-Xmx768m" />
+      </MavenImportingSettings>
+    </option>
+  </component>
+  <component name="MavenRunner">
+    <option name="jreName" value="1.8" />
+    <option name="skipTests" value="true" />
+  </component>
+  <component name="ProjectId" id="2e4VobchZf7vGQFDZoXdkFWrjwf" />
+  <component name="ProjectViewState">
+    <option name="compactDirectories" value="true" />
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+    <option name="showModules" value="false" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Downloaded.Files.Path": "D:\\2024\\rywl\\project_code\\project_lib",
+    "Downloaded.Files.Path.Enabled": "true",
+    "Repository.Attach.Annotations": "false",
+    "Repository.Attach.JavaDocs": "false",
+    "Repository.Attach.Sources": "false",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "last_opened_file_path": "D:/2024/rywl/project_code/review-manage-plus_2/review-admin/src/main/resources/config",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Libraries",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.27816093",
+    "settings.editor.selected.configurable": "MavenSettings",
+    "spring.configuration.checksum": "2aad29764cfb5db9555804a70d75e6e2",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="ReactorSettings">
+    <option name="notificationShown" value="true" />
+  </component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-admin\src\main\resources\config" />
+      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-admin\src" />
+      <recent name="D:\songchuanfu\project_code\review-manage\review-admin\src\main\java\com\yirong\csp\admin\service\impl" />
+      <recent name="D:\songchuanfu\project_code\review-manage\review-admin\src\main\java\com\yirong\csp\admin\vo" />
+    </key>
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="com.yirong.review" />
+    </key>
+  </component>
+  <component name="RunDashboard">
+    <option name="configurationTypes">
+      <set>
+        <option value="SpringBootApplicationConfigurationType" />
+        <option value="SwaggerCodegen" />
+      </set>
+    </option>
+  </component>
+  <component name="RunManager" selected="Spring Boot.ReviewFrontApplication">
+    <configuration default="true" type="Applet">
+      <option name="POLICY_FILE" value="$APPLICATION_HOME_DIR$/bin/appletviewer.policy" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="Application" factoryName="Application">
+      <shortenClasspath name="MANIFEST" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="TestSoHuController.sohuNews" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="review-admin" />
+      <shortenClasspath name="MANIFEST" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.yirong.review.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.yirong.review" />
+      <option name="MAIN_CLASS_NAME" value="com.yirong.review.TestSoHuController" />
+      <option name="METHOD_NAME" value="sohuNews" />
+      <option name="TEST_OBJECT" value="method" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="TestTengXunNewsController.tengXunNewsTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="review-admin" />
+      <shortenClasspath name="MANIFEST" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.yirong.review.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.yirong.review" />
+      <option name="MAIN_CLASS_NAME" value="com.yirong.review.TestTengXunNewsController" />
+      <option name="METHOD_NAME" value="tengXunNewsTest" />
+      <option name="TEST_OBJECT" value="method" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="TestThepapeNewsController.thepaperNewsTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="review-admin" />
+      <shortenClasspath name="MANIFEST" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.yirong.review.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.yirong.review" />
+      <option name="MAIN_CLASS_NAME" value="com.yirong.review.TestThepapeNewsController" />
+      <option name="METHOD_NAME" value="thepaperNewsTest" />
+      <option name="TEST_OBJECT" value="method" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="JUnit" factoryName="JUnit">
+      <shortenClasspath name="MANIFEST" />
+      <option name="TEST_OBJECT" value="class" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="Unnamed" type="Remote" nameIsGenerated="true">
+      <option name="USE_SOCKET_TRANSPORT" value="true" />
+      <option name="SERVER_MODE" value="false" />
+      <option name="SHMEM_ADDRESS" />
+      <option name="HOST" value="27.196.43.127" />
+      <option name="PORT" value="19032" />
+      <option name="AUTO_RESTART" value="false" />
+      <method v="2" />
+    </configuration>
+    <configuration name="ReviewAdminApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" temporary="true" nameIsGenerated="true">
+      <module name="review-admin" />
+      <option name="SHORTEN_COMMAND_LINE" value="MANIFEST" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.yirong.review.ReviewAdminApplication" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.yirong.review.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ReviewFrontApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" temporary="true" nameIsGenerated="true">
+      <module name="review-front" />
+      <option name="SHORTEN_COMMAND_LINE" value="MANIFEST" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.yirong.review.ReviewFrontApplication" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.yirong.review.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+      <option name="SHORTEN_COMMAND_LINE" value="MANIFEST" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="TestNG">
+      <option name="TEST_OBJECT" value="CLASS" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <properties />
+      <listeners />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="#org.jetbrains.idea.devkit.run.PluginConfigurationType">
+      <module name="" />
+      <option name="VM_PARAMETERS" value="-Xmx512m -Xms256m -XX:MaxPermSize=250m -ea" />
+      <option name="PROGRAM_PARAMETERS" />
+      <predefined_log_file enabled="true" id="idea.log" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <list>
+      <item itemvalue="JUnit.TestSoHuController.sohuNews" />
+      <item itemvalue="JUnit.TestTengXunNewsController.tengXunNewsTest" />
+      <item itemvalue="JUnit.TestThepapeNewsController.thepaperNewsTest" />
+      <item itemvalue="Remote JVM Debug.Unnamed" />
+      <item itemvalue="Spring Boot.ReviewAdminApplication" />
+      <item itemvalue="Spring Boot.ReviewFrontApplication" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Spring Boot.ReviewAdminApplication" />
+        <item itemvalue="Spring Boot.ReviewFrontApplication" />
+        <item itemvalue="JUnit.TestTengXunNewsController.tengXunNewsTest" />
+        <item itemvalue="JUnit.TestThepapeNewsController.thepaperNewsTest" />
+        <item itemvalue="JUnit.TestSoHuController.sohuNews" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="应用程序级" UseSingleDictionary="true" transferred="true" />
+  <component name="SvnConfiguration">
+    <configuration>C:\Users\czw35\AppData\Roaming\Subversion</configuration>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="默认任务">
+      <changelist id="cf34ee2c-69f8-4944-a434-e3cf07a20198" name="更改" comment="" />
+      <created>1711164012965</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1711164012965</updated>
+      <workItem from="1711164013960" duration="3379000" />
+      <workItem from="1711176230382" duration="10298000" />
+      <workItem from="1711240869041" duration="13781000" />
+      <workItem from="1711263635877" duration="3417000" />
+      <workItem from="1711097314008" duration="184000" />
+      <workItem from="1711097519412" duration="235000" />
+      <workItem from="1711097762701" duration="352000" />
+      <workItem from="1711098124669" duration="459000" />
+      <workItem from="1711098593830" duration="116000" />
+      <workItem from="1711098747014" duration="25000" />
+      <workItem from="1711098817442" duration="74000" />
+      <workItem from="1711098897816" duration="15000" />
+      <workItem from="1711100207464" duration="6000" />
+      <workItem from="1711294477222" duration="8000" />
+      <workItem from="1711295228643" duration="2821000" />
+      <workItem from="1711326803619" duration="175000" />
+      <workItem from="1711328200824" duration="650000" />
+      <workItem from="1711331743510" duration="2304000" />
+      <workItem from="1711337993207" duration="309000" />
+      <workItem from="1711341936872" duration="414000" />
+      <workItem from="1711346685160" duration="6171000" />
+      <workItem from="1711386735284" duration="710000" />
+      <workItem from="1711387564975" duration="272000" />
+      <workItem from="1711413160142" duration="4171000" />
+      <workItem from="1711433508959" duration="5402000" />
+      <workItem from="1711472151379" duration="1800000" />
+      <workItem from="1711499446271" duration="698000" />
+      <workItem from="1711503441529" duration="13971000" />
+      <workItem from="1711587999633" duration="3258000" />
+      <workItem from="1711610097678" duration="6033000" />
+      <workItem from="1711672790031" duration="5063000" />
+      <workItem from="1711693031351" duration="13588000" />
+      <workItem from="1711894268493" duration="6142000" />
+      <workItem from="1711931805970" duration="8306000" />
+      <workItem from="1711944917201" duration="1466000" />
+      <workItem from="1711951405242" duration="9686000" />
+      <workItem from="1711963269020" duration="902000" />
+      <workItem from="1711964984685" duration="1330000" />
+      <workItem from="1711966343801" duration="466000" />
+      <workItem from="1711975929732" duration="4354000" />
+      <workItem from="1711982348283" duration="2024000" />
+      <workItem from="1712017685523" duration="6269000" />
+      <workItem from="1712033525244" duration="318000" />
+      <workItem from="1712038505848" duration="3703000" />
+      <workItem from="1712044371677" duration="2863000" />
+      <workItem from="1712053990743" duration="333000" />
+      <workItem from="1712080521034" duration="1999000" />
+      <workItem from="1712107888442" duration="4164000" />
+      <workItem from="1712130608444" duration="7604000" />
+      <workItem from="1712221470681" duration="333000" />
+      <workItem from="1712416034897" duration="8018000" />
+      <workItem from="1712452557071" duration="24997000" />
+      <workItem from="1712499898796" duration="8249000" />
+      <workItem from="1712537179603" duration="20644000" />
+      <workItem from="1712623037260" duration="9946000" />
+      <workItem from="1712641417539" duration="14809000" />
+      <workItem from="1712669159751" duration="1460000" />
+      <workItem from="1712672454754" duration="10072000" />
+      <workItem from="1712709985737" duration="10055000" />
+      <workItem from="1712731245191" duration="11411000" />
+      <workItem from="1712742892472" duration="953000" />
+      <workItem from="1713144518618" duration="4153000" />
+    </task>
+    <task id="LOCAL-00001" summary="feat: 新增重写获取用户信息返回完整用户单位信息">
+      <created>1711268595191</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1711268595191</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.History.Properties">
+    <option name="COLUMN_ID_ORDER">
+      <list>
+        <option value="Default.Root" />
+        <option value="Default.Author" />
+        <option value="Default.Date" />
+        <option value="Default.Subject" />
+        <option value="Space.CommitStatus" />
+      </list>
+    </option>
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="6da382cd-6232-4308-a389-b03c80a80ef5">
+          <value>
+            <State>
+              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="HEAD" />
+                      </list>
+                    </value>
+                  </entry>
+                  <entry key="structure">
+                    <value>
+                      <list>
+                        <option value="dir:D:/2024/rywl/project_code/review-manage-plus_2/review-uniapp" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+        <entry key="ce090d94-2167-4088-83d3-615df0c78c61">
+          <value>
+            <State>
+              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="HEAD" />
+                      </list>
+                    </value>
+                  </entry>
+                  <entry key="structure">
+                    <value>
+                      <list>
+                        <option value="dir:D:/2024/rywl/project_code/review-manage-plus_2/review-front" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="OPEN_GENERIC_TABS">
+      <map>
+        <entry key="6da382cd-6232-4308-a389-b03c80a80ef5" value="TOOL_WINDOW" />
+        <entry key="ce090d94-2167-4088-83d3-615df0c78c61" value="TOOL_WINDOW" />
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="feat: 新增重写获取用户信息返回完整用户单位信息" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: 新增重写获取用户信息返回完整用户单位信息" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>jar://$PROJECT_DIR$/../../../MavenRepository/com/yirong/csp/csp-admin/2.3.2.3/csp-admin-2.3.2.3.jar!/com/yirong/csp/admin/service/impl/IscRBACServiceImpl.class</url>
+          <line>174</line>
+          <option name="timeStamp" value="4" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+</project>

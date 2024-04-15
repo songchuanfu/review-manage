@@ -1,0 +1,5 @@
+#写在这里的配置优先级最高，可覆盖之前的配置
+csp:
+  custom:
+    tomcat:
+      enable: false

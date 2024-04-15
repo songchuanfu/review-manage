@@ -1,0 +1,155 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<parent>
+		<groupId>com.yirong.review</groupId>
+		<artifactId>review-parent</artifactId>
+		<version>1.0.0.0-SNAPSHOT</version>
+	</parent>
+
+	<modelVersion>4.0.0</modelVersion>
+	<artifactId>review-embedded-parent</artifactId>
+	<packaging>pom</packaging>
+	<description>基于统一开发平台csp的依赖声明的父pom单体工程</description>
+	
+	<modules>
+		<!-- 增加单体应用子工程 -->
+		<module>../../review-admin</module>
+	</modules>
+
+	<dependencies>
+
+		<dependency>
+			<groupId>com.yirong.csp</groupId>
+			<artifactId>csp-auth-server-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.yirong.csp</groupId>
+			<artifactId>csp-admin</artifactId>
+		</dependency>
+		<!-- 自定义依赖包版本管理声明 begin-->
+
+		<!-- 自定义依赖包版本管理声明 end-->
+	</dependencies>
+
+	<dependencyManagement>
+		<dependencies>
+			<!-- 自定义依赖包版本管理声明 -->
+			<!--<dependency>-->
+				<!--<groupId>org.springframework.boot</groupId>-->
+				<!--<artifactId>spring-boot-starter-web</artifactId>-->
+				<!--&lt;!&ndash; 去除内嵌tomcat &ndash;&gt;-->
+				<!--<exclusions>-->
+					<!--<exclusion>-->
+						<!--<groupId>org.springframework.boot</groupId>-->
+						<!--<artifactId>spring-boot-starter-tomcat</artifactId>-->
+					<!--</exclusion>-->
+				<!--</exclusions>-->
+			<!--</dependency>-->
+
+			<dependency>
+				<groupId>com.yirong.csp</groupId>
+				<artifactId>csp-auth-server-starter</artifactId>
+				<version>${csp.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>com.alibaba.cloud</groupId>
+						<artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>com.alibaba.cloud</groupId>
+						<artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>com.alibaba.cloud</groupId>
+						<artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+					</exclusion>
+					<!--<exclusion>-->
+						<!--<groupId>org.springframework.boot</groupId>-->
+						<!--<artifactId>spring-boot-starter-tomcat</artifactId>-->
+					<!--</exclusion>-->
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>com.yirong.csp</groupId>
+				<artifactId>csp-admin</artifactId>
+				<version>${csp.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>com.alibaba.cloud</groupId>
+						<artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>com.alibaba.cloud</groupId>
+						<artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>org.springframework.cloud</groupId>
+						<artifactId>spring-cloud-starter-netflix-ribbon</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>org.springframework.cloud</groupId>
+						<artifactId>spring-cloud-starter-openfeign</artifactId>
+					</exclusion>
+					<!--<exclusion>-->
+						<!--<groupId>org.springframework.boot</groupId>-->
+						<!--<artifactId>spring-boot-starter-tomcat</artifactId>-->
+					<!--</exclusion>-->
+				</exclusions>
+			</dependency>
+			<!-- csp文件中心组件 -->
+			<!--<dependency>-->
+				<!--<groupId>com.yirong.csp</groupId>-->
+				<!--<artifactId>csp-file-center</artifactId>-->
+				<!--<version>${csp.version}</version>-->
+				<!--<exclusions>-->
+					<!--<exclusion>-->
+						<!--<groupId>com.alibaba.cloud</groupId>-->
+						<!--<artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>-->
+					<!--</exclusion>-->
+					<!--<exclusion>-->
+						<!--<groupId>com.alibaba.cloud</groupId>-->
+						<!--<artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>-->
+					<!--</exclusion>-->
+					<!--<exclusion>-->
+						<!--<groupId>org.springframework.cloud</groupId>-->
+						<!--<artifactId>spring-cloud-starter-netflix-ribbon</artifactId>-->
+					<!--</exclusion>-->
+					<!--<exclusion>-->
+						<!--<groupId>org.springframework.cloud</groupId>-->
+						<!--<artifactId>spring-cloud-starter-openfeign</artifactId>-->
+					<!--</exclusion>-->
+				<!--</exclusions>-->
+			<!--</dependency>-->
+		</dependencies>
+	</dependencyManagement>
+
+	<!-- 在业务单体应用中引入以下代码进行构建 begin-->
+	<!--<profiles>-->
+		<!--<profile>-->
+			<!--<id>boot</id>-->
+			<!--<build>-->
+				<!--<plugins>-->
+					<!--<plugin>-->
+						<!--<groupId>org.springframework.boot</groupId>-->
+						<!--<artifactId>spring-boot-maven-plugin</artifactId>-->
+					<!--</plugin>-->
+					<!--<plugin>-->
+						<!--<groupId>org.codehaus.mojo</groupId>-->
+						<!--<artifactId>appassembler-maven-plugin</artifactId>-->
+					<!--</plugin>-->
+					<!--<plugin>-->
+						<!--<groupId>org.apache.maven.plugins</groupId>-->
+						<!--<artifactId>maven-assembly-plugin</artifactId>-->
+					<!--</plugin>-->
+					<!--<plugin>-->
+						<!--<groupId>org.apache.maven.plugins</groupId>-->
+						<!--<artifactId>maven-antrun-plugin</artifactId>-->
+					<!--</plugin>-->
+				<!--</plugins>-->
+			<!--</build>-->
+		<!--</profile>-->
+	<!--</profiles>-->
+	<!-- 在业务单体应用中引入以下代码进行构建 end-->
+
+</project>

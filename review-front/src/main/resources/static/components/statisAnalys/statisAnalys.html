@@ -1,0 +1,395 @@
+<noscript>
+    <meta content="0; url=/components/noscript.html" http-equiv="refresh"/>
+</noscript>
+
+
+
+<div class="layui-row u-flex u-col-top u-row-center" style="width: 100%;position: relative;height: auto !important;min-height: 850px;padding-top: 20px;background-color: #FFFFFF">
+    <div style="float: left;width: 40%;margin-left:20px;height: 430px;border: 1px solid #e2e2e2">
+        <div style="width: 95%;height: 90%;margin-left:20px;margin-top: 20px;position:relative">
+            <label style="font-weight:bold;font-size: 18px">任务情况</label>
+            <div style="position: relative;margin-top:10px;"><img src="assets/images/com/u1766.png" style="width: 100%;height: 2px" ></div>
+
+            <div style="position: relative;margin-top:10px;width: 98%;height: 100%;" id = "rwqk"></div>
+        </div>
+    </div>
+    <div style="float: left;width: 55%;margin-left:40px;height: 430px;border: 1px solid #e2e2e2">
+        <div style="width: 95%;height: 90%;margin-left:20px;margin-top: 20px;position:relative">
+            <label style="font-weight:bold;font-size: 18px">任务总量</label>
+            <div style="position: relative;margin-top:10px;"><img src="assets/images/com/u1766.png" style="width: 100%;height: 2px" ></div>
+
+            <div style="position: relative;margin-top:10px;width: 95%;height: 100%;" id = "rwzl"></div>
+        </div>
+    </div>
+
+    <div style="float: left;position: relative;width: 97.4%;margin-left:20px;margin-top: 20px;height: 650px;border: 1px solid #e2e2e2">
+        <div style="width: 95%;height: 93%;margin-left:20px;margin-top: 20px;position:relative">
+            <label style="font-weight:bold;font-size: 18px"> 各单位任务统计</label>
+            <div style="position: relative;margin-top:10px;"><img src="assets/images/com/u1766.png" style="width: 100%;height: 2px" ></div>
+
+            <div style="position: relative;margin-top:10px;width: 95%;height: 100%;" id = "unitStatis"></div>
+        </div>
+    </div>
+
+</div>
+<script src="assets/js/echarts.min.js"></script>
+<!--<script src="assets/js/echartsTheme.js"></script>-->
+<script>
+    layui.use(['util', 'admin', 'element', 'config', 'laydate', 'laytpl'], function () {
+        var $ = layui.jquery;
+        var util = layui.util;
+        var admin = layui.admin;
+        var element = layui.element;
+        var config = layui.config;
+        var laydate = layui.laydate;
+        var laytpl = layui.laytpl;
+
+        //任务情况
+        initRwqkCharts();
+
+        //任务总量
+        initRwzlCharts();
+
+        //各单位任务统计
+        initUnitStatis();
+
+
+        //任务情况
+        function initRwqkCharts() {
+            let echartsdata = [];
+            admin.req('statis/getRwqkGroupByExecuteStatus', {}, function (res) {
+            // admin.req('makeBack/getCountGroupByUnitId', {makeId:'94b0cd343c521ac8fa9b3afaebbcc97f'}, function (res) {
+                if (res.code == 0){
+                    let tmpdata = res.data;
+                    if (tmpdata){
+                       $.each(tmpdata,function (i,item) {
+                           let data1 = {};
+                           if (item.executeStatus == '2'){
+                               data1.name = "办结 \n" + item.rwqkRate
+                               data1.legendName = "办结";
+                           }else if (item.executeStatus == '1'){
+                               data1.name = "已办 \n" + item.rwqkRate
+                               data1.legendName = "已办";
+                           }else{
+                               data1.name = "待办 \n" + item.rwqkRate
+                               data1.legendName = "待办";
+                           }
+
+                           data1.value = item.rwqkNum;
+                           echartsdata.push(data1);
+                       })
+
+                    }
+
+                    var myChart = echarts.init(document.getElementById('rwqk'));
+                    var option = {
+                        title: {
+                            // text: 'Referer of a Website',
+                            // subtext: 'Fake Data',
+                            left: 'center'
+                        },
+                        tooltip: {
+                            trigger: 'item'
+                        },
+                        legend: {
+                            orient: 'vertical',
+                            right: '30',
+                            bottom: '50',
+                            formatter(dataName){
+                                let newData = '';
+                                $.each(echartsdata,function (i,item) {
+                                    if (dataName.indexOf(item.legendName)>=0){
+                                        newData = item.legendName + " " + item.value + "  (个)";
+                                        return false
+                                    }
+                                })
+                                return newData
+                            }
+                        },
+                        // textStyle: {
+                        //     fontSize: 15
+                        // },
+                        series: [
+                            {
+                                name: '',
+                                type: 'pie',
+                                radius: ['15%', '70%'],
+                                width: 450,
+                                itemStyle: {
+                                    borderRadius: 6,
+                                    borderColor: '#fff',
+                                    borderWidth: 2,
+
+                                },
+                                data: echartsdata,
+                                // data: [
+                                //     { value: 1048, name: 'Search Engine \n 1048' },
+                                //     { value: 735, name: 'Direct' },
+                                //     { value: 580, name: 'Email' },
+                                //     { value: 484, name: 'Union Ads' },
+                                //     { value: 300, name: 'Video Ads' }
+                                // ],
+                                emphasis: {
+                                    itemStyle: {
+                                        shadowBlur: 10,
+                                        shadowOffsetX: 0,
+                                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                    }
+                                }
+                            }
+                        ]
+                    };
+
+                    option && myChart.setOption(option);
+                }
+            })
+
+
+        }
+
+        //任务总量
+        function initRwzlCharts() {
+            var chartDom = document.getElementById('rwzl');
+            var myChart = echarts.init(chartDom);
+            admin.req('statis/getRwzlGroupByDemand', {}, function (res) {
+                if (res.code == 0){
+                    var ydata = [];
+                    var xdata = [];
+                    var xnum = [];
+                    let tmpdata = res.data;
+                    if (tmpdata){
+                        $.each(tmpdata,function (i,item) {
+                            ydata.push(item.name);
+                            xnum.push(item.value);
+
+                            let color1 = '#E43459';
+                            let color2 = '#F58199';
+                            if (i==1){
+                                color1 = '#D6BE5E';
+                                color2 = '#E5DF6F';
+                            }else if (i==2){
+                                color1 = '#1E97FF';
+                                color2 = '#57C2FF';
+                            }else if (i==3){
+                                color1 = '#5B7BF9';
+                                color2 = '#88A0F9';
+                            }else if (i==4){
+                                color1 = '#F17529';
+                                color2 = '#F4B58F';
+                            }else if (i==5){
+                                color1 = '#0ED382';
+                                color2 = '#9AF8C8';
+                            }
+                            xdata.push({
+                                value: item.value,
+                                itemStyle: {
+                                    //柱形图圆角，鼠标移上去效果
+                                    normal: {
+                                        //柱形图圆角，初始化效果
+                                        barBorderRadius: [10],
+                                        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
+                                            offset: 0,
+                                            color: color1 // 0% 处的颜色
+                                        }, {
+                                            offset: 1,
+                                            color: color2 // 60% 处的颜色
+                                        }], false)
+                                    }
+                                }
+                            });
+                        })
+                    }
+
+                    var max = Math.max.apply(null, xnum);
+                    var dataShadow = [];
+                    for (var i = 0; i < xnum.length; i++) {
+                        dataShadow.push(max);
+                    }
+
+                    let interval = 1;
+                    if (max>6){
+                        interval = Math.ceil(max/6);
+                    }
+                    var option = {
+                        title: {
+                            // text: 'World Population'
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: {
+                                type: 'shadow'
+                            }
+                        },
+
+                        legend: {},
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '6%',
+                            top: '20px',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'value',
+                            boundaryGap: [0, 0.01],
+                            min: 0,
+                            max: max,
+                            interval: interval,
+                        },
+                        yAxis: {
+                            type: 'category',
+                            data: ydata
+                        },
+                        series: [
+                            {
+                                name: '',
+                                type: 'bar',
+                                barWidth: 20,
+                                data: xdata
+                            }
+                        ]
+                    };
+
+                    option && myChart.setOption(option);
+                }
+
+            })
+
+        }
+
+        function initUnitStatisMax5(myChart,max,xdata,ydata,yLineData) {
+            if (max%5 !== 0){
+                max++
+                initUnitStatisMax5(myChart,max,xdata,ydata,yLineData);
+            }else{
+                let interval = 1;
+                if (max>5){
+                    interval = Math.floor(max/5);
+                }
+                var option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: {
+                            type: 'cross',
+                            crossStyle: {
+                                color: '#999'
+                            }
+                        }
+                    },
+                    // toolbox: {
+                    //     feature: {
+                    //         dataView: { show: true, readOnly: false },
+                    //         magicType: { show: true, type: ['line', 'bar'] },
+                    //         restore: { show: true },
+                    //         saveAsImage: { show: true }
+                    //     }
+                    // },
+                    legend: {
+                        data: ['任务数', '完成率'],
+                        left: 'center',
+                        bottom: '20',
+
+                    },
+                    // grid: {
+                    //     top: '10px'
+                    // },
+                    xAxis: [
+                        {
+                            type: 'category',
+                            data: xdata,
+                            axisPointer: {
+                                type: 'shadow'
+                            }
+                        }
+                    ],
+                    yAxis: [
+                        {
+                            type: 'value',
+                            name: '数量(个)',
+                            min: 0,
+                            max: max,
+                            interval: interval,
+                            axisLabel: {
+                                formatter: '{value} 个'
+                            }
+                        },
+                        {
+                            type: 'value',
+                            name: '完成率(%)',
+                            min: 0,
+                            max: 100,
+                            interval: 20,
+                            axisLabel: {
+                                formatter: '{value} %'
+                            }
+                        }
+                    ],
+                    series: [
+                        {
+                            name: '任务数',
+                            type: 'bar',
+                            // height: '100%',
+                            tooltip: {
+                                valueFormatter: function (value) {
+                                    return value + ' 个';
+                                }
+                            },
+                            data: ydata
+                        }
+                        ,
+                        {
+                            name: '完成率',
+                            type: 'line',
+                            yAxisIndex: 1,
+                            tooltip: {
+                                valueFormatter: function (value) {
+                                    return value + ' %';
+                                }
+                            },
+                            data: yLineData
+                            // data: [2.0, 2.2, 3.3, 4.5, 6.3, 10.2, 20.3, 23.4, 23.0, 16.5, 12.0, 6.2]
+                        }
+                    ]
+                };
+
+                option && myChart.setOption(option);
+            }
+        }
+        //各单位任务统计
+        function initUnitStatis() {
+            var chartDom = document.getElementById('unitStatis');
+            var myChart = echarts.init(chartDom);
+            admin.req('statis/getUnitStatisList', {page:1,limit:20}, function (res) {
+                if (res.code == 0){
+                    var ydata = [];
+                    var xdata = [];
+                    var xnum = [];
+                    var yLineData = [];
+                    let tmpdata = res.data;
+                    if (tmpdata){
+                        $.each(tmpdata,function (i,item) {
+                            ydata.push(item.taskNum);
+                            xnum.push(item.taskNum);
+                            yLineData.push(item.taskDoneRate);
+                            xdata.push(item.unitName);
+
+                        })
+                    }
+                    var max = Math.max.apply(null, xnum);
+                    // var dataShadow = [];
+                    // for (var i = 0; i < xnum.length; i++) {
+                    //     dataShadow.push(max);
+                    // }
+
+                    initUnitStatisMax5(myChart,max,xdata,ydata,yLineData);
+
+
+                }
+            })
+
+
+
+        }
+    })
+
+</script>

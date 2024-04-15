@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.0.0 http://maven.apache.org/xsd/assembly-2.0.0.xsd">
+    
+    <id>${project.version}-${package.type}</id>
+            
+    <formats>
+        <!--支持 zip，tar，tar.gz 等 -->
+        <format>${assemblyFormat}</format>
+    </formats>
+    
+    <includeBaseDirectory>true</includeBaseDirectory>
+    <baseDirectory>${project.artifactId}-${project.version}</baseDirectory>
+
+    <fileSets>
+        <fileSet>
+            <directory>${appassemblerOutputDirectory}</directory>
+            <outputDirectory></outputDirectory>
+            <fileMode>0755</fileMode>
+            <excludes>
+                <!-- 排除所有依赖包，已经打包到boot-jar中 -->
+                <exclude>lib/*.jar</exclude>
+                <!-- 排除mybatis的配置文件，已经打包到boot-jar中 -->
+                <exclude>conf/mapper/</exclude>
+            </excludes>
+        </fileSet>
+        <fileSet>
+            <directory>src/main/resources</directory>
+            <outputDirectory>classes</outputDirectory>
+            <fileMode>0755</fileMode>
+            <includes>
+                <!-- 单独打包到classes目录下 -->
+                <include>**/*.class</include>
+            </includes>
+        </fileSet>
+    </fileSets>
+</assembly>

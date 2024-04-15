@@ -1,0 +1,274 @@
+<noscript>
+    <meta content="0; url=/components/noscript.html" http-equiv="refresh"/>
+</noscript>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!--<div class="layui-card-body">-->
+        <div class="layui-tab layui-tab-brief" lay-filter="makeScoreTabDiv">
+            <ul class="layui-tab-title" id="makeScoreTabs">
+                <li lay-id="make-score-todo-li" class="layui-this">待评分任务</li>
+                <li lay-id="make-score-done-li">已评分任务</li>
+            </ul>
+            <div class="layui-tab-content" id="make-score-content">
+
+            </div>
+            <!--</div>-->
+        </div>
+    </div>
+</div>
+<!--<script type="text/html" id="makeScore-list-table-toolbar">-->
+    <!--<div class="layui-btn" style="width: auto;border-radius: 4px" lay-event="add" title="新增" perm-show="makeScore-list-done"><i class="layui-icon">&#xe654;</i>新增</div>-->
+<!--</script>-->
+
+<script type="text/html" id="makeScore-list-table-operate">
+
+    {{#  if(0==d.scoreFlag){ }}
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="edit" perm-show="makeScore-list-done">评分</a>
+    {{#  } else { }}
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="query">查看</a>
+    {{#  } }}
+</script>
+
+<script>
+    layui.use(['form', 'util', 'admin', 'element', 'config', 'laypage', 'laydate', 'laytpl', 'table'], function () {
+        var $ = layui.jquery;
+        var form = layui.form;
+        var util = layui.util;
+        var admin = layui.admin;
+        var element = layui.element;
+        var config = layui.config;
+        var laypage = layui.laypage;
+        var laydate = layui.laydate;
+        var laytpl = layui.laytpl;
+        var table = layui.table;
+        var curUser = config.getUser();
+        var taskUserId = curUser.id;
+        var taskStatus = ['make-score-todo','make-score-done'];
+
+        initTabs('make-score-todo','1','0');
+        function initTabs(idname,backStatus,scoreFlag){
+            var html ='';
+            taskStatus.forEach((item, index) => {
+                html+="<div class=\"layui-tab-item\" lay-id=\""+item+"-div\">\n" +
+                    "                    <div class=\"layui-card-body custom-table\">\n" +
+                    "                        <form class=\"layui-form\" action=\"\" id=\""+item+"-Form\">\n" +
+                    "                            <div class=\"layui-form custom-form layui-form-collapse\">\n" +
+                    "                                <div class=\"layui-form-item custom-form-item\">\n" +
+                    "                                    <label class=\"layui-form-label\">标题</label>\n" +
+                    "                                    <div class=\"layui-inline\">\n" +
+                    "                                        <div class=\"layui-input-inline mr10\">\n" +
+                    "                                            <input name=\"makeScoreTitle\" class=\"layui-input\" type=\"text\" maxlength=\"20\" placeholder=\"请输入标题\"/>\n" +
+                    "                                        </div>\n" +
+                    "                                    </div>\n" +
+                    "                                </div>\n" +
+                    "                                <div class=\"layui-form-item\">\n" +
+                    "                                    <div class=\"layui-inline\">\n" +
+                    "                                        <button class=\"layui-btn icon-btn\" lay-filter=\""+item+"-search\" lay-submit>\n" +
+                    "                                            <i class=\"layui-icon\">&#xe615;</i>查询\n" +
+                    "                                        </button>\n" +
+                    "                                        <button class=\"layui-btn icon-btn\" type=\"reset\">\n" +
+                    "                                            <i class=\"layui-icon\">&#xe666;</i>重置\n" +
+                    "                                        </button>\n" +
+                    "                                    </div>\n" +
+                    "                                </div>\n" +
+                    "                            </div>\n" +
+                    "                        </form>\n" +
+                    "                        <table class=\"layui-table\" id=\""+item+"-table\" lay-filter=\""+item+"\"></table>\n" +
+                    "                    </div>\n" +
+                    "                </div>";
+            })
+
+
+            $('#make-score-content').append(html);
+            $("#makeScoreTabs").find('li[lay-id= '+idname+'-li]').addClass('layui-this');
+            $('#make-score-content').find('.layui-tab-item[lay-id= '+idname+'-div]').addClass('layui-show');
+
+            initTable(idname+'-table',backStatus,scoreFlag);
+
+            // table.on('toolbar('+idname+')', function (obj) {
+            //     switch (obj.event) {
+            //         case 'add':
+            //             openWorkForm(null,'add',idname+ "-table");//
+            //             break;
+            //     }
+            // });
+
+            table.on('tool('+idname+')',function (obj) {
+                var data = obj.data; //获得当前行数据
+                var layEvent = obj.event; //获得 lay-event 对应的值
+                if(layEvent ==='edit'){
+                    openWorkForm(data,'edit',idname+ "-table");
+                }else if(layEvent==='query'){
+                    openWorkForm(data,'view',idname+ "-table");
+                }else if(layEvent==='del'){
+                    del(data.id,tableId);
+                }
+            });
+
+            // 搜索按钮点击事件
+            form.on('submit('+idname+'-search)', function(data) {
+                table.reload(idname+ "-table", {
+                    where : {
+                        backStatus : backStatus,
+                        scoreFlag: scoreFlag,
+                        taskUserId: taskUserId,
+                        title : data.field.makeScoreTitle,
+                    }
+                });
+                return false;
+            });
+        }
+
+        function openWorkForm(data,eventWay,reloadTableId) {
+            var sURL = '/components/makeTask/makeScoreForm.html?eventWay='+eventWay+"&reloadTableId="+reloadTableId;
+            if(data){
+                sURL = sURL +"&makeId="+data.id;
+                sURL = sURL +"&backId="+data.backId;
+            }
+            window.open(sURL);
+        }
+
+
+        function initTable(elem,backStatus,scoreFlag){
+            table.render({
+                elem: '#'+elem,
+                skin: "nob",
+                where : {
+                    backStatus:backStatus,
+                    scoreFlag:scoreFlag,
+                    taskUserId: taskUserId
+                },
+                method: 'get',
+                url: config.base_server+ 'makeBack/findMakeBackList',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                // toolbar : '#makeScore-list-table-toolbar',
+                defaultToolbar : [ 'filter', 'print', 'exports'],
+                height: admin.calTableHeight('make-score-table'),
+                cellMinWidth: 100,
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                },
+                done:function(res){
+                    admin.renderPerm();
+                },
+                cols: [[
+                    {
+                        type : 'checkbox',
+                        fixed: 'left'
+                    },
+                    {   type: 'numbers',
+                        title: '序号',
+                        fixed: 'left'
+                    },
+                    {
+                        align : 'center',
+                        toolbar : '#makeScore-list-table-operate',
+                        title : '操作',
+                        width : 160,
+                        fixed : 'left'
+                    },
+                    {
+                        field : 'title',
+                        align : 'left',
+                        width : 200,
+                        sort : true,
+                        title : '任务标题',
+                        fixed: 'left',
+                        event: 'view',
+                        style:'cursor: pointer;'
+                    },
+                    {
+                        field : 'backUnitName',
+                        align : 'center',
+                        width: 300,
+                        title : '制作单位名称'
+                    },
+                    {
+                        field : 'backUserName',
+                        align : 'center',
+                        width: 170,
+                        title : '制作人'
+                    },
+                    {
+                        field : '',
+                        align : 'center',
+                        width: 170,
+                        title : '任务链接',
+                        templet:function (d) {
+                            if (d.taskUrl) {
+                                return `<a href="${d.taskUrl}" class="layui-table-link" target="_blank">${d.taskUrl}</a>`
+                            } else {
+                                return `<p>${d.taskUrl}</p>`
+                            }
+                        }
+                    },
+                    {
+                        field : 'score',
+                        align : 'center',
+                        width: 80,
+                        title : '评分'
+                    },
+                    {
+                        field : '',
+                        align : 'center',
+                        title : '完成期限',
+                        templet: function (d) {
+                            return layui.util.toDateString(d.endTime, 'yyyy-MM-dd');
+                        }
+                    }
+                ]]
+            });
+        }
+
+        element.on('tab(makeScoreTabDiv)', function(data){
+            let tableId = this.getAttribute('lay-id');
+            tableId = tableId.replace('-li','');
+            let flag = '0';//默认评分
+            if(tableId.indexOf("done")>0){
+                flag = '1';//已评分
+            }
+            initTable(tableId+ "-table",'1',flag);
+            if (data.index !== 0) {
+                // table.on('toolbar('+tableId+')', function (obj) {
+                //     switch (obj.event) {
+                //         case 'add':
+                //             openWorkForm(null,'add',tableId+ "-table");
+                //             break;
+                //     }
+                // });
+
+                table.on('tool('+tableId+')',function (obj) {
+                    var data = obj.data; //获得当前行数据
+                    var layEvent = obj.event; //获得 lay-event 对应的值
+                    if(layEvent ==='edit'){
+                        openWorkForm(data,'edit',tableId+ "-table");
+                    }else if(layEvent==='query'){
+                        openWorkForm(data,'view',tableId+ "-table");
+                    }else if(layEvent==='del'){
+                        del(data.id,tableId);
+                    }
+                });
+
+                form.on('submit('+tableId+'-search)', function(data) {
+                    table.reload(tableId+ "-table", {
+                        where : {
+                            backStatus:'1',
+                            scoreFlag:flag,
+                            taskUserId: taskUserId,
+                            title : data.field.makeScoreTitle,
+                        }
+                    });
+                    return false;
+                });
+            }
+        });
+
+        //刷新表格方法,供外层使用
+        window.reloadMainTable = function(tableId){
+            table.reload(tableId);
+        }
+    })
+</script>

@@ -1,0 +1,41 @@
+@charset "UTF-8";
+/**
+ * 下方引入的为uView UI的集成样式文件，为scss预处理器，其中包含了一些"u-"开头的自定义变量
+ * 使用的时候，请将下面的一行复制到您的uniapp项目根目录的uni.scss中即可
+ * uView自定义的css类名和scss变量，均以"u-"开头，不会造成冲突，请放心使用 
+ */
+/* 页面左右间距 */
+/* 文字尺寸 */
+/*文字颜色*/
+/* 边框颜色 */
+/* 图片加载中颜色 */
+/* 行为相关颜色 */
+.todo-item {
+  padding: 22rpx 30rpx 20rpx 16rpx;
+  color: #333;
+  background: #FFFFFF;
+}
+.todo-item .todo-avatar {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: #3FC4FE;
+  text-align: center;
+  line-height: 88rpx;
+  color: #FFFFFF;
+}
+.todo-item .task-desc-label {
+  min-width: 100rpx;
+  color: #999999;
+}
+.todo-item .desc ~ text {
+  color: #0076F6;
+  font-weight: bolder;
+}
+.todo-item .create-time {
+  color: #999999;
+}
+.todo-item .create-time ~ view {
+  color: #0076F6;
+}
+

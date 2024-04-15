@@ -1,0 +1,220 @@
+package weibo4j;
+
+import java.util.List;
+
+import weibo4j.model.Paging;
+import weibo4j.model.PostParameter;
+import weibo4j.model.Trends;
+import weibo4j.model.UserTrend;
+import weibo4j.model.WeiboException;
+import weibo4j.org.json.JSONException;
+import weibo4j.org.json.JSONObject;
+
+public class Trend extends Weibo{
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 903299515334415487L;
+	
+	/**
+	 * 构造函数
+	 * @param baseUrl	基础路径，如：https://api.weibo.com/2/
+	 * @param accessToken	获取的凭证Token
+	 */
+	public Trend(String baseUrl,String accessToken) {
+		super(baseUrl, accessToken);
+	}
+	
+	/**
+	 * 构造函数
+	 * @param baseUrl	基础路径，如：https://api.weibo.com/2/
+	 * @param accessToken	获取的凭证Token
+	 * @param maxConPerHost 每个host路由的默认最大连接,默认值是2，建议设置150
+	 * @param conTimeOutMs	建立连接的超时时间，单位:毫秒。建议值30000
+	 * @param soTimeOutMs	读取数据的响应超时时间，单位:毫秒。建议值30000
+	 * @param maxSize       
+	 */
+	public Trend(String baseUrl,String accessToken,int maxConPerHost, int conTimeOutMs, int soTimeOutMs,int maxSize) {
+		super(baseUrl, accessToken, maxConPerHost, conTimeOutMs, soTimeOutMs, maxSize);
+	}
+
+	/*----------------------------话题接口----------------------------------------*/
+	/**
+	 * 获取某人的话题列表
+	 * 
+	 * @param uid
+	 *            需要获取话题的用户的UID
+	 * @return list of the userTrend
+	 * @throws WeiboException
+	 *             when Weibo service or network is unavailable
+	 * @version weibo4j-V2 1.0.1
+	 * @see <a href="http://open.weibo.com/wiki/2/trends">trends</a>
+	 * @since JDK 1.5
+	 */
+	public List<UserTrend> getTrends(String uid) throws WeiboException {
+		return UserTrend
+				.constructTrendList(client.get(
+						getBaseUrl() + "trends.json",
+						new PostParameter[] { new PostParameter("uid", uid) }));
+	}
+
+	/**
+	 * 获取某人的话题列表
+	 * 
+	 * @param uid
+	 *            需要获取话题的用户的UID
+	 * @param page
+	 *            返回结果的页码，默认为1
+	 * @return list of the userTrend
+	 * @throws WeiboException
+	 *             when Weibo service or network is unavailable
+	 * @version weibo4j-V2 1.0.1
+	 * @see <a href="http://open.weibo.com/wiki/2/trends">trends</a>
+	 * @since JDK 1.5
+	 */
+	public List<UserTrend> getTrends(String uid, Paging page)
+			throws WeiboException {
+		return UserTrend
+				.constructTrendList(client.get(
+						getBaseUrl() + "trends.json",
+						new PostParameter[] { new PostParameter("uid", uid) }, page));
+	}
+
+	/**
+	 * 判断当前用户是否关注某话题
+	 * 
+	 * @param trend_name
+	 *            话题关键字，必须做URLencode
+	 * @return jsonobject
+	 * @throws WeiboException
+	 *             when Weibo service or network is unavailable
+	 * @version weibo4j-V2 1.0.1
+	 * @throws JSONException
+	 * @see <a
+	 *      href="http://open.weibo.com/wiki/2/trends/is_follow">trends/is_follow</a>
+	 * @since JDK 1.5
+	 */
+	public JSONObject isFollow(String trend_name) throws WeiboException {
+			return client.get(getBaseUrl()+ "trends/is_follow.json",
+							new PostParameter[] { 
+				new PostParameter("trend_name", trend_name) }).asJSONObject();
+	}
+
+	/**
+	 * 返回最近一小时内的热门话题
+	 * 
+	 * @param base_app
+	 *            是否只获取当前应用的数据。0为否（所有数据），1为是（仅当前应用），默认为0
+	 * @return list of trends
+	 * @throws WeiboException
+	 *             when Weibo service or network is unavailable
+	 * @version weibo4j-V2 1.0.1
+	 * @throws JSONException
+	 * @see <a
+	 *      href="http://open.weibo.com/wiki/2/trends/hourly">trends/hourly</a>
+	 * @since JDK 1.5
+	 */
+	public List<Trends> getTrendsHourly() throws WeiboException {
+		return Trends.constructTrendsList(client.get(
+				getBaseUrl() + "trends/hourly.json"));
+	}
+	
+	public List<Trends> getTrendsHourly(Integer base_app) throws WeiboException {
+		return Trends.constructTrendsList(client.get(
+				getBaseUrl() + "trends/hourly.json",
+				new PostParameter[] { new PostParameter("base_app", base_app.toString()) }));
+	}
+
+	/**
+	 * 返回最近一天内的热门话题
+	 * 
+	 * @param base_app
+	 *            是否只获取当前应用的数据。0为否（所有数据），1为是（仅当前应用），默认为0
+	 * @return list of trends
+	 * @throws WeiboException
+	 *             when Weibo service or network is unavailable
+	 * @version weibo4j-V2 1.0.1
+	 * @throws JSONException
+	 * @see <a href="http://open.weibo.com/wiki/2/trends/daily">trends/daily</a>
+	 * @since JDK 1.5
+	 */
+	public List<Trends> getTrendsDaily() throws WeiboException {
+		return Trends.constructTrendsList(client.get(
+				getBaseUrl() + "trends/daily.json"));
+	}
+	
+	public List<Trends> getTrendsDaily(Integer base_app) throws WeiboException {
+		return Trends.constructTrendsList(client.get(
+				getBaseUrl() + "trends/daily.json",
+				new PostParameter[] { new PostParameter("base_app", base_app
+						.toString()) }));
+	}
+
+	/**
+	 * 返回最近一周内的热门话题
+	 * 
+	 * @param base_app
+	 *            是否只获取当前应用的数据。0为否（所有数据），1为是（仅当前应用），默认为0
+	 * @return list of trends
+	 * @throws WeiboException
+	 *             when Weibo service or network is unavailable
+	 * @version weibo4j-V2 1.0.1
+	 * @throws JSONException
+	 * @see <a
+	 *      href="http://open.weibo.com/wiki/2/trends/weekly">trends/weekly</a>
+	 * @since JDK 1.5
+	 */
+	public List<Trends> getTrendsWeekly() throws WeiboException {
+		return Trends.constructTrendsList(client.get(
+				getBaseUrl() + "trends/weekly.json"));
+	}
+	
+	public List<Trends> getTrendsWeekly(Integer base_app) throws WeiboException {
+		return Trends.constructTrendsList(client.get(
+				getBaseUrl() + "trends/weekly.json",
+				new PostParameter[] { new PostParameter("base_app", base_app.toString()) }));
+	}
+
+	/**
+	 * 关注某话题
+	 * 
+	 * @param trend_name
+	 *            要关注的话题关键词。
+	 * @return UserTrend
+	 * @throws WeiboException
+	 *             when Weibo service or network is unavailable
+	 * @version weibo4j-V2 1.0.1
+	 * @throws JSONException
+	 * @see <a
+	 *      href="http://open.weibo.com/wiki/2/trends/follow">trends/follow</a>
+	 * @since JDK 1.5
+	 */
+	public UserTrend trendsFollow(String trend_name) throws WeiboException {
+		return new UserTrend(client.post(getBaseUrl()
+				+ "trends/follow.json",
+				new PostParameter[] { new PostParameter("trend_name",
+						trend_name) }));
+	}
+
+	/**
+	 * 取消对某话题的关注
+	 * 
+	 * @param trend_id
+	 *            要取消关注的话题ID
+	 * @return jsonobject
+	 * @throws WeiboException
+	 *             when Weibo service or network is unavailable
+	 * @version weibo4j-V2 1.0.1
+	 * @throws JSONException
+	 * @see <a
+	 *      href="http://open.weibo.com/wiki/2/trends/destroy">trends/destroy</a>
+	 * @since JDK 1.5
+	 */
+	public JSONObject trendsDestroy(Integer trend_id) throws WeiboException {
+			return client.post(getBaseUrl()
+							+ "trends/destroy.json",
+							new PostParameter[] { new PostParameter("trend_id",trend_id.toString()) }).asJSONObject();
+	}
+
+}

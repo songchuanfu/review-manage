@@ -1,0 +1,27 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<parent>
+		<groupId>com.yirong.review</groupId>
+		<artifactId>review-parent</artifactId>
+		<version>1.0.0.0-SNAPSHOT</version>
+	</parent>
+
+	<modelVersion>4.0.0</modelVersion>
+	<artifactId>review-java-parent</artifactId>
+	<packaging>pom</packaging>
+	<description>基于统一开发平台csp的依赖声明的微网站父pom Java工程</description>
+
+	<modules>
+		<!-- 增加java类库子工程 -->
+		<!--外部SDK集成，用于支撑稿件发布对接等；-->
+		<module>../../review-integration-sdk</module>
+	</modules>
+
+	<dependencies>
+		<!-- 自定义依赖包版本管理声明 begin-->
+
+		<!-- 自定义依赖包版本管理声明 end-->
+	</dependencies>
+
+</project>

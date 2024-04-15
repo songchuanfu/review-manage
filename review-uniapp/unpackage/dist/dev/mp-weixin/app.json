@@ -1,0 +1,90 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/todo/todo",
+    "pages/addressBook/addressBook",
+    "pages/user/user",
+    "pages/addressBookDetail/addressBookDetail",
+    "pages/message/message"
+  ],
+  "subPackages": [
+    {
+      "root": "pages/task",
+      "pages": [
+        "issueTask/issueTask",
+        "taskTodo/taskTodo",
+        "taskDetail/taskDetail",
+        "taskCompletessDetail/taskCompletessDetail",
+        "taskIssueTodo/taskIssueTodo"
+      ]
+    },
+    {
+      "root": "pages/taskMakingManagement",
+      "pages": [
+        "taskMaking/taskMaking",
+        "makingFeedback/makingFeedback",
+        "makingGrade/makingGrade",
+        "feedbackForm/feedbackForm",
+        "markingForm/markingForm",
+        "gradeForm/gradeForm"
+      ]
+    },
+    {
+      "root": "pages/setting",
+      "pages": [
+        "setting/setting",
+        "webViewLink/webViewLink"
+      ]
+    },
+    {
+      "root": "pages/statistics",
+      "pages": [
+        "index/index"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "网评员管理系统",
+    "navigationBarBackgroundColor": "#0076F6",
+    "backgroundColor": "#0076F6"
+  },
+  "tabBar": {
+    "color": "#666666",
+    "selectedColor": "#0076F6",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index"
+      },
+      {
+        "pagePath": "pages/todo/todo"
+      },
+      {
+        "pagePath": "pages/addressBook/addressBook"
+      },
+      {
+        "pagePath": "pages/user/user"
+      }
+    ]
+  },
+  "preloadRule": {
+    "pages/example/components": {
+      "network": "all",
+      "packages": [
+        "pages/task",
+        "pages/taskMakingManagement",
+        "pages/statistics"
+      ]
+    }
+  },
+  "usingComponents": {
+    "tab-bar": "/components/customTabbar",
+    "org-user-tree": "/components/orgUserTree",
+    "flow-en-send": "/components/flowEngine/flowEnginSend",
+    "flow-cancel": "/components/flowEngine/flowCancel",
+    "flow-special": "/components/flowEngine/flowSpecial"
+  }
+}

@@ -1,0 +1,52 @@
+@charset "UTF-8";
+/**
+ * 下方引入的为uView UI的集成样式文件，为scss预处理器，其中包含了一些"u-"开头的自定义变量
+ * 使用的时候，请将下面的一行复制到您的uniapp项目根目录的uni.scss中即可
+ * uView自定义的css类名和scss变量，均以"u-"开头，不会造成冲突，请放心使用 
+ */
+/* 页面左右间距 */
+/* 文字尺寸 */
+/*文字颜色*/
+/* 边框颜色 */
+/* 图片加载中颜色 */
+/* 行为相关颜色 */
+page.data-v-3cbe69e8,
+.container.data-v-3cbe69e8 {
+  background: #F2F3F5;
+  height: calc(100% - 88rpx);
+}
+page .task-list.data-v-3cbe69e8,
+.container .task-list.data-v-3cbe69e8 {
+  min-height: 100%;
+}
+page .task-list .task-item.data-v-3cbe69e8,
+.container .task-list .task-item.data-v-3cbe69e8 {
+  width: 93.6%;
+  background: #fff;
+  margin: 0 auto;
+  border-radius: 8rpx;
+  box-shadow: 0px 3rpx 8rpx 0px rgba(0, 0, 0, 0.05);
+}
+page .task-list .task-item .backStatus.data-v-3cbe69e8,
+.container .task-list .task-item .backStatus.data-v-3cbe69e8 {
+  background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANAAAABMCAYAAAAcADlMAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFFmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDggNzkuMTY0MDM2LCAyMDE5LzA4LzEzLTAxOjA2OjU3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjEuMCAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDIyLTA1LTIwVDA5OjQyOjQyKzA4OjAwIiB4bXA6TW9kaWZ5RGF0ZT0iMjAyMi0wNS0yMFQwOTo0MzowNiswODowMCIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyMi0wNS0yMFQwOTo0MzowNiswODowMCIgZGM6Zm9ybWF0PSJpbWFnZS9wbmciIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo2MjEwM2M2Mi04MGEzLTUzNGMtODhmYy1jMWExZjc4ODQ0ZjMiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6NjIxMDNjNjItODBhMy01MzRjLTg4ZmMtYzFhMWY3ODg0NGYzIiB4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6NjIxMDNjNjItODBhMy01MzRjLTg4ZmMtYzFhMWY3ODg0NGYzIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDo2MjEwM2M2Mi04MGEzLTUzNGMtODhmYy1jMWExZjc4ODQ0ZjMiIHN0RXZ0OndoZW49IjIwMjItMDUtMjBUMDk6NDI6NDIrMDg6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyMS4wIChXaW5kb3dzKSIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz5pWP+QAAADsElEQVR4nO3dT6jlYxzH8dc9F4WYlNmQosiCWZHyZ4eLMVloEGlQlLIQjckOOzGRhVIUJiEmCzEY7PwpscJCFCU2lJBRGGPxM91pmrlzzj2/5/ec59zPa3Pv3TzPd3Hfnc65z31+C7bteRk3iIiJjbAFu2sPEtGiEf7Ctfik8iwRzRn9//UPbMJXFWeJaM7ogO9/wuX4odIsEc0ZHfTz97gCv1SYJaI5BwcEX+Jq/DnwLBHNOVRA8DE24+8BZ4lozuECgl24fahBIlq0UkCwA/cOMUhEi44UEDyOR0oPEtGicQKC+/FsyUEiWjRuQPtwB14vOEtEc8YNCPbiRnxQaJaI5kwSEOzRHfn5vMAsEc2ZNCD4FVfi255niWjOagKCH7GEn3ucJaI5qw0IvtG9Ev3W0ywRzZkmIPhM979EOfITa9K0AcH7uAn/9rBWRFP6CAh24q6e1opoRl8BwVN4sMf1ImZenwHBQ3iy5zUjZlbfAcHdeLXAuhEzp0RAe3Ez3iuwdsRMKREQy1dlfVpo/YiZUCog+B0b8XXBPSKqKhkQ3VVZS3JVVsyp0gHBd7hKdwg1Yq4MERDdvz/kqqyYO0MFBB/iet2ndBFzYciA4A25KivmyNABwXO4r8K+Eb2rERBsx2OV9o7oTa2AYCuer7h/xNRqBrRP937ozYozREylZkDwj+6TuY8qzxGxKrUDYvmqrC9qDxIxqVkIKKJZsxDQcbq/D51be5CISdUO6Ci8gosqzxGxKjUDWsAzujNyEU2qGdB23FJx/4ip1Qpoqzz5LuZAjYBuxaMV9o3o3dABbdK974mYC0MGdLHuE7fFAfeMKGqogDbozrwdO9B+EYMYIqDT8RbWDbBXxKBKB7Qeu3Fq4X0iqigZ0AnYhbMK7hFRVamAjsFrOL/Q+hEzoURAi3gBlxVYO2KmlAjoCVxXYN2ImdN3QA/Ik+piDekzoDvlCXWxxvQV0GZ5Ml2sQX0EdCle7GmtiKZM+0t/nu7j6qN7mCWiOdMEdCbexok9zRLRnNUGdIruiM7JPc4S0ZzVBLRO98pzRs+zRDRn0oD2X0G1ocAsEc2ZJKBFvIRLCs0S0ZxxA1rA07im4CwRzRk3oIdxW8lBIlo0TkD3YFvpQSJadKSAtsiT5CIOa6WANsoVVBErOlxAF2KnHNGJWNGhAjpHrqCKGMvBAZ2Gd3BShVkimnNgQOvxrlxBFTG2/QEdrzuic3bFWSKaM7J8BdUFlWeJaM4IO7BUe5CIFv0HHZFlA2TzBnkAAAAASUVORK5CYII=);
+  background-size: 100% 100%;
+  color: #fff;
+  font-size: 24rpx;
+  padding: 8rpx 8rpx 8rpx 26rpx;
+}
+page .task-completess_list.data-v-3cbe69e8,
+.container .task-completess_list.data-v-3cbe69e8 {
+  padding: 100rpx 24rpx 24rpx 24rpx;
+}
+page .complete-header.data-v-3cbe69e8,
+.container .complete-header.data-v-3cbe69e8 {
+  font-weight: bolder;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  z-index: 2;
+}
+

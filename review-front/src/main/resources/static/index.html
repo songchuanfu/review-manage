@@ -1,0 +1,312 @@
+<!-- add noscript start-->
+<noscript>
+    <meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="icon" href="/assets/images/favicon.ico"/>
+    <title>网评管理系统</title>
+    <link rel="stylesheet" href="/assets/libs/layui/css/layui.css"/>
+    <link rel="stylesheet" href="/assets/module/layui-icon-extend/iconfont.css"/>
+    <link rel="stylesheet" href="/assets/module/admin.css?v=312"/>
+    <!--[if lte IE 9]>
+    <script src="/assets/libs/html5shiv/html5shiv.min.js"></script>
+    <script src="/assets/libs/respond/respond.min.js"></script>
+    <script src="/assets/libs/base64/base64-polyfill.js"></script>
+    <![endif]-->
+</head>
+<body class="layui-layout-body">
+
+
+</body>
+
+</html>
+<!-- js部分 -->
+<script type="text/javascript" src="/assets/libs/layui/layui.js"></script>
+<script type="text/javascript" src="/assets/libs/xss/xss.js"></script>
+<script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
+<script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
+<script>
+    layui.setting({
+        version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
+        base: '/assets/module/'
+    }).use(['layer', 'config','admin','sm'], function () {
+        var $ = layui.jquery;
+        var config = layui.config;
+        var admin = layui.admin;
+        var SM = layui.sm;
+        //ISC集成模式：用于管理修改需要二次校验密码，取不到公钥的问题，导致报异常
+        var publicKey = config.getPublicKey();
+        if(publicKey == undefined){
+            loadPublicKey(isLoginAuths);
+        }else{
+            isLoginAuths();
+        }
+        //加载公钥
+        function loadPublicKey(callback){
+            //加载公钥
+            var uri;
+            if (config.isEnableBlur) uri = config.base_server+config.ms_auth_api + "oauth/user/getPublicKey?isBlur=true";
+            else uri = config.base_server+config.ms_auth_api + "oauth/user/getPublicKey";
+            $.ajax({
+                url: uri,
+                type: 'GET',
+                dataType: 'JSON',
+                crossDomain: true == !(document.all),
+                success: function (res) {
+                    if (!res.code&&res.data) {
+                        //publicKey = res.data;
+                        //config.putPublicKey(publicKey);
+                        if (config.isEnableBlur) {
+                            publicKey = config.processKey(config.pubKey) + config.processKey(res.data);
+                        } else {
+                            publicKey = config.pubKey + res.data;
+                        }
+                        config.putPublicKey(publicKey);
+                        callback();
+                    }else{
+                        layer.msg('获取公钥失败,请刷新！', {icon: 5});
+                    }
+                },
+                error: function (xhr) {
+                    layer.msg('获取公钥失败,请刷新！', {icon: 5});
+                }
+            });
+        }
+
+        //钉钉返回查询码
+        function GetQueryValue(queryName) {
+            var query = decodeURI(window.location.search.substring(1));
+            var vars = query.split("&");
+            for (var i = 0; i < vars.length; i++) {
+                var pair = vars[i].split("=");
+                if (pair[0] == queryName) { return pair[1]; }
+            }
+            return null;
+        }
+
+        //获取用户
+        function getUserInfo(){
+            config.isNeedReqPerm = true;
+            // 获取用户信息
+            admin.req(config.ms_user_api + 'users/current', {}, function (res) {
+                if (0 == res.code) {
+                    config.putUser(res.data);
+                    //判断用户是否第一登录，判断用户的密码是否到期
+                    //if (res.data.historyPwd == null || res.data.historyPwd == "" || (res.data.pwdExpiredTime != null && new Date(res.data.pwdExpiredTime) < new Date())) {
+                    if(res.data.isNeedChangePwd && res.data.isNeedChangePwd == true && config.isEnableIsc == false){
+                        //防止重置密码页面点击返回按钮进入系统
+                        config.putLocalStorage('isChangePwd', config.getToken().access_token);
+                        location.replace('./index-pwd.html');
+                    } else {
+                        //20220402 自定义部分开始
+                        var roles = res.data.roles
+                        //拥有管理员角色则调整到后台，否则只能看前端
+                        var isAdmin = false
+                        for (var i = 0; i < roles.length; i++) {
+                            var roleName = roles[i].roleName;
+                            if (roleName.indexOf("管理员") != -1) {
+                                isAdmin = true;
+                                break;
+                            }
+                        }
+                        if (isAdmin) {
+                            location.replace('./index-' + config.getLayout() + '.html');
+                        } else {
+                            if(config.defaultMainPage){
+                                location.replace('/components/main/' + config.defaultMainPage);
+                            }else{
+                                location.replace('/index-' + config.getLayout() + '.html');
+                            }
+                        }
+                        //20220402 自定义部分结束
+                    }
+                } else {
+                    admin.error('获取用户失败', function () {
+                        config.jumpToLoginPage(true);
+                    });
+                }
+            }, 'get');
+        }
+        //是否登录
+        function isLoginAuths(){
+            // 检查是否登录
+            if (!config.getToken()) {
+                config.isNeedReqPerm = false
+                var code = GetQueryValue("code");
+                if(admin.util.isNotNullOrEmpty(code)){
+
+                }else if (config.isEnableIsc) {
+                    if(config.iscLoginEnableRedirect){
+                        getTokenForIscLoginEnableRedirect();
+                    }
+                    else if (config.getNetType() == 0){ //0内网 1外网sgid
+                        //isc集成认证模式0-默认票据模式（跳转isc登录页） 1-Oauth2模式(跳转isc登录页) 2-自定义登录页模式
+                        var url = "";
+                        if(config.iscAuthType === 0){
+                            //isc登录
+                            var ticket = admin.util.getUrlParam("ticket");
+                            if (admin.util.isNullOrEmpty(ticket)){
+                                config.jumpToLoginPage();
+                            }
+                            config.putTempData('ticket', ticket);
+                            url = config.base_server + config.ms_auth_api + 'iscLogin?ticket=' + ticket;
+                        }
+                        else if(config.iscAuthType === 1){
+                            var params = window.location.hash;
+                            if(params.startsWith("#")){
+                                params = params.substring(1,params.length);
+                            }
+                            //替换access_token，防止和CSPtoken混淆
+                            params = params.replace("access_token","isc_token")
+
+                            url = config.base_server + config.ms_auth_api + 'iscLogin?' + params;
+                        }
+                        admin.ajax({
+                            url: url,
+                            type: 'GET',
+                            dataType: 'JSON',
+                            headers:{'Authorization':config.getBasicAuthHeader()},
+                            success: function (res) {
+                                if (!res.code && res.data && res.data.access_token) {
+                                    //增加token创建时间
+                                    // res.data.expires_in = 60;
+                                    res.data.token_createTime = new Date().getTime();
+                                    config.putToken(res.data);
+                                    getUserInfo();
+                                } else {
+                                    layer.closeAll('loading');
+                                    if(res.code === 2){
+                                        layer.msg(res.msg, {
+                                            icon: 2,
+                                            time: 5000
+                                        }, function () {
+                                            return config.jumpToLoginPage();
+                                        });
+                                    }
+                                    if(res.code === 1){
+                                        layer.msg(res.msg, {
+                                            icon: 2,
+                                            time: 3000
+                                        }, function () {
+                                            return config.jumpToLoginPage();
+                                        });
+                                    }else{
+                                        //admin.error('登录失败，请重试');
+                                        return config.jumpToLoginPage();
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    else if (config.getNetType() == 1){ //0内网 1外网sgid
+                        //巨坑：登陆成功后url地址栏返回accessToken信息，与Isc文档描述不一致；
+                        //1-Oauth2模式(跳转isc登录页)，
+                        var url = "";
+                        if(config.iscAuthType == 1){
+                            //isc登录
+                            var sgid_access_token = admin.util.getSgidUrlToken("sgid_access_token");
+                            var expires = admin.util.getSgidUrlToken("expires");
+                            if (admin.util.isNullOrEmpty(sgid_access_token) || admin.util.isNullOrEmpty(expires)){
+                                location.replace(config.getIscServerLoginUrl());
+                                return;
+                            }
+                            url = config.base_server + config.ms_auth_api + 'iscSgidLogin?sgid_access_token=' + sgid_access_token + '&expires' + expires;
+                            admin.ajax({
+                                url: url,
+                                data: {sgid_access_token:sgid_access_token,expires:expires},
+                                type: 'POST',
+                                dataType: 'JSON',
+                                headers:{'Authorization':config.getBasicAuthHeader()},
+                                success: function (res) {
+                                    if (!res.code && res.data && res.data.access_token) {
+                                        //增加token创建时间
+                                        // res.data.expires_in = 60;
+                                        res.data.token_createTime = new Date().getTime();
+                                        config.putToken(res.data);
+                                        getUserInfo();
+                                    } else {
+                                        layer.closeAll('loading');
+                                        if(res.code === 2){
+                                            layer.msg(res.msg, {
+                                                icon: 2,
+                                                time: 5000
+                                            }, function () {
+                                                return config.jumpToLoginPage();
+                                            });
+                                        }
+                                        if(res.code === 1){
+                                            layer.msg(res.msg, {
+                                                icon: 2,
+                                                time: 3000
+                                            }, function () {
+                                                return config.jumpToLoginPage();
+                                            });
+                                        }else{
+                                            return config.jumpToLoginPage();
+                                        }
+                                    }
+                                }
+                            });
+                        }else {
+                            alert("当前是外网模式，但是不支持当前验证方式，请检查前端isc配置")
+                        }
+                    }
+                } else {
+                    return config.jumpToLoginPage();//location.replace(config.getLoginPage());
+                }
+            } else {
+                getUserInfo();
+            }
+        }
+
+        //isc开启后端跳转模式。isc登录页登录>服务端iscLoginAndRedirect>前端首页>c
+        //调用服务端获取token
+        function getTokenForIscLoginEnableRedirect(){
+            var timeStamp = '';
+            var errorMsg = '';
+            if (admin.util.isNotNullOrEmpty(admin.util.getUrlParam("timeStamp"))) {
+                timeStamp = admin.util.getUrlParam("timeStamp");
+            }
+            if (admin.util.isNotNullOrEmpty(admin.util.getUrlParam("errorMsg"))) {
+                var urlinfo = window.location.href;//获取url
+                errorMsg = urlinfo.split("?")[1].split("=")[1];//拆分url得到”=”后面的参数
+            }
+            if(timeStamp != null && timeStamp.length > 0){
+                admin.ajax({
+                    url: config.base_server + config.ms_auth_api + 'iscLoginToken/' + timeStamp,
+                    type: 'GET',
+                    dataType: 'JSON',
+                    success: function (res) {
+                        if (!res.code && res.data.access_token) {
+                            //增加token创建时间
+                            // res.data.expires_in = 60;
+                            res.data.token_createTime = new Date().getTime();
+                            config.putToken(res.data);
+                            getUserInfo();
+                        } else {
+                            return config.jumpToLoginPage();
+                        }
+                    }
+                });
+            }
+            else if(errorMsg != null && errorMsg.length > 0){
+                //系统用户异常，报错信息
+                layer.msg(decodeURI(errorMsg), {
+                    icon: 2,
+                    time: 3000
+                }, function () {
+                    return config.jumpToLoginPage();
+                });
+            }else {
+                return config.jumpToLoginPage();
+            }
+        }
+    })
+</script>

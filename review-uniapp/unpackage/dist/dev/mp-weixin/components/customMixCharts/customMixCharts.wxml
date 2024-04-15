@@ -1,0 +1,1 @@
+<view class="charts-box data-v-1aaf6074"><qiun-data-charts vue-id="62622a00-1" type="mix" opts="{{opts}}" chartData="{{chartData}}" onzoom="{{true}}" ontouch="{{true}}" class="data-v-1aaf6074" bind:__l="__l"></qiun-data-charts></view>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<parent>
+		<groupId>com.yirong.review</groupId>
+		<artifactId>review-java-parent</artifactId>
+		<version>1.0.0.0-SNAPSHOT</version>
+		<relativePath>../review-parent/review-java-parent/pom.xml</relativePath>
+	</parent>
+
+	<modelVersion>4.0.0</modelVersion>
+	<artifactId>review-integration-sdk</artifactId>
+	<packaging>pom</packaging>
+	<description>外部SDK集成，用于支撑稿件发布对接等</description>
+
+	<modules>
+		<!--抖音短视频发布的SDK-->
+		<module>review-douyin-sdk</module>
+		<!--新浪微博weibo4java的SDK-->
+		<module>review-weibo-sdk</module>
+		<!--tbschedule调度框架核心代码-->
+		<module>review-tbschedule-sdk</module>
+		<!--微信获取token、临时票据等基础类-->
+		<module>review-wx-sdk</module>
+	</modules>
+	<dependencies>
+
+	</dependencies>
+
+</project>

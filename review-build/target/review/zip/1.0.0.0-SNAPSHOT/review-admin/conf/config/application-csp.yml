@@ -1,0 +1,67 @@
+#公共配置文件，请勿修改提交
+server:
+  use-forward-headers: true
+  forward-headers-strategy: native
+  #最大连接数
+  tomcat:
+    max-connections: 20000
+    #编码方式
+    uri-encoding: UTF-8
+    #post提交数据最大大小，设置为0不限制
+    max-http-form-post-size: 0
+    accept-count: 1000
+    threads:
+      max: 1000
+      min-spare: 200
+    remote-ip-header: x-forwarded-for
+    protocol-header: X-Forwarded-Proto
+    #过滤内网地址
+    internal-proxies: 27.196.140.77
+    #信任地址
+    #trusted-proxies:
+
+spring:
+  servlet:
+    # 文件上传大小限制
+    multipart:
+      max-file-size: 2024MB
+      max-request-size: 2024MB
+      enabled: true
+  main:
+    allow-bean-definition-overriding: true
+
+#ribbon的超时时间
+ribbon:
+  ReadTimeout: 200000
+  ConnectTimeout: 200000
+
+csp:
+#是否拦截外部请求
+#  security:
+#    innerServe:
+#      enable: true
+  #国密
+  sm:
+    #国密2私钥
+    sm2PrivateKey: 442024eb61ff92a4119c53ca24b0f8d07ab738706010ee69cc70b95df6a67472
+    #国密2公钥
+    sm2PublicKey: 04EF46D28BDE3F34CCF5052191B378C0E63AAC216C59AFD6AA2BE5B8E8EBC3F9B9D88024EC1F359D7E413518ECC2E22D4DEB2DF54B9F1DCD25612CD02CD7F8DC1F
+    #    sm2PublicKey: DJFFFKGLHEIHJKLMMLMKOQOOPRQWSSSWUVUVVTWWXZYWZebccbdcdcfgfegfiiijkklmmkmlooprprqrsqsyuwuswwxwyyyxbdcfcadcedffebfegfhhgkikhmjjjijhkm
+    #    #国密2私钥(B)
+    sm2PrivateKeyB: bb4fa3835d570abba3dfb663a614d855fe50b6017b07f55100804f3cecb9d1de
+    #    sm2PrivateKeyB: GGHGFHGDKGILJGKILPPLNKOSSSQSRTSQTQURVaWTXYbbZZdaedfcgcekiggekilk
+    #国密2公钥(B)
+    sm2PublicKeyB: 040a2e021a7547201ecc00ee3fb52e15877b08ca39a954bcfd800e0b11f7bc35b9c237a3c6314c1cba97171956d7f67480203e9f89d65985a5879c3b235caef986
+    #国密4秘钥(秘钥明文通过国密2加密后字符串)
+    sm4Key: 04dc4b315ce1755b5c2dbd0011f1d59bf879e79cc7dae042587138932173ee752412333a05be1f6f48bdda1c50e17216f37e5a2f2948b0b43
+    #CBC_IV
+#    CBC_IV_FRONT: 12345678
+    cbcIv: 1234567890101010
+    #sm4模式，默认-ECB，安全新要求-CBC。
+    sm4Mode: CBC
+  security:
+    #系统参数，安全要求个别系统参数不能配置在系统参数页面
+    params:
+      #告警消息发送方式，1：通过弹框通知，2：通过邮件. 默认1：通过弹框通知。
+      #三级系统的告警不可以通过弹框通知，必须通过邮件或者短信等其他方式
+      warnMsgType: 2

@@ -1,0 +1,144 @@
+package weibo4j;
+
+import weibo4j.model.PostParameter;
+import weibo4j.model.WeiboException;
+import weibo4j.org.json.JSONArray;
+import weibo4j.org.json.JSONObject;
+
+public class PublicService extends Weibo{
+
+	private static final long serialVersionUID = 1L;
+	
+	/**
+	 * 构造函数
+	 * @param baseUrl	基础路径，如：https://api.weibo.com/2/
+	 * @param accessToken	获取的凭证Token
+	 */
+	public PublicService(String baseUrl,String accessToken) {
+		super(baseUrl, accessToken);
+	}
+	
+	/**
+	 * 构造函数
+	 * @param baseUrl	基础路径，如：https://api.weibo.com/2/
+	 * @param accessToken	获取的凭证Token
+	 * @param maxConPerHost 每个host路由的默认最大连接,默认值是2，建议设置150
+	 * @param conTimeOutMs	建立连接的超时时间，单位:毫秒。建议值30000
+	 * @param soTimeOutMs	读取数据的响应超时时间，单位:毫秒。建议值30000
+	 * @param maxSize       
+	 */
+	public PublicService(String baseUrl,String accessToken,int maxConPerHost, int conTimeOutMs, int soTimeOutMs,int maxSize) {
+		super(baseUrl, accessToken, maxConPerHost, conTimeOutMs, soTimeOutMs, maxSize);
+	}
+
+	/**
+	 * 通过地址编码获取地址名称 
+	 * 
+	 * 
+	 */
+	public JSONArray getLocationByCode (String codes) throws WeiboException {
+		return client.get(getBaseUrl() + "common/code_to_location.json",new PostParameter[] {
+			new PostParameter("codes", codes)
+		}).asJSONArray();
+	}
+	/**
+	 * 获取省份列表 
+	 * 
+	 * 
+	 */
+	public JSONArray provinceList (String country) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_province.json",new PostParameter[] {
+			new PostParameter("country", country)
+		}).asJSONArray();
+	}
+	
+	public JSONArray provinceListOfCapital (String country,String capital) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_province.json",new PostParameter[] {
+			new PostParameter("country", country),
+			new PostParameter("capital", capital)
+		}).asJSONArray();
+	}
+	
+	public JSONArray provinceList (String country,String language) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_province.json",new PostParameter[] {
+			new PostParameter("country", country),
+			new PostParameter("language", language)
+		}).asJSONArray();
+	}
+	
+	public JSONArray provinceList (String country,String capital,String language) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_province.json",new PostParameter[] {
+			new PostParameter("country", country),
+			new PostParameter("capital", capital),
+			new PostParameter("language", language)
+		}).asJSONArray();
+	}
+	/**
+	 * 获取城市列表 
+	 * 
+	 * 
+	 */
+	public JSONArray cityList (String province) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_city.json",new PostParameter[] {
+			new PostParameter("province", province)
+		}).asJSONArray();
+	}
+	
+	public JSONArray cityListOfCapital (String province,String capital) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_city.json",new PostParameter[] {
+			new PostParameter("province", province),
+			new PostParameter("capital", capital)
+		}).asJSONArray();
+	}
+	
+	public JSONArray cityList (String province,String language) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_city.json",new PostParameter[] {
+			new PostParameter("province", province),
+			new PostParameter("language", language)
+		}).asJSONArray();
+	}
+	
+	public JSONArray cityList (String province,String capital,String language) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_city.json",new PostParameter[] {
+			new PostParameter("province", province),
+			new PostParameter("capital", capital),
+			new PostParameter("language", language)
+		}).asJSONArray();
+	}
+	/**
+	 * 获取国家列表 
+	 * 
+	 * 
+	 */
+	public JSONArray countryList () throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_country.json").asJSONArray();
+	}
+	
+	public JSONArray countryListOfCapital (String capital) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_country.json",new PostParameter[] {
+			new PostParameter("capital", capital)
+		}).asJSONArray();
+	}
+	
+	public JSONArray countryList (String language) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_country.json",new PostParameter[] {
+			new PostParameter("language", language)
+		}).asJSONArray();
+	}
+	
+	public JSONArray countryList (String capital,String language) throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_country.json",new PostParameter[] {
+			new PostParameter("capital", capital),
+			new PostParameter("language", language)
+		}).asJSONArray();
+	}
+	
+	/**
+	 * 获取时区配置表 
+	 * 
+	 */
+	public JSONObject getTomeZone () throws WeiboException {
+		return client.get(getBaseUrl() + "common/get_timezone.json").asJSONObject();
+	}
+
+}

@@ -1,0 +1,402 @@
+<noscript><meta http-equiv="refresh" content="0; url=/components/noscript.html" /></noscript>
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+
+<style type="text/css">
+    .layui-toolbar a{
+        color: #666
+    }
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-content" >
+            <div class="layui-row">
+                <!-- 左树 -->
+                <div class="layui-row-tree layui-col-sm12 layui-col-md4 layui-col-lg2">
+                    <div class="layui-toolbar">
+                        <div class="layui-inline" style="line-height: 32px;height: 32px">
+                            <a id="fileTypeInit" perm-show="file-config-biz-btn-init"  href="javascript:;" ><i class="layui-icon">&#xe654;</i>初始化</a>
+                            <a id="fileTypeAdd" perm-show="file-config-biz-btn-add"  href="javascript:;" ><i class="layui-icon">&#xe654;</i>新增</a>
+                            <a id="fileTypeEdit"  perm-show="file-config-biz-btn-add" href="javascript:;" ><i class="layui-icon">&#xe642;</i>修改</a>
+                            <a id="fileTypeDelete"  perm-show="file-config-biz-btn-del" href="javascript:;" ><i class="layui-icon">&#xe640;</i>删除</a>
+                        </div>
+                    </div>
+                    <div class="">
+                        <ul id="fileConfigTree" class="ztree" style="height: calc(100vh - 225px);overflow-x: hidden;overflow-y: auto;" ></ul>
+                    </div>
+                </div>
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg10 layui-card-body custom-table">
+                    <table class="layui-table" id="fileConfigTable" lay-filter="fileConfigTable" ></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="fileConfigTableBar">
+    <a class="layui-btn-opt  layui-btn-xs" lay-event="edit" perm-show="file-config-btn-edit">修改</a>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelFileConfig">
+    <form id="fileConfig-form" lay-filter="fileConfig-form" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <input name="bizId" type="hidden"/>
+        <input name="typeCode" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div id = "baidu_edit_tip" class="layui-form-item">
+                <div style="color: red">输入文件后缀示例:.jpg请带上点号</div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required" style="width:100px;text-align:right;">所属类型：</label>
+                <div class="layui-input-block">
+                    <input name="fileType" readonly="readonly" placeholder="请输入文件所属类型" type="text" class="layui-input" minlength="1"  maxlength="30"
+                           lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required" style="width:100px;text-align:right;">大小限制：</label>
+                <div class="layui-input-block">
+                    <input name="maxSize" placeholder="请输入文件大小最大限制（单位MB）" type="text" class="layui-input" minlength="1" maxlength="20"
+                           lay-verType="tips" lay-verify="required" />
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required" style="width:100px;text-align:right;">文件后缀：</label>
+                <div class="layui-input-block">
+                    <input name="allowFiles"  type="text" class="layui-input"  maxlength="20"
+                              lay-verType="tips"  />
+                </div>
+            </div>
+
+            <div class="layui-form-item" style="display:none">
+                <label class="layui-form-label">过滤IP:</label>
+                <div class="layui-input-block">
+                    <input name="filterIp"  type="text" class="layui-input"  maxlength="20"
+                              lay-verType="tips">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="fileConfig-form-submit" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelFileType">
+    <form id="fileType-form" lay-filter="fileType-form" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required" style="width:100px;text-align:right;">名称：</label>
+                <div class="layui-input-block">
+                    <input name="fileName"  placeholder="请输入业务名称" type="text" class="layui-input" minlength="1"  maxlength="30"
+                           lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required" style="width:100px;text-align:right;">参数名：</label>
+                <div class="layui-input-block">
+                    <input name="fileKey" readonly="readonly" value="fileBizName" placeholder="请输入前端传输参数" type="text" class="layui-input" minlength="1" maxlength="20"
+                           lay-verType="tips" lay-verify="required" />
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required" style="width:100px;text-align:right;">业务编码：</label>
+                <div class="layui-input-block">
+                    <input name="fileValue" placeholder="请输入业务编码" type="text" class="layui-input" minlength="1" maxlength="20"
+                           lay-verType="tips" lay-verify="required" />
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="fileType-form-submit" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table','treetable', 'util', 'dtree','admin', 'tagsInput'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var admin = layui.admin;
+        var zTree ;
+
+        initTree();
+        //业务类型的删除
+        $("#fileTypeDelete").click(function () {
+            var node = zTree.getSelectedNodes()[0];
+            if(node == null || node == undefined || node == ""){
+                admin.info("请点击要删除的数据")
+                return;
+            }
+            if(node.level === 0){
+                admin.info("不允许删除根节点")
+                return;
+            }
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req('/file/biz/deleteById',{"id":node.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        var preNode = node.getParentNode();
+                        zTree.removeNode(node);
+                        zTree.selectNode(preNode);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'GET');
+            });
+        });
+        //业务类型初始化
+        $("#fileTypeInit").click(function () {
+            var nodes = zTree.getNodes()[0];
+            var nodeChildrens = nodes.children;
+            if(nodeChildrens != null && nodeChildrens.length > 0){
+                admin.info("已存在数据，不能初始化！");
+                return;
+            }
+            layer.confirm('是否确定初始化？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req('file/biz/addFileBizInit',null, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        initTree();
+
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'GET');
+            });
+        });
+        //业务类型的添加
+        $("#fileTypeAdd").click(function () {
+            openFileTypeWindow();
+            }
+        );
+
+        //业务类型修改
+        $("#fileTypeEdit").click(function () {
+            var node = zTree.getSelectedNodes()[0];
+            if(node.level === 0){
+                admin.info("根节点不允许编辑!");
+                return;
+            }
+            if(node.fileName == "baiduEditor"){
+                admin.info("百度编辑器不允许编辑");
+                return;
+            }
+            openFileTypeWindow(node);
+        })
+
+        /**
+         * 初始化树
+         * */
+        function initTree() {
+            admin.req('file/biz/list', {}, function (data) {
+                var zTreeNodes = [{"fileName":"业务类型","id":"0",open:true,children:data}]
+                zTree =  $.fn.zTree.init($('#fileConfigTree'), setting, zTreeNodes);
+                var node =  zTree.getNodeByParam('level', 1);
+
+                var treeObj =  $.fn.zTree.getZTreeObj("fileConfigTree");
+                zTree.expandNode(node, true);
+                treeObj.selectNode(node); // 选择点
+                zTreeOnClick(null,  zTree.setting.treeId, node); // 调用事件方法
+                layer.closeAll('loading');
+            }, 'GET');
+        }
+
+        /**
+         *打开业务类型窗口
+         * */
+        function openFileTypeWindow(data) {
+            admin.open({
+                type: 1,
+                title: (data ? '修改' : '添加'),
+                area: '450px',
+                offset: '120px',
+                content: $('#modelFileType').html(),
+                success: function (layero, dIndex) {
+                    if(data){
+                        form.val('fileType-form', data);
+                    }
+                    form.render();
+                }
+            })
+        }
+
+        // 业务类型表单提交事件
+        form.on('submit(fileType-form-submit)', function (data) {
+            layer.load(2);
+            var url = 'file/biz/saveAndUpdateFileBiz';
+            var param = data.field;
+            var typeId = param['id'];
+            admin.req(url, param, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    if(!typeId){
+                        var newNodes  = data.data;
+                        var preNode = zTree.getNodeByParam('level', 0);
+                        var addNodes = zTree.addNodes(preNode,-1,newNodes);
+                        //新增加的节点，如果存在则选中新增加的节点，如果不存在则选中第一个节点
+                        var addNode = null;
+                        if(addNodes.length >= 1){
+                            addNode = addNodes[0];
+                        }else{
+                            addNode =  zTree.getNodeByParam('level', 1);
+                        }
+                        zTree.selectNode(addNode);
+                        zTreeOnClick(null,  zTree.setting.treeId, addNode); // 调用事件方法
+                    }else{
+                        var node = zTree.getSelectedNodes()[0];
+                        node.fileName = param['fileName'];
+                        node.fileValue = param['fileValue'];
+                        node.fileKey = param['fileKey'];
+                        node.isBaidu = param['isBaidu'];
+                        zTree.updateNode(node);
+                        zTreeOnClick(null,  zTree.setting.treeId, node); // 调用事件方法
+                    }
+                    layer.closeAll('page');
+                } else {
+                    admin.error(data.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+
+        // 渲染表格
+
+        var renderTable = function (param) {
+            var insTb= table.render({
+                elem: '#fileConfigTable',
+                skin: "nob",
+                method: 'GET',
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                done:function(){admin.renderPerm()},
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                url: config.base_server +  'file/config/list',
+                where: param,
+                height:config.getTableAutoHeight(),
+                cols: [[
+                    {type: 'checkbox'},
+                    {type:"numbers",align:"center",title:"序号"},
+                    {field:'fileType', align:"center", title: '所属类型'},
+                    {field: 'allowFiles',align:"left",title: '允许上传文件类型'},
+                    {field: 'maxSize', align: 'center', title: '最大限制',templet: function(d){return d.maxSize + ' M';}},
+                    {field: 'filterIp', align:"left",title: '过滤IP'},
+                    {templet: '#fileConfigTableBar', align: 'center', title: '操作',fixed: 'right'}
+                ]]
+            });
+        }
+
+
+        var setting = {
+            check: {enable: false},
+            data: {
+                simpleData: {
+                    enable: true,
+                    idKey : "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                },
+                key :{
+                    name:"fileName"
+                }
+            },
+            callback: {
+                onClick: zTreeOnClick
+            }
+        };
+        // 单击事件
+        function zTreeOnClick(event, treeId, treeNode) {
+            //第一个节点默认展示所有的待处理的数据，leve=0
+            if(treeNode.level===0){
+                renderTable();
+            }else{
+                renderTable({"bizId": treeNode.id});
+            }
+        }
+
+        //监听工具条
+        table.on('tool(fileConfigTable)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if (layEvent === 'edit') { // 编辑
+                showEditModel(data);
+            }
+        });
+
+
+        //显示表单弹窗
+        var showEditModel = function (data) {
+            admin.open({
+                type: 1,
+                title: "修改",
+                area: '600px',
+                offset: '120px',
+                content: $('#modelFileConfig').html(),
+                success: function (layero, dIndex) {
+                    var node = zTree.getSelectedNodes()[0];
+                    if(node.fileName == "baiduEditor"){
+                        $("#baidu_edit_tip").show();
+                    }else{
+                        $("#baidu_edit_tip").hide();
+                    }
+                    $('#fileConfig-form')[0].reset();
+                    $('#fileConfig-form').attr('method', 'POST');
+                    console.info(data);
+                    if(data.typeCode == '5'){
+                    	$('input[name="filterIp"]').parent().parent().show();
+                    }
+                    form.val('fileConfig-form', data);
+                    $('input[name="allowFiles"]').tagsInput({'skin' : '', 'removeWithBackspace' : true});
+                    $('input[name="filterIp"]').tagsInput({'skin' : '', 'removeWithBackspace' : true});
+                }
+            });
+        };
+        // 表单提交事件
+        form.on('submit(fileConfig-form-submit)', function (data) {
+
+            var url = 'file/config/update';
+            var param = data.field;
+            var allowFiles = param['allowFiles'];
+            if(!allowFiles){
+                admin.info("后缀不能为空");
+                return false;
+            }
+            layer.load(2);
+            admin.req(url, param, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    layer.closeAll('page');
+                    table.reload('fileConfigTable', {});
+                } else {
+                    admin.error(data.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+
+    });
+</script>

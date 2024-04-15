@@ -1,0 +1,7 @@
+csp:
+  swagger:
+    enabled: false
+    title: 单体工程
+    description: 单体工程接口文档
+    version: 1.0
+    base-package: com.yirong.review.controller

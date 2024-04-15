@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.0.0 http://maven.apache.org/xsd/assembly-2.0.0.xsd">
+    
+    <id>${project.version}-${package.type}</id>
+            
+    <formats>
+        <!--支持 zip，tar，tar.gz 等 -->
+        <format>${assemblyFormat}</format>
+    </formats>
+    
+    <includeBaseDirectory>true</includeBaseDirectory>
+    <baseDirectory>${project.artifactId}-${project.version}</baseDirectory>
+        
+    <fileSets>
+    	<fileSet>
+            <directory>${basedir}/src/main/scripts/docker/tomcat</directory>
+            <outputDirectory></outputDirectory>
+            <fileMode>0755</fileMode>
+        </fileSet>
+        <fileSet>
+            <directory>${buildProjectDir}/src/main/scripts/docker/tomcat</directory>
+            <outputDirectory></outputDirectory>
+            <fileMode>0755</fileMode>
+        </fileSet>
+    	<fileSet>
+            <directory>${appassemblerOutputDirectory}/apache-tomcat-${tomcat.version}</directory>
+            <outputDirectory></outputDirectory>
+            <fileMode>0755</fileMode>
+            <excludes>
+                <exclude>**/webapps/**</exclude>
+            </excludes>
+        </fileSet>
+    	<!-- 打包maven-war-plugin插件打包的文件夹 -->
+        <fileSet>
+            <directory>${appassemblerOutputDirectory}/${project.artifactId}</directory>
+            <outputDirectory>webapps/${project.artifactId}</outputDirectory>
+            <fileMode>0755</fileMode>
+            <excludes>
+                <exclude>**/*bak*</exclude>
+                <exclude>**/classes/mapper/</exclude>
+            </excludes>
+        </fileSet>
+    </fileSets>
+
+</assembly>

@@ -1,0 +1,46 @@
+@charset "UTF-8";
+/**
+ * 下方引入的为uView UI的集成样式文件，为scss预处理器，其中包含了一些"u-"开头的自定义变量
+ * 使用的时候，请将下面的一行复制到您的uniapp项目根目录的uni.scss中即可
+ * uView自定义的css类名和scss变量，均以"u-"开头，不会造成冲突，请放心使用 
+ */
+/* 页面左右间距 */
+/* 文字尺寸 */
+/*文字颜色*/
+/* 边框颜色 */
+/* 图片加载中颜色 */
+/* 行为相关颜色 */
+page.data-v-092e4f84 {
+  height: 100%;
+}
+.container.data-v-092e4f84 {
+  background: #fff;
+  height: 100%;
+}
+.container .task-title.data-v-092e4f84 {
+  padding: 29rpx 24rpx;
+  background: #FFFFFF;
+}
+.container .list.data-v-092e4f84 {
+  background-color: #FFFFFF;
+}
+.container .list .item.data-v-092e4f84 {
+  padding: 18rpx 24rpx;
+  color: #999999;
+}
+.container .list .item .item-avatar.data-v-092e4f84 {
+  width: 80rpx;
+  height: 80rpx;
+  background: #2979ff;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 80rpx;
+  color: #FFFFFF;
+}
+.container .list .item .user-name.data-v-092e4f84 {
+  color: #333333;
+  max-width: 57%;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+

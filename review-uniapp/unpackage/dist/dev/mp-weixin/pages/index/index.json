@@ -1,0 +1,15 @@
+{
+  "navigationBarTitleText": "首页",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "u-navbar": "/uview-ui/components/u-navbar/u-navbar",
+    "u-section": "/uview-ui/components/u-section/u-section",
+    "u-grid": "/uview-ui/components/u-grid/u-grid",
+    "u-grid-item": "/uview-ui/components/u-grid-item/u-grid-item",
+    "u-icon": "/uview-ui/components/u-icon/u-icon",
+    "todo-item": "/components/todoItem/todoItem",
+    "u-empty": "/uview-ui/components/u-empty/u-empty",
+    "mid-button-menu": "/components/midButtonMenu/midButtonMenu"
+  }
+}

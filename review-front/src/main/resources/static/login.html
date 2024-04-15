@@ -1,0 +1,309 @@
+<!-- add noscript start-->
+<noscript>
+    <meta content="0; url=/components/noscript.html" http-equiv="refresh"/>
+</noscript>
+<!-- add noscript end-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1" name="viewport">
+    <title>登录</title>
+    <link href="/assets/images/favicon.ico" rel="icon"/>
+    <link href="/assets/libs/layui/css/layui.css" rel="stylesheet"/>
+    <link href="/assets/css/login.css?v=312" rel="stylesheet">
+    <link href="/assets/css/com.css" rel="stylesheet">
+    <!--[if lte IE 9]>
+    <script src="/assets/libs/html5shiv/html5shiv.min.js"></script>
+    <script src="/assets/libs/respond/respond.min.js"></script>
+    <script src="/assets/libs/base64/base64-polyfill.js"></script>
+    <![endif]-->
+</head>
+<body class="layui-layout-body login-body">
+<div class="layui-layout layui-layout-admin">
+    <div class="layui-body">
+        <div class="layui-row u-flex u-row-center" style="height: 100%">
+            <div class="layui-col-md9 form-wrap u-flex u-row-right u-col-top">
+                <form class="layui-card-body layui-form layui-col-md6 u-form u-flex u-flex-col u-row-center">
+                    <div class="login-title u-text-center">网评管理系统登录</div>
+                    <div class="layui-form-item u-flex u-input-wrap account-item">
+                        <label class="">
+                            <img alt="" class="form-icon" src="/assets/images/login/account_icon.png">
+                        </label>
+                        <input autocomplete="off" class="layui-input" id="LAY-user-login-username" lay-verify="userName"
+                               name="userName" placeholder="请输入用户名" type="text">
+                    </div>
+                    <div class="layui-form-item u-flex u-input-wrap pwd-item">
+                        <label class="">
+                            <img alt="" class="form-icon" src="/assets/images/login/pwd_icon.png">
+                        </label>
+                        <div style="width: 100%;">
+                            <input autocomplete="off" class="layui-input" id="LAY-user-login-password"
+                                   lay-verify="password"
+                                   name="password" placeholder="请输入密码" type="password">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <button class="layui-btn custom-btn" disabled="disabled" id="login-submit"
+                                lay-filter="login-submit" lay-submit type="button">登录
+                        </button>
+                    </div>
+                    <div class="layui-form-item u-flex u-row-between footer-btns" style="margin-top: 30px">
+                        <input checked lay-skin="primary" name="saveAccount" title="记住用户名" type="checkbox">
+                        <div class="forget" id="repwd">
+                            忘记密码
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/assets/libs/layui/layui.js" type="text/javascript"></script>
+<script src="/assets/libs/jquery/jquery-3.2.1.min.js" type="text/javascript"></script>
+<script src="/assets/libs/ajax-hook/ajaxhook.js" type="text/javascript"></script>
+<script src="/assets/js/ajaxHook.js" type="text/javascript"></script>
+<script>
+    layui.setting({
+        base: '/assets/module/'
+    }).use(['config', 'form', 'admin', 'sm', 'signUtils'], function () {
+        var $ = layui.jquery;
+        var form = layui.form;
+        var config = layui.config;
+        var admin = layui.admin;
+        var signUtils = layui.signUtils;
+        var SM = layui.sm;
+        form.verify({
+            userName: function(value, item){
+                if(!value){
+                    return '请输入用户名';
+                }
+            },
+            password: function(value, item){
+                if(!value){
+                    return '请输入密码';
+                }
+            },
+        })
+        form.render();
+
+        init();
+
+        function init() {
+            if(checkIsLogin()&& (config.isEnableSelLogin == null || config.isEnableSelLogin == true)){
+                toSelLogin();
+                return false;
+            }
+            config.isNeedReqPerm = false;
+            var cacheData = layui.data(config.tableName);
+            $("input[name=userName]").val(cacheData.userAccount??"");
+            if(cacheData.userAccount){
+                $(".account-item").css({
+                    borderColor: "#0075f6"
+                })
+            }
+            loadPublicKey();
+            // isEnableSign();
+            //加载完后按钮才可用
+            $(function () {
+                $("#login-submit").attr('disabled', false);
+            });
+        }
+
+        //忘记密码
+        $('#repwd').click(function () {
+            admin.popupCenter({
+                area: ['500px', '420px'],
+                title: '忘记密码',
+                url: 'forgotpassword.html'
+            });
+        });
+
+        $("input[name=userName]").bind('input propertychange', function () {
+            if ($(this).val()) {
+                $(".account-item").css({
+                    borderColor: "#0075f6"
+                })
+            }
+            if (!$(this).val()) {
+                $(".account-item").css({
+                    borderColor: "#E1E1E1"
+                })
+            }
+        });
+        $("input[name=password]").bind('input propertychange', function () {
+            if ($(this).val()) {
+                $(".pwd-item").css({
+                    borderColor: "#0075f6"
+                })
+            } else {
+                $(".pwd-item").css({
+                    borderColor: "#E1E1E1"
+                })
+            }
+        });
+
+        // 表单提交
+        form.on('submit(login-submit)', function (data) {
+            if (checkIsLogin() && (config.isEnableSelLogin == null || config.isEnableSelLogin == true)) {
+                toSelLogin();
+                return false;
+            }
+            var field = data.field;
+            var publicKey = config.getPublicKey();
+            if (admin.util.isNullOrEmpty(publicKey)) {
+                admin.error('获取公钥失败');
+                return false;
+            }
+            try {
+                var pwd = $("input[name='password']").val();
+                field.password = pwd;
+                delete field.pwd;
+                field.userName = SM.SG_sm2Encrypt(field.userName, publicKey);
+                field.password = SM.SG_sm2Encrypt(field.password, publicKey);
+            } catch (e) {
+                admin.error('加密失败');
+                return false;
+            }
+            layer.load(1);
+
+            //设置模式, isc集成认证模式0-默认票据模式（跳转isc登录页） 1-Oauth2模式(跳转isc登录页) 2-自定义登录模式 3-自定义登录模式(二次验证登录模式)
+            field.iscAuthType = config.iscAuthType;
+
+            var headers = {};
+            //获取签名头部
+            var t = (new Date()).getTime().toString();
+            field.t = t;
+            var url = admin.util.addURLParam(config.base_server + config.ms_auth_api + 'oauth/user/token', 't', t);
+            var headers = signUtils.geSignHeadersByClient(config.clientId, config.clientSecret, {data: field});
+            headers.Authorization = config.getBasicAuthHeader();
+
+            admin.ajax({
+                url: url,
+                istParam: true,
+                data: field,
+                type: 'POST',
+                dataType: 'JSON',
+                headers: headers,
+                success: function (res) {
+                    if (!res.code && res.data.access_token) {
+                        //增加token创建时间
+                        res.data.token_createTime = new Date().getTime();
+                        config.putToken(res.data);
+                        layer.msg('登录成功', {icon: 1, time: 1000}, function () {
+                            if (field.saveAccount){
+                                layui.data(config.tableName, {
+                                    key: 'userAccount',
+                                    value: $("input[name=userName]").val()
+                                });
+                            }else {
+                                layui.data(config.tableName, {
+                                    key: 'userAccount',
+                                    value: ""
+                                });
+                            }
+                            //保存登录页
+                            config.putLoginPage();
+                            //加载布局
+                            //location.replace('../../index-'+config.getLayout()+'.html');
+                            location.replace('./index.html');
+                        });
+                    } else {
+                        layer.closeAll('loading');
+                        layer.msg(res.msg, {icon: 5});
+                    }
+                },
+                error: function (xhr) {
+                    layer.closeAll('loading');
+                    //暂未区分错误状态码
+                    if (xhr.status == 401 || xhr.status == 404 || xhr.status == 403 || xhr.status == 500) {
+                        var msg = xhr.statusText;
+                        if (xhr.responseJSON) msg = xhr.responseJSON.msg;
+                        layer.msg(msg, {icon: 5});
+                        //layer.msg('账号或密码错误', {icon: 5});
+                    } else {
+                        layer.msg('系统异常，请稍候...', {icon: 5});
+                    }
+                }
+            });
+            return false;
+        });
+
+        function toSelLogin() {
+            layer.confirm('用户已登录,确定要切换账号吗？', {
+                    btn: ['切换账号', '进入主页'],
+                    closeBtn: 0,
+                    title: '温馨提示',
+                    skin: 'layui-layer-admin'
+                }, function () {
+                    admin.logout();
+                }, function () {
+                    location.replace('./index.html');
+                }
+            );
+        }
+
+        function checkIsLogin() {
+            /* var token = config.getToken();
+            //已经存在登录用户
+            if(token&&token.access_token){
+                return true;
+            }
+            return false; */
+            return config.isEffectiveToken();
+        }
+
+
+        //开启注册功能
+        function isEnableSign() {
+            ///oauth/user/getEnabledSign
+            admin.req(config.ms_auth_api + 'oauth/user/getEnabledSign', {}, function (res) {
+                if (!res.code && res.data) {
+                    //1-开启
+                    if (res.data == 1) {
+                        $('.sign-user').show();
+                    }
+                } else {
+                    //admin.error('获取校验参数出错');
+                }
+            }, 'GET');
+        }
+
+        $('#LAY-user-login-password').on('keydown', function (event) {
+            if (event.keyCode == 13) {
+                $("#login-submit").trigger("click");
+                return false
+            }
+        });
+        $('#LAY-user-login-username').on('keydown', function (event) {
+            if (event.keyCode == 13) {
+                $("#login-submit").trigger("click");
+                return false
+            }
+        });
+
+        //加载公钥
+        function loadPublicKey() {
+            var uri;
+            if (config.isEnableBlur) uri = "oauth/user/getPublicKey?isBlur=true";
+            else uri = "oauth/user/getPublicKey";
+            admin.req(config.ms_auth_api + uri, {}, function (res) {
+                if (!res.code && res.data) {
+                    var publicKey;
+                    if (config.isEnableBlur) {
+                        publicKey = config.processKey(config.pubKey) + config.processKey(res.data);
+                    } else {
+                        publicKey = config.pubKey + res.data;
+                    }
+                    config.putPublicKey(publicKey);
+                } else {
+                    layer.msg('获取公钥失败,请刷新！', {icon: 5});
+                }
+            }, 'GET')
+        }
+    })
+</script>
+</body>
+</html>

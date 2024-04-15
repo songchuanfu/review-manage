@@ -1,0 +1,418 @@
+<noscript>
+    <meta content="0; url=/components/noscript.html" http-equiv="refresh"/>
+</noscript>
+<style>
+    /*.add-task-btn{*/
+        /*width: 120px;*/
+        /*height: 120px;*/
+        /*background: url("/assets/images/task/add-btn.png") no-repeat;*/
+        /*background-size: 100% 100%;*/
+        /*cursor: pointer;*/
+        /*position: fixed;*/
+        /*bottom: 50px;*/
+        /*right: 0;*/
+    /*}*/
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!--<div class="layui-card-body">-->
+            <div class="layui-tab layui-tab-brief" lay-filter="publishTaskTabDiv">
+                <ul class="layui-tab-title" id="publishTaskTabs">
+                    <li lay-id="publish-task-todo-li" class="layui-this">待发布任务</li>
+                    <li lay-id="publish-task-done-li">已发布任务</li>
+                </ul>
+                <div class="layui-tab-content" id="publish-task-content">
+
+                </div>
+            <!--</div>-->
+        </div>
+        <!--<div class="add-task-btn" perm-show="taskPublish-list-done"></div>-->
+    </div>
+</div>
+<script type="text/html" id="taskPublish-list-table-toolbar">
+    <div class="layui-btn" style="width: auto;border-radius: 4px" lay-event="add" title="新增" perm-show="taskPublish-list-done"><i class="layui-icon">&#xe654;</i>新增</div>
+</script>
+
+<script type="text/html" id="taskPublish-list-table-operate">
+
+    {{#  if(0==d.publishStatus){ }}
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="edit" perm-show="taskPublish-list-done">编辑</a>
+    {{#  } else { }}
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="query">查看</a>
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="queryBack">详情</a>
+    {{#  } }}
+</script>
+
+<script>
+    layui.use(['form', 'util', 'admin', 'element', 'config', 'laypage', 'laydate', 'laytpl', 'table'], function () {
+        var $ = layui.jquery;
+        var form = layui.form;
+        var util = layui.util;
+        var admin = layui.admin;
+        var element = layui.element;
+        var config = layui.config;
+        var laypage = layui.laypage;
+        var laydate = layui.laydate;
+        var laytpl = layui.laytpl;
+        var table = layui.table;
+        var taskStatus = ['publish-task-todo','publish-task-done'];
+
+        // $(".add-task-btn").on("click",function (){
+        //     window.open("components/task/addTaskForm.html?eventWay=add");
+        // })
+
+        var getColums =function(publishStatus) {
+            if (publishStatus == '0'){//待发布
+                return todoColums;
+            }else{
+                return doneColums;//已发布
+            }
+        }
+
+        var todoColums = [
+            {
+                type : 'checkbox',
+                fixed: 'left'
+            },
+            {   type: 'numbers',
+                title: '序号',
+                fixed: 'left'
+            },
+            {
+                align : 'center',
+                toolbar : '#taskPublish-list-table-operate',
+                title : '操作',
+                width : 160,
+                fixed : 'left'
+            },
+            {
+                field : 'title',
+                align : 'left',
+                width : 200,
+                sort : true,
+                title : '任务标题',
+                fixed: 'left',
+                event: 'view',
+                style:'cursor: pointer;'
+            },
+            {
+                field : 'demandName',
+                align : 'center',
+                title : '任务要求'
+            },
+            {
+                field : 'taskUrl',
+                align : 'center',
+                width: 170,
+                title : '任务链接'
+            },
+            {
+                field : 'shareChannelName',
+                align : 'center',
+                width: 170,
+                title : '分享渠道'
+            },
+
+            {
+                field : '',
+                align : 'center',
+                title : '完成期限',
+                templet: function (d) {
+                    if(d.endTime){
+                        return layui.util.toDateString(d.endTime, 'yyyy-MM-dd');
+                    }
+                    return "";
+                }
+            },
+            {
+                field : '',
+                align : 'center',
+                title : '创建日期',
+                templet: function (d) {
+                    if(d.createTime){
+                        return layui.util.toDateString(d.createTime, 'yyyy-MM-dd');
+                    }
+                    return "";
+                }
+            },
+            // {
+            //     field : 'publishorName',
+            //     align : 'center',
+            //     title : '发布人'
+            // }
+            // ,
+            {
+                field : 'doneMethod',
+                align : 'center',
+                title : '完成方式',
+                width : 170,
+                templet : function (d) {
+                    if(d.doneMethod && d.doneMethod=='0'){
+                        return "手动";
+                    }
+                    return "自动";
+                }
+            }
+        ]
+
+        var doneColums = [
+            {
+                type : 'checkbox',
+                fixed: 'left'
+            },
+            {   type: 'numbers',
+                title: '序号',
+                fixed: 'left'
+            },
+            {
+                align : 'center',
+                toolbar : '#taskPublish-list-table-operate',
+                title : '操作',
+                width : 160,
+                fixed : 'left'
+            },
+            {
+                field : 'title',
+                align : 'left',
+                width : 200,
+                sort : true,
+                title : '任务标题',
+                fixed: 'left',
+                event: 'view',
+                style:'cursor: pointer;'
+            },
+            {
+                field : 'demandName',
+                align : 'center',
+                title : '任务要求'
+            },
+            // {
+            //     field : 'taskUrl',
+            //     align : 'center',
+            //     width: 170,
+            //     title : '任务链接'
+            // },
+            // {
+            //     field : 'shareChannelName',
+            //     align : 'center',
+            //     width: 170,
+            //     title : '分享渠道'
+            // },
+
+            {
+                field : '',
+                align : 'center',
+                title : '完成期限',
+                templet: function (d) {
+                    if(d.endTime){
+                        return layui.util.toDateString(d.endTime, 'yyyy-MM-dd');
+                    }
+                    return "";
+                }
+            },
+            {
+                field : '',
+                align : 'center',
+                title : '发布日期',
+                templet: function (d) {
+                    if(d.publishTime){
+                        return layui.util.toDateString(d.publishTime, 'yyyy-MM-dd');
+                    }
+                    return "";
+                }
+            },
+            {
+                field : 'publishorName',
+                align : 'center',
+                title : '发布人'
+            }
+            // ,
+            // {
+            //     field : 'doneMethod',
+            //     align : 'center',
+            //     title : '完成方式',
+            //     width : 170,
+            //     templet : function (d) {
+            //         if(d.doneMethod && d.doneMethod=='0'){
+            //             return "手动";
+            //         }
+            //         return "自动";
+            //     }
+            // }
+        ]
+
+        initTabs('publish-task-todo','0');
+        function initTabs(idname,publishStatus){
+            var html ='';
+            taskStatus.forEach((item, index) => {
+                html+="<div class=\"layui-tab-item  \" lay-id=\""+item+"-div\">\n" +
+                    "                    <div class=\"layui-card-body custom-table\">\n" +
+                    "                        <form class=\"layui-form\" action=\"\" id=\""+item+"-Form\">\n" +
+                    "                            <div class=\"layui-form custom-form layui-form-collapse\">\n" +
+                    "                                <div class=\"layui-form-item custom-form-item\">\n" +
+                    "                                    <label class=\"layui-form-label\">标题</label>\n" +
+                    "                                    <div class=\"layui-inline\">\n" +
+                    "                                        <div class=\"layui-input-inline mr10\">\n" +
+                    "                                            <input name=\"publishTaskTitle\" class=\"layui-input\" type=\"text\" maxlength=\"20\" placeholder=\"请输入标题\"/>\n" +
+                    "                                        </div>\n" +
+                    "                                    </div>\n" +
+                    "                                </div>\n" +
+                    "                                <div class=\"layui-form-item\">\n" +
+                    "                                    <div class=\"layui-inline\">\n" +
+                    "                                        <button class=\"layui-btn icon-btn\" lay-filter=\""+item+"-search\" lay-submit>\n" +
+                    "                                            <i class=\"layui-icon\">&#xe615;</i>查询\n" +
+                    "                                        </button>\n" +
+                    "                                        <button class=\"layui-btn icon-btn\" type=\"reset\">\n" +
+                    "                                            <i class=\"layui-icon\">&#xe666;</i>重置\n" +
+                    "                                        </button>\n" +
+                    "                                    </div>\n" +
+                    "                                </div>\n" +
+                    "                            </div>\n" +
+                    "                        </form>\n" +
+                    "                        <table class=\"layui-table\" id=\""+item+"-table\" lay-filter=\""+item+"\"></table>\n" +
+                    "                    </div>\n" +
+                    "                </div>";
+            })
+
+
+            $('#publish-task-content').append(html);
+            $("#publishTaskTabs").find('li[lay-id= '+idname+'-li]').addClass('layui-this');
+            $('#publish-task-content').find('.layui-tab-item[lay-id= '+idname+'-div]').addClass('layui-show');
+
+            initTable(idname+'-table',publishStatus);
+
+            table.on('toolbar('+idname+')', function (obj) {
+                switch (obj.event) {
+                    case 'add':
+                        openWorkForm(null,'add',idname+ "-table");//新增社会责任动态信息
+                        break;
+                }
+            });
+
+            table.on('tool('+idname+')',function (obj) {
+                var data = obj.data; //获得当前行数据
+                var layEvent = obj.event; //获得 lay-event 对应的值
+                if(layEvent ==='edit'){
+                    openWorkForm(data,'edit',idname+ "-table");
+                }else if(layEvent==='query'){
+                    openWorkForm(data,'view',idname+ "-table");
+                }else if(layEvent==='queryBack'){
+                    openTaskPublishDetail(data.id);
+                }else if(layEvent==='del'){
+                    del(data.id,tableId);
+                }
+            });
+
+            // 搜索按钮点击事件
+            form.on('submit('+idname+'-search)', function(data) {
+                table.reload(idname+ "-table", {
+                    where : {
+                        publishStatus : publishStatus,
+                        title : data.field.publishTaskTitle,
+                    }
+                });
+                return false;
+            });
+        }
+
+        function openWorkForm(data,eventWay,reloadTableId) {
+            var sURL = '/components/task/addTaskForm.html?eventWay='+eventWay+"&reloadTableId="+reloadTableId;
+            if(data){
+                sURL = sURL +"&id="+data.id;
+            }
+            window.open(sURL);
+        }
+
+        function openTaskPublishDetail(taskId) {
+            admin.open({
+                type : 1,
+                title : '查看详情',
+                area : '60%',
+                // offset : '80px',
+                url : '/components/task/taskPublishDetail.html',
+                data: {"taskId":taskId},
+                success : function(layero, dIndex) {
+
+                }
+            });
+        }
+
+        function initTable(elem,publishStatus){
+            table.render({
+                elem: '#'+elem,
+                skin: "nob",
+                where : {
+                    publishStatus:publishStatus
+                },
+                method: 'get',
+                url: config.base_server+ 'taskManage/findTaskManageList',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                toolbar : '#taskPublish-list-table-toolbar',
+                defaultToolbar : [ 'filter', 'print', 'exports'],
+                height: admin.calTableHeight('publish-task-table'),
+                cellMinWidth: 100,
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                },
+                done:function(){
+                    admin.renderPerm();
+                },
+                cols: [getColums(publishStatus)]
+            });
+        }
+
+        element.on('tab(publishTaskTabDiv)', function(data){
+            let tableId = this.getAttribute('lay-id');
+            tableId = tableId.replace('-li','');
+            let status = '0';//默认未发布
+            if(tableId.indexOf("done")>0){
+                status = '1';//已发布
+            }
+            initTable(tableId+ "-table",status);
+            if (data.index !== 0) {
+                table.on('toolbar('+tableId+')', function (obj) {
+                    switch (obj.event) {
+                        case 'add':
+                            openWorkForm(null,'add',tableId+ "-table");//新增社会责任动态信息
+                            break;
+                    }
+                });
+
+                table.on('tool('+tableId+')',function (obj) {
+                    var data = obj.data; //获得当前行数据
+                    var layEvent = obj.event; //获得 lay-event 对应的值
+                    if(layEvent ==='edit'){
+                        openWorkForm(data,'edit',tableId+ "-table");
+                    }else if(layEvent==='query'){
+                        openWorkForm(data,'view',tableId+ "-table");
+                    }else if(layEvent==='queryBack'){
+                        openTaskPublishDetail(data.id);
+                    }else if(layEvent==='del'){
+                        del(data.id,tableId);
+                    }
+                });
+
+                form.on('submit('+tableId+'-search)', function(data) {
+                    table.reload(tableId+ "-table", {
+                        where : {
+                            publishStatus:status,
+                            title : data.field.publishTaskTitle,
+                        }
+                    });
+                    return false;
+                });
+            }
+        });
+
+
+
+
+        //刷新表格方法,供外层使用
+        window.reloadMainTable = function(tableId){
+            table.reload(tableId);
+        }
+    })
+</script>

@@ -1,0 +1,76 @@
+@charset "UTF-8";
+/**
+ * 下方引入的为uView UI的集成样式文件，为scss预处理器，其中包含了一些"u-"开头的自定义变量
+ * 使用的时候，请将下面的一行复制到您的uniapp项目根目录的uni.scss中即可
+ * uView自定义的css类名和scss变量，均以"u-"开头，不会造成冲突，请放心使用 
+ */
+/* 页面左右间距 */
+/* 文字尺寸 */
+/*文字颜色*/
+/* 边框颜色 */
+/* 图片加载中颜色 */
+/* 行为相关颜色 */
+.user-org-container.data-v-bab2febc {
+  padding-bottom: 100rpx;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+.close-box.data-v-bab2febc {
+  position: fixed;
+  top: 20rpx;
+  right: 20rpx;
+}
+.sticky.data-v-bab2febc {
+  background-color: #FFFFFF;
+}
+.all.data-v-bab2febc {
+  background-color: #FFFFFF;
+}
+.header.data-v-bab2febc {
+  height: 200rpx;
+  padding-top: 20rpx;
+}
+.container.data-v-bab2febc {
+  height: calc(100% - 200rpx);
+  overflow: hidden;
+}
+.footer.data-v-bab2febc {
+  height: 100rpx;
+}
+.department.data-v-bab2febc {
+  height: calc(100% - 150rpx);
+  overflow: auto;
+  background-color: #FFFFFF;
+}
+.tree-scroll-view.data-v-bab2febc {
+  height: 60rpx;
+  width: 100%;
+}
+.tree-scroll-view .crumbs-item.data-v-bab2febc {
+  white-space: nowrap;
+  padding: 10rpx;
+  color: #077FF6;
+}
+.tree-scroll-view .crumbs-item.data-v-bab2febc:last-child {
+  color: #999;
+}
+.personnel-item.data-v-bab2febc .u-avatar,
+.chosen-item.data-v-bab2febc .u-avatar {
+  color: #FFF;
+  font-size: 28rpx !important;
+}
+.b-btn.data-v-bab2febc {
+  width: 100%;
+  height: 100rpx;
+  background-color: #FFFFFF;
+}
+.chosen-item.data-v-bab2febc {
+  background-color: #FFFFFF;
+}
+.remove-class.data-v-bab2febc {
+  color: #FF0000;
+  font-size: 32rpx;
+}
+

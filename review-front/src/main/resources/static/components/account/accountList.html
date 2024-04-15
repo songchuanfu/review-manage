@@ -1,0 +1,577 @@
+<noscript><meta http-equiv="refresh" content="0; url=/components/noscript.html" /></noscript>
+<style type="text/css">
+    /*#unit-statis .layui-table td {*/
+    /*    border-left: 1px solid #e6e6e6 !important;*/
+    /*    border-right: 1px solid #e6e6e6 !important;*/
+    /*}*/
+
+    .model-form .layui-form-item{
+        display: flex;
+        align-items: center;
+    }
+    .model-form .layui-form-item .layui-form-label{
+        width: 120px;
+    }
+    .model-form .layui-form-item .layui-input-block{
+        margin-left:0px;
+        width: 60%;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- 正文开始 -->
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row" style="overflow-y: auto;">
+                <div class="layui-col-md12">
+                    <div class="layui-form layui-form-collapse layui-col-md12">
+                        <form class="layui-form custom-form" action="" id="task-account-search"
+                              lay-filter="task-account-search">
+                            <div class="layui-form-item custom-form-item">
+                                <label class="layui-form-label">渠道名称</label>
+                                <div class="layui-inline">
+                                    <div class="layui-input-inline mr0">
+                                        <input name="channelName" class="layui-input" type="text" maxlength="20" placeholder="渠道名称"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="task-account-btn-search"
+                                            lay-filter="task-account-btn-search" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="layui-col-md12 custom-table" id="task-account">
+                        <table id="task-account-list-table"
+                               lay-filter="task-account-list-table" class="layui-table "></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 渠道栏目编辑框 -->
+<script type="text/html" id="task-account-model-tpl">
+    <form id="task-account-model-form" lay-filter="task-account-model-form" class="layui-form model-form">
+        <input type="hidden" name="id">
+        <fieldset class="layui-elem-field layui-field-title site-title">
+            <legend><a href="javascript:;" style="font-size:14px;">渠道配置</a></legend>
+        </fieldset>
+        <div class="layui-col-md12">
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
+                    <label class="layui-form-label form-item-required">渠道：</label>
+                    <div class="layui-input-block">
+                        <select name="channelCode" id="task-account-channel-type"
+                                lay-filter="task-account-channel-type" lay-verify="required|channelCode">
+
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <fieldset class="layui-elem-field layui-field-title site-title">
+            <legend><a href="javascript:;" style="font-size:14px;">账号配置</a></legend>
+        </fieldset>
+        <div id="task-account-auth-config-div">
+            <div class="layui-col-md12">
+                <div class="layui-col-md6">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required"
+                               id="accountNick-label">昵称：</label>
+                        <div class="layui-input-block">
+                            <input name="accountNick" placeholder="昵称(1-32字符)" type="text"
+                                   class="layui-input" lay-verify="required|accountNick"/>
+
+                        </div>
+                        <a id="task-account-token-a" class="task-account-auth-back-class" href="javascript:void(0)" style="cursor: pointer;color: #0075F6;margin-left: 5px">认证链接</a>
+                    </div>
+                </div>
+                <div class="layui-col-md12 task-account-auth-back-class">
+                    <div class="layui-form-item" id="task-account-normal-oauth-div">
+                        <label class="layui-form-label form-item-required">认证返回信息：</label>
+                        <div class="layui-input-block" style="width: 80%">
+                            <input id="oauthResult" name="oauthResult" type="text" class="layui-input"
+                                   placeholder="请复制返回的全部信息"/>
+                        </div>
+                    </div>
+                    <div id="task-account-tengXun-oauth-div" hidden>
+                        <div class="layui-form-item" >
+                            <label class="layui-form-label form-item-required">openid：</label>
+                            <div class="layui-input-block" style="width: 80%">
+                                <input name="qq_openid" type="text" class="layui-input"
+                                       placeholder="请复制qq_openid值"/>
+                            </div>
+                        </div>
+                        <div class="layui-form-item" >
+                            <label class="layui-form-label form-item-required">access_token：</label>
+                            <div class="layui-input-block" style="width: 80%">
+                                <input name="qq_access_token" type="text" class="layui-input"
+                                       placeholder="请复制qq_access_token值"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="task-account-baidu-oauth-div" hidden>
+                        <div class="layui-form-item" >
+                            <label class="layui-form-label form-item-required">STOKEN：</label>
+                            <div class="layui-input-block" style="width: 80%">
+                                <input name="stoken" type="text" class="layui-input"
+                                       placeholder="请复制domain='.tieba.baidu.com'的STOKEN值"/>
+                            </div>
+                        </div>
+                        <div class="layui-form-item" >
+                            <label class="layui-form-label form-item-required">BDUSS：</label>
+                            <div class="layui-input-block" style="width: 80%">
+                                <input name="bduss" type="text" class="layui-input"
+                                       placeholder="请复制BDUSS值"/>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="layui-col-md6" id="accountName-parent">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required"
+                               id="accountName-label">账号：</label>
+                        <div class="layui-input-block">
+                            <input name="accountName" placeholder="请输入账号(1-32字符)"
+                                   type="text" class="layui-input"/>
+                            <input type="hidden" name="accountName_his">
+                            <input type="hidden" name="accountNameNoTM">
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md6" id="accountPwd-parent">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required"
+                               id="accountPwd-label">密码：</label>
+                        <div class="layui-input-block">
+                            <input name="accountPwd" placeholder="请输入密码(8-32字符)" type="text"
+                                   class="layui-input" autocomplete="off"/>
+                            <input type="hidden" name="accountPwd_his">
+                            <input type="hidden" name="accountPwdNoTM">
+                        </div>
+                    </div>
+                </div>
+                <!--<div class="layui-col-md6">-->
+                    <!--<div class="layui-form-item">-->
+                        <!--<label class="layui-form-label form-item-required">单位名称：</label>-->
+                        <!--<div class="layui-input-block">-->
+                            <!--<input name="unitId" type="hidden">-->
+                            <!--<input name="unitLevel" type="hidden">-->
+                            <!--<input name="unitName" type="text" class="layui-input"-->
+                                   <!--lay-verify="required" readonly="readonly"/>-->
+                        <!--</div>-->
+                    <!--</div>-->
+                <!--</div>-->
+            </div>
+
+        </div>
+
+        <a class="layui-btn" style="display:none" lay-filter="task-account-model-form-submit" lay-submit>保存</a>
+    </form>
+</script>
+
+<!-- 表格操作按钮 -->
+<script type="text/html" id="task-account-list-table-toolbar">
+    <div class="layui-btn" style="width: auto;border-radius: 4px"  lay-event="add" title="新增"><i class="layui-icon">&#xe654;</i>
+        新增
+    </div>
+</script>
+<script type="text/html" id="task-account-list-table-operate">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">修改</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="del">删除</a>
+
+</script>
+<!--<script src="/assets/module/xmSelect/xm-select.js"></script>-->
+<script type="text/javascript">
+    layui.use(['jquery', 'layer', 'element', 'admin', 'form', 'table','laydate', 'config', 'treeSelect', 'layuiRowspan','sm','sm2Util'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var element = layui.element;
+        var admin = layui.admin;
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var user = config.getUser();
+        var SM = layui.sm;
+        var sm2Util = layui.sm2Util;
+        //全局媒体类型编号，与账号、渠道表字段channelCode值一致
+        var weixinCode = 'weixin';
+        var weiboCode = 'weibo';
+        var tengxunNewsCode = 'news.qq.com';//腾讯新闻
+        var baiduTieCode = 'tieba.baidu.com';//百度贴吧
+        var tianyaCode = 'bbs.tianya.cn';//天涯论坛
+        var sohouCode = 'www.sohu.com';//搜狐新闻
+        var pengpaiCode = 'www.thepaper.cn';//澎湃新闻
+        var wangyiCode = 'www.163.com';//网易新闻
+
+        //获取国密2私钥
+        sm2Util.getSm2PrivateKey();
+
+        $(function () {
+            renderTable();
+        });
+
+        function renderTable(params) {
+            var where = getReqParams(params);
+            table.render({
+                url: config.base_server + 'task/account/findAccountList',
+                method: 'get',
+                skin:"nob",
+                elem: '#task-account-list-table',
+                toolbar: '#task-account-list-table-toolbar',
+                where: where,
+                cellMinWidth: 100,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                height: admin.calTableHeight("task-account-list-table"),
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res);
+                },
+                done: function (res, curr, count) {
+                    // layuiRowspan(['orgName'], "task-account-list-table", true, "numbers");
+                    admin.renderPerm();
+                },
+                cols: [[
+                    {type: "numbers", align: "center"},
+                    {
+                        align : 'center',
+                        toolbar : '#task-account-list-table-operate',
+                        title : '操作',
+                        width : 160,
+                        fixed : 'left'
+                    },
+                    {field: "channelName", title: "渠道名称", align: "center"},
+                    {field: "channelCode", title: "渠道编号", align: "center"},
+                    {field: "accountNick", title: "账号昵称", align: "center"},
+                    {field: "createTime", title: "创建时间", align: "center",
+                        templet: function (d) {
+                            if(d.createTime){
+                                return layui.util.toDateString(d.createTime, 'yyyy-MM-dd');
+                            }
+                            return "";
+                        }},
+                    {field: "createName", title: "创建人", align: "center"},
+
+                ]]
+            });
+
+            //表格头操作
+            table.on('toolbar(task-account-list-table)', function (obj) {
+                if (obj.event == 'add') {
+                    showAccountModel();
+                }
+            });
+            //表格行操作
+            table.on('tool(task-account-list-table)', function (obj) {
+                var data = obj.data;
+                var layEvent = obj.event;
+                if (layEvent === 'edit') { // 修改
+                    showAccountModel(data);
+                }else if (layEvent === 'del') { //删除
+                    doDelete(data);
+                }
+            });
+
+        }
+        /**
+         * 删除
+         */
+        function doDelete(res) {
+            var id = res.id;
+            layer.confirm("确定要删除吗?:&nbsp;<span style='color:red;font-size: 14px;'>" + res.channelName + "</span>", function (i) {
+                admin.req('task/account/deleteById', {id: id}, function (result) {
+                    if (result.code == 0) {
+                        admin.success(result.msg);
+                        table.reload('mediaFocusListTable');
+                        layer.closeAll('page');
+                    } else {
+                        admin.error(result.msg);
+                    }
+                }, 'post')
+            });
+        }
+
+        //渠道栏目编辑窗
+        function showAccountModel(data) {
+            //debugger;
+            admin.popupCenter({
+                title: data ? '修改渠道栏目' : '新增渠道栏目',
+                type: 1,
+                area: ['50%', '530px'],
+                content: $('#task-account-model-tpl').html(),
+                btn: ['保存', '取消'],
+                success: function (layero, dIndex) {
+
+                    let channelCode1 = data ? data.channelCode : '';
+                    let accountType1 = data ? data.accountType : '';
+                    renderChannelList('#task-account-channel-type',channelCode1);//加载渠道数据
+                    initFormLabel(channelCode1,accountType1);
+                    form.render();
+                    renderFormData(data);
+                },
+                yes: function () {
+                    $('a[lay-filter="task-account-model-form-submit"]').click();
+                }
+            });
+        }
+
+        //保存
+        form.on('submit(task-account-model-form-submit)', function (data) {
+            // var $form = $('#task-account-model-form');
+            let accountType = $("#task-account-channel-type").find("option:selected").attr("accountType");//账号类型 0无需回调1自动回调2手动回调
+            data.field.accountType = accountType;
+            let accountName_his = data.field.accountName_his;
+            let accountPwd_his = data.field.accountPwd_his;
+
+            let oauthResult = data.field.oauthResult;
+            let accountName = data.field.accountName;
+            let accountPwd = data.field.accountPwd;
+            let channelCode = data.field.channelCode;
+            if (accountType == 0){
+                data.field.oauthResult = "";
+                //账号框有输入值
+                if (accountName){
+                    if(accountName !== accountName_his) {//并且与旧账号不一样时，加密保存账号
+                        data.field.accountName = SM.SG_sm2Encrypt(data.field.accountName, config.getPublicKey());
+                    }else{
+                        //如果一样，保存未脱敏密文（前端加密）
+                        data.field.accountName = data.field.accountNameNoTM;
+                    }
+                }else{
+                    admin.info("请输入账号");
+                    return false;
+                }
+                //密码框有输入值，并且与旧密码不一样时，加密保存密码
+                if (accountPwd){
+                    if(accountPwd !== accountPwd_his) {
+                        data.field.accountPwd = SM.SG_sm2Encrypt(data.field.accountPwd, config.getPublicKey());
+                    }else{
+                        //如果一样，保存未脱敏密文（前端加密）
+                        data.field.accountPwd = data.field.accountPwdNoTM;
+                    }
+                }else{
+                    admin.info("请输入密码");
+                    return false;
+                }
+            }else if (accountType == 1){
+                data.field.accountName = "";
+                data.field.accountPwd = "";
+                if (!oauthResult){
+                    admin.info("请输入认证返回信息");
+                    return false;
+                }
+
+            }else{
+                data.field.accountName = "";
+                data.field.accountPwd = "";
+
+                if (channelCode == tengxunNewsCode){
+                    data.field.oauthResult = "";
+                    if (!data.field.qq_openid){
+                        admin.info("请输入openid");
+                        return false;
+                    }
+                    if (!data.field.qq_access_token){
+                        admin.info("请输入access_token");
+                        return false;
+                    }
+                }else if(channelCode == baiduTieCode){
+                    data.field.oauthResult = "";
+                    if (!data.field.stoken){
+                        admin.info("请输入STOKEN");
+                        return false;
+                    }
+                    if (!data.field.bduss){
+                        admin.info("请输入BDUSS");
+                        return false;
+                    }
+                }else{
+                    if (!oauthResult){
+                        admin.info("请输入认证返回信息");
+                        return false;
+                    }
+                }
+            }
+
+            data.field.channelName = $("#task-account-channel-type").find("option:selected").text();
+
+            layer.load(2);
+            let url ='task/account/saveOrUpdateAccount';
+            admin.req(url, data.field, function (res) {
+                layer.closeAll('loading');
+                if (res.code == 0) {
+                    admin.success("操作成功");
+                    selectAccountList();
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(res.msg);
+                }
+            }, 'post');
+
+        });
+        //保存和修改成功后-查询
+        function selectAccountList(){
+            renderTable();
+        }
+
+        // 搜索(查询)
+        form.on('submit(task-account-btn-search)', function (data) {
+
+            renderTable(data);
+            return false;
+        });
+
+        //查看配置明文
+        // $('#task-account-popup-config-redirecturi').click(function (e) {
+        //     admin.req(config.ms_multimedia_api + 'multimedia/account/findConfigPlaintext', {id: data.id}, function (res) {
+        //         form.val("multimedia-account-popup-config-form", res.data);
+        //     }, 'post');
+        // });
+
+        function getReqParams(param) {
+            var params = {}
+            var channelName = $('#task-account-search').find('input[name="channelName"]').val();
+            channelName ? params.channelName = channelName : '';
+
+            return  params;
+        }
+
+
+        //自定义表单验证
+        form.verify({
+            channelCode: function (value, item) {
+                if (!value) {
+                    return "请选择渠道";
+                }
+            },
+            accountNick: function (value, item) {
+                if (!value) {
+                    return "请输入昵称";
+                }
+            }
+        });
+
+        //渲染渠道数据
+        function renderChannelList(el, selectId) {
+            admin.req('task/channel/findChannelList', {
+                'page': 1,
+                'limit': 1000,
+            }, function (res) {
+                if (res.code == 0) {
+                    let options = '<option value="">请选择</option>';
+                    if (res.data && res.data.length >= 1) {
+                        for (let i = 0; i < res.data.length; i++) {
+                            options += '<option value="' + res.data[i].channelCode + '" accountType="' + res.data[i].accountType + '" redirectUri="' + res.data[i].redirectUri + '">'
+                                + res.data[i].channelName + '</option>';
+                        }
+                    }
+                    $(el).html(options);
+                    form.render('select');
+                    form.val('task-account-model-form', {'channelCode': selectId});
+                }
+            }, 'get');
+        }
+
+        /** 监听账号不同类型的选中 **/
+        form.on('radio(accountType)', function (data) {
+            accountSelectType(data.value)
+        });
+
+        /**根据账号选择的类型不同显示不同的页面 **/
+        function accountSelectType(value) {
+            if (value == 0) {
+                $('.task-account-type-select').hide();
+            } else {
+                $('.task-account-type-select').show();
+            }
+        }
+
+        //渲染表单
+        function renderFormData(data) {
+            // var $form = $('#task-account-model-form');
+            if (data) {//修改
+                let accountName1 = sm2Util.sm2Decrypt(data.accountName);
+                let accountPwd1 = sm2Util.sm2Decrypt(data.accountPwd);
+
+                data.accountName = accountName1;
+                data.accountPwd = accountPwd1;
+
+                data.accountName_his = accountName1;
+                data.accountPwd_his = accountPwd1;
+
+                form.val('task-account-model-form', data);
+                form.render();
+            }
+            // else{
+            //     $("#task-account-no-auth-config-div").hide();
+            // }
+            // else {//新增
+            //     form.val('task-account-model-form', {
+            //         'sort': 99,
+            //     });
+            // }
+
+            //监听渠道选择事件
+            form.on('select(task-account-channel-type)', function (obj) {
+                let accounttype1 = $(obj.elem).find("option:selected").attr("accountType");
+                initFormLabel(obj.value,accounttype1)
+            });
+
+            $('#task-account-token-a').bind("click", function () {
+                window.open($("#task-account-channel-type").find("option:selected").attr("redirectUri"));
+            });
+        }
+
+        //初始化表单labels
+        function initFormLabel(channelCode, accountType) {
+            $('.task-account-auth-back-class').hide();//隐藏认证元素
+            if (channelCode == weixinCode) {
+                $("#accountName-label").text('appid：');
+                $("#accountNick-label").text('公众号名称：');
+                $("#accountPwd-label").text('secret：');
+                $('#weixinExplain').show();
+            } else if (channelCode == weiboCode || accountType == 1 || accountType == 2) {
+                $('.task-account-auth-back-class').show();//显示认证元素
+                $("#task-account-normal-oauth-div").show();//显示常规认证输入框
+                $("#task-account-tengXun-oauth-div").hide();//隐藏腾讯新闻认证
+                $("#task-account-baidu-oauth-div").hide();//隐藏百度贴吧认证
+                if (channelCode == tengxunNewsCode){
+                    $("#task-account-normal-oauth-div").hide();
+                    $("#task-account-tengXun-oauth-div").show();//显示腾讯新闻认证
+                }else if (channelCode == baiduTieCode){
+                    $("#task-account-normal-oauth-div").hide();
+                    $("#task-account-baidu-oauth-div").show();//显示百度贴吧认证
+                }
+                $("#accountName-parent").hide();
+                $("#accountNick-label").text('昵称：');
+                $("#accountPwd-parent").hide();
+            }
+            else {
+                // $("#accountName-label").text('客户端ID：');
+                // $("#accountNick-label").text('昵称：');
+                // $("#accountPwd-label").text('应用密钥：');
+                $("#accountName-parent").show();
+                $("#accountPwd-parent").show();
+
+            }
+        }
+
+    });
+
+</script>

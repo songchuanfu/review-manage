@@ -1,0 +1,1214 @@
+<noscript>
+    <meta content="0; url=/components/noscript.html" http-equiv="refresh"/>
+</noscript>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>网评制作任务</title>
+    <meta charset="utf-8"/>
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1" name="viewport">
+    <link href="/assets/images/favicon.ico" rel="icon"/>
+    <link href="/assets/libs/layui/css/layui.css" rel="stylesheet" type="text/css"/>
+    <link href="/assets/module/layui-icon-extend/iconfont.css" rel="stylesheet" type="text/css"/>
+    <link href="/assets/module/admin.css?v=312" rel="stylesheet"/>
+    <link href="/assets/css/com.css" rel="stylesheet">
+
+    <style>
+        .layui-checkbox-disbaled[lay-skin=primary] span{color:#666}
+        .layui-material-upload-file{color:#666}.layui-material-upload-file>li{min-height:36px;line-height:36px;border-bottom:1px solid #f2f2f2;margin:5px 0;padding-bottom:5px}
+        .layui-material-upload-file .layui-form-checkbox>span{width:300px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+        .layui-material-upload-file>li>font{margin-left:20px}
+        .layui-material-upload-file>li>a>i{float:right;color:#666;margin-right:10px}
+        .layui-form-item .layui-form-checkbox[lay-skin="primary"]{margin-top:0}
+        .layui-material-upload-file-btn{color:#666;cursor:pointer}
+        .layui-material-upload-file-btn i{font-size:inherit;padding-right:8px}
+        .layui-material-upload-file-btn i:hover{color:#57a3f2}
+        .layui-material-upload-header-refresh{color:#666;cursor:pointer}
+        .layui-material-upload-header-refresh i{font-size:14px}
+        .layui-material-upload-header-refresh i:hover{color:#57a3f2}
+        .wpy-index-wrap {
+            padding-top: 57px;
+
+        }
+
+        .wpy-task-form {
+            margin: 0 auto;
+            margin-top: 27px;
+            background: #FFFFFF;
+            border: 1px solid #DDE6E9;
+            box-shadow: 0px 3px 8px 1px rgba(102, 102, 102, 0.15);
+            padding: 28px 62px 62px 62px;
+        }
+
+        .form-title {
+            font-size: 21px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 44px;
+        }
+        .wpy-task-form .layui-textarea{
+            min-height: 68px;
+        }
+        .wpy-task-form-bottmBtn{
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 62px;
+            margin-bottom: 0;
+            border-top: 1px solid #CCCCCC;
+
+        }
+        .wpy-task-form-bottmBtn .layui-input-block{
+            height: 100%;
+        }
+        .wpy-task-form-bottmBtn .layui-input-block button{
+            width: 120px;
+            height: 100%;
+            border-radius: 0 !important;
+            font-size: 19px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #FFFFFF;
+            margin-left: 0px;
+        }
+        .wpy-task-form-bottmBtn .layui-input-block button[type='reset']{
+            width: 120px;
+            height: 100%;
+            border: 0;
+            color: #2A2A2A;
+        }
+
+        .wpy-task-form-item-required:before{
+           display:inline-block;content:"*";font-family:SimSun;line-height:1;font-size:14px;color:#f5222d
+        }
+
+        .wpy-task-form .layui-transfer-box .layui-form-checkbox{
+            width: 30px;
+            margin-top: 10px!important;
+        }
+    </style>
+
+</head>
+<body>
+<div class="layui-layout layui-layout-admin">
+    <!-- 头部 -->
+    <div class="layui-header">
+        <div class="layui-logo">
+            <img src="/assets/images/logo.png"/>
+            <cite id="appName"></cite>
+        </div>
+        <ul class="layui-nav layui-layout-right" style="padding-right: 19px;">
+            <li class="layui-nav-item" lay-unselect>
+                <a ew-event="message" title="消息">
+                    <i class="layui-icon layui-icon-notice"></i>
+                    <span class="layui-badge-dot"></span><!--小红点-->
+                </a>
+            </li>
+
+            <li class="layui-nav-item" lay-unselect>
+                <a>
+                    <img class="layui-nav-img" src="/assets/images/head.png">
+                    <cite id="huName"></cite>
+                </a>
+                <dl class="layui-nav-child">
+                    <div id="userMenuBox">
+                        <dd lay-unselect>
+                            <a href="" perm-show="personal-center"><i
+                                    class="layui-icon">&#xe66f;</i> 个人中心</a>
+                        </dd>
+                        <!-- <dd lay-unselect><a href="#/personal/userInfo" perm-show="personal-center"><i class="layui-icon">&#xe66f;</i>  个人中心</a></dd>-->
+                        <dd lay-unselect><a ew-event="psw" perm-show="psw"><i class="layui-icon">&#xe673;</i> 修改密码</a>
+                        </dd>
+                        <hr>
+                    </div>
+                    <dd lay-unselect><a data-url="" ew-event="logout" id="btnLogout"><i class="layui-icon">&#xe63f;</i>
+                        安全退出</a></dd>
+                </dl>
+            </li>
+        </ul>
+
+    </div>
+
+    <!-- 主体内容 -->
+    <div class="wpy-index-wrap layui-row u-flex u-col-top u-row-center">
+        <div class="wpy-task-form layui-col-md8">
+            <div class="u-text-center form-title">发布新任务</div>
+            <form class="layui-form" lay-filter="add-task-form" id="add-task-form"> <!-- 提示：如果你不想用form，你可以换成div等任何一个普通元素 -->
+                <input name="id" type="hidden"/>
+                <input name="publishStatus" type="hidden"/>
+                <div class="layui-form-item">
+                    <label class="layui-form-label wpy-task-form-item-required">任务标题：</label>
+                    <div class="layui-input-block">
+                        <input class="layui-input task-title" name="title" placeholder="请输入任务标题" type="text" lay-verify="title|required" required>
+                    </div>
+                </div>
+
+
+                <div class="u-flex u-row-between">
+                    <div class="layui-form-item" style="flex:6;">
+                        <label class="layui-form-label wpy-task-form-item-required">任务要求：</label>
+                        <div class="layui-input-block" style="padding-top: 7px" id="task-reportRequire-div">
+                            <input lay-skin="primary" name="reportRequire" value="0" title="成功发布后上报" type="checkbox">
+                            <input lay-skin="primary" name="reportRequire" value="1" title="上传链接" type="checkbox">
+                            <input lay-skin="primary" name="reportRequire" value="2" title="上传截图" type="checkbox">
+                        </div>
+                    </div>
+                    <div class="layui-form-item" style="flex:6;margin-left: 60px;">
+                        <label class="layui-form-label">完成期限：</label>
+                        <div class="layui-input-block">
+                            <input class="layui-input" readonly name="doneTime" id="doneTime" placeholder="请选择" type="text">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="u-flex u-row-between">
+                    <div class="layui-form-item" style="flex:6;">
+                        <label class="layui-form-label">发布人：</label>
+                        <div class="layui-input-block">
+                            <input class="layui-input" readonly name="createName" type="text">
+                        </div>
+                    </div>
+                    <div class="layui-form-item" style="flex:6;margin-left: 60px;">
+                        <label class="layui-form-label">联系电话：</label>
+                        <div class="layui-input-block">
+                            <input class="layui-input" readonly name="phone" type="text">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="u-flex u-row-between u-col-top">
+                    <div class="layui-form-item layui-form-text" style="flex:6;">
+                        <label class="layui-form-label">任务说明：</label>
+                        <div class="layui-input-block">
+                            <textarea class="layui-textarea" name="remark" placeholder="请输入内容"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md12">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">附件上传：</label>
+                        <div class="layui-card layui-form" style="border: 1px solid #e2e2e2;margin-left: 110px" id="uplodaViewType">
+                            <div class="layui-card-header">
+                                <div style="float: left;margin-top: 12px;" class="layui-material-upload-header-checked">
+                                    <input type="checkbox" lay-filter="file-select" lay-skin="primary" title="全选/反选"></div>
+                                <div style="float: left;line-height: 42px;" class="layui-material-upload-file-btn" id="material-upload-file-btn">
+                                    <i class="layui-icon" lay-filter="cluesfile-add" lay-event="add">&#xe624;上传</i>
+                                    <i class="layui-icon" lay-event="del">&#x1006;移除</i></div>
+                                <div style="float: left;display:none" class="layui-material-upload-header-refresh">
+                                    <span style="color:#de2f04">温馨提示：处理可能需要几分钟，请您耐心等待...</span></div>
+                            </div>
+                            <div class="layui-card-body">
+                                <div class="layui-form-item" id="material-upload-file">
+                                    <ul class="layui-material-upload-file">
+                                        <div class="tips">请点击左上角“<i class="layui-icon">&#xe624;</i>”号上传文件</div>
+                                    </ul>
+                                </div>
+                                <div class="layui-form-item" id="material-detail-file" style="display: none;" class="material-detail-file">
+                                    <div id="material-picture" style="display:none" class="layui-carousel">
+                                        <div class="layui-carousel-item" carousel-item></div>
+                                    </div>
+                                    <div id="material-document" style="display:none">
+                                        <i class="layui-icon">&#xe63d;</i></div>
+                                    <div id="material-video" style="display:none">
+                                        <i class="layui-icon">&#xe63d;</i></div>
+                                    <div id="material-audio" style="display:none">
+                                        <i class="layui-icon">&#xe63d;</i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">执行范围：</label>
+
+                    <div class="layui-input-block">
+                        <input id="task-execute-data" class="layui-input" type="text" lay-verType="tips" placeholder="请选择执行范围" />
+                    </div>
+                    <div class="u-flex u-row-left u-flex-wrap" style="margin-left: 90px" id="task-execute-div">
+                    </div>
+
+                    <fieldset class="layui-elem-field layui-field-title"></fieldset>
+                </div>
+
+                <div class="layui-form-item wpy-task-form-bottmBtn" ><!--style="position: fixed"-->
+                    <div class="layui-input-block u-flex u-row-right" >
+                        <button class="layui-btn " type="button" lay-filter="closeTaskForm">关闭</button>
+                        <button class="layui-btn taskShow" type="reset">重置</button>
+                        <button class="layui-btn taskShow" type="button" lay-filter="saveTaskForm" lay-submit>保存</button>
+                        <button class="layui-btn taskShow"  type="reset" lay-filter="publishTaskForm" lay-submit>发布任务</button><!--style="margin-right: 320px"-->
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- 加载动画 -->
+<div class="page-loading">
+    <div class="ball-loader">
+        <span></span><span></span><span></span><span></span>
+    </div>
+</div>
+
+<style>
+    .channel-item {
+        width: 89px;
+        height: 33px;
+        background: #FFFFFF;
+        border: 1px solid #B8BEC7;
+        border-radius: 6px;
+        overflow: hidden;
+        padding: 4px 10px;
+        box-sizing: border-box;
+        cursor: pointer;
+        margin-right: 24px;
+        position: relative;
+    }
+
+    .channel-item-radio {
+        position: absolute;
+        right: 5px;
+        bottom: 3px;
+    }
+
+    .channel-item img {
+        width: 100%;
+        height: 100%;
+    }
+
+    .channel-item .layui-form-checkbox {
+        width: 12px;
+        height: 12px;
+        position: absolute;
+        right: 3px;
+        bottom: 3px;
+        line-height: 12px;
+        margin-right: 0;
+        padding-right: 16px;
+    }
+
+    .channel-item .layui-form-checkbox > i {
+        width: 12px;
+        height: 12px;
+        font-size: 14px;
+        border-left: 1px solid #d2d2d2;
+    }
+
+    .channel-item-active {
+        border: 1px solid #0076F6;
+    }
+</style>
+
+<script src="/assets/libs/layui/layui.js" type="text/javascript"></script>
+<script src="/assets/js/main.js?v=1.0.0.0" type="text/javascript"></script>
+<script type="text/javascript">
+    var taskRoleMap = new Map();//任务执行范围角色配置
+    //国密2私钥(B)
+    var privateKey = '';
+    layui.config({
+        version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
+        base: '/assets/module/'
+    }).extend({
+        divTransfer: 'divTransfer/divTransfer'
+    }).use(['jquery','layer', 'config', 'form','sm', 'admin', 'laytpl','laydate','tagsInput', 'util','divTransfer'], function () {
+        var $ = layui.jquery,
+            layer = layui.layer,
+            transfer = layui.divTransfer,
+            form = layui.form,
+            config = layui.config,
+            admin = layui.admin,
+            tagsInput = layui.tagsInput,
+            laydate = layui.laydate,
+            laytpl = layui.laytpl;
+        var SM = layui.sm;
+
+        //获取国密2私钥(B)
+        privateKey = config.getPrivateKey();
+        if(null == privateKey){
+            var uri;
+            if (config.isEnableBlur) uri = "users/getSm2PrivateKey?isBlur=true";
+            else uri = "users/getSm2PrivateKey";
+            admin.req(config.ms_admin_api + uri,{},function(res){
+
+                if (0 == res.code) {
+                    if (config.isEnableBlur) {
+                        privateKey = config.processKey(config.priKey) + config.processKey(res.data);
+                    } else {
+                        privateKey = config.priKey + res.data;
+                    }
+                    config.putPrivateKey(privateKey);
+                } else {
+                    admin.error('获取解密信息出错');
+                }
+            })
+        }
+
+        var taskid = admin.util.getUrlParam("id");
+        var eventWay = admin.util.getUrlParam("eventWay"); //打开方式，新增，查看
+        var reloadTableId = admin.util.getUrlParam("reloadTableId"); //打开方式，新增，查看
+        if (!reloadTableId){
+            reloadTableId = "";
+        }
+        if (eventWay ==='view'){
+            $("#add-task-form .taskShow").hide();
+        }
+        $("#userMenuBox dd a").attr("href", `/index-${config.defaultLayout}.html#/personal/userInfo`);
+
+        //获取当前用户的信息
+        var user = config.getUser();
+        $("#add-task-form input[name=createName]").val(user.fullName);
+        $("#add-task-form input[name=phone]").val(SM.SG_sm2Decrypt(user.mobile,privateKey));
+        $('#task-execute-data').tagsInput({'skin' : '', 'removeWithBackspace' : true,unique:false,readonly: 'readonly', onRemoveTag :function (value,item) {
+                //删除回调函数
+                // console.log(value);
+                // console.log($(item).attr('did'));
+                transfer.changeCheck("transfer-id-"+$(item).attr('index'),$(item).attr('did'),false)
+            }});
+
+        //读取任务执行范围角色配置
+        admin.req('/admin/dictItem/getItemsByDictKey/taskRoleConfig', {}, function (res) {
+            $.each(res, function(i, item){
+                taskRoleMap.set(item.itemKey,item.itemValue);
+                // let rolehtml = '<input type="checkbox" lay-skin="primary" lay-filter="taskRoleEvent" name="taskRoleCheck" value="' + item.itemKey + '" title="' + item.itemValue + '" lay-verType="tips">';
+                // $('#task-role-div').append(rolehtml);
+                //
+                // form.on('checkbox(taskRoleEvent)',function (data) {
+                //     let roleCode = '';
+                //     $("#task-role-div input:checkbox[name='taskRoleCheck']:checked").each(function () {
+                //         roleCode += $(this).attr("value") + ',';
+                //     });
+                //     $('#task-execute-data').removeAllTag();
+                //     $('#task-execute-div').children().remove();
+                //     initTaskExecuteData(user.companyId,0,null,null,roleCode);
+                //
+                // });
+                // form.render('checkbox');
+            });
+        }, 'get');
+
+        initTaskExecuteData(user.companyId,0);
+        function initTaskExecuteData(pid,curindex,dallid,roleCode,curEtype,unitId,unitName) {
+            if (curEtype == '1'){//类型，0人员 1单位 2角色
+                admin.req('taskManage/orgUserTreeDataByNode', {pid:pid,roleFlag:'1'}, function (res) {
+                    if (res.code===0){
+                        let dataArr = [];
+                        $.each(res.data, function(i, item){
+                            let idata = {};
+                            idata.id = item.code+'-'+pid;//组合角色类型的前端唯一标识
+                            // idata.name = value+ '-' + unitName;
+                            if (item.count !== null && item.count !== undefined){
+                                idata.name = item.name+"(" + item.count+")"+ '-' + unitName;
+                            }else{
+                                idata.name = item.name+ '-' + unitName;
+                            }
+                            //当前请求包含机构和用户，pid只有机构才有值，所以pid为空的时候是用户，复制当前用户所在的机构
+                            idata.pid = pid;
+                            idata.dallid = dallid+','+idata.id;
+                            idata.etype = '2';//类型，0人员 1单位 2角色
+                            idata.unitId = unitId;
+                            idata.unitName = unitName;
+                            idata.roleCode = item.code;
+                            dataArr.push(idata);
+                        })
+                        initTransfer(dataArr,curindex);
+                        initTaskExecuteData(dataArr[0].unitId,curindex +1,dataArr[0].dallid,dataArr[0].roleCode,'2',unitId,unitName);
+                    }
+                })
+            }else {
+                admin.req('taskManage/orgUserTreeDataByNode', {pid:pid,roleCode:roleCode}, function (res) {
+                    if (res.code===0){
+                        let data = [];
+                        $.each(res.data, function(i, item){
+                            let idata = {};
+                            idata.id = item.id;
+                            if (item.count !== null && item.count !== undefined){
+                                idata.name = item.name+"(" + item.count+")";
+                            }else{
+                                idata.name = item.name;
+                            }
+                            //当前请求包含机构和用户，pid只有机构才有值，所以pid为空的时候是用户，复制当前用户所在的机构
+                            idata.pid = item.pid ? item.pid:item.orgId;
+                            if (dallid){
+                                idata.dallid = dallid + "," + item.id
+                            }else{
+                                idata.dallid = item.id
+                            }
+                            if (item.userType){
+                                idata.etype = '0';//类型，0人员 1单位 2角色
+                                idata.unitId = item.orgId;
+                                idata.unitName = item.orgName;
+                            }else{
+                                idata.etype = '1';
+                                idata.unitId = item.id;
+                                idata.unitName = item.companyName;
+                            }
+
+                            data.push(idata)
+                        })
+                        initTransfer(data,curindex,roleCode);
+                        //加载下一级
+                        if (data.length>0 && data[0].etype !== '0'){
+                            initTaskExecuteData(data[0].id,curindex +1,data[0].dallid,roleCode,data[0].etype,data[0].unitId,data[0].unitName);
+                        }
+                    }
+                })
+            }
+
+        }
+
+        //渲染执行范围框
+        function initTransfer(data,curindex,roleCode){
+            let nextindex = curindex+1;
+            let objs = $("#task-execute-div div[name='task-execute-"+nextindex+"']");
+            if (data && data.length>0 && objs.length<=0){
+                let marginleft = '20px';
+                if ($("#task-execute-div div[name^='task-execute-']").length>0){
+                    marginleft = '2px';
+                }
+
+                let divhtml =`<div name="task-execute-${nextindex}" class="layui-input-block u-flex task-execute-class" style="width: 250px;margin-left: ${marginleft}" index="${nextindex}"></div>`;
+                $("#task-execute-div").append(divhtml);
+            }
+
+            transfer.render({
+                elem: '#task-execute-div div[name=task-execute-'+nextindex+']'
+                ,data: data
+                ,title: ['全选']
+                ,showSearch: true
+                ,id: 'transfer-id-'+nextindex
+                ,onItemClick: function(obj){
+                    if (obj[0].checked){
+                        if (obj.attr('title') !== '全选'){//不是全选
+                            // layer.alert('数据：'+ obj.val() + ' --- ' + obj.attr('title')); //获得被穿梭时的数据
+                            if (!$('#task-execute-data').tagExistByDid(obj.val())){
+                                let attrParam={};
+                                attrParam.did =obj.val();
+                                attrParam.dname = executeRemoveNumber(obj.attr('dtitle'));
+                                attrParam.dallid = obj.attr('dallid');
+                                attrParam.detype = obj.attr('etype');
+                                attrParam.unitId = obj.attr('unitId');
+                                attrParam.unitName = obj.attr('unitName');
+                                attrParam.index = nextindex;
+
+                                let dallidArr = obj.attr('dallid').split(',');
+                                $.each(dallidArr,function (i,item) {
+                                    //根据当前checkbox的属性pid，判断是否已存在上级单位，不存在新增，已存在删除上级单位并新增当前单位
+                                    let ptag = $('#task-execute-data').tagExistByDid(item);
+                                    if (ptag){
+                                        //已存在上级单位,删除上级单位值
+                                        $('#task-execute-data').removeTag(undefined,$(ptag).attr('did'));
+                                    }
+                                })
+
+                                let childTags = $('#task-execute-data').tagExistByPid(obj.val());
+                                if(childTags){
+                                    $.each(childTags,function (i,item) {
+                                        //已存在下级单位,删除下级单位值
+                                        $('#task-execute-data').removeTag(undefined,$(item).attr('did'));
+                                    })
+                                }
+
+                                 $('#task-execute-data').addTag(attrParam.dname,undefined,attrParam);
+                            }
+
+                            // console.log($('#task-execute-data').val())
+                        }else{
+                            $.each($(this)[0].data,function (i,item) {
+                                if (!$('#task-execute-data').tagExistByDid($(item).attr('value'))){
+                                    let attrParam={};
+                                    attrParam.did =$(item).attr('value');
+                                    attrParam.dname = executeRemoveNumber($(item).attr('title'));
+                                    attrParam.dallid = $(item).attr('dallid');
+                                    attrParam.detype = $(item).attr('etype');
+                                    attrParam.unitId = $(item).attr('unitId');
+                                    attrParam.unitName = $(item).attr('unitName');
+                                    attrParam.index = nextindex;
+
+                                    //根据当前checkbox的属性pid，判断是否已存在上级单位，不存在新增，已存在删除上级单位并新增当前单位
+                                    let dallidArr = $(item).attr('dallid').split(',');
+                                    $.each(dallidArr,function (i,item) {
+                                        let ptag = $('#task-execute-data').tagExistByDid(item);
+                                        if (ptag){
+                                            //已存在上级单位,删除上级单位值
+                                            $('#task-execute-data').removeTag(undefined,$(ptag).attr('did'));
+                                        }
+                                    })
+
+                                    let childTags = $('#task-execute-data').tagExistByPid($(item).attr('value'));
+                                    if(childTags){
+                                        $.each(childTags,function (i,item) {
+                                            //已存在下级单位,删除下级单位值
+                                            $('#task-execute-data').removeTag(undefined,$(item).attr('did'));
+                                        })
+                                    }
+                                    //根据当前checkbox的属性pid，判断是否已存在上级单位，不存在新增，已存在删除上级单位并新增当前单位
+                                    $('#task-execute-data').addTag(attrParam.dname,undefined,attrParam);
+                                }
+                            })
+                        }
+                    }else{
+                        if (obj.attr('title') !== '全选'){//不是全选
+                            $('#task-execute-data').removeTag(obj.attr('dtitle'),obj.attr('value'));
+                        }else{
+                            $.each($(this)[0].data,function (i,item) {
+                                $('#task-execute-data').removeTag($(item).attr('title'),$(item).attr('value'));
+                            })
+                        }
+                    }
+
+                },onSpanClick: function(obj){
+                    let roleCode1 = '';
+                    let etype=obj.attr('etype');//类型，0人员 1单位 2角色
+                    if (obj.attr('etype') === '2'){
+                        //角色类型 value等于角色编号
+                        roleCode1 = obj.attr('roleCode');
+                    }
+                    initTaskExecuteData(obj.attr('unitId'),nextindex,obj.attr('dallid'),roleCode1,etype,obj.attr('unitId'),obj.attr('unitName'));
+                    // if (obj.attr('etype') == '1'){
+                    //     let dataArr = [];
+                    //     taskRoleMap.forEach(function (value,key) {
+                    //         let idata = {};
+                    //         idata.id = key+'-'+obj.attr('value');//
+                    //         idata.name =value + '-' + obj.attr('unitName');
+                    //         //当前请求包含机构和用户，pid只有机构才有值，所以pid为空的时候是用户，复制当前用户所在的机构
+                    //         idata.pid = obj.attr('value');
+                    //         idata.dallid = obj.attr('dallid')+','+idata.id;
+                    //         idata.etype = '2';
+                    //         idata.unitId = obj.attr('unitId');
+                    //         idata.unitName = obj.attr('unitName');
+                    //         idata.roleCode = key;
+                    //         dataArr.push(idata);
+                    //
+                    //     })
+                    //     initTransfer(dataArr,nextindex);
+                    //     initTaskExecuteData(dataArr[0].unitId,nextindex+1,dataArr[0].dallid,dataArr[0].roleCode,'2',dataArr[0].unitId,dataArr[0].unitName);
+                    // }else{
+                    //     let roleCode1 = '';
+                    //     // $("#task-role-div input:checkbox[name='taskRoleCheck']:checked").each(function () {
+                    //     //     roleCode1 += $(this).attr("value") + ',';
+                    //     // });
+                    //     if (obj.attr('etype') === '2'){
+                    //         //角色类型 value等于角色编号
+                    //         roleCode1 = obj.attr('roleCode');
+                    //         initTaskExecuteData(obj.attr('unitId'),nextindex,obj.attr('dallid'),roleCode1,'0',obj.attr('unitId'),obj.attr('unitName'));
+                    //     }else{
+                    //         initTaskExecuteData(obj.attr('value'),nextindex,obj.attr('dallid'),roleCode1,null,obj.attr('unitId'),obj.attr('unitName'));
+                    //     }
+                    // }
+                }
+                ,parseData: function(res){
+                    return {
+                        "value": res.id //数据值
+                        ,"title": res.name //数据标题
+                        ,"pid": res.pid //上级id
+                        ,"dallid": res.dallid //全路径id集合，英文逗号拼接
+                        ,"etype": res.etype //执行类型，0人员 1单位 2角色
+                        ,"unitId": res.unitId //执行类型，0人员 1单位 2角色
+                        ,"unitName": res.unitName //执行类型，0人员 1单位 2角色
+                        ,"roleCode": res.roleCode //角色类型编号
+                        //,"disabled": res.disabled  //是否禁用
+                        ,"checked": res.checked //是否选中
+                    }
+                }
+            })
+
+            let allTags = $('#task-execute-data').getTag();
+            $.each(allTags,function (index,item) {
+                let attrParam={};
+                attrParam.did =$(item).attr('did');
+                // attrParam.dname = $(item).attr('dname');
+                // attrParam.dallid = $(item).attr('dallid');
+                // attrParam.detype = $(item).attr('detype');
+                attrParam.index = nextindex;
+                $.each(data,function(i,e){
+                    if (e.id == attrParam.did){
+                        transfer.changeCheck("transfer-id-"+nextindex,attrParam.did,true)
+                    }
+
+                })
+
+            })
+        }
+
+        //常规用法
+        laydate.render({
+            elem: `#doneTime`,
+            type: 'date',
+            format: 'yyyy-MM-dd'
+        });
+
+        $(".layui-logo").on("click",function (){
+            if(config.defaultMainPage){
+                location.replace('/components/main/' + config.defaultMainPage);
+            }else{
+                location.replace('/index-' + config.getLayout() + '.html');
+            }
+        })
+
+
+        //加载表单数据
+        if(taskid){
+            admin.req('makeManage/selectById', {'id' : taskid}, function (res) {
+                if (res.code === 0) {
+                    let roleCode = res.data.roleCode;
+                    let roleCodeArr = roleCode ? roleCode.split(",") : [];
+                    for (var i = 0; i < roleCodeArr.length; i++) {
+                        $("input[name='taskRoleCheck'][value='" + roleCodeArr[i] + "']").prop("checked", true);
+                        form.render('checkbox');
+                    }
+                    //已发布移除上传、删除功能
+                    if (res.data.publishStatus == '1'){
+                        $('#material-upload-file-btn').hide();
+                    }
+                    setTimeout(function () {
+                        let data = res.data;
+                        if (res.data.endTime) {
+                            res.data.doneTime = layui.util.toDateString(res.data.endTime, 'yyyy-MM-dd');
+                        }
+                        form.val('add-task-form', res.data);
+                        let reportRequireCode = res.data.reportRequireCode;
+                        let reportRequireArr = reportRequireCode ? reportRequireCode.split(",") : [];
+                        for (var i = 0; i < reportRequireArr.length; i++) {
+                            $("input[name='reportRequire'][value='" + reportRequireArr[i] + "']").prop("checked", true);
+                            form.render('checkbox');
+                        }
+
+
+                        showFileDetail(res.data.taskFiles);
+
+                        //渲染任务执行范围数据
+                        let makeExecutes = data.makeExecutes;
+                        $.each(makeExecutes,function (i,item) {
+                            let attrParam={};
+                            if (item.excuteType == '2'){
+                                attrParam.did =item.groupId + '-' + item.unitId;
+                                attrParam.dname = item.groupName + '-' + item.unitName;
+                            }else{
+                                attrParam.did =item.groupId;
+                                attrParam.dname = item.groupName;
+                            }
+                            attrParam.dallid = item.groupAllId;
+                            attrParam.detype = item.excuteType;
+                            attrParam.unitName = item.unitName;
+                            attrParam.unitId = item.unitId;
+                            let index = attrParam.dallid.split(',').length;
+                            attrParam.index = index;
+                            $('#task-execute-data').addTag(attrParam.dname,undefined,attrParam);
+                            transfer.changeCheck("transfer-id-"+index,attrParam.did,true)
+                        })
+
+                    }, 500);
+
+                }else{
+                    admin.error(res.msg);
+                }
+            },'GET');
+        }
+        //表单关闭方法
+        $("#add-task-form button[lay-filter=closeTaskForm]").on("click",function () {
+            window.close();
+        })
+
+        //表单发布方法
+        form.on('submit(publishTaskForm)', function (data) {
+            if (data.field.publishStatus && data.field.publishStatus == '1'){
+                admin.info('当前任务已发布');
+                return false;
+            }
+            layer.confirm(`您是否要发布该任务，发布成功后不能再次修改该任务内容？`, {
+                skin: 'layui-layer-admin',
+                shade: .1
+            }, function (index) {
+                data.field.publishStatus = '1';
+                save(data);
+            });
+            return false;
+        });
+
+        //表单保存方法
+        form.on('submit(saveTaskForm)', function (data) {
+            if (data.field.publishStatus && data.field.publishStatus == '1'){
+                admin.info('当前任务已发布，不能修改');
+                return false;
+            }
+            data.field.publishStatus = '0';
+            save(data);
+            return false;
+        });
+
+        function save(data) {
+            var uploadType = [],fileInfos = [];
+            for(var i = 0; i < fileFn.files.length; i++){
+                uploadType.push(fileFn.files[i].groupType);
+                fileInfos.push(fileFn.files[i].fileInfo);
+            }
+            data.field.uploadType = uploadType;
+            data.field.removeFiles = removeFiles;
+            data.field.taskFiles = fileInfos;
+
+            let reportRequireCode = '';
+            let reportRequireName = '';
+            $("#task-reportRequire-div input:checkbox[name='reportRequire']:checked").each(function () {
+                reportRequireCode += $(this).attr("value") + ',';
+                reportRequireName += $(this).attr("title") + ',';
+            });
+            if (!reportRequireCode){
+                admin.info("请选择任务要求");
+                return false
+            }
+            data.field.reportRequireCode = reportRequireCode;
+            data.field.reportRequireName = reportRequireName;
+
+            // let roleCode = '';
+            // $("#task-role-div input:checkbox[name='taskRoleCheck']:checked").each(function () {
+            //     roleCode += $(this).attr("value") + ',';
+            // });
+            // data.field.roleCode = roleCode;
+
+            // let timeTmp = data.field.doneTime.split("~");
+            // if (data.field.doneTime != "" && timeTmp != undefined) {
+            //     data.field.beginTime = timeTmp[0].trim();
+            //     data.field.endTime = timeTmp[1].trim();
+            // }
+            data.field.endTime = data.field.doneTime;
+            // 获取taginput所有的span属性值
+            let allTags = $('#task-execute-data').getTag();
+            if (!allTags || allTags.length<=0){
+                admin.info('请选择执行范围');
+                return false;
+            }
+            let taskExecutes=[];
+            $.each(allTags,function (index,item) {
+                let executes = {};
+                if ($(item).attr('detype') == '2'){
+                    executes.groupId = $(item).attr('did').split('-')[0];
+                    executes.groupName = $(item).attr('dname').split('-')[0];
+                    executes.excuteType = $(item).attr('detype');
+                    executes.groupAllId = $(item).attr('dallid');
+                    executes.unitName = $(item).attr('unitName');
+                    executes.unitId = $(item).attr('unitId');
+                    taskExecutes.push(executes);
+                }else{
+                    executes.groupId = $(item).attr('did');
+                    executes.groupName = $(item).attr('dname');
+                    executes.excuteType = $(item).attr('detype');
+                    executes.groupAllId = $(item).attr('dallid');
+                    executes.unitName = $(item).attr('unitName');
+                    executes.unitId = $(item).attr('unitId');
+                    taskExecutes.push(executes);
+                }
+            })
+            data.field.makeExecutes = taskExecutes;
+            layer.load(2);
+            admin.req('makeManage/saveOrUpdateMakeManage', JSON.stringify(data.field), function(res){
+                layer.closeAll('loading');
+                if(res.code == 0){
+                    if (data.field.publishStatus == '1'){
+                        admin.info('发布成功');
+                    }else{
+                        admin.info('保存成功');
+                    }
+                    setTimeout(function() {
+
+                        try {
+                            if (reloadTableId){
+                                opener.reloadMainTable(reloadTableId);
+                            }
+                        } catch (e) {
+                            try {
+                                opener.location.reload();
+                            } catch (e) {}
+                        }
+                        if (data.field.publishStatus == '1'){
+                            window.close();
+                        }else{
+                            window.location.href=`/components/makeTask/addMakeTaskForm.html?eventWay=edit&reloadTableId=${reloadTableId}&id=${res.data.id}`
+                        }
+                    }, 800);
+                }else{
+                    if (data.field.publishStatus == '1'){
+                        admin.error('发布失败');
+                    }else{
+                        admin.error('保存失败');
+                    }
+
+                }
+            },'post','application/json');
+            return false;
+        }
+
+        form.verify({
+            title: function (value) {
+                if (admin.util.isNullOrEmpty(value)) {
+                    return '请输入标题';
+                }
+            }
+        })
+
+        /**
+         * 移除执行范围统计数，如oldName=普通(3)-国家电网网评队伍  返回普通-国家电网网评队伍
+         * @param oldName
+         * @returns {*}
+         */
+        function executeRemoveNumber(oldName) {
+            if (!oldName){
+                return oldName;
+            }
+
+            let index1 = oldName.indexOf("(");
+            if (index1<0){
+                return oldName;
+            }
+            let index2 = oldName.indexOf(")");
+            if (index2<0){
+                return oldName;
+            }
+
+            let val1 = oldName.substring(0,index1);
+            let val2 = oldName.substring(index2+1,oldName.length);
+            return val1 + val2;
+
+        }
+
+        var removeFiles = [];
+        function showFileDetail(files){
+            if(!files){
+                $('.layui-material-upload-file').find('div.tips').show();
+                return;
+            }
+            $('.layui-material-upload-file').find('div.tips').hide();
+            for (let i = 0; i < files.length; i++) {
+                if('picture' == files[i].groupType){
+                    var $ul = $('#material-upload-file').find('ul');
+                    var $li = $('<li lay-id="' + files[i].id + '-' + i + '" class="picture"></li>');
+                    var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + files[i].origName + '">';
+                    var imgs = '<img src="/review/' + files[i].uploadUrl + '" width="20px" height="20px"/>';
+                    var desc = '<font>文件大小为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
+
+                    let pictureicon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下载</i><a>';
+
+                    if (eventWay!=='view'){
+                        pictureicon = pictureicon + '&nbsp;&nbsp;<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+                    }
+                    pictureicon = pictureicon +'&nbsp;&nbsp;<a href="'+ config.base_server+files[i].uploadUrl+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预览</i></a>';
+                    $ul.append($li.append(cbox).append(imgs).append(desc).append(pictureicon));
+                    fileFn.bindDel();
+                    form.render();
+                }else if('document' == files[i].groupType　|| 'video'== files[i].groupType || 'audio'== files[i].groupType){
+                    var $ul = $('#material-upload-file').find('ul');
+                    var $li = $('<li lay-id="' + files[i].id + '-' + i + '"></li>');
+                    var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + files[i].origName + '">';
+                    var imgs = '<img src="/assets/module/fileChoose/img/' +  files[i].fileType + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + files[i].fileType + '，文件大小为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
+
+                    let aotoricon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下载</i><a>';
+                    if (eventWay!=='view'){
+                        aotoricon = aotoricon + '&nbsp;&nbsp;<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+                    }
+                    aotoricon = aotoricon +'&nbsp;&nbsp;<a href="'+ config.base_server+files[i].uploadUrl+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预览</i></a>';
+                    $ul.append($li.append(cbox).append(imgs).append(aotoricon));
+                    fileFn.bindDel();
+                    form.render();
+                }
+            }
+        }
+
+        //文件上传部分
+        //全选/反选
+        form.on('checkbox(file-select)',function(data){
+            if(data.elem.checked){
+                $('#material-upload-file').find('input[type="checkbox"]').prop('checked',true);
+            }else{
+                $('#material-upload-file').find('input[type="checkbox"]').prop('checked',false);
+            }
+            form.render('checkbox');
+        });
+        //添加-移除
+        $('#material-upload-file-btn i[lay-event]').click(function(e){
+            let layEvent = $(this).attr('lay-event');
+            if(layEvent == 'add'){//添加
+                fileFn.doUpload();
+            }else if(layEvent == 'del'){
+                fileFn.doDelete();
+            }
+        });
+
+        //文件上传等操作
+        var fileFn = {
+            groupType : '',//允许上传的类型　video/picture/audio/document
+            uploadType:[],
+            files : [],
+            //添加
+            doUpload : function(){
+                var id = fileFn.addFileInput();
+                fileFn.onClick(id);
+                fileFn.onChange(id);
+            },
+
+            //移除选中文件
+            doDelete : function(){
+                if($('#material-upload-file').find('input[type="checkbox"]:checked').length > 0){
+                    layer.confirm('确定要移除选中的文件吗？', function (i) {
+                        layer.close(i);
+                        $('#material-upload-file').find('input[type="checkbox"]:checked').each(function(){
+                            var id = $(this).parent().attr('lay-id');
+                            fileFn.removeFileLi(id);
+                            fileFn.removeFileInput(id);
+                            fileFn.spliceFile(id);
+
+                            removeFiles.push(id.substring(0,id.indexOf('-')));
+
+                            if(fileFn.files.length == 0){
+                                fileFn.groupType = '';
+                                fileFn.uploadType=[];
+                            }
+                        });
+                    });
+                }
+            },
+            //添加上传文本域
+            addFileInput : function(){
+                let fileInputId = new Date().getTime();
+                $('#material-upload-file').append('<input type="file" multiple="multiple" id="' + fileInputId + '" style="display:none"/>');
+                return fileInputId;
+            },
+            //移除文本域
+            removeFileInput : function(fileInputId){
+                $('#' + fileInputId).remove();
+            },
+            //移除显示域
+            removeFileLi : function(fileInputId){
+                $('li[lay-id="' + fileInputId + '"]').remove();
+            },
+            //移除file记录
+            spliceFile : function(fileInputId){
+                var length = fileFn.files.length;
+                for(var i = 0; i < length; i++){
+                    var data = fileFn.files[i];
+                    if(data.id == fileInputId){
+                        fileFn.files.splice(i, 1);
+                        break;
+                    }
+                }
+            },
+            //获取file记录
+            getFile : function(fileInputId){
+                var length = fileFn.files.length;
+                for(var i = 0; i < length; i++){
+                    var data = fileFn.files[i];
+                    if(data.id == fileInputId){
+                        return data;
+                    }
+                }
+            },
+            isVideo : function(type){
+                var reg = /(avi|mp4|m2ts|mxf|mts|mov|3gp|divx|mpg|mpeg|ts|dat|vob|rmvb|rm|mkv|wmv|avi\+wav|gxf|m4v|f4v|flv|asf)$/;
+                var bool = reg.test(type);
+                if(bool){
+                    fileFn.groupType = 'video';
+                    fileFn.uploadType.push(fileFn.groupType);
+                }
+                return reg.test(type);
+            },
+            isAudio : function(type){
+                var reg = /(wav|mp3|wma|ac3|aac|dts|mid|midi|ogg|ape|flac|m4a|s48|dff)$/;
+                var bool = reg.test(type);
+                if(bool){
+                    fileFn.groupType = 'audio';
+                    fileFn.uploadType.push(fileFn.groupType);
+                }
+                return reg.test(type);
+            },
+            isPicture : function(type){
+                var reg = /(png|jpg|gif|bmp|dib|jpeg|jpe|jfif|tif|tiff|tga|ico|nef|nrw|cr2|crw|pef|ptx|arw|srf|sr2|orf|dcs|kdc|raw|rw2|dng|ai|emf|eps|pbm|pct|pcx|psd|sct|svg|svgz|wmf|dcr|raf|x3f|dcm|dpx|ps|ps2|ps3|psb|mat|mrw|pcd|pcds|pict|mef)$/;
+                var bool = reg.test(type);
+                if(bool){
+                    fileFn.groupType = 'picture';
+                    fileFn.uploadType.push(fileFn.groupType);
+                }
+                return reg.test(type);
+            },
+            isDocument : function(type){
+                var reg = /(txt|dps|et|wps|xls|xlsx|csv|ppt|pptx|doc|docx|rtf|pdf)$/;
+                var bool = reg.test(type);
+                if(bool){
+                    fileFn.groupType = 'document';
+                    fileFn.uploadType.push(fileFn.groupType);
+                }
+                return reg.test(type);
+            },
+            isAllowUpload : function(type){
+                return fileFn.isVideo(type) || fileFn.isAudio(type) || fileFn.isPicture(type) || fileFn.isDocument(type);
+            },
+            isAllowSize : function(size){
+                if (!size){
+                    return false;
+                }
+                var num = 1024.00; //byte
+                var max = 20 * Math.pow(num, 2);
+                if(size >= max){
+                    return false;
+                }
+                return true;
+            },
+            //获取文件大小带后缀
+            getFileSize : function(size){
+                if (!size){
+                    return "0";
+                }
+
+                var num = 1024.00; //byte
+
+                if (size < num)
+                    return size + "B";
+                if (size < Math.pow(num, 2))
+                    return (size / num).toFixed(2) + "K"; //kb
+                if (size < Math.pow(num, 3))
+                    return (size / Math.pow(num, 2)).toFixed(2) + "M"; //M
+                if (size < Math.pow(num, 4))
+                    return (size / Math.pow(num, 3)).toFixed(2) + "G"; //G
+                return (size / Math.pow(num, 4)).toFixed(2) + "T"; //T
+            },
+            //点击上传
+            onClick : function(fileInputId){
+                $('#' + fileInputId).click();
+            },
+            //监听文件上传
+            onChange : function(fileInputId){
+                $('#' + fileInputId).change(function(e){
+                    var files = e.currentTarget.files;
+                    for(var k = 0; k < files.length; k++){
+                        var file = files[k];
+                        var name = file.name;//文件名
+                        var size = file.size;//文件大小
+                        var type = name.substr(name.lastIndexOf(".") + 1).toLowerCase();//文件类型
+
+
+                        if(!fileFn.isAllowUpload(type)){
+                            admin.info('不允许上传【' + type + '】文件格式');
+                            fileFn.removeFileInput(fileInputId);
+                            return;
+                        }
+
+
+                        if(!fileFn.isAllowSize(size)){
+                            admin.info('文件大小仅限20M以下，当前文件大小' + fileFn.getFileSize(size));
+                            fileFn.removeFileInput(fileInputId);
+                            return;
+                        }
+
+                        if(fileFn.isDocument(type) || fileFn.isVideo(type) || fileFn.isAudio(type)){//文件、视频、音频
+                            var $ul = $('#material-upload-file').find('ul');
+                            var $li = $('<li lay-id="' + fileInputId + '-' + k + '"></li>');
+                            var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + name + '">';
+                            var imgs = '<img src="/assets/module/fileChoose/img/' + type + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + type + '，文件大小为：' + fileFn.getFileSize(size) + '</font>';
+                            var icon = '<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+                            $ul.append($li.append(cbox).append(imgs).append(icon));
+                            fileFn.bindDel();
+                            form.render();
+                        }
+
+                        if(fileFn.isPicture(type)){//图片
+                            var src = window.URL.createObjectURL(file);
+                            var $ul = $('#material-upload-file').find('ul');
+                            var $li = $('<li lay-id="' + fileInputId + '-' + k + '" class="picture"></li>');
+                            var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + name + '">';
+                            var imgs = '<img src="' + src + '" width="20px" height="20px"/>';
+                            var desc = '<font>文件大小为：' + fileFn.getFileSize(size) + '</font>';
+                            var icon = '<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+                            $ul.append($li.append(cbox).append(imgs).append(desc).append(icon));
+                            fileFn.bindDel();
+                            form.render();
+                        }
+
+                        //文件存储记录
+                        let data = {
+                            id: fileInputId + '-' + k,
+                            name: name,
+                            groupType:fileFn.groupType,
+                            size: size,
+                            type: type,
+                            file: file
+                        }
+                        //开始上传
+                        fileFn.startUpload(data);
+                        if(fileFn.files.length != 0){
+                            $('.layui-material-upload-file').find('div.tips').hide();
+                        }
+                    }
+                });
+            },
+            startUpload : function(data){
+                var formData = new FormData();
+                formData.append('file', data.file);
+                $.ajax({
+                    url : config.base_server + "taskFile/upload?fileBizName=makeFile&access_token=" + config.getToken().access_token,
+                    data : formData,
+                    type : 'post',
+                    headers: config.getAjaxHeadersJo(),
+                    processData : false, // 不处理数据
+                    contentType : false, // 不设置内容类型
+                    success : function(res) {
+                        if(res.code == 0){
+                            data.fileInfo = res.data;
+                            fileFn.files.push(data);
+                        }else{
+                            admin.error('文件上传失败');
+                            fileFn.onDelete(data.id);
+                        }
+                    }
+                });
+            },
+            //移除
+            onDelete : function(fileInputId){
+                layer.confirm('确定要移除文件吗？', function (i) {
+                    layer.close(i);
+                    fileFn.removeFileLi(fileInputId);
+                    fileFn.removeFileInput(fileInputId);
+                    fileFn.spliceFile(fileInputId);
+
+                    removeFiles.push(fileInputId.substring(0,fileInputId.indexOf('-')));
+
+                    if(fileFn.files.length == 0){
+                        fileFn.groupType = '';
+                        fileFn.uploadType=[];
+                    }
+                });
+            },
+            //全部移除
+            deleteAll : function(){
+                $('#material-upload-file').find('input[type="checkbox"]').each(function(){
+                    var id = $(this).parent().attr('lay-id');
+                    if(id){
+                        fileFn.removeFileLi(id);
+                        fileFn.removeFileInput(id);
+                        fileFn.spliceFile(id);
+                    }
+                });
+                if(fileFn.files.length == 0){
+                    fileFn.groupType = '';
+                    fileFn.uploadType=[];
+                    $('.layui-material-upload-file').html('<div class="tips">请点击左上角“<i class="layui-icon">&#xe624;</i>”号上传文件</div>');
+
+                }
+            },
+            //绑定文件移除方法
+            bindDel : function(){
+                $('i[lay-filter="file-delete"]').unbind().bind('click',function(){
+                    var id = $(this).parent().parent().attr('lay-id');
+                    fileFn.onDelete(id);
+                });
+            }
+        }
+    })
+</script>
+
+</body>
+</html>

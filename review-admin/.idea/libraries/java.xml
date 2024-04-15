@@ -1,0 +1,15 @@
+<component name="libraryTable">
+  <library name="java">
+    <CLASSES />
+    <JAVADOC />
+    <SOURCES>
+      <root url="file://$PROJECT_DIR$/src/main/java" />
+      <root url="file://$PROJECT_DIR$/../review-front/src/main/java" />
+      <root url="file://$PROJECT_DIR$/../review-integration-sdk/review-douyin-sdk/src/main/java" />
+      <root url="file://$PROJECT_DIR$/../review-integration-sdk/review-tbschedule-sdk/src/main/java" />
+      <root url="file://$PROJECT_DIR$/../review-integration-sdk/review-weibo-sdk/src/main/java" />
+      <root url="file://$PROJECT_DIR$/../review-integration-sdk/review-weibo-sdk/src/test/java" />
+      <root url="file://$PROJECT_DIR$/../review-integration-sdk/review-wx-sdk/src/main/java" />
+    </SOURCES>
+  </library>
+</component>

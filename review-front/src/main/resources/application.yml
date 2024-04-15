@@ -1,0 +1,26 @@
+#公共配置文件，请勿修改提交
+# 配置文件加密key(加密的salt)
+jasypt:
+  encryptor:
+    password: csp
+    algorithm: PBEWithMD5AndDES
+    iv-generator-classname: org.jasypt.iv.NoIvGenerator
+    
+# 通用logback日志配置
+logging:
+  #指定日志配置文件
+  config: classpath:config/csp-logback-spring.xml
+  file:
+    #单个日志文件最大值
+    max-size: 200MB
+    #日志文件最多保留的天数
+    max-history: 60
+    #日志文件总体的最大值
+    total-size-cap: 10GB
+    #日志文件路径
+    path: ${csp.logging.file.path:./logs}
+
+spring:
+  profiles:
+    #由启动脚本注入环境变量spring.profiles.active的值
+    active: dev

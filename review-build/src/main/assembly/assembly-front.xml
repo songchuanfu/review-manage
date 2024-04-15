@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.0.0 http://maven.apache.org/xsd/assembly-2.0.0.xsd">
+    
+    <id>${project.version}-${package.type}</id>
+            
+    <formats>
+        <!--支持 zip，tar，tar.gz 等 -->
+        <format>${assemblyFormat}</format>
+    </formats>
+    
+    <includeBaseDirectory>true</includeBaseDirectory>
+    <baseDirectory>${project.artifactId}-${project.version}</baseDirectory>
+        
+    <fileSets>
+    	<!-- 打包工程资源目录下的static目录，必须放在前面，否则业务扩展的配置文件configExtend.js不会被覆盖 -->
+        <fileSet>
+        	<directory>${basedir}/src/main/resources/static</directory>
+        	<outputDirectory></outputDirectory>
+            <fileMode>0755</fileMode>
+            <excludes>
+            	<exclude>**/*bak*</exclude>
+            	<exclude>server-*.conf</exclude>
+            </excludes>
+        </fileSet>
+    	<!-- 打包csp-admin-web-layui及其本工程的父工程依赖解压出来的static目录 -->
+        <fileSet>
+            <directory>${appassemblerOutputDirectory}/static</directory>
+            <outputDirectory></outputDirectory>
+            <fileMode>0755</fileMode>
+            <excludes>
+            	<exclude>**/*bak*</exclude>
+                <exclude>server-*.conf</exclude>
+            </excludes>
+        </fileSet>
+    </fileSets>
+
+</assembly>

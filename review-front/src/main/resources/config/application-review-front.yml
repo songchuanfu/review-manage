@@ -1,0 +1,18 @@
+#业务微服务自定义变量
+
+spring:
+   application:
+     name: review-front
+   thymeleaf:
+       prefix: classpath:/static/
+       suffix: .html
+       cache: false
+       servlet:
+         content-type: text/html
+         
+server:
+  port: 19301
+  tongweb:
+    license:
+      type: file
+      path: /root/TongWeb7.0/license.dat

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.MakeBackDao">
+
+    <select id="findMakeBackList" resultType="com.yirong.review.entity.MakeManage">
+        SELECT t.*,e.back_status,e.score_flag,e.user_name backUserName,e.unit_name backUnitName,e.task_url,e.score,e.id backId
+        FROM rm_make_manage t  LEFT JOIN rm_make_execute_back e ON t.id = e.make_id
+        <include refid="querywhere"/>
+        order by t.publish_time desc
+    </select>
+
+    <select id="selectByMakeId" resultType="com.yirong.review.entity.MakeBack">
+        select * from rm_make_execute_back where make_id=#{r.makeId}
+        <if test="r.backStatus != null and r.backStatus != ''">
+            and back_status = #{r.backStatus}
+        </if>
+        <if test="r.unitId != null and r.unitId != ''">
+            and unit_id = #{r.unitId}
+        </if>
+    </select>
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.taskUserId != null and r.taskUserId != ''">
+                and t.create_by  =  #{r.taskUserId}
+            </if>
+            <if test="r.gtEndTime != null and r.gtEndTime != ''">
+                and t.end_time <![CDATA[>=]]> #{r.gtEndTime}
+            </if>
+            <if test="r.beginTimeStr != null and r.beginTimeStr != ''">
+                and e.create_time <![CDATA[>=]]> #{r.beginTimeStr}
+            </if>
+            <if test="r.endTimeStr != null and r.endTimeStr != ''">
+                and e.create_time <![CDATA[<=]]> #{r.endTimeStr}
+            </if>
+            <if test="r.taskUserId == null or r.taskUserId == ''">
+                <if test="r.userId != null and r.userId != ''">
+                    and e.user_id  =  #{r.userId}
+                </if>
+            </if>
+            <if test="r.backStatus != null and r.backStatus != ''">
+                and e.back_status  =  #{r.backStatus}
+            </if>
+            <if test="r.scoreFlag != null and r.scoreFlag != ''">
+                and e.score_flag  =  #{r.scoreFlag}
+            </if>
+        </where>
+
+    </sql>
+
+
+    <select id="getMakeGroupByUnitId" resultType="com.yirong.review.entity.StatisField">
+        SELECT b.unit_id,count(1) makePersonNum FROM rm_make_execute_back b,rm_make_manage m WHERE
+        b.make_id=m.id AND m.del_flag = '0' AND m.publish_status='1' AND b.back_status = '1'
+        <if test="r.unitId != null and r.unitId != ''">
+            and b.unit_id in
+            <foreach collection="r.unitId" item="str" index="index" open="(" close=")" separator=",">
+                #{str}
+            </foreach>
+        </if>
+        <if test="r.title != null and r.title != ''">
+            and m.title = #{r.title}
+        </if>
+
+        <if test="r.beginTime != null and r.beginTime != '' and r.endTime != null and r.endTime != '' ">
+            and m.publish_time between #{r.beginTime} and #{r.endTime}
+        </if>
+        GROUP BY b.unit_id
+    </select>
+
+    <select id="getMakeGroupByUserId" resultType="com.yirong.review.entity.StatisField">
+        SELECT b.user_id,count(1) makePersonNum FROM rm_make_execute_back b,rm_make_manage m WHERE
+        b.make_id=m.id AND m.del_flag = '0' AND m.publish_status='1' AND b.back_status = '1'
+        <if test="r.unitId != null and r.unitId != ''">
+            and b.unit_id in
+            <foreach collection="r.unitId" item="str" index="index" open="(" close=")" separator=",">
+                #{str}
+            </foreach>
+        </if>
+        <if test="r.userId != null and r.userId != ''">
+            and b.user_id in
+            <foreach collection="r.userId" item="str" index="index" open="(" close=")" separator=",">
+                #{str}
+            </foreach>
+        </if>
+        <if test="r.title != null and r.title != ''">
+            and m.title = #{r.title}
+        </if>
+
+        <if test="r.beginTime != null and r.beginTime != '' and r.endTime != null and r.endTime != '' ">
+            and m.publish_time between #{r.beginTime} and #{r.endTime}
+        </if>
+        GROUP BY b.user_id
+    </select>
+
+    <select id="getBackCountByMakeId" resultType="com.yirong.review.entity.MakeBack">
+        select back_status,count(1) tmpNum from rm_make_execute_back where make_id=#{makeId} group by back_status
+
+    </select>
+
+    <!--采用竖转横的方式实现 -->
+    <select id="getCountGroupByUnitId" resultType="com.yirong.review.entity.MakeBack">
+     select unit_id,unit_name,
+        max(case back_status when '0' then tmpNum else 0 end) as todoNum,
+        max(case back_status when '1' then tmpNum else 0 end) as doneNum from
+           (select unit_id,unit_name,back_status,count(1) tmpNum from rm_make_execute_back
+                <where>
+                    <if test="r.makeId != null and r.makeId != ''">
+                        and make_id  =  #{r.makeId}
+                    </if>
+
+                </where>
+            group by back_status,unit_id,unit_name)
+        group by unit_id,unit_name
+    </select>
+</mapper>

@@ -1,0 +1,46 @@
+@charset "UTF-8";
+/**
+ * 下方引入的为uView UI的集成样式文件，为scss预处理器，其中包含了一些"u-"开头的自定义变量
+ * 使用的时候，请将下面的一行复制到您的uniapp项目根目录的uni.scss中即可
+ * uView自定义的css类名和scss变量，均以"u-"开头，不会造成冲突，请放心使用 
+ */
+/* 页面左右间距 */
+/* 文字尺寸 */
+/*文字颜色*/
+/* 边框颜色 */
+/* 图片加载中颜色 */
+/* 行为相关颜色 */
+.container.data-v-80842834 {
+  position: relative;
+  height: 100%;
+  background-color: #F8F9FC;
+}
+.container .user-top-bg.data-v-80842834 {
+  width: 100%;
+  height: 200rpx;
+  background: #0076F6;
+  border-bottom-left-radius: 50%;
+  border-bottom-right-radius: 50%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.container .user-box.data-v-80842834 {
+  background-color: #fff;
+  position: relative;
+  z-index: inherit;
+  width: 93.6%;
+  margin: 0 auto;
+  border-radius: 10rpx;
+  box-shadow: 0px 6rpx 34rpx -4rpx rgba(0, 0, 0, 0.1);
+  -webkit-box-shadow: 0px 6rpx 34rpx -4rpx rgba(0, 0, 0, 0.1);
+  -moz-box-shadow: 0px 6rpx 34rpx -4rpx rgba(0, 0, 0, 0.1);
+}
+.camera.data-v-80842834 {
+  width: 54px;
+  height: 44px;
+}
+.camera.data-v-80842834:active {
+  background-color: #ededed;
+}
+

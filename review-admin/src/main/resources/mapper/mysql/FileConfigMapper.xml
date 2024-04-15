@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.FileConfigDao">
+
+    <sql id="where">
+        <where>
+            <if test="r.fileType != null and r.fileType != ''">
+                and m.file_type = #{ r.fileType }
+            </if>
+            <if test="r.bizId != null and r.bizId != ''">
+                and m.biz_id = #{ r.bizId }
+            </if>
+        </where>
+    </sql>
+
+    <!--根据条件查询-->
+    <select id="findList" resultType="com.yirong.review.entity.FileConfig">
+        select m.*  from rm_file_config m
+        <include refid="where" />
+        order by m.create_time desc
+    </select>
+
+    <select id="findByCondition" resultType="com.yirong.review.entity.FileConfig">
+        select * from rm_file_config m
+        <include refid="where"></include>
+    </select>
+    
+    <insert id="insertBatch">
+        insert into rm_file_config (id,max_size,allow_files,filter_ip,file_type,biz_id) values
+        <foreach collection="list" index="index" separator="," item="item">
+            (#{item.id},#{item.maxSize},#{item.allowFiles},#{item.filterIp},#{item.fileType},#{item.bizId})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatchBizId">
+        delete from rm_file_config where biz_id = #{bizId}
+    </delete>
+
+
+    <!--根据bizId-->
+    <select id="findByBizId" resultType="com.yirong.review.entity.FileConfig">
+        select * from rm_file_config where biz_id = #{bizId}
+    </select>
+
+    <select id="findByBizIdAndAllows" resultType="com.yirong.review.entity.FileConfig">
+        select * from rm_file_config where biz_id = #{bizId} and FIND_IN_SET(#{fileExt},allow_files)
+    </select>
+
+
+</mapper>

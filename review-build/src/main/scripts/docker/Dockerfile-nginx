@@ -1,0 +1,54 @@
+FROM #APP_DOCKER_IMAGE
+
+# 镜像制作者的信息
+MAINTAINER YiRong-Info
+
+# 设置容器编码设置为C.UTF-8，即可支持中文
+ENV LANG C.UTF-8
+
+# 时区同步
+ENV TZ=Asia/Shanghai
+
+# 定义构建时需要的参数,由docker build构建命令时通过"--build-arg name=value"赋值
+ARG APP_BUILD_VERSION
+ARG APP_BUILD_TIME
+
+# 定义构建时需要的参数
+ARG APP_NAME=#APP_NAME
+ARG APP_VERSION=$APP_BUILD_VERSION
+ARG APP_DOCKER_IMAGE_BUILD_TIME="${APP_BUILD_TIME}"
+ARG APP_FULL_NAME=$APP_NAME-$APP_VERSION
+
+# 时间同步
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+#拷贝ssl证书，若项目需要请自行打开。
+#若证书文件名称有误请自行修改，或在使用的工程pom.xml中设置web.ssl.certificate、web.ssl.certificate.key等2个属性后再编译构建
+#COPY $APP_NAME-$NGINX_CONF_DIRECTORY/conf/#APP_SSL_CERTIFICATE /etc/nginx
+#COPY $APP_NAME-$NGINX_CONF_DIRECTORY/conf/#APP_SSL_CERTIFICATE_KEY /etc/nginx
+
+# 进入/etc/nginx配置文件目录，备份nginx.conf文件并创建应用配置文件目录http-prod
+RUN cd /etc/nginx && mv nginx.conf nginx.conf.bak$APP_BUILD_TIME && mkdir http-prod
+#拷贝Nginx配置文件
+COPY $APP_NAME-$NGINX_CONF_DIRECTORY/conf/nginx.conf /etc/nginx
+COPY $APP_NAME-$NGINX_CONF_DIRECTORY/conf/server-*.conf /etc/nginx/http-prod
+
+# 备份nginx的50x.html，并拷贝40x、50x错误码页面到/usr/share/nginx/html
+#RUN cd /usr/share/nginx/html && mv 50x.html 50x.html.bak$APP_BUILD_TIME
+#COPY $APP_NAME-$NGINX_CONF_DIRECTORY/html/4**.html /usr/share/nginx/html
+#COPY $APP_NAME-$NGINX_CONF_DIRECTORY/html/5**.html /usr/share/nginx/html
+
+#创建Nginx缓存目录
+RUN mkdir -p /usr/local/ngx_cache/temp/cache_temp
+
+#创建/mnt目录并修改目录权限
+RUN mkdir -p /mnt
+
+#拷贝Web应用并修改应用目录权限
+COPY ./ /mnt/$APP_NAME
+RUN chmod -R 750 /mnt/$APP_NAME
+#删除应用部署包下的nginx配置
+RUN rm -fr /mnt/$APP_NAME/$APP_NAME-$NGINX_CONF_DIRECTORY
+
+# 对外暴露端口，若有误请自行修改
+EXPOSE #APP_PORT

@@ -1,0 +1,50 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<parent>
+		<groupId>com.yirong.review</groupId>
+		<artifactId>review-parent</artifactId>
+		<version>1.0.0.0-SNAPSHOT</version>
+	</parent>
+
+	<modelVersion>4.0.0</modelVersion>
+	<artifactId>review-uniapp-parent</artifactId>
+	<packaging>pom</packaging>
+	<description>基于统一开发平台csp的依赖声明的网评管理父pom uniapp工程</description>
+
+	<modules>
+		<!-- 增加uniapp应用子工程 -->
+
+		<module>../../review-uniapp</module>
+
+	</modules>
+
+	<properties>
+		<assemblyType>uniapp</assemblyType>
+		<!-- uniapp默认打包类型，仅当assemblyType取值uniapp时生效 -->
+		<uniappType>h5</uniappType>
+	</properties>
+
+	<!-- 在业务uniapp前端应用中引入以下代码进行构建 begin-->
+	<!--
+	<profiles>
+		<profile>
+			<id>boot</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-assembly-plugin</artifactId>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+	-->
+	<!-- 在业务uniapp前端应用中引入以下代码进行构建 end-->
+
+</project>

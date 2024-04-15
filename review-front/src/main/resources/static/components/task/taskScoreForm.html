@@ -1,0 +1,833 @@
+<noscript>
+    <meta content="0; url=/components/noscript.html" http-equiv="refresh"/>
+</noscript>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>执行反馈评分</title>
+    <meta charset="utf-8"/>
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1" name="viewport">
+    <link href="/assets/images/favicon.ico" rel="icon"/>
+    <link href="/assets/libs/layui/css/layui.css" rel="stylesheet" type="text/css"/>
+    <link href="/assets/module/layui-icon-extend/iconfont.css" rel="stylesheet" type="text/css"/>
+    <!--<link href="/assets/libs/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css"/>-->
+    <link href="/assets/module/admin.css?v=312" rel="stylesheet"/>
+    <link href="/assets/css/com.css" rel="stylesheet">
+
+    <style>
+        .layui-checkbox-disbaled[lay-skin=primary] span{color:#666}
+        .layui-material-upload-file{color:#666}.layui-material-upload-file>li{min-height:36px;line-height:36px;border-bottom:1px solid #f2f2f2;margin:5px 0;padding-bottom:5px}
+        .layui-material-upload-file .layui-form-checkbox>span{width:300px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+        .layui-material-upload-file>li>font{margin-left:20px}
+        .layui-material-upload-file>li>a>i{float:right;color:#666;margin-right:10px}
+        .layui-form-item .layui-form-checkbox[lay-skin="primary"]{margin-top:0}
+        .layui-material-upload-file-btn{color:#666;cursor:pointer}
+        .layui-material-upload-file-btn i{font-size:inherit;padding-right:8px}
+        .layui-material-upload-file-btn i:hover{color:#57a3f2}
+        .layui-material-upload-header-refresh{color:#666;cursor:pointer}
+        .layui-material-upload-header-refresh i{font-size:14px}
+        .layui-material-upload-header-refresh i:hover{color:#57a3f2}
+        .wpy-index-wrap {
+            padding-top: 57px;
+
+        }
+
+        .wpy-task-form {
+            margin: 0 auto;
+            margin-top: 27px;
+            background: #FFFFFF;
+            border: 1px solid #DDE6E9;
+            box-shadow: 0px 3px 8px 1px rgba(102, 102, 102, 0.15);
+            padding: 28px 62px 62px 62px;
+        }
+
+        .form-title {
+            font-size: 21px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 44px;
+        }
+
+        .task-title {
+            font-size: 16px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #2A2A2A;
+        }
+
+        .task-detail {
+            width: 100%;
+            background: #FFFFFF;
+            border: 1px solid #D3DAE0;
+            border-radius: 3px;
+            margin-top: 10px;
+            padding: 12px 20px 14px;
+        }
+
+        .task-detail-item {
+            margin-bottom: 15px;
+        }
+
+        .task-detail-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .task-detail-label {
+            font-size: 14px;
+            font-family: Source Han Sans CN;
+            font-weight: 400;
+            color: #999999;
+            min-width: 70px;
+        }
+
+        .task-detail-content {
+            font-size: 14px;
+            font-family: Microsoft YaHei UI;
+            font-weight: 400;
+            color: #2A2A2A;
+            max-width: 86%;
+        }
+
+        .handle-wrap {
+            margin-top: 28px;
+            /*margin-bottom: 48px;*/
+        }
+
+        .handle-wrap .layui-border-blue {
+            border-color: #0076F6;
+            color: #0076F6;
+        }
+
+        .wpy-task-detail-footerBtn {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 62px;
+            margin-bottom: 0;
+            border-top: 1px solid #CCCCCC;
+
+        }
+
+        .wpy-task-detail-footerBtn .layui-input-block {
+            height: 100%;
+        }
+
+        .wpy-task-detail-footerBtn .layui-input-block button {
+            width: 158px;
+            height: 100%;
+            border-radius: 0 !important;
+            font-size: 19px;
+            font-family: Source Han Sans CN;
+            font-weight: bold;
+            color: #FFFFFF;
+        }
+
+        .wpy-task-detail-footerBtn .layui-input-block button[type="reset"] {
+            width: auto;
+            height: 100%;
+            border: 0;
+            color: #2A2A2A;
+        }
+        .handle-comment{
+            padding-top: 26px;
+            position: relative;
+        }
+        .handle-comment .layui-textarea{
+            height: 120px;
+            border-color: #D3DAE0;
+        }
+        .handle-comment::before{
+            box-sizing: content-box;
+            position: absolute;
+            top: -1px;
+            left: 101px;
+            border-bottom: 20px solid #D2D2D2;
+            border-top: 9px solid transparent;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            display: block;
+            content: '';
+            z-index: 2;
+        }
+        .handle-comment::after{
+            box-sizing: content-box;
+            position: absolute;
+            top: -4px;
+            left: 100px;
+            border-bottom: 21px solid #D2D2D2;
+            border-top: 10px solid transparent;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            display: block;
+            content: '';
+            z-index: 1;
+        }
+
+    </style>
+
+</head>
+<body>
+<div class="layui-layout layui-layout-admin">
+    <!-- 头部 -->
+    <div class="layui-header">
+        <div class="layui-logo">
+            <img src="/assets/images/logo.png"/>
+            <cite id="appName"></cite>
+        </div>
+        <ul class="layui-nav layui-layout-right" style="padding-right: 19px;">
+            <li class="layui-nav-item" lay-unselect>
+                <a ew-event="message" title="消息">
+                    <i class="layui-icon layui-icon-notice"></i>
+                    <span class="layui-badge-dot"></span><!--小红点-->
+                </a>
+            </li>
+
+            <li class="layui-nav-item" lay-unselect>
+                <a>
+                    <img class="layui-nav-img" src="/assets/images/head.png">
+                    <cite id="huName"></cite>
+                </a>
+                <dl class="layui-nav-child">
+                    <div id="userMenuBox">
+                        <dd lay-unselect>
+                            <a href="" perm-show="personal-center"><i
+                                    class="layui-icon">&#xe66f;</i> 个人中心</a>
+                        </dd>
+                        <!-- <dd lay-unselect><a href="#/personal/userInfo" perm-show="personal-center"><i class="layui-icon">&#xe66f;</i>  个人中心</a></dd>-->
+                        <dd lay-unselect><a ew-event="psw" perm-show="psw"><i class="layui-icon">&#xe673;</i> 修改密码</a>
+                        </dd>
+                        <hr>
+                    </div>
+                    <dd lay-unselect><a data-url="" ew-event="logout" id="btnLogout"><i class="layui-icon">&#xe63f;</i>
+                        安全退出</a></dd>
+                </dl>
+            </li>
+        </ul>
+
+    </div>
+
+    <!-- 主体内容 -->
+    <div class="wpy-index-wrap layui-row u-flex u-col-top u-row-center">
+        <div class="wpy-task-form layui-col-md8">
+            <div class="u-text-center form-title">执行任务</div>
+            <form class="layui-form" id="execute-task-form">
+                <input name="id" type="hidden"/>
+                <input name="taskId" type="hidden"/>
+                <input name="backStatus" type="hidden"/>
+                <div class="layui-form-item">
+                    <div class="layui-inline" style="width: 33%">
+                        <label class="layui-form-label">单位名称：</label>
+                        <div class="layui-input-block">
+                            <input class="layui-input" id="backUnitName" type="text" readonly>
+                        </div>
+                    </div>
+
+                    <div class="layui-inline" style="width: 33%">
+                        <label class="layui-form-label">制作人：</label>
+                        <div class="layui-input-block">
+                            <input class="layui-input" id="backUserName" type="text" readonly>
+                        </div>
+                    </div>
+                    <div class="layui-inline" style="width: 33%">
+                        <label class="layui-form-label">评分：</label>
+                        <div class="layui-input-block">
+                            <select id="score" name="score">
+                                <option value="5">5分</option>
+                                <option value="6">6分</option>
+                                <option value="7">7分</option>
+                                <option value="8">8分</option>
+                                <option value="9">9分</option>
+                                <option value="10">10分</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-title" id="task-title"></div>
+                <div class="task-detail">
+                    <div class="task-detail-item u-flex u-col-top">
+                        <div class="task-detail-label">任务链接：</div>
+                        <div class="task-detail-content" id="task-url"></div>
+                    </div>
+                    <div class="task-detail-item u-flex u-col-top">
+                        <div class="task-detail-label">任务要求：</div>
+                        <div class="task-detail-content" id="task-demandName"></div>
+                    </div>
+                    <div class="task-detail-item u-flex u-col-top">
+                        <div class="task-detail-label">分享渠道：</div>
+                        <div class="task-detail-content" id="task-shareChannelName"></div>
+                    </div>
+                    <div class="task-detail-item u-flex u-col-top">
+                        <div class="task-detail-label">任务说明：</div>
+                        <div class="task-detail-content" id="task-remark"></div>
+                    </div>
+                </div>
+                <div class="handle-wrap">
+                    <div id="handle-div">
+                        <!--<button class="layui-btn layui-btn-primary layui-border-blue" type="button">转发</button>-->
+                        <!--<button class="layui-btn layui-btn-primary layui-border-blue" type="button">评论</button>-->
+                        <!--<button class="layui-btn layui-btn-primary layui-border-blue" type="button">点赞</button>-->
+                        <!--<button class="layui-btn layui-btn-primary layui-border-blue" type="button">分享</button>-->
+                    </div>
+                    <div class="handle-comment" hidden>
+                        <textarea class="layui-textarea" name="commentTxt" placeholder="请输入评论内容"></textarea>
+                    </div>
+
+                </div>
+                <!--<div class="task-title">附件上传：</div>-->
+                <div class="task-detail">
+                    <div class="layui-card-header">
+                        <div style="float: left;margin-top: 12px;" class="layui-material-upload-header-checked">
+                            <input type="checkbox" lay-filter="file-select" lay-skin="primary" title="全选/反选"></div>
+                        <div style="float: left;line-height: 42px;" class="layui-material-upload-file-btn" id="material-upload-file-btn">
+                            <i class="layui-icon" lay-filter="cluesfile-add" lay-event="add" style="visibility: hidden">&#xe624;上传</i>
+                            <i class="layui-icon" lay-event="del" style="visibility: hidden">&#x1006;移除</i></div>
+                        <div style="float: left;display:none" class="layui-material-upload-header-refresh">
+                            <span style="color:#de2f04">温馨提示：处理可能需要几分钟，请您耐心等待...</span></div>
+                    </div>
+                    <div class="layui-card-body">
+                        <div class="layui-form-item" id="material-upload-file">
+                            <ul class="layui-material-upload-file">
+                                <div class="tips">请点击左上角“<i class="layui-icon">&#xe624;</i>”号上传文件</div>
+                            </ul>
+                        </div>
+                        <div class="layui-form-item" id="material-detail-file" style="display: none;" class="material-detail-file">
+                            <div id="material-picture" style="display:none" class="layui-carousel">
+                                <div class="layui-carousel-item" carousel-item></div>
+                            </div>
+                            <div id="material-document" style="display:none">
+                                <i class="layui-icon">&#xe63d;</i></div>
+                            <div id="material-video" style="display:none">
+                                <i class="layui-icon">&#xe63d;</i></div>
+                            <div id="material-audio" style="display:none">
+                                <i class="layui-icon">&#xe63d;</i></div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="wpy-task-detail-footerBtn">
+                    <div class="layui-input-block u-flex u-row-right">
+                        <button class="layui-btn " type="button" lay-filter="closeTaskForm">关闭</button>
+                        <button class="layui-btn taskShow" type="button" lay-filter="saveBackForm" lay-submit>保存评分</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- 加载动画 -->
+<div class="page-loading">
+    <div class="ball-loader">
+        <span></span><span></span><span></span><span></span>
+    </div>
+</div>
+
+
+<script src="/assets/libs/layui/layui.js" type="text/javascript"></script>
+<script src="/assets/js/main.js?v=1.0.0.0" type="text/javascript"></script>
+<script type="text/javascript">
+    layui.config({
+        version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
+        base: '/assets/module/'
+    }).use(['jquery', 'layer', 'config', 'form', 'admin', 'laytpl', 'laydate','signUtils'], function () {
+        var $ = layui.jquery,
+            layer = layui.layer,
+            form = layui.form,
+            config = layui.config,
+            admin = layui.admin,
+            signUtils = layui.signUtils,
+            laydate = layui.laydate,
+            laytpl = layui.laytpl;
+        form.render();
+        // var user = config.getUser();
+        $("#execute-task-form input").css("background-color","#eee");
+        $("#execute-task-form textarea").css("background-color","#eee");
+        $("#execute-task-form .layui-unselect").css("background-color","#fff");
+        var taskid = admin.util.getUrlParam("taskId");
+        var backId = admin.util.getUrlParam("backId");
+        var eventWay = admin.util.getUrlParam("eventWay"); //打开方式，新增，查看
+        var reloadTableId = admin.util.getUrlParam("reloadTableId"); //打开方式，新增，查看
+        if (eventWay ==='view'){
+            $("#execute-task-form .taskShow").hide();
+        }
+        $("#userMenuBox dd a").attr("href", `/index-${config.defaultLayout}.html#/personal/userInfo`);
+
+        $(".layui-logo").on("click",function (){
+            if(config.defaultMainPage){
+                location.replace('/components/main/' + config.defaultMainPage);
+            }else{
+                location.replace('/index-' + config.getLayout() + '.html');
+            }
+        })
+
+        //获取任务发布
+        admin.req('taskManage/selectById', {'id' : taskid}, function (res) {
+            if (res.code === 0) {
+                let data = res.data;
+                $("#task-title").text(data.title?data.title:"");
+                $("#task-url").append('<a href="'+data.taskUrl+'" target="_blank" style="color: #0075F6" id="task-url-a">'+data.taskUrl+'</a>');
+                $("#task-demandName").text(data.demandName?data.demandName:"");
+                $("#task-shareChannelName").text(data.shareChannelName?data.shareChannelName:"");
+                $("#task-remark").text(data.remark?data.remark:"");
+                $('#handle-div').empty();
+                let demandCodeArr = data.demandCode.split(",");
+                let demandNameArr = data.demandName.split(",");
+                demandCodeArr.forEach(function (elem, index) {
+                    let demandhtml = '<button class="layui-btn layui-btn-primary layui-border-blue" type="button" index="'+index+'" name="'+elem+'">' +demandNameArr[index]+ '</button>';
+                    $('#handle-div').append(demandhtml);
+                })
+
+                //增加按钮点击事件
+                $("#handle-div button").click(function () {
+                    window.open(data.taskUrl)
+                })
+
+                if (demandCodeArr.indexOf('pl')>=0){//评论功能需要显示评论框
+                    //计算偏移量
+                    let pl_offsetleft = $("#handle-div button[name=pl]").position().left;//获取当前元素在父元素的偏移量
+                    let pl_width = $("#handle-div button[name=pl]").width()+10;//+10 这里的10是button的margin-left值
+                    let pl_index = $("#handle-div button[name=pl]").attr('index');
+
+                    let beforeleft = pl_offsetleft - pl_width + (pl_index*10);//pl_index*10 这里的10是button的margin-left值
+                    let afterleft = beforeleft -1;
+
+                    //计算三角形伪元素
+                    $(".handle-comment").append("<style>.handle-comment::before{box-sizing: content-box;" +
+                        "position: absolute;" +
+                        "top: -1px;" +
+                        "left: "+beforeleft+"px;" +
+                        "border-bottom: 20px solid #eee;" +
+                        "border-top: 9px solid transparent;" +
+                        "border-left: 9px solid transparent;" +
+                        "border-right: 9px solid transparent;" +
+                        "display: block;" +
+                        "content: '';" +
+                        "z-index: 2;}</style>");
+                    $(".handle-comment").append("<style>.handle-comment::after{box-sizing: content-box;" +
+                        "position: absolute;" +
+                        "top: -4px;" +
+                        "left: "+afterleft+"px;" +
+                        "border-bottom: 21px solid #eee;" +
+                        "border-top: 10px solid transparent;" +
+                        "border-left: 10px solid transparent;" +
+                        "border-right: 10px solid transparent;" +
+                        "display: block;" +
+                        "content: '';" +
+                        "z-index: 1;</style>");
+
+                    $(".handle-comment").show();
+                }
+
+
+                //获取任务反馈表
+                admin.req('taskBack/selectById', {'taskid': taskid,"backid": backId}, function (res) {
+                    if (res.code === 0) {
+                        let data = res.data;
+                        if (data){
+                            $("#execute-task-form input[name=id]").val(data.id);
+                            $("#execute-task-form input[name=taskId]").val(data.taskId);
+                            $("#execute-task-form input[name=backStatus]").val(data.backStatus);
+                            $("#execute-task-form textarea[name=commentTxt]").val(data.commentTxt);
+                            $("#backUnitName").val(data.unitName);
+                            $("#backUserName").val(data.userName);
+                            $("#score").val(data.score);
+                            if(data.scoreFlag == '1'){
+                                $("#score").attr('disabled','disabled');
+                                $("#execute-task-form .taskShow").hide();
+                                $("#execute-task-form textarea[name=commentTxt]").attr('readonly','readonly');
+                            }
+                            form.render("select");
+                           showFileDetail(data.taskBackFiles);
+                        }
+
+                    }else{
+                        admin.error(res.msg);
+                    }
+                },'GET');
+            }else{
+                admin.error(res.msg);
+            }
+        },'GET');
+
+        //表单保存方法
+        form.on('submit(saveBackForm)', function (data) {
+            save(data);
+            return false;
+        });
+
+        function save(data) {
+            layer.load(2);
+            data.field.scoreFlag='1';
+            admin.req('taskBack/saveOrUpdateBack', JSON.stringify(data.field), function(res){
+                layer.closeAll('loading');
+                if(res.code == 0){
+                    admin.info('保存成功');
+                    setTimeout(function() {
+                        window.close();
+                        try {
+                            opener.reloadMainTable(reloadTableId);
+                        } catch (e) {
+                            try {
+                                opener.location.reload();
+                            } catch (e) {}
+                        }
+                    }, 800);
+                }else{
+                    admin.error('保存失败');
+                }
+            },'post','application/json');
+            return false;
+        }
+
+
+        //表单关闭方法
+        $("#execute-task-form button[lay-filter=closeTaskForm]").on("click",function () {
+            window.close();
+        })
+
+
+        var removeFiles = [];
+        function showFileDetail(files){
+            if(!files){
+                $('.layui-material-upload-file').find('div.tips').show();
+                return;
+            }
+            $('.layui-material-upload-file').find('div.tips').hide();
+            for (let i = 0; i < files.length; i++) {
+                if('picture' == files[i].groupType){
+                    var $ul = $('#material-upload-file').find('ul');
+                    var $li = $('<li lay-id="' + files[i].id + '-' + i + '" class="picture"></li>');
+                    var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + files[i].origName + '">';
+                    var imgs = '<img src="/review/' + files[i].uploadUrl + '" width="20px" height="20px"/>';
+                    var desc = '<font>文件大小为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
+
+                    let pictureicon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下载</i><a>';
+                    pictureicon = pictureicon +'&nbsp;&nbsp;<a href="'+ config.base_server+files[i].uploadUrl+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预览</i></a>';
+                    $ul.append($li.append(cbox).append(imgs).append(desc).append(pictureicon));
+                    // fileFn.bindDel();
+                    form.render();
+                }else if('document' == files[i].groupType　|| 'video'== files[i].groupType || 'audio'== files[i].groupType){
+                    var $ul = $('#material-upload-file').find('ul');
+                    var $li = $('<li lay-id="' + files[i].id + '-' + i + '"></li>');
+                    var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + files[i].origName + '">';
+                    var imgs = '<img src="/assets/module/fileChoose/img/' +  files[i].fileType + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + files[i].fileType + '，文件大小为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
+
+                    let aotoricon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下载</i><a>';
+                    aotoricon = aotoricon +'&nbsp;&nbsp;<a href="'+ config.base_server+files[i].uploadUrl+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预览</i></a>';
+                    $ul.append($li.append(cbox).append(imgs).append(aotoricon));
+                    // fileFn.bindDel();
+                    form.render();
+                }
+            }
+        }
+
+        //文件上传部分
+        //全选/反选
+        form.on('checkbox(file-select)',function(data){
+            if(data.elem.checked){
+                $('#material-upload-file').find('input[type="checkbox"]').prop('checked',true);
+            }else{
+                $('#material-upload-file').find('input[type="checkbox"]').prop('checked',false);
+            }
+            form.render('checkbox');
+        });
+        // //添加-移除
+        // $('#material-upload-file-btn i[lay-event]').click(function(e){
+        //     let layEvent = $(this).attr('lay-event');
+        //     if(layEvent == 'add'){//添加
+        //         fileFn.doUpload();
+        //     }else if(layEvent == 'del'){
+        //         fileFn.doDelete();
+        //     }
+        // });
+
+        //文件上传等操作
+        var fileFn = {
+            groupType : '',//允许上传的类型　video/picture/audio/document
+            uploadType:[],
+            files : [],
+            // //添加
+            // doUpload : function(){
+            //     var id = fileFn.addFileInput();
+            //     fileFn.onClick(id);
+            //     fileFn.onChange(id);
+            // },
+            //
+            // //移除选中文件
+            // doDelete : function(){
+            //     if($('#material-upload-file').find('input[type="checkbox"]:checked').length > 0){
+            //         layer.confirm('确定要移除选中的文件吗？', function (i) {
+            //             layer.close(i);
+            //             $('#material-upload-file').find('input[type="checkbox"]:checked').each(function(){
+            //                 var id = $(this).parent().attr('lay-id');
+            //                 fileFn.removeFileLi(id);
+            //                 fileFn.removeFileInput(id);
+            //                 fileFn.spliceFile(id);
+            //
+            //                 removeFiles.push(id.substring(0,id.indexOf('-')));
+            //
+            //                 if(fileFn.files.length == 0){
+            //                     fileFn.groupType = '';
+            //                     fileFn.uploadType=[];
+            //                 }
+            //             });
+            //         });
+            //     }
+            // },
+            // //添加上传文本域
+            // addFileInput : function(){
+            //     let fileInputId = new Date().getTime();
+            //     $('#material-upload-file').append('<input type="file" multiple="multiple" id="' + fileInputId + '" style="display:none"/>');
+            //     return fileInputId;
+            // },
+            // //移除文本域
+            // removeFileInput : function(fileInputId){
+            //     $('#' + fileInputId).remove();
+            // },
+            // //移除显示域
+            // removeFileLi : function(fileInputId){
+            //     $('li[lay-id="' + fileInputId + '"]').remove();
+            // },
+            // //移除file记录
+            // spliceFile : function(fileInputId){
+            //     var length = fileFn.files.length;
+            //     for(var i = 0; i < length; i++){
+            //         var data = fileFn.files[i];
+            //         if(data.id == fileInputId){
+            //             fileFn.files.splice(i, 1);
+            //             break;
+            //         }
+            //     }
+            // },
+            // //获取file记录
+            // getFile : function(fileInputId){
+            //     var length = fileFn.files.length;
+            //     for(var i = 0; i < length; i++){
+            //         var data = fileFn.files[i];
+            //         if(data.id == fileInputId){
+            //             return data;
+            //         }
+            //     }
+            // },
+            // isVideo : function(type){
+            //     var reg = /(avi|mp4|m2ts|mxf|mts|mov|3gp|divx|mpg|mpeg|ts|dat|vob|rmvb|rm|mkv|wmv|avi\+wav|gxf|m4v|f4v|flv|asf)$/;
+            //     var bool = reg.test(type);
+            //     if(bool){
+            //         fileFn.groupType = 'video';
+            //         fileFn.uploadType.push(fileFn.groupType);
+            //     }
+            //     return reg.test(type);
+            // },
+            // isAudio : function(type){
+            //     var reg = /(wav|mp3|wma|ac3|aac|dts|mid|midi|ogg|ape|flac|m4a|s48|dff)$/;
+            //     var bool = reg.test(type);
+            //     if(bool){
+            //         fileFn.groupType = 'audio';
+            //         fileFn.uploadType.push(fileFn.groupType);
+            //     }
+            //     return reg.test(type);
+            // },
+            // isPicture : function(type){
+            //     var reg = /(png|jpg|gif|bmp|dib|jpeg|jpe|jfif|tif|tiff|tga|ico|nef|nrw|cr2|crw|pef|ptx|arw|srf|sr2|orf|dcs|kdc|raw|rw2|dng|ai|emf|eps|pbm|pct|pcx|psd|sct|svg|svgz|wmf|dcr|raf|x3f|dcm|dpx|ps|ps2|ps3|psb|mat|mrw|pcd|pcds|pict|mef)$/;
+            //     var bool = reg.test(type);
+            //     if(bool){
+            //         fileFn.groupType = 'picture';
+            //         fileFn.uploadType.push(fileFn.groupType);
+            //     }
+            //     return reg.test(type);
+            // },
+            // isDocument : function(type){
+            //     var reg = /(txt|dps|et|wps|xls|xlsx|csv|ppt|pptx|doc|docx|rtf|pdf)$/;
+            //     var bool = reg.test(type);
+            //     if(bool){
+            //         fileFn.groupType = 'document';
+            //         fileFn.uploadType.push(fileFn.groupType);
+            //     }
+            //     return reg.test(type);
+            // },
+            // isAllowUpload : function(type){
+            //     return fileFn.isVideo(type) || fileFn.isAudio(type) || fileFn.isPicture(type) || fileFn.isDocument(type);
+            // },
+            // isAllowSize : function(size){
+            //     if (!size){
+            //         return false;
+            //     }
+            //     var num = 1024.00; //byte
+            //     var max = 20 * Math.pow(num, 2);
+            //     if(size >= max){
+            //         return false;
+            //     }
+            //     return true;
+            // },
+            //获取文件大小带后缀
+            getFileSize : function(size){
+                if (!size){
+                    return "0";
+                }
+
+                var num = 1024.00; //byte
+
+                if (size < num)
+                    return size + "B";
+                if (size < Math.pow(num, 2))
+                    return (size / num).toFixed(2) + "K"; //kb
+                if (size < Math.pow(num, 3))
+                    return (size / Math.pow(num, 2)).toFixed(2) + "M"; //M
+                if (size < Math.pow(num, 4))
+                    return (size / Math.pow(num, 3)).toFixed(2) + "G"; //G
+                return (size / Math.pow(num, 4)).toFixed(2) + "T"; //T
+            },
+            //点击上传
+            // onClick : function(fileInputId){
+            //     $('#' + fileInputId).click();
+            // },
+            // //监听文件上传
+            // onChange : function(fileInputId){
+            //     $('#' + fileInputId).change(function(e){
+            //         var files = e.currentTarget.files;
+            //         for(var k = 0; k < files.length; k++){
+            //             var file = files[k];
+            //             var name = file.name;//文件名
+            //             var size = file.size;//文件大小
+            //             var type = name.substr(name.lastIndexOf(".") + 1).toLowerCase();//文件类型
+            //
+            //
+            //             if(!fileFn.isAllowUpload(type)){
+            //                 admin.info('不允许上传【' + type + '】文件格式');
+            //                 fileFn.removeFileInput(fileInputId);
+            //                 return;
+            //             }
+            //
+            //
+            //             if(!fileFn.isAllowSize(size)){
+            //                 admin.info('文件大小仅限20M以下，当前文件大小' + fileFn.getFileSize(size));
+            //                 fileFn.removeFileInput(fileInputId);
+            //                 return;
+            //             }
+            //
+            //             if(fileFn.isDocument(type) || fileFn.isVideo(type) || fileFn.isAudio(type)){//文件、视频、音频
+            //                 var $ul = $('#material-upload-file').find('ul');
+            //                 var $li = $('<li lay-id="' + fileInputId + '-' + k + '"></li>');
+            //                 var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + name + '">';
+            //                 var imgs = '<img src="/assets/module/fileChoose/img/' + type + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + type + '，文件大小为：' + fileFn.getFileSize(size) + '</font>';
+            //                 var icon = '<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+            //                 $ul.append($li.append(cbox).append(imgs).append(icon));
+            //                 fileFn.bindDel();
+            //                 form.render();
+            //             }
+            //
+            //             if(fileFn.isPicture(type)){//图片
+            //                 var src = window.URL.createObjectURL(file);
+            //                 var $ul = $('#material-upload-file').find('ul');
+            //                 var $li = $('<li lay-id="' + fileInputId + '-' + k + '" class="picture"></li>');
+            //                 var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + name + '">';
+            //                 var imgs = '<img src="' + src + '" width="20px" height="20px"/>';
+            //                 var desc = '<font>文件大小为：' + fileFn.getFileSize(size) + '</font>';
+            //                 var icon = '<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+            //                 $ul.append($li.append(cbox).append(imgs).append(desc).append(icon));
+            //                 fileFn.bindDel();
+            //                 form.render();
+            //             }
+            //
+            //             //文件存储记录
+            //             let data = {
+            //                 id: fileInputId + '-' + k,
+            //                 name: name,
+            //                 groupType:fileFn.groupType,
+            //                 size: size,
+            //                 type: type,
+            //                 file: file
+            //             }
+            //             //开始上传
+            //             fileFn.startUpload(data);
+            //             if(fileFn.files.length != 0){
+            //                 $('.layui-material-upload-file').find('div.tips').hide();
+            //             }
+            //         }
+            //     });
+            // },
+            // startUpload : function(data){
+            //     var formData = new FormData();
+            //     formData.append('file', data.file);
+            //     formData.append('taskid', taskid);
+            //     var urls = admin.util.addURLParam(config.base_server + "taskBackFile/upload?fileBizName=taskBackFile",'t',(new Date()).getTime().toString());
+            //     // 设置请求头类型
+            //     var headers = signUtils.geSignHeadersByToken(config.getToken(), {url: urls,data:formData,contentType:false});
+            //     headers.Authorization = 'Bearer ' + config.getToken().access_token;
+            //
+            //     $.each(headers,function (i,item) {
+            //         // console.log(item)
+            //         headers[item.name] =item.value;
+            //     })
+            //
+            //     $.ajax({
+            //         url: urls,
+            //         type: "post",
+            //         data: formData,
+            //         contentType: false,
+            //         processData : false, // 不处理数据
+            //         headers: headers,
+            //         success: function (res) {
+            //             if(res.code == 0){
+            //                 data.fileInfo = res.data;
+            //                 fileFn.files.push(data);
+            //             }else{
+            //                 admin.error('文件上传失败');
+            //                 fileFn.onDelete(data.id);
+            //             }
+            //         }
+            //
+            //     });
+            // },
+            // //移除
+            // onDelete : function(fileInputId){
+            //     layer.confirm('确定要移除文件吗？', function (i) {
+            //         layer.close(i);
+            //         fileFn.removeFileLi(fileInputId);
+            //         fileFn.removeFileInput(fileInputId);
+            //         fileFn.spliceFile(fileInputId);
+            //
+            //         removeFiles.push(fileInputId.substring(0,fileInputId.indexOf('-')));
+            //
+            //         if(fileFn.files.length == 0){
+            //             fileFn.groupType = '';
+            //             fileFn.uploadType=[];
+            //         }
+            //     });
+            // },
+            // //全部移除
+            // deleteAll : function(){
+            //     $('#material-upload-file').find('input[type="checkbox"]').each(function(){
+            //         var id = $(this).parent().attr('lay-id');
+            //         if(id){
+            //             fileFn.removeFileLi(id);
+            //             fileFn.removeFileInput(id);
+            //             fileFn.spliceFile(id);
+            //         }
+            //     });
+            //     if(fileFn.files.length == 0){
+            //         fileFn.groupType = '';
+            //         fileFn.uploadType=[];
+            //         $('.layui-material-upload-file').html('<div class="tips">请点击左上角“<i class="layui-icon">&#xe624;</i>”号上传文件</div>');
+            //
+            //     }
+            // },
+            // //绑定文件移除方法
+            // bindDel : function(){
+            //     $('i[lay-filter="file-delete"]').unbind().bind('click',function(){
+            //         var id = $(this).parent().parent().attr('lay-id');
+            //         fileFn.onDelete(id);
+            //     });
+            // }
+        }
+    })
+</script>
+
+</body>
+</html>

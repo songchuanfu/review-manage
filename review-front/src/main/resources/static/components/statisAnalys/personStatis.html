@@ -1,0 +1,282 @@
+<noscript><meta http-equiv="refresh" content="0; url=/components/noscript.html" /></noscript>
+<style type="text/css">
+    /*#person-statis .layui-table td {*/
+    /*    border-left: 1px solid #e6e6e6 !important;*/
+    /*    border-right: 1px solid #e6e6e6 !important;*/
+    /*}*/
+    #person-statis .layui-table-body tbody tr:nth-child(even){
+        background: rgba(242, 243, 243, .5);
+    }
+
+    #person-statis tr th,#person-statis tr{
+        padding-top: 5px;
+        padding-bottom: 5px;
+        color: #2A2A2A;
+    }
+    #person-statis .layui-table-hover{
+        color: #0076F6;
+    }
+    #person-statis tr th{
+        font-weight: bold;
+    }
+    #person-statis .layui-table-tool-self .layui-inline{
+        width: 20px;
+        height: 20px;
+        padding: 1px;
+        line-height: 17px;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <!-- 正文开始 -->
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row" style="overflow-y: auto;">
+                <div class="layui-col-md12">
+                    <div class="layui-form layui-form-collapse layui-col-md12">
+                        <form class="layui-form custom-form" action="" id="person-statis-search"
+                              lay-filter="person-statis-search">
+                            <div class="layui-form-item custom-form-item">
+                                <label class="layui-form-label">网评队伍</label>
+                                <div class="layui-inline">
+                                    <div class="form-item-wrap team">
+                                        <div class="layui-input-inline mr0" style="width: 200px;">
+                                            <input name="unitId" hidden>
+                                            <input name="unitName" placeholder="请选择单位"
+                                                   id="person-statis-search-company-ztree"
+                                                   lay-filter="person-statis-search-company-ztree" type="text"
+                                                   class="layui-input" readonly="readonly"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="layui-form-item custom-form-item">
+                                <label class="layui-form-label">用户名</label>
+                                <div class="layui-inline">
+                                    <div class="form-item-wrap">
+                                        <div class="layui-input-inline mr0">
+                                            <input name="userName" class="layui-input" type="text" maxlength="20" placeholder="请输入用户名"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="layui-form-item custom-form-item">
+                                <label class="layui-form-label">时间选择</label>
+                                <div class="layui-inline">
+                                    <div class="form-item-wrap">
+                                        <div class="layui-input-inline mr0">
+                                            <input name="createTime" readonly type="text" placeholder="请选择开始和结束日期"
+                                                   class="layui-input layui-datetime date-icon"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="person-statis-btn-search"
+                                            lay-filter="person-statis-btn-search" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="layui-col-md12 custom-table" id="person-statis">
+                        <table id="person-statis-list-table"
+                               lay-filter="person-statis-list-table" class="layui-table"></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作按钮 -->
+<script type="text/html" id="person-statis-list-table-toolbar">
+
+</script>
+<!--<script src="/assets/module/xmSelect/xm-select.js"></script>-->
+<script type="text/javascript">
+    layui.use(['jquery', 'layer', 'element', 'admin', 'form', 'table','laydate', 'config', 'treeSelect', 'layuiRowspan'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var element = layui.element;
+        var admin = layui.admin;
+        var laydate = layui.laydate;
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var treeSelect = layui.treeSelect;
+        var layuiRowspan = layui.layuiRowspan;
+        var user = config.getUser();
+        var isInitProduceTreeSelect=false;
+
+
+        $(function () {
+
+            bindCompanyTreeSelect();
+            // bindproduceTreeSelect();
+            //渲染日期组件
+            $('#person-statis-search .layui-datetime').each(function () {
+                var nowDate = new Date();
+                laydate.render({
+                    elem: this,
+                    type: 'date',
+                    format: 'yyyy-MM-dd',
+                    range: '~'
+                    // value: admin.util.dateFormat('yyyy-MM-dd', new Date(nowDate.getFullYear(), nowDate.getMonth())) + ' ~ ' + admin.util.dateFormat('yyyy-MM-dd', new Date())
+                });
+            });
+        });
+
+        function rendermanuscriptCountTable(params) {
+            var where = getReqParams(params);
+            table.render({
+                url: config.base_server + 'statis/getPersonStatisList',
+                method: 'get',
+                elem: '#person-statis-list-table',
+                toolbar: '#person-statis-list-table-toolbar',
+                where: where,
+                skin:"nob",
+                cellMinWidth: 100,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                height: admin.calTableHeight("person-statis-list-table"),
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res);
+                },
+                done: function (res, curr, count) {
+                    // layuiRowspan(['orgName'], "person-statis-list-table", true, "numbers");
+                    admin.renderPerm();
+                },
+                cols: [[
+                    {type: "numbers",title: "序号",width:80,align: "center"},
+                    {field: "unitName", title: "单位名称",align: "center"},
+                    {field: "deptName", title: "部门名称",align: "center"},
+                    {field: "userName", title: "用户名称",align: "center"},
+                    {field: "taskNum", title: "任务接收量",align: "center"},
+                    {field: "taskPersonNum", title: "任务执行量",align: "center"},
+                    {field: "makePersonNum", title: "网评制作完成次数",align: "center"},
+                    {field: "taskDoneRate", title: "任务完成率",align: "center",templet: function (d) {
+                            return d.taskDoneRate + "%";
+                        }},
+                    // {field: "excellentNum", title: "优秀网评数量", align: "center"}
+                ]]
+            });
+
+        }
+
+
+        // 搜索(查询)
+        form.on('submit(person-statis-btn-search)', function (data) {
+
+            rendermanuscriptCountTable(data);
+            return false;
+        });
+
+        function getReqParams(param) {
+            var params = {}
+            var createTime = $('#person-statis-search').find('input[name="createTime"]').val();
+            if (createTime) {
+                var beginMonth = createTime.split("~")[0].trim();
+                var endMonth = createTime.split("~")[1].trim();
+                params.beginTime = beginMonth + " 00:00:00";
+                params.endTime = endMonth + " 23:59:59";
+            }
+
+
+            var unitId = $('#person-statis-search').find('input[name="unitId"]').val();
+            unitId ? params.unitId = unitId : '';
+            var title = $('#person-statis-search').find('input[name="title"]').val();
+            title ? params.title = title : '';
+
+            var userName = $('#person-statis-search').find('input[name="userName"]').val();
+            userName ? params.userName = userName : '';
+
+            return  params;
+        }
+
+
+        //初始化选择单位
+        function bindCompanyTreeSelect() {
+            treeSelect.render({
+                elem: '#person-statis-search-company-ztree',
+                data: config.base_server + 'org/treeData',
+                type: 'get',
+                headers: config.getAjaxHeadersJo(),
+                zSetting: {
+                    check: {
+                        enable: true,
+                        chkboxType: {"Y": "", "N": ""},
+                        chkStyle: "checkbox"
+                    },
+                    data: {
+                        key: {
+                            name: "name"
+                        }
+                    },
+                    async: {
+                        headers: config.getAjaxHeadersJo()
+                    }
+                },
+                style: {
+                    folder: {
+                        enable: true
+                    },
+                    line: {
+                        enable: true
+                    }
+                },
+                // 占位符
+                placeholder: '请选择单位',
+                // 是否开启搜索功能：true/false，默认false
+                search: false,
+                // 点击选中
+                check: function (d, c) {
+                    selectCheckCompany(d, c);
+                },
+
+                // 加载完成后的回调函数
+                success: function (d) {
+                    layer.closeAll('loading');
+                    treeSelect.checkNode('person-statis-search-company-ztree', user.companyId);
+                    form.render(); //菜单渲染 把内容加载进去
+                    var node = treeSelect.zTree('person-statis-search-company-ztree').getNodeByParam('id', user.companyId);
+                    treeSelect.zTree('person-statis-search-company-ztree').expandNode(node, true);
+                    var nodes = treeSelect.zTree('person-statis-search-company-ztree').getCheckedNodes(true);
+                    selectCheckCompany(d, nodes);
+                    rendermanuscriptCountTable();
+                    isInitCompanyTreeSelect = true;
+                },
+                filter: function (d) {
+                    for (var i = 0; i < d.data.length; i++) {
+                        d.data[i].checked = true;
+                    }
+
+                    return d;
+                }
+            });
+
+            //选中单位
+            function selectCheckCompany(d, c) {
+                var unitNames = new Array();
+                var unitIds = new Array();
+                for (var i = 0; i < c.length; i++) {
+                    unitIds.push(c[i].id);
+                    unitNames.push(c[i].name);
+                }
+                $('#person-statis-search').find('input[name="unitId"]').val(unitIds.join(','));
+                $('#person-statis-search').find('input[name="unitName"]').val(unitNames.join(','));
+                $('#person-statis-search').find('#treeSelect-input-' + d.treeId.split('-')[2]).val(unitNames.join(','));
+            }
+        }
+
+    });
+
+</script>

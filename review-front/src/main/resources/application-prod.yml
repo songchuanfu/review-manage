@@ -1,0 +1,4 @@
+#如果激活prod则使用引入下面的配置文件
+spring:
+  profiles:
+    include: review-front

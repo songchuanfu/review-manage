@@ -1,0 +1,123 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<parent>
+		<groupId>com.yirong.review</groupId>
+		<artifactId>review-parent</artifactId>
+		<version>1.0.0.0-SNAPSHOT</version>
+	</parent>
+
+	<modelVersion>4.0.0</modelVersion>
+	<artifactId>review-microservices-parent</artifactId>
+	<packaging>pom</packaging>
+	<description>基于统一开发平台csp的依赖声明的微网站父pom微服务工程</description>
+
+	<modules>
+		<!-- 增加微服务应用子工程 -->
+
+	</modules>
+
+	<dependencies>
+		<!-- 自定义依赖包版本管理声明 begin-->
+
+		<!-- 自定义依赖包版本管理声明 end-->
+
+		<dependency>
+			<groupId>mysql</groupId>
+			<artifactId>mysql-connector-java</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-netflix-ribbon</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.bouncycastle</groupId>
+					<artifactId>bcprov-jdk15on</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.github.ulisesbocchio</groupId>
+			<artifactId>jasypt-spring-boot-starter</artifactId>
+		</dependency>
+
+		<!-- nacos集成 begin -->
+		<dependency>
+			<groupId>com.alibaba.cloud</groupId>
+			<artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.alibaba.cloud</groupId>
+			<artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+		</dependency>
+		<!-- nacos集成 end -->
+
+		<!-- 统一开发平台csp依赖 begin -->
+		<dependency>
+			<groupId>com.yirong.csp</groupId>
+			<artifactId>csp-common</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.yirong.csp</groupId>
+			<artifactId>csp-db-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.yirong.csp</groupId>
+			<artifactId>csp-redis-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.yirong.csp</groupId>
+			<artifactId>csp-ribbon-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.yirong.csp</groupId>
+			<artifactId>csp-swagger2-spring-boot-starter</artifactId>
+		</dependency>
+		<!-- 统一开发平台csp依赖 end -->
+	</dependencies>
+
+	<!-- 在业务微服务应用中引入以下代码进行构建 begin-->
+	<!--
+	<profiles>
+		<profile>
+			<id>boot</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+					</plugin>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>appassembler-maven-plugin</artifactId>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-assembly-plugin</artifactId>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+	-->
+	<!-- 在业务微服务应用中引入以下代码进行构建 end-->
+
+</project>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<parent>
+		<groupId>com.yirong.review</groupId>
+		<artifactId>review-web-parent</artifactId>
+		<version>1.0.0.0-SNAPSHOT</version>
+		<relativePath>../review-parent/review-web-parent/pom.xml</relativePath>
+	</parent>
+	
+	<modelVersion>4.0.0</modelVersion>
+	<artifactId>review-front</artifactId>
+	<packaging>jar</packaging>
+	<description>网评管理PC前端</description>
+
+	<properties>
+		<!-- 构建工程目录 -->
+		<buildProjectDir>${basedir}/../review-build</buildProjectDir>
+		<!-- 启动类 -->
+		<startMainClass>com.yirong.review.ReviewFrontApplication</startMainClass>
+		<!-- Docker容器对外暴露端口 -->
+		<docker.server.port>19208</docker.server.port>
+		<!-- ssl证书公钥文件名(以.crt结尾命名)，它会被发送到连接服务器的每个客户端 -->
+		<web.ssl.certificate/>
+		<!-- ssl证书私钥文件名(以.key结尾命名)，用来解密，所以它的权限要得到保护但nginx的主进程能够读取 -->
+		<web.ssl.certificate.key/>
+	</properties>
+
+	<profiles>
+		<profile>
+			<id>boot</id>
+			<build>
+				<plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-assembly-plugin</artifactId>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                    </plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
+</project>

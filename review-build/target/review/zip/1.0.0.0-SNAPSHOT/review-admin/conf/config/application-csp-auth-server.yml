@@ -1,0 +1,27 @@
+encrypt:
+  key-store:
+    location: classpath:csp.jks
+    secret: csp!@#$
+    alias: csp
+#心跳定时任务(性能模块可关闭)
+#scheduled:
+#  hearCron: "-" #心跳定时任务定时任务频率：0/5 * * * * ?，若想不执行，改成cron: "-"
+csp:
+  oauth2:
+    token:
+      store:
+        type: redis
+  security:
+    code:
+      enable: false
+      # 忽略验证码的应用编号
+      ignoreClientCode: app
+
+wx:
+  miniapp:
+    configs:
+      - appid: wx8a6efbd85c1065e2 #小程序appid，微信小程序上获取
+        secret: 211c30138ca51da555536236355c09d8 #小程序密钥，微信小程序上获取
+        token: 123456 #小程序消息推送的token，该token自定义，与小程序中配置的token一致，但是验证token的url地址必须配置为 /wx/message
+        aesKey: tc6YLZFDWktLgv4WIV99ucPlsZQUHhSbg1u5s2YD6rA #小程序 aesKey，微信小程序上获取
+        msgDataFormat: JSON #json/xml格式
