@@ -1,0 +1,296 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+
+    /** 消息列表样式 */
+    .message-list {
+        overflow: auto;
+    }
+
+    .message-list-item {
+        padding: 10px 24px;
+        border-bottom: 1px solid #e8e8e8;
+        -ms-flex-align: start;
+        align-items: flex-start;
+        display: flex;
+        -ms-flex: 1 1;
+        flex: 1 1;
+        cursor: pointer;
+    }
+
+    .message-list-item:hover, .message-btn-clear:hover, .message-btn-more:hover {
+        background: #F2F2F2;
+    }
+
+    .message-item-icon {
+        width: 40px;
+        height: 40px;
+        margin-right: 16px;
+        display: block;
+        margin-top: 4px;
+    }
+
+    .message-item-right {
+        display: block;
+        flex: 1 0;
+        line-height: 24px;
+    }
+
+    .message-item-title {
+        font-size: 14px;
+        color: rgba(0, 0, 0, .65);
+    }
+
+    .message-item-text {
+        color: rgba(0, 0, 0, .45);
+        font-size: 12px;
+    }
+
+    .message-btn-clear, .message-btn-more {
+        display: block;
+        padding: 10px 5px;
+        text-align: center;
+        line-height: 24px;
+        color: #333;
+    }
+
+    .message-btn-clear {
+        background: white;
+        border-top: 1px solid #e8e8e8;
+    }
+
+    .message-btn-more {
+        color: #666;
+        font-size: 13px;
+    }
+
+    .message-list-empty {
+        text-align: center;
+        color: rgba(0, 0, 0, .45);
+        padding: 73px 0 88px;
+    }
+
+    .message-list-empty img {
+        height: 76px;
+        margin-bottom: 16px;
+    }
+    .msg-unread-detail{
+        color: #666;
+        padding: 20px;
+        line-height: 24px;
+    }
+
+    .msg-tit{
+        font-weight: 500;
+        text-align: left;
+        font-size: 16px;
+        color: #555;
+    }
+
+    .msg-subtit{
+        border-bottom: 1px solid #ddd;
+        margin-bottom: 10px;
+        padding: 5px;
+        color: #999;
+        font-size: 12px;
+        text-align: left;
+    }
+
+    .msg-content{
+        text-indent: 2em;
+        line-height: 28px;
+        color: #666;
+    }
+
+    /** //消息列表样式结束 */
+</style>
+<!--详情模板-->
+<script type="text/html" id="msgDetailView">
+    <form class="layui-form model-form">
+        <div class="model-form-body">
+            <p class='msg-tit'>{{d.title}}</p>
+            {{# if (d.msgCategory === 1) { }}
+            <p class='msg-subtit'>发送时间：{{d.sendTime}}</p>
+            {{# } else { }}
+            <p class='msg-subtit'>结束时间：{{d.endTime}}</p>
+            {{# } }}
+            <p class='msg-content'>{{d.msgContent}}</p>
+        </div>
+    </form>
+</script>
+<!--列表模板-->
+<div class="layui-tab layui-tab-brief" style="padding: 5px 0 0 0;margin: 0;">
+    <script id="messageView" type="text/html">
+
+        <ul class="layui-tab-title" style="text-align: center;">
+            <li class="layui-this">通知公告({{d.anntMsgTotal}})</li>
+            <li>系统消息({{d.sysMsgTotal}})</li>
+        </ul>
+
+        <div class="layui-tab-content" style="padding: 5px 0 0 0;">
+
+            <div class="layui-tab-item layui-show">
+
+                <div class="message-list">
+
+                    {{# layui.each(d.anntMsgList, function(index, item){ }}
+                    <a class="message-list-item" id="{{item.id}}">
+                        <img class="message-item-icon" src="assets/images/message.png">
+                        <div class="message-item-right">
+                            <h2 class="message-item-title">{{item.title}}</h2>
+                            <!-- <p class="message-item-text">{{item.msgContent}}</p> -->
+                            <p class="message-item-text">{{item.sendTime}}</p>
+                        </div>
+                    </a>
+                    {{# }); }}
+
+                    {{# if(d.anntMsgTotal>5){ }}
+                    <a class="message-btn-more" href="javascript:;">查看更多</a>
+                    {{# } }}
+
+                    <!-- 列表为空 -->
+                    <div class="message-list-empty" style="display: none;">
+                        <img src="assets/images/img_msg_notice.png">
+                        <div>没有通知</div>
+                    </div>
+
+                </div>
+
+                <a class="message-btn-clear" href="javascript:;" msgType='1'>全部标记已读</a>
+
+            </div>
+
+            <div class="layui-tab-item">
+
+                <div class="message-list">
+
+                    {{# layui.each(d.sysMsgList, function(index, item){ }}
+                    <a class="message-list-item" id="msg-item-{{item.id}}"  data-id="{{item.id}}" data-type="1" data-area="400px,400px" data-success="onDialogSuccess" data-title="系统信息" data-content="">
+                        <img class="message-item-icon" src="assets/images/message.png">
+                        <div class="message-item-right">
+                            <h2 class="message-item-title">{{item.title}}</h2>
+                            <!-- <p class="message-item-text">{{item.msgContent}}</p> -->
+                            <p class="message-item-text">{{item.endTime}}</p>
+                        </div>
+                    </a>
+                    {{# }); }}
+
+                    {{# if(d.sysMsgTotal>5){ }}
+                    <a class="message-btn-more" href="javascript:;">查看更多</a>
+                    {{# } }}
+
+                    <!-- 列表为空 -->
+                    <div class="message-list-empty" style="display: none;">
+                        <img src="assets/images/img_msg_pri.png">
+                        <div>没有消息</div>
+                    </div>
+
+                </div>
+
+                <a class="message-btn-clear" href="javascript:;" msgType='2'>清空消息</a>
+
+            </div>
+
+
+    </script>
+    <div id="msg-quick-list"></div>
+</div>
+<!--<script src="/assets/js/web.js"></script>-->
+
+<script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
+<script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
+
+<script>
+    layui.use(['element', 'laytpl','admin','config','index'], function () {
+        var $ = layui.jquery;
+        var element = layui.element;
+        var laytpl = layui.laytpl;
+        var admin = layui.admin;
+        var config = layui.config;
+        var index = layui.index;
+
+        var timer;//轮询
+
+        function initMsgList(){
+            if($('#messageView').html()){
+                admin.req(config.ms_admin_api+'announcement/listByUser', {}, function (res) {
+                    // 渲染消息列表
+                    laytpl(messageView.innerHTML).render(res.data, function (html) {
+                        $('#msg-quick-list').after(html);
+                        //查看消息详情
+                        $('.message-list-item').click(function(){
+                            var curId = $(this).attr('id');
+                            var arr = res.data.sysMsgList.concat(res.data.anntMsgList);
+                            $.each(arr,function(i,o){
+                                if(o.id==curId){
+                                    laytpl(msgDetailView.innerHTML).render(o, function (html) {
+                                        admin.open({
+                                            type: 1,
+                                            title: '消息详情',
+                                            area: ['450px','450px'],
+                                            content: html,
+                                            success: function (layero, dIndex) {
+                                                admin.req(config.ms_admin_api+ 'announcementSend/editByAnntIdAndUserId',JSON.stringify({anntId:curId}), function (data) {
+                                                    if (data.code === 0) {
+                                                        var curMsg = $('#'+curId);
+                                                        var clsBtn = curMsg.parent().next();
+                                                        curMsg.remove();
+                                                        if($('.layui-show .message-list .message-list-item').length==0){
+                                                            clsBtn.css('display', 'none');
+                                                            var curTab = clsBtn.parent().parent().prev().find('.layui-this');
+                                                            curTab.html(curTab.html().replace(/\([^\)]*\)/g,"(0)"));
+                                                        }
+                                                    }
+                                                }, "POST","application/json");
+                                            }
+                                        })
+                                    })
+                                }
+                            })
+                        })
+
+                        // 查看更多按钮点击事件
+                        $('.message-btn-more').click(function () {
+                            index.go('/personal/userMsg');
+                            admin.closePopupRight();
+                        });
+
+                    });
+
+                    // 调整列表的高度(减去弹窗top、选项卡标题高度、清空按钮高度)
+                    var mdh = (document.documentElement.clientHeight || document.body.clientHeight) - 50 - 50 - 50;
+                    $('.message-list').height(mdh);
+
+                    // 清空消息点击事件
+                    $('.message-btn-clear').click(function () {
+                        var msgCategory = $(this).attr('msgType');
+                        var that = this;
+                        admin.req(  config.ms_admin_api+'announcementSend/readAll', {msgCategory:msgCategory}, function (data) {
+                            if (data.code == 0) {
+                                var msg = data.msg;
+                                admin.msg(msg);
+                                $(that).css('display', 'none');
+                                $(that).prev().find('.message-list-item').remove();
+                                $(that).prev().find('.message-btn-more').remove();
+                                $(that).prev().find('.message-list-empty').css('display', 'block');
+                            }
+                        }, 'GET');
+                        return false;
+                    });
+
+                },'get')
+            }
+
+        }
+
+        //初始化消息列表
+        initMsgList();
+
+        timer = setInterval(function(){initMsgList()},300000);
+
+    });
+</script>

@@ -1,0 +1,330 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<script type="text/javascript" src="../../assets/libs/jquery/jquery-3.2.1.min.js"></script>
+<link rel="stylesheet" href="/assets/libs/codemirror/lib/codemirror.css">
+<link rel="stylesheet" href="/assets/libs/codemirror/addon/hint/show-hint.css">
+ <link rel="stylesheet" href="/assets/libs/codemirror/addon/fold/foldgutter.css"/>
+<style>
+    #instanceForm .layui-inline {
+        width: 49%;
+    }
+    .select-role-body{
+        overflow: scroll;
+        height: 400px;
+    }
+    .CodeMirror {
+        border: 1px solid #e6e6e6;
+        border-radius: 3px;
+        height: 150px;
+        line-height: 20px;
+        font-size: 14px;
+    }
+</style>
+<form id="instanceForm" lay-filter="instanceForm" class="layui-form model-form">
+    <input name="id" type="hidden"/>
+	<div class="model-form-body-noscroll">
+        <div class="layui-form-item">
+        <div class="layui-inline">
+            <label class="layui-form-label">服务调用地址:</label>
+            <div class="layui-input-block">
+                <input disabled  name="serverAddr" placeholder="" type="text" class="layui-input layui-disabled" maxlength="1000" lay-verType="tips" lay-verify="verifyServerAddr" />
+            </div>
+        </div>
+        <div class="layui-inline">
+           <label class="layui-form-label">服务路径:</label>
+           <div class="layui-input-block">
+               <input disabled name="serverPath" placeholder="" type="text" class="layui-input layui-disabled" maxlength="1000" lay-verType="tips" lay-verify="verifyServerPath"/>
+           </div>
+       </div>
+       </div>
+       <div class="layui-form-item">
+       <div class="layui-inline">
+           <label class="layui-form-label">上线状态:</label>
+           <div class="layui-input-block">
+           <input type="checkbox" disabled="disabled" name="isEnabled" lay-skin="switch" lay-text="开|关"
+           lay-filter="isEnabled-checkbox" {{ isEnabled== 1 ? 'checked' : '' }}>
+           </div>
+       </div>
+       <div class="layui-inline">
+           <label class="layui-form-label">服务API:</label>
+           <div class="layui-input-block">
+               <input name="serverAPI" placeholder="请输入服务API" type="text" class="layui-input" maxlength="1000" lay-verType="tips" lay-verify="verifyServerAPI"/>
+           </div>
+      </div>
+      </div>
+       <div class="layui-form-item">
+       <div class="layui-inline">
+           <label class="layui-form-label">请求方式:</label>
+           <div class="layui-input-block">
+               <select name="methodType" id="methodType" >
+                    <option value="GET" selected>GET</option>
+                    <option value="POST">POST</option>
+                </select>
+           </div>
+      </div>
+      <div class="layui-inline">
+           <label class="layui-form-label">是否上传文件:</label>
+           <div class="layui-input-block">
+           		<input type="checkbox" name="isUpload" lay-skin="switch" lay-text="开|关" lay-filter="isUpload-checkbox">
+           </div>
+       </div> 
+       </div> 
+      <div class="layui-form-item" id="file-btn-upload" >
+           <label class="layui-form-label">上传文件:</label>
+           <div class="layui-input-block">
+           		<input id="fileData" name="fileData" type="file" multiple="multiple"  class="" title="" />
+           		<!-- <button id="file-btn-upload" style="display: none;" name="paramData"  class="layui-btn layui-btn-sm layui-btn-normal icon-btn">
+                    <i class="layui-icon">&#xe681;</i>上传文件
+                </button>	 -->
+           </div>
+       </div>  
+       <div class="layui-form-item" id="paramDataDiv">
+       		<label class="layui-form-label">参数:</label>
+           	<div class="layui-input-block">
+            	<textarea id="paramData" name="paramData" placeholder="请输入内容" class="layui-textarea"
+                      style="height: 150px;"></textarea>
+            </div>
+       </div>         
+       <div class="layui-form-item" id = "returnDataDiv" >
+           <label class="layui-form-label">返回数据:</label>
+           <div class="layui-input-block">
+               <textarea id="returnData" name="returnData" placeholder="请输入内容" class="layui-textarea"
+                          style="height: 150px;"></textarea>
+           </div>
+       </div>              
+    </div>
+
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+        <button class="layui-btn" id="add" lay-filter="instance-submit" lay-submit>提交</button>
+    </div>
+</form>
+
+<script src="/assets/js/web.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/lib/codemirror.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/addon/hint/show-hint.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/addon/hint/html-hint.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/mode/javascript/javascript.js"></script>
+<script src="/assets/libs/codemirror/addon/fold/foldcode.js"></script>
+<script src="/assets/libs/codemirror/addon/fold/foldgutter.js"></script>
+<script src="/assets/libs/codemirror/addon/fold/brace-fold.js"></script>
+<script src="/assets/libs/codemirror/addon/fold/comment-fold.js"></script>
+
+<script>
+    layui.use(['layer', 'form', 'table','treetable', 'util', 'dtree','admin', 'signUtils', 'sm'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var config = layui.config;
+        var admin = layui.admin;
+        var SM = layui.sm;
+        var signUtils = layui.signUtils;
+        form.render();
+        //初始化form数据
+        
+        var data = admin.getTempData("externalServiceConfig");
+        if (data) {
+            form.val('instanceForm', data);
+        }
+        
+        form.verify({
+        	verifyServerAPI: function(value, item){
+        		if(admin.util.isNullOrEmpty(value)){
+        			return "服务API不能为空";
+        		}
+        	},
+
+        });
+        
+        
+        //初始化代码编辑器
+        var editorParam = CodeMirror.fromTextArea(document.getElementById("paramData"), {
+        	matchBrackets: true,// 括号匹配
+            smartIndent: true, // 智能缩进
+            autoCloseBrackets: true,
+            mode: "application/ld+json",
+            lineWrapping: true,
+            foldGutter: true,
+            gutters:["CodeMirror-linenumbers", "CodeMirror-foldgutter","CodeMirror-lint-markers"],
+            //CodeMirror-lint-markers是实现语法报错功能
+            showCursorWhenSelecting: true, // 文本选中时显示光标
+            lint: true,
+            	
+        });
+        
+        //初始化代码编辑器
+        var editorReturn = CodeMirror.fromTextArea(document.getElementById("returnData"), {
+        	matchBrackets: true,
+            autoCloseBrackets: true,
+            mode: "application/ld+json",
+            lineWrapping: true,
+            foldGutter: true,
+            gutters:["CodeMirror-linenumbers", "CodeMirror-foldgutter","CodeMirror-lint-markers"],
+            //CodeMirror-lint-markers是实现语法报错功能
+            lint: true,
+            	
+        });
+        setTimeout(function(){
+            editorParam.refresh();
+            editorReturn.refresh();
+        },100)
+     // 设置初始值
+        editorParam.setValue("");
+        editorReturn.setValue("");
+        $("#file-btn-upload").hide();
+        $("#paramDataDiv").show();
+        $("#returnDataDiv").hide();
+
+
+        //表单提交
+        form.on('submit(instance-submit)', function (data) {
+            layer.load(2);
+            var serverAddr = addr(data.field.serverAddr);
+            var serverAPI = addr(data.field.serverAPI);
+            var url = config.ms_external_api + 'externalserviceconfig/instance/' + serverAddr + "/" + serverAPI;
+           	var isUpload = data.field.isUpload ? true : false;
+            if(isUpload){   
+            	var file=$("#fileData");
+                console.log("file",file)
+           		if (file.length == 0 || !file[0].files[0]) {
+           			alert('请选择文件');  return;  
+           		} else { 
+           			var form = new FormData(); // FormData 对象
+           			for (var i = 0; i < file.length; i++) {
+                        //注意：这里append进去的是File对象，而不是FileList对象
+                        form.append("file", file[i].files[0]);
+                    }
+           			var param = {};
+                	if(!admin.util.isNullOrEmpty(editorParam.getValue())){
+                		param = JSON.parse(editorParam.getValue());
+                	}
+                	Object.keys(param).forEach((key) => {
+                		form.append(key, param[key]);
+                		});
+                    admin.ajax({
+	                     url: config.base_server + url,
+	                     type: data.field.methodType,
+	                     data: form,
+	                     dataType: "JSON",
+	                     processData: false,  // 告诉jQuery不要去处理发送的数据
+	                     contentType: false,   // 告诉jQuery不要去设置Content-Type请求头
+	                     success: function (res) {
+	                    	 layer.closeAll('loading');
+	                    	 if (res.code === 0) {
+	     	                    admin.success(res.msg);
+	     	                    $("#returnDataDiv").show();
+	     	                   editorReturn.setValue(res.data);
+	     	                    $(".layui-btn").css({"display": "none"});
+	     	                    /* admin.prompt('返回数据', res.data,  layer.close('#add')); */
+	     	                } else {
+	     	                    admin.error(res.msg);
+	     	                }
+	                                    
+	                     }
+	                 });
+           		}
+            }else{
+            	var param ={};
+            	if(!admin.util.isNullOrEmpty(editorParam.getValue())){
+            		param = JSON.parse(editorParam.getValue());
+            	}
+            	var urls = admin.util.addURLParam(config.base_server + url,'t',(new Date()).getTime().toString());
+            	var contentType = "application/x-www-form-urlencoded";
+                var headers = geSignHeadersByToken(config.getToken(), urls, contentType, param);
+            	$.ajax({
+            		url: urls,
+                    type: data.field.methodType,
+                    data: param,
+                    contentType: contentType,
+               		dataType: 'binary', 
+                    xhrFields: { responseType: "blob" },
+                    headers: headers,
+                    success: function (res, status, xhr) {
+                    	layer.closeAll('loading');
+                    	var contentType = xhr.getResponseHeader('content-type').split(";")[0];
+                    	if(contentType == 'application/octet-stream'){
+                    		var blob = new Blob([res]);//接收的是blob，若接收的是文件流，需要转化一下
+                    		saveAs(blob, 'file');
+                    		$(".layui-btn").css({"display": "none"});
+                    	}else{
+                    		var reader = new FileReader();
+                    		 reader.onload = function(event){
+                    			    var content = reader.result;//内容就在这里
+                    			    content = admin.parseJSON(content); 
+        			                if (content.code === 0) {
+        			                	admin.success(content.msg);
+        		 	                    $("#returnDataDiv").show();
+        		 	                   	editorReturn.setValue(content.data);
+        		 	                    $(".layui-btn").css({"display": "none"});
+        			                } else {
+        			                    admin.error(content.msg);
+        			                }
+                    			  };
+                    		reader.readAsText(res, 'utf-8');
+                    	} 
+	               },
+	               error : function (xhr) {
+	            	   var jo = {code: xhr.status, msg: xhr.statusText}
+	                   if(admin.util.isNotNullOrEmpty(xhr.responseJSON)){
+	                       jo.code = xhr.responseJSON.code;
+	                       jo.msg = xhr.responseJSON.msg;
+	                   }
+	            	   layer.closeAll('loading');
+	            	   admin.error(jo.msg);
+	               }
+	            }); 
+            }
+            return false;
+        });
+        var addr = function(addrParam){
+            var beginIndex = addrParam.startsWith("/") ? addrParam.indexOf("/")+1 : 0; 
+            var endIndex = addrParam.endsWith("/") ? addrParam.lastIndexOf("/") : addrParam.length+1;
+           	return addrParam.substring(beginIndex, endIndex);
+        }
+        
+        form.on('switch(isUpload-checkbox)', function (data) {
+        	if(this.checked){
+        		$("#file-btn-upload").show();
+/*         		$("#paramDataDiv").hide(); */
+        	}else{
+        		$("#file-btn-upload").hide();
+/*         		$("#paramDataDiv").show(); */
+        	}
+        }); 
+        function saveAs(data, name) {
+        	var urlObject = window.URL || window.webkitURL || window;
+            var save_link = document.createElementNS('http://www.w3.org/1999/xhtml', 'a')
+            save_link.href = urlObject.createObjectURL(data);
+            save_link.download = name;
+            save_link.click();
+        }
+        
+        function geSignHeadersByToken(token, url, contentType, data){
+        	var headers = {};
+        	var signJson = signUtils.getSignJson();
+			var signParam =  JSON.stringify(signJson);
+			var ajaxParamsStr = signUtils.getAjaxParamsStr(url, data,contentType);
+			var signStr =  token.access_token + "_" + signJson.nonce + "_" + signJson.ct ;
+			if(null != ajaxParamsStr && "" != ajaxParamsStr){
+	      		signStr = signStr + "_" + ajaxParamsStr;
+			}
+			signStr = signStr + "_"+ token.access_token;
+			var sign = SM.SG_sm3encrypt(signStr);
+			var isolationVersion = config.isolationVersion;
+			headers = {
+					SignParam: signParam,
+	                Sign: sign,
+	                'c-s-p-version' : isolationVersion,
+	                'Authorization' : 'Bearer ' + token.access_token,
+	        };
+			return headers;
+        }
+        
+    });
+</script>

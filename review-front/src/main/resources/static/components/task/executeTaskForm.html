@@ -225,7 +225,7 @@
                     </div>
                     <div class="task-detail-item u-flex u-col-top">
                         <div class="task-detail-label">任务要求：</div>
-                        <div class="task-detail-content" id="task-demandName"></div>
+                        <div class="task-detail-content u-flex" id="task-demandName"></div>
                     </div>
                     <div class="task-detail-item u-flex u-col-top">
                         <div class="task-detail-label">分享渠道：</div>
@@ -319,6 +319,10 @@
 
 <script src="/assets/libs/layui/layui.js" type="text/javascript"></script>
 <script src="/assets/js/main.js?v=1.0.0.0" type="text/javascript"></script>
+
+<script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
+<script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
+
 <script type="text/javascript">
     layui.config({
         version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
@@ -357,7 +361,25 @@
                 let data = res.data;
                 $("#task-title").text(data.title?data.title:"");
                 $("#task-url").append('<input value="'+data.taskUrl+'" lay-event="openUrl" id="task_url_a" style="color: #0075F6;width: 100%;border: none;cursor: pointer"/>');
-                $("#task-demandName").text(data.demandName?data.demandName:"");
+
+                //$("#task-demandName").append('<input class="highlight" value="'+data.demandName+'" />');
+                //$("#task-demandName").text(<span className="highlight">' + data.demandName?data.demandName:"" + '</span>);
+                var words = data.demandName.split(','); // 通过逗号分割成数组
+                var colorClasses = ['highlight-1', 'highlight-2', 'highlight-3', 'highlight-4']; // 定义颜色类数组，长度应足够覆盖可能的词语数量
+                // 清空之前的内容（如果有的话）
+                $("#task-demandName").empty();
+                // 遍历每个词语，并添加输入框
+                for (var i = 0; i < words.length; i++) {
+                    var word = $.trim(words[i]); // 去除可能存在的空格
+                    var input = $('<input>').attr('type', 'text').attr('readonly', true).attr('class', 'layui-input').addClass(colorClasses[i % colorClasses.length]).val(word); // 使用模运算循环使用颜色类
+                    $("#task-demandName").append(input);
+                    // 如果不是最后一个词语，则添加一个逗号作为分隔符（这里用 span 来模拟逗号，因为输入框之间不适合直接放逗号）
+                    if (i < words.length - 1) {
+                        $("#task-demandName").append('');
+                    }
+                }
+
+
                 $("#task-shareChannelName").text(data.shareChannelName?data.shareChannelName:"");
                 $("#task-remark").text(data.remark?data.remark:"");
                 $('#handle-div').empty();
@@ -869,7 +891,44 @@
             }
         }
     })
+
+
 </script>
 
 </body>
+
+<style>
+
+    .highlight-1 {
+        background-color: lightskyblue; /* 第一个词语的高亮颜色 */
+        width: 50px; /* 宽度为100% */
+        height: 25px;
+        color: black; /* 字体颜色 */
+        margin-right: 10px;
+    }
+    .highlight-2 {
+        background-color: lightgreen; /* 第二个词语的高亮颜色 */
+        width: 50px; /* 宽度为100% */
+        color: black; /* 字体颜色 */
+        margin-right: 10px;
+        height: 25px;
+    }
+    .highlight-3 {
+        background-color: lightcoral; /* 第三个词语的高亮颜色 */
+        width: 50px; /* 宽度为100% */
+        color: black; /* 字体颜色 */
+        margin-right: 10px;
+        height: 25px;
+    }
+    /* 以此类推，定义更多颜色 */
+    .highlight-4 {
+        background-color: lightseagreen; /* 或者其他你想要的高亮颜色 */
+        width: 50px; /* 宽度为100% */
+        color: black; /* 字体颜色 */
+        margin-right: 10px;
+        height: 25px;
+    }
+
+</style>
 </html>
+

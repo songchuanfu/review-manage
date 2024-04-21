@@ -1,0 +1,731 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- <script type="text/javascript" src="../../assets/libs/jquery/jquery-3.2.1.min.js"></script> -->
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/exhide.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/fuzzysearch.js"></script>
+<style>
+    #user-form .layui-inline {
+        width: 268px;
+    }
+    .select-role-body{
+        overflow: scroll;
+        height: 400px;
+    }
+</style>
+<!-- user表单弹窗 -->
+<form id="user-form" lay-filter="user-form" class="layui-form model-form">
+    <input name="id" type="hidden"/>
+    <input name="orgId" id="orgId" type="hidden"/>
+    <input name="orgIdent" id="orgIdent" type="hidden"/>
+    <input name="positionName" id="positionName" type="hidden"/>
+    <input name="isMobile" id="isMobile" type="hidden" />
+    <div class="model-form-body-noscroll">
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">账号</label>
+                <div class="layui-input-block">
+                    <input id="userName" name="userName" placeholder="请输入账号(1-30字符)" type="text" class="layui-input"
+                           minlength="1" maxlength="30"
+                           lay-verify="required|userName" required/>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">姓名</label>
+                <div class="layui-input-block">
+                    <input name="fullName" placeholder="请输入姓名(1-100字符)" type="text" class="layui-input" minlength="1"
+                           maxlength="100"
+                           lay-verify="required" required/>
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required ">昵称</label>
+                <div class="layui-input-block">
+                    <input name="nickName" placeholder="请输入昵称(1-100字符)" type="text" class="layui-input" maxlength="100"
+                           lay-verify="required" required/>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label id="idcardNoLable" class="layui-form-label form-item-required">身份证号</label>
+                <div class="layui-input-block">
+                    <input name="idcardNo" placeholder="请输入身份证号" type="text" class="layui-input" lay-verify="cspIdentity"/>
+                    <input style="display:none" name="showIdCardNo" placeholder="请输入身份证号" type="text" class="layui-input" lay-verify="showIdentity"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label id="mobileLable" class="layui-form-label form-item-required">手 机 号</label>
+                <div class="layui-input-block">
+                    <input name="mobile" placeholder="请输入手机号" type="text" class="layui-input" lay-verify="cspPhone"/>
+                    <input style="display:none" name="showMobile" placeholder="请输入手机号" type="text" class="layui-input" lay-verify="showPhone"/>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">性别</label>
+                <div class="layui-input-block">
+                    <input type="radio" lay-verify="cspSex" name="sex" value="0" title="男" checked/>
+                    <input type="radio" lay-verify="cspSex" name="sex" value="1" title="女"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+        	<div class="layui-inline">
+                <label id="emailLable" class="layui-form-label form-item-required">邮箱</label>
+                <div class="layui-input-block">
+                    <input name="showEmail" placeholder="请输入邮箱" type="text" class="layui-input" autocomplete="off" maxlength="50" lay-verify="showEmail"/>
+                    <input style="display:none" name="email" placeholder="请输入邮箱" type="text"  autocomplete="off" maxlength="50" class="layui-input" lay-verify="cspEmail"/>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">允许发送短信</label>
+                <div class="layui-input-block">
+                    <input type="radio" name="mobileMsgState" value="0" title="禁用短信" checked/>
+                    <input type="radio" name="mobileMsgState" value="1" title="启用短信"/>
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">所属机构</label>
+            <div class="layui-input-block">
+                <input type="text" id="user-org-select-tree" name="orgName" readonly placeholder="请选择所属组织"
+                       lay-filter="user-org-select-tree" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+           <label class="layui-form-label ">职位</label>
+           <div class="layui-input-block">
+               <select id="user-position-select" name="positionCode">
+               </select>
+           </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label  form-item-required">角色</label>
+            <div class="layui-input-block">
+                <input type="text" id="user-role-select-tree" name="roleId" readonly placeholder="请选择" lay-verify="required"
+                       class="layui-input">
+            </div>
+            <!--            <div class="layui-input-block">-->
+            <!--                <select name="roleId" xm-select="roleId" lay-verify="required">-->
+            <!--                </select>-->
+            <!--            </div>-->
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+                <input type="number" class="layui-input" name="sort" value="999" oninput="if(value.length>8)value=value.slice(0,8);value=value.replace(/[^\d]/g,'')"/>
+            </div>
+        </div>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="user-form-submit" lay-submit>保存</button>
+    </div>
+</form>
+<script src="/assets/js/web.js"></script>
+<!--角色列表弹框-->
+<script type="text/html" id="roleListDialog">
+    <div style="margin: 10px">
+        <div class="layui-inline">
+            <input class="layui-input" type="text" value="" id="keywordRole" style="width: 200px;float: left" placeholder="搜索">
+			<button type="button" class="layui-btn layui-btn-primary myClear" id="myClearId"
+                    style="margin-left: -5px;">
+                重置
+            </button>
+			<button type="button" id="menusExpand" class="layui-btn layui-btn-primary" style="margin-left: 20px">全部展开
+            </button>
+            <button type="button" id="menusFold" class="layui-btn layui-btn-primary">全部折叠</button>
+        </div>
+        <div class="layui-row">
+            <div id="menuContent" class="menuContent layui-col-xs6 select-role-body">
+                <ul id="roleTreeMenu" class="ztree"></ul>
+            </div>
+            <div id="selected-role" class="layui-col-xs6 select-role-body" style="background-color: #F1F3F4;width:265px;padding: 5px 0px 0px 5px;margin: 5px 0px 0px 35px">
+            </div>
+        </div>
+    </div>
+
+</script>
+
+<script>
+    layui.use(['layer', 'admin', 'config', 'sm', 'form', 'formSelects'], function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        // var formSelects = layui.formSelects;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var SM = layui.sm;
+        var illegalUserName = '';
+        // 国密2(B)私钥
+        var privateKey = '';
+        var pwdRule = '';
+        var pwdRuleMsg = '';
+        form.render('radio');
+        var positionRank;
+        //是否修改标识
+        var isUpdate = null;
+        var selectRoleData = [];
+        var selectRoleInitData = [];
+        /* admin.ajax({
+            url:config.ms_admin_api + 'param/getValueResult/sys.sm2.private.key',
+            async:false,
+            data: {},
+            type: 'GET',
+            dataType: 'JSON',
+            success: function (data) {
+                if (0 == data.code) {
+                    privateKey = data.data;
+                } else {
+                    admin.error('获取解密信息出错');
+                }
+            }
+        }); */
+
+        if(!config.isEnableIdCardNoCheck){
+            $('#idcardNoLable').removeClass('form-item-required');
+        }
+        if(!config.isEnableMobileNoCheck){
+            $('#mobileLable').removeClass('form-item-required');
+        }
+        if(!config.isEnableEmailNoCheck){
+            $('#emailLable').removeClass('form-item-required');
+        }
+        //表单自定义验证
+        form.verify({
+            cspIdentity: function(value, item){
+                //不为空，验证身份证格式
+                if(admin.util.isNotNullOrEmpty(value)){
+                    var reg = /(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/;
+                    if(!reg.test(value)){
+                        return "请输入正确的身份证号";
+                    }
+                }
+            },
+            showIdentity: function(value, item) {
+                //开启身份证唯一验证
+                if(config.isEnableIdCardNoCheck){
+                    if(admin.util.isNullOrEmpty(value)){
+                        return "身份证不能为空";
+                    }
+                }
+            },
+            cspPhone: function(value, item){
+                //不为空，验证手机号格式
+                if(admin.util.isNotNullOrEmpty(value)){
+                    // var reg = /^1\d{10}$/;
+                    var reg = /^1(3[0-9]|4[01456879]|5[0-35-9]|6[2567]|7[0-8]|8[0-9]|9[0-35-9])\d{8}$/;
+                    if(!reg.test(value)){
+                        return "请输入正确的手机号";
+                    }
+                }
+            },
+            showPhone: function(value, item) {
+                //开启身份证唯一验证
+                if(config.isEnableMobileNoCheck){
+                    if(admin.util.isNullOrEmpty(value)){
+                        return "手机号不能为空";
+                    }
+                }
+            },
+
+             showEmail:function(value, item) {
+                //开启身份证唯一验证
+                if (config.isEnableEmailNoCheck) {
+                    if (admin.util.isNullOrEmpty(value)) {
+                        return "邮箱不能为空";
+                    }
+                }
+            },
+            cspEmail: function(value, item) {
+              	//不为空，验证邮箱格式
+                if(admin.util.isNotNullOrEmpty(value)){
+                	var reg = /^[a-z0-9._%-]+@([a-z0-9-]+\.)+[a-z]{2,4}$|^1[3|4|5|7|8]\d{9}$/;
+                    if(!reg.test(value)){
+                        return "邮箱格式不对";
+                    }
+                }
+            },
+            cspSex: function(value, item){
+            	var val = $('input:radio[name="sex"]:checked').val();
+                var idcardNo = $("input[name='showIdCardNo']").val();
+    	       	if(idcardNo.length == 15){
+    	       		if((idcardNo.substring(14,15)%2 == 0 && val == '0') || (idcardNo.substring(14,15)%2 != 0 && val == '1')){
+    	       			return "身份证与性别不符";
+    	       		}
+    	       	}else if(idcardNo.length == 18){
+    	       		if((idcardNo.substring(14,17)%2 == 0 && val == '0') || (idcardNo.substring(14,17)%2 != 0 && val == '1')){
+           	         return "身份证与性别不符";
+           			}
+    	       	}
+            }
+        });
+/*         form.on('radio(cspSex)', function(data){
+        	var val = $(this).val();
+            var idcardNo = $("input[name='showIdCardNo']").val();
+	       	if(idcardNo.length == 15){
+	       		if((idcardNo.substring(14,15)%2 == 0 && val == '0') || (idcardNo.substring(14,15)%2 != 0 && val == '1')){
+	       			admin.error('身份证与性别不符');
+	       			return false;
+	       		}
+	       	}else if(idcardNo.length == 18){
+	       		if((idcardNo.substring(14,17)%2 == 0 && val == '0') || (idcardNo.substring(14,17)%2 != 0 && val == '1')){
+       	         	admin.error('身份证与性别不符');
+       	         return false;
+       			}
+	       	}
+        } ) */
+
+        //获取国密2私钥(B)
+        privateKey = config.getPrivateKey();
+        if(null == privateKey){
+            var uri;
+            if (config.isEnableBlur) uri = "users/getSm2PrivateKey?isBlur=true";
+            else uri = "users/getSm2PrivateKey";
+            admin.req(config.ms_admin_api + uri,{},function(res){
+
+                if (0 == res.code) {
+                    if (config.isEnableBlur) {
+                        privateKey = config.processKey(config.priKi) + config.processKey(res.data);
+                    } else {
+                        privateKey = config.priKi + res.data;
+                    }
+                    config.putPrivateKey(privateKey);
+                } else {
+                    admin.error('获取解密信息出错');
+                }
+            })
+        }
+
+        admin.req(config.ms_admin_api + 'param/getValueResult/sys.user.illegalUserName', {}, function (data) {
+            if (0 == data.code) {
+                illegalUserName = data.data;
+            } else {
+                admin.error('获取校验参数出错');
+            }
+        }, 'GET');
+
+        admin.req(config.ms_admin_api + 'users/getPwdRuleMap', {}, function (data) {
+            pwdRule = data.regex;
+            pwdRuleMsg = data.regexMsg;
+        }, 'GET');
+
+        // admin.req(config.ms_admin_api + 'param/getValueResult/sys.position.rank', {}, function (data) {
+        //     if (0 == data.code) {
+        //         positionRank = JSON.parse(data.data);
+        //     }
+        // }, 'GET');
+        //positionRank 获取改为同步
+        admin.ajax({
+            url: config.base_server + config.ms_admin_api + 'param/getValueResult/sys.position.rank',
+            data: {},
+            type: 'GET',
+            async: false,
+            dataType: 'json',
+            contentType: "application/x-www-form-urlencoded",
+            success: function (result) {
+                if (0 == result.code) {
+                    positionRank = JSON.parse(result.data);
+                }
+            }
+        });
+
+        // 获取所有角色
+        layer.load(2);
+        //add by 20200514
+        //用户分配角色，不能分配内置类型的角色，安全要求。
+        //var param = {'isSys':'0'}
+        var param = {exculde: 1}
+
+        // 回显user数据
+        var user = admin.getLayerData('#user-form');
+
+        //lay-verify="required|identity"
+       /*   $("#idcardNoLable").removeClass("form-item-required");
+        $("[name='idcardNo']").attr('lay-verify','identity');
+        $("[name='idcardNo']").removeAttr('required'); */
+
+        $('#user-form').attr('method', 'POST');
+        if (user && user.id) {
+            var userId = SM.SG_sm2Encrypt(user.id, config.getPublicKey());
+            admin.req(config.ms_admin_api + 'users/getUserRoles', {id:userId}, function (data) {
+                data = data.data;
+                if (data) {
+                    var arr = [];
+                    for (var i = 0; i < data.length; i++) {
+                    	if(admin.util.isNotNullOrEmpty(data[i].isMobile) && data[i].isMobile == user.isMobile){//匹配到的数据显示 否则暂存
+            				arr.push(data[i].roleName);
+            				selectRoleData.push(data[i].id);
+                    	}else{
+                    		selectRoleInitData.push(data[i].id);
+                    	}
+                    }
+                    ;
+                    $('#user-role-select-tree').val(arr.join(','));
+                    form.render();
+                }
+            }, 'GET');
+            layer.closeAll('loading');
+            //日志要求区分新增和修改，将后端请求进行区分。
+            isUpdate = true;
+            // user.confirmPassword = user.password
+            // 国密2(B)解密
+            // privateKey = config.processKey(config.priKi) + config.processKey(privateKey);
+            user.idcardNo = SM.SG_sm2Decrypt(user.idcardNo, privateKey);
+            user.mobile = SM.SG_sm2Decrypt(user.mobile, privateKey);
+            user.email =  SM.SG_sm2Decrypt(user.email, privateKey);
+            //脱敏
+            // user.showMobile = admin.util.mobileForStar(user.mobile);
+            // user.showIdCardNo = admin.util.plusXing(user.idcardNo, 7, 7);
+
+            user.showMobile = user.mobile;
+            user.showIdCardNo = user.idcardNo;
+            user.showEmail = user.email;
+            user.mobile = null;
+            user.idcardNo = null;
+            user.email = null;
+            $('input[name="showMobile"]').show();
+            $('input[name="mobile"]').hide();
+            $('input[name="showIdCardNo"]').show();
+            $('input[name="idcardNo"]').hide();
+            $('input[name="showEmail"]').show();
+            $('input[name="email"]').hide();
+
+            form.val('user-form', user);
+            //编辑用户，账号不让编辑
+            $('#userName').attr('disabled', true);
+            $('#user-form').attr('method', 'POST');
+
+            renderPositionSelection(user.orgLevel, user.positionCode);
+        } else {
+            //日志要求区分新增和修改，将后端请求进行区分。
+            isUpdate = false;
+            var orgId = admin.getTempData('orgId');
+            var orgName = admin.getTempData('orgName');
+            var orgLevel = admin.getTempData('orgLevel');
+            $('#orgId').val(orgId);
+            $('#orgIdent').val(admin.getTempData('orgIdent'));
+            $('#user-org-select-tree').val(orgName);
+            $('#isMobile').val(user.isMobile);
+            renderPositionSelection(orgLevel);
+            form.render();
+        }
+        //手机号输入框改变事件
+        $('input[name="showMobile"]').on('change', function () {
+            $('input[name="mobile"]').val($(this).val());
+        });
+        //身份证输入框改变事件
+        $('input[name="showIdCardNo"]').on('change', function () {
+            $('input[name="idcardNo"]').val($(this).val());
+        });
+        //邮件输入框改变事件
+        $('input[name="showEmail"]').on('change', function(){
+            $('input[name="email"]').val($(this).val());
+        });
+        //邮件输入框改变事件
+        $('input[name="email"]').on('change', function(){
+            $('input[name="showEmail"]').val($(this).val());
+        });
+        //手机号输入框改变事件
+        $('input[name="mobile"]').on('change', function () {
+            $('input[name="showMobile"]').val($(this).val());
+        });
+        //身份证输入框改变事件
+        $('input[name="idcardNo"]').on('change', function () {
+            $('input[name="showIdCardNo"]').val($(this).val());
+        });
+
+        /**
+         * 显示选中的角色选项
+         */
+        function addSelectedRoleItem(sourceObj,nodeData){
+            // $('<div id="'+nodeData.id+'"><span>'+nodeData.resName+'</span></div>').appendTo(sourceObj);
+            $('<div style="margin-bottom: 5px" id="'+nodeData.id+'"><button type="button" class="layui-btn layui-btn-primary layui-btn-radius">'+nodeData.resName+'</button></div>').appendTo(sourceObj);
+            selectRoleData.push(nodeData.id);
+        }
+
+        function removeSelectedRoleItem(nodeData){
+            selectRoleData.splice(selectRoleData.indexOf(nodeData.id), 1);
+            var box=document.getElementById(nodeData.id);
+            box.remove();
+        }
+
+        function removeAllSelectedRoleItem(){
+            $('#selected-role').empty();
+            selectRoleData = [];
+        }
+
+        function resetSelectedData(){
+            $('#selected-role').empty();
+            selectRoleData = [];
+            var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+            var nodes = zTree.getCheckedNodes(true);
+            if (nodes){
+                for (var i = 0; i < nodes.length; i++) {
+                    addSelectedRoleItem($('#selected-role'),nodes[i]);
+                    // $('<div id="'+nodes[i].id+'"><span>'+nodes[i].resName+'</span></div>').appendTo($('#selected-role'));
+                    // $('<div id="'+nodes[i].id+'"><button type="button" class="layui-btn layui-btn-primary layui-btn-radius">'+nodes[i].resName+'</button></div>').appendTo($('#selected-role'));
+                    // selectRoleData.push(nodes[i].id);
+                }
+            }
+        }
+
+        $('#user-org-select-tree').click(function () {
+
+            admin.showOrgSelectDialog(false, {}, function (res) {
+                if (res) {
+                    $("#orgId").val(res.id);
+                    $("#orgIdent").val(res.orgIdent);
+                    $("#user-org-select-tree").val(res.name);
+                    var orgLevel = res.orgLevel;
+                    if (orgLevel && orgLevel != '' && orgLevel != 'null') {
+                        renderPositionSelection(orgLevel);
+                    } else {
+                        $('#user-position-select').html('');
+                        form.render('select');
+                    }
+
+                }
+            })
+        });
+        function InitialZtree(isMobile) {
+            var param = {userId:user?user.id:''};
+            if (config.isEnableDev) param.isEnableDev = true;
+            param.isMobile = isMobile;
+            admin.req(config.ms_admin_api + 'role/selectOrgRoleTree', param, function (data) {
+               	var result1 = $.fn.zTree.init($('#roleTreeMenu'), setting, data);
+               	console.log(result1);
+                if(result1){
+	                fuzzySearch('roleTreeMenu', '#keywordRole', true, true); //初始化模糊搜索方法
+	                var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+	                resetSelectedData();
+	                $("#menusExpand").bind("click", function () {
+	                    zTree.expandAll(true);
+	                });
+	                $("#menusFold").bind("click", function () {
+	                    zTree.expandAll(false);
+	                });
+	                $('#myClearId').bind('click', function () {
+                        $('#keywordRole').val('');
+                        //开启角色多选bug,data:后端返回数据，selectRoleData前端用户操作选中数据，每次点击X清空搜索栏，左侧角色树（data）根据用户操作（selectRoleData）设置选中checked状态
+                        for(let indexData=0;indexData<data.length;indexData++){
+                            let flag = 0;
+                            for(let indexSelectRoleData=0;indexSelectRoleData<selectRoleData.length;indexSelectRoleData++){
+                                if(data[indexData].id == selectRoleData[indexSelectRoleData]){
+                                    flag = 1;
+                                    break;
+                                };
+                            };
+                            if(flag == 1){
+                                data[indexData].checked = 1;
+                            }else{
+                                data[indexData].checked = 0;
+                            };
+                        };
+                        var result2 = $.fn.zTree.init($('#roleTreeMenu'), setting, data);
+                        if(result2){
+                        	fuzzySearch('roleTreeMenu', '#keywordRole', true, true); //初始化模糊搜索方法
+                        }
+                    });
+                }
+                layer.closeAll('loading');
+
+            }, 'GET');
+        }
+        var setting = {
+                check: {enable: true},
+                data: {
+                    simpleData: {
+                        enable: true,
+                        idKey: "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                        pIdKey: "pid",
+                    },
+                    key: {
+                        name: "resName"
+                    }
+                },
+                callback: {
+                    onCheck: onCheck
+                }
+            };
+        function onCheck(e, treeId, treeNode) {
+            //树对象
+            var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+            if(treeNode.checked){    //注意，这里的树节点的checked状态表示勾选之后的状态
+                if(config.isEnableUserSelectRoleRadio){
+                    removeAllSelectedRoleItem();
+                    zTree.checkAllNodes(false);//取消所有节点的选中状态
+                    zTree.checkNode(treeNode,true,false,false);//重新选中被勾选的节点
+                }
+            }
+            if (selectRoleData.indexOf(treeNode.id) > -1) {
+                removeSelectedRoleItem(treeNode);
+            }else {
+      			addSelectedRoleItem($('#selected-role'),treeNode);
+            }
+        }
+
+        function roleTreeClick(obj, isMobile){
+            admin.open({
+                type: 1,
+                title: '角色绑定',
+                area: ['700px', '550px'],
+                content: $('#roleListDialog').html(),
+                btn: ['确定', '关闭'],
+                //窗口弹出回调
+                success: function (layero, index) {
+                    layer.closeAll('loading');
+                    // $(layero).children('.layui-layer-content').css('overflow-y', 'auto');
+                    layer.load(2);
+
+
+                    var selectRole = $('#selected-role').html('');
+                    form.render('select')
+                    InitialZtree(isMobile);
+
+                },
+                //确定回调
+                yes: function (index,layero) {
+                    var search = $('#keywordRole').val();
+                    if (admin.util.isNotNullOrEmpty(search)) {
+                        admin.error("请先清空搜索栏")
+                        return;
+                    }
+                    var treeObj = $.fn.zTree.getZTreeObj('roleTreeMenu');
+                    var nodes = treeObj.getCheckedNodes(true);
+                    var names = new Array();
+                    for (var i = 0; i < nodes.length; i++) {
+                        names[i] = nodes[i].resName;
+                    }
+                    obj.val(names.join(','));
+                    layer.close(index);
+                },
+                //关闭按钮回调
+                btn2: function(index, layero){
+                    //按钮【按钮二，关闭】的回调
+                    resetSelectedData();
+                    layer.close(index);
+                },
+                //右上角关闭按钮回调
+                cancel: function(){
+                    //右上角关闭回调
+                    resetSelectedData();
+                }
+            });
+        }
+        $('#user-role-select-tree').click(function () {
+        	roleTreeClick($('#user-role-select-tree'), $("#isMobile").val());
+
+        });
+
+        function renderPositionSelection(orgLevel, selectItemKey) {
+            var userPositionlSel = $('#user-position-select').html('');
+            $("<option value=''>请选择职位</option>").appendTo(userPositionlSel);
+            if (admin.util.isNotNullOrEmpty(positionRank)) {
+                for (var i = 0; i < positionRank.length; i++) {
+                    if (positionRank[i].pdicId == orgLevel) {
+                        $("<option value='" + positionRank[i].dicId + "' " + (selectItemKey == positionRank[i].dicId ? "selected" : "") + ">" + positionRank[i].name + "</option>").appendTo(userPositionlSel);
+                    }
+                }
+            }
+
+            form.render('select');
+        }
+
+        // 表单提交事件
+        form.on('submit(user-form-submit)', function (data) {
+
+            var field = data.field;
+            field.idcardNo = SM.SG_sm2Encrypt(field.idcardNo, config.getPublicKey());
+            field.mobile = SM.SG_sm2Encrypt(field.mobile, config.getPublicKey());
+            field.email = SM.SG_sm2Encrypt(field.email, config.getPublicKey());
+
+            delete field.showIdCardNo;
+            delete field.showMobile;
+            delete field.showEmail;
+
+            var positionCode = $("#user-position-select").value;
+            if (positionCode) {
+                field.positionCode = positionCode;
+            }
+            //日志要求区分新增和修改，将后端请求进行区分。
+            field.isUpdate = isUpdate;
+            var selectRoleAllData = selectRoleData.concat(selectRoleInitData);
+            field.roleId = selectRoleAllData.join(',');
+            layer.load(2);
+            $("#selectid").attr("disabled", false);
+            //JSON.stringify()
+            admin.req(config.ms_admin_api + 'users/saveOrUpdate', field, function (data) {
+                layer.closeAll('loading');
+                if (data.code == 0) {
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(data.msg);
+                }
+            }, "POST");
+            return false;
+        });
+        //表单自定义验证
+        form.verify({
+            userName: function (value, item) {
+                var userName = illegalUserName.split(",")
+                for (var i = 0; i < userName.length; i++) {
+                    if (!(null == value || undefined == value || value.length == 0) && (value == userName[i])) {
+                        return "不能创建默认账号的用户";
+                        return false;
+                    }
+                }
+            }
+            // ,
+            // password: function (value, item) {
+
+            //     var reg = new RegExp(pwdRule)
+            //     if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+            //         return pwdRuleMsg;
+            //         return false;
+            //     }
+            //     if (value == $('#user-form input[name=userName]').val()) {
+            //         return "密码不能跟用户名一致";
+            //         return false;
+            //     }
+
+            //     // var reg = /^(?=.*\d)((?=.*[a-z])(?=.*[A-Z])(?=.*\W).\S{8,20})$/
+            //     // if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+            //     //     return "密码中必须包含大小写 字母、数字、特称字符且不能有空格，至少8个字符，最多20个字符";
+            //     //     return false;
+            //     // }
+
+            // },
+            // confirmPassword: function (value, item) {
+            //     if (value !== $('#user-form input[name=password]').val()) {
+            //         return '两次密码输入不一致';
+            //         return false;
+            //     }
+
+            // }
+
+            // admin.req(config.ms_admin_api + 'param/list', { paramKey: 'sys.user.illegalUserName' }, function (data) {
+            //
+            //     if (0 == data.code) {
+            //         illegalUserName = data.data[0].paramValue;
+            //     } else {
+            //         admin.error('获取校验参数出错');
+            //     }
+            // }, 'GET');
+
+        });
+        form.render('select')
+        layer.closeAll('loading');
+    });
+
+</script>

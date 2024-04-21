@@ -1,0 +1,124 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    .row-input{
+        width: 100%;
+    }
+</style>
+<form class="layui-form model-form" lay-filter="generator-form" id="generator-form">
+    <div class="model-form-body-noscroll">
+        <input type="hidden" name="id"/>
+        <input name="tableName" id="tableName" type="hidden"/>
+        <div class="layui-form-item">
+            <div class="layui-inline row-input">
+                <label class="layui-form-label">包名：</label>
+                <div class="layui-input-block">
+                    <input name="packageName" autocomplete="off" placeholder="默认 com.yirong " maxlength="200" type="text"
+                           class="layui-input"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline row-input">
+                <label class="layui-form-label">模块名：</label>
+                <div class="layui-input-block">
+                    <input name="moduleName" autocomplete="off" placeholder="默认generator。包路径=包名+模块名 " maxlength="200" type="text"
+                           class="layui-input"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline row-input">
+                <label class="layui-form-label">作者：</label>
+                <div class="layui-input-block">
+                    <input name="author" autocomplete="off" placeholder="默认 csp " maxlength="200" type="text"
+                           class="layui-input"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline row-input">
+                <label class="layui-form-label">表前缀：</label>
+                <div class="layui-input-block">
+                    <input name="tablePrefix" autocomplete="off" placeholder="默认 tb_ " maxlength="20" type="text"
+                           class="layui-input"/>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="generator-form-submit" lay-submit>确定 </button>
+    </div>
+
+</form>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'table', 'admin', 'config', 'form'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var signUtils = layui.signUtils;
+
+        var layerData = admin.getLayerData('#generator-form');
+        if (layerData) {
+            form.val('generator-form', layerData.data);
+        }
+        form.render();
+        // 表单提交事件
+        form.on('submit(generator-form-submit)', function (obj) {
+            var url = config.base_server + config.ms_generator_api + 'generator/code?tables=' + obj.field.tableName
+            + '&packageName=' + obj.field.packageName + '&moduleName='+ obj.field.moduleName + '&author='+ obj.field.author + '&tablePrefix=' + obj.field.tablePrefix;
+            var param = {
+                url: url
+            };
+            doDownload(param);
+            return false;
+        });
+
+
+        function doDownload(param) {
+            layer.load(2);
+            // 获取XMLHttpRequest
+            var xmlResquest = new XMLHttpRequest();
+            //  发起请求
+            xmlResquest.open("GET", param.url, true);
+            // 设置请求头类型
+            var headers = signUtils.geSignHeadersByToken(config.getToken(), param);
+            for (var i = 0; i < headers.length; i++) {
+                xmlResquest.setRequestHeader(headers[i].name, headers[i].value);
+            }
+            xmlResquest.setRequestHeader("Authorization", 'Bearer ' + config.getToken().access_token);
+            xmlResquest.responseType = "blob";
+            //  返回
+            xmlResquest.onload = function (oEvent) {
+                if ((xmlResquest.status >= 200 && xmlResquest.status < 300) || xmlResquest.status === 304) {
+                    saveAs(xmlResquest.response, "code.zip");
+                    admin.finishPopupCenter();
+                }
+            };
+            xmlResquest.send();
+        }
+
+        function saveAs(data, name) {
+            var urlObject = window.URL || window.webkitURL || window;
+            var export_blob = new Blob([data]);
+            var save_link = document.createElementNS('http://www.w3.org/1999/xhtml', 'a')
+            save_link.href = urlObject.createObjectURL(export_blob);
+            save_link.download = name;
+            save_link.click();
+        }
+    });
+
+</script>

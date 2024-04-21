@@ -1,0 +1,283 @@
+<style>
+.model-form .model-form-body-noscroll{padding: 10px 30px;}
+.opinion-public-item,.opinion-my-item{height: 24px;line-height: 24px; padding: 0 10px;cursor: pointer;position: relative;overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.opinion-public-item:hover,.opinion-my-item:hover{background-color: #f8f8f8;}
+.opinion-item-del{position: absolute;right:10px;}
+
+.flow-opinion-tab,.flow-opinion-edit{height: 250px;width:215px;border: 1px solid #e6e6e6;border-radius: 3px;}
+.flow-opinion-edit .layui-textarea {height: 209px;border: none;}
+.flow-opinion-tab .layui-tab{margin: 0;}
+.flow-opinion-tab .layui-tab-content{height:209px;padding: 0;}
+.flow-opinion-tab .layui-tab-item{height: 100%;overflow: auto;}
+
+.flow-opinion-edit .toolbar{line-height: 40px;height: 40px;border-bottom: 1px solid #e6e6e6;padding: 0 10px;}
+.flow-opinion-edit .toolbar a{margin-right: 10px;cursor: pointer;}
+#opinionTimeSpan{width: 200px;position: absolute;}
+</style>
+<!-- 正文开始 -->
+<div>
+    <form class="layui-form model-form flow-option-write-form" id="flow-option-write-form" >
+        <div class="model-form-body-noscroll" style="padding-bottom: 0;">
+            <div class="layui-form-item layui-hide111 flow-opinion" id="divOpinion">
+                <div class="flow-opinion-tab fl">
+                    <div class="layui-tab layui-tab-brief" lay-filter="opinionTabBrief">
+                        <ul class="layui-tab-title">
+                            <li class="layui-this" lay-id="my">我的意见</li>
+                            <li lay-id="public">公共意见</li>
+                        </ul>
+                        <div class="layui-tab-content">
+                            <div class="layui-tab-item layui-show" id="divOpinionMy"></div>
+                            <div class="layui-tab-item" id="divOpinionPublic"></div>
+                        </div>
+                      </div>
+                </div>
+                <div class="flow-opinion-edit fr">
+                    <div class="toolbar">
+                        <a class="btn-opinion-save" title="保存到我的意见"><i class="layui-icon layui-icon-addition"></i>保存意见</a>
+                        <a class="btn-opinion-clear" title="清空当前意见"><i class="layui-icon layui-icon-close"></i>清空意见</a>
+                    </div>
+                    <textarea id="flow-opinion" placeholder="请填写意见" class="layui-textarea" ></textarea>
+                </div>
+            </div>
+            
+        </div>
+        <div class="text-right model-form-footer">
+            <div id="opinionTimeSpan" class="layui-hide">
+                <input type="text" class="layui-input" id="opinionTime">
+            </div>
+            <button class="layui-btn layui-btn-primary" onclick="layui.admin.closeAllDialog()" type="button">取消</button>
+            <button class="layui-btn" type="button" id="btn-save" >保存</button>
+            <button class="layui-btn layui-hide" type="button" id="btn-send" >发送</button>
+            <button class="layui-btn layui-hide" type="button" id="btn-end" >办毕</button>
+            <button class="layui-btn layui-hide" type="button" id="btn-back" >退回</button>
+        </div>
+    </form>
+</div>
+
+<!-- js部分 -->
+<!-- 公共意见渲染模板 -->
+<script id="publicOpinionTpl" type="text/html">
+    <ul>
+    {{#  layui.each(d, function(index, item){ }}
+    <li class="opinion-public-item" id="{{item.id}}"  title="{{item.text}}" >{{item.text}}</li>
+    {{# }) }}
+    </ul>
+</script>
+
+<!-- 我的意见渲染模板 -->
+<script id="myOpinionTpl" type="text/html">
+    <ul>
+    {{#  layui.each(d, function(index, item){ }}
+    <li class="opinion-my-item" id="{{item.id}}"  title="{{item.text}}" >{{item.text}}<a class="opinion-item-del"><i class="layui-icon">&#xe640;</i></a></li>
+    {{# }) }}
+    </ul>
+</script>
+<script>
+    layui.use(['layer', 'util' ,'admin','form','config','table','flowBiz','element','laytpl','laydate'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var table = layui.table;
+        var laytpl = layui.laytpl;
+        var laydate = layui.laydate;
+        var element = layui.element;
+        var flowBiz = layui.flowBiz;
+
+        //获取到父页面中的查询结果json对象
+        var stateInfoJson = frameEngine.getStateJson();
+        var stateNotion = stateInfoJson.stateNotion;
+        var stateDoc = stateInfoJson.stateDoc;
+        var engineOpinion  = frameEngine.flowOpinion;
+
+        init();
+
+        function init(){
+            //判断是否显示办毕按钮
+            showBtn();
+            //实例化意见区域对象
+            frameEngine.opinionAreaObj = document.getElementById("flow-opinion");
+            //调用显示意见方法
+            showOpinion(stateNotion);
+        }
+
+        function showBtn(){
+            laydate.render({
+                elem: '#opinionTime'
+                ,type: 'datetime'
+                ,value: new Date()
+            });
+            if(stateNotion.haveTime && stateNotion.haveTime=="1")$("#opinionTimeSpan").removeClass('layui-hide');
+            
+            var options = stateDoc.operations;
+            if(null==options)return;
+            var array1 = options.split(";");
+            for(var i=0;i<array1.length;i++){
+                if(array1[i].indexOf("发送")!=-1){
+                    $("#btn-send").removeClass('layui-hide');
+                }
+                //联网退回包含退回子串，退回进行完整匹配判断
+                if(array1[i]=="退回"){
+                    $("#btn-back").removeClass('layui-hide');
+                }
+                if(array1[i].indexOf("办理完毕")!=-1 ||array1[i].indexOf("办毕")!=-1){
+                    $("#btn-end").removeClass('layui-hide');
+                }
+            }
+            var isEnd = false;
+            var trans = stateInfoJson.transition;
+            if(admin.util.isArray(trans)){
+                for(var i=0,j=trans.length;i<j;i++){
+                    if(trans[i].to=='step0'){
+                        isEnd = true;
+                        break;
+                    }
+                }
+            }else{
+                if(trans.to=='step0'){
+                    isEnd = true;
+                }
+            }
+            if(!isEnd){
+                $("#btn-end").hide();
+            }
+        }
+
+        function showOpinion(stateNotion){
+            //availabel 是否必填意见
+            if(stateNotion.availabel !=0 ){
+                // if(stateNotion.opinionDefaultValue)$('#flow-opinion').val(stateNotion.opinionDefaultValue);
+                $('#divOpinion').removeClass('layui-hide');
+            }else{
+                //意见非必填则以下内容忽略
+                return;
+            }
+
+            //opinionDeFaultMode 默认显示的意见
+            element.tabChange('opinionTabBrief', stateNotion.opinionDeFaultMode==1?'my':'public');
+            //我的意见
+            initMyOpinion();
+            // 公共意见
+            initPublicOpinion();
+            //查询对应的该代办环节是否存在原先的待办
+            getHavedOpinion();
+        }
+
+        //查询该模块意见存在的意见
+        function getHavedOpinion(){
+            engineOpinion.getHavedOpinion(function (msg){
+                if(null!=msg && msg!=""){
+                    if (/<span .*\bclass\b.*\bHandWriting\b/i.test(msg)){
+                        admin.error('电脑端暂不支持手写签名');
+                        msg = '';
+                    }
+                    engineOpinion.addOpinion(msg);
+                } else {
+                    //默认意见
+                    var opinionDefaultValue = stateNotion.opinionDefaultValue;
+                    if (admin.util.isNotNullOrEmpty(opinionDefaultValue)) {
+                        engineOpinion.addOpinion(opinionDefaultValue);
+                    }
+                }
+            },false);
+        }
+
+        //选择我的意见
+        function selMyOpinion(){
+            element.tabChange('opinionTabBrief', 'my');
+            initMyOpinion();
+        }
+
+        //加载我的意见
+        function initMyOpinion(){
+            engineOpinion.loadSelfOpinion(function(arr){
+                laytpl(myOpinionTpl.innerHTML).render(arr, function (html) {
+                    $('#divOpinionMy').html(html);
+                    $('.opinion-my-item').dblclick(function(){
+                        engineOpinion.addOpinion($(this).attr('title'));
+                    })
+                    $('.opinion-item-del').click(function(){
+                        engineOpinion.delFromSelfOpinion($(this).parent().attr('id'),selMyOpinion);
+                    })
+                });
+            },true)
+        }
+        
+        //加载公共意见
+        function initPublicOpinion(){
+            var publicOpinion = engineOpinion.getPublicOpinion();
+            laytpl(publicOpinionTpl.innerHTML).render(publicOpinion, function (html) {
+                $('#divOpinionPublic').html(html);
+                $('.opinion-public-item').dblclick(function(){
+                    engineOpinion.addOpinion($(this).attr('title'));
+                })
+            });
+        }
+
+        //意见保存
+        $('.btn-opinion-save').click(function(){
+            engineOpinion.addToSelfOpinion(selMyOpinion);
+        })
+
+        //清空意见
+        $('.btn-opinion-clear').click(function(){
+            $('#flow-opinion').val('');
+        })
+
+        $('#flow-opinion').mouseup(function(){
+            engineOpinion.saveCursorPos(this);
+        });
+
+        $('#flow-opinion').keyup(function(){
+            engineOpinion.saveCursorPos(this);
+        });
+
+        // 保存
+        $('#btn-save').click(function(){
+            if (engineOpinion.checkOpinion()!=true) return;
+            engineOpinion.saveOpinion(function(){
+                admin.closeAllDialog();
+                flowBiz.loadOpinion('divFlowOpinion');
+            },{createtime:$("#opinionTime").val(),opiniontype:"0"});
+        })
+        // 发送
+        $('#btn-send').click(function(){
+            if (engineOpinion.checkOpinion()!=true) return;
+			engineOpinion.saveOpinion(function(){
+                admin.closeAllDialog();
+                flowBiz.loadOpinion('divFlowOpinion');
+                // setTimeout(function(){
+                    flowBiz.FORM_BUTTON_ACTION.actFlowSend();
+                // },200)
+                
+			},{createtime:$("#opinionTime").val(),opiniontype:0});
+        })
+        // 退回
+        $('#btn-back').click(function(){
+            if (engineOpinion.checkOpinion()!=true) return;
+			engineOpinion.saveOpinion(function(){
+                admin.closeAllDialog();
+                flowBiz.loadOpinion('divFlowOpinion');
+                // setTimeout(function(){
+                    flowBiz.FORM_BUTTON_ACTION.actFlowReturnBack();
+                // },200)
+                
+			},{createtime:$("#opinionTime").val(),opiniontype:0});
+        })
+        // 办毕
+        $('#btn-end').click(function(){
+            if (engineOpinion.checkOpinion()!=true) return;
+			engineOpinion.saveOpinion(function(){
+                admin.closeAllDialog();
+                flowBiz.loadOpinion('divFlowOpinion');
+                // setTimeout(function(){
+                    flowBiz.FORM_BUTTON_ACTION.actFlowEnd();
+                // },200)
+                
+			},{createtime:$("#opinionTime").val(),opiniontype:0});
+        })
+        
+    });
+</script>

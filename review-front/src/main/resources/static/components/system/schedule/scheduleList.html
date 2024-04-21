@@ -1,0 +1,406 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <form class="layui-form">
+                <div class="layui-form layui-form-collapse">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">待办名称:</label>
+                            <div class="layui-input-inline mr10">
+                                <input id="schedule-search-name" class="layui-input" type="text" placeholder="请输入待办名称"
+                                       maxlength="255"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">处理状态:</label>
+                            <div class="layui-input-inline mr10">
+                                <select id="schedule-search-status">
+                                    <option value="0">未审核</option>
+                                    <option value="1">审核通过</option>
+                                    <option value="2">审核不通过</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn" id="schedule-btn-search" lay-submit
+                                    lay-filter="schedule-btn-search">
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                            <button class="layui-btn icon-btn" type="reset" id="resetId">
+                                <i class="layui-icon">&#xe666;</i>重置
+                            </button>
+                            <button class="layui-btn icon-btn layui-btn-perm" id="batch-audit" perm-show="schedule-btn-batch-audit">
+                                <i class="layui-icon">&#xe656;</i>批量审核
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- <div class="layui-toolbar">
+                <div class="layui-inline">
+                    <button class="layui-btn icon-btn" id="schedule-btn-deal"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>全部处理</button>
+                </div>
+            </div> -->
+            <!-- 数据表格 -->
+            <table class="layui-table" id="schedule-table" lay-filter="schedule-table"></table>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="schedule-table-bar">
+    {{#  if(d.status === 0){ }}
+        <a class="layui-btn-opt layui-btn-xs" lay-event="edit">处理</a>
+        <a class="layui-btn-opt layui-btn-xs" lay-event="del">忽略</a>
+    {{#  } }}
+</script>
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelSchedule">
+    <form id="modelScheduleForm" lay-filter="modelScheduleForm" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">处理状态:</label>
+                <div class="layui-input-block">
+                    <select name="status" id="status">
+                        <option value="1">审核通过</option>
+                        <option value="2">审核不通过</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">处理意见:</label>
+                <div class="layui-input-block">
+                    <textarea name="auditOpinion" placeholder="请输入处理意见" class="layui-textarea" maxlength="255" ></textarea>
+                    <!-- <textarea name="auditOpinion" id="auditOpinion" lay-verify="msgContent"></textarea> -->
+                </div>
+            </div>
+        </div>
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="schedule-status-submit" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var layedit = layui.layedit;
+        var util = layui.util;
+        var $ = layui.jquery;
+        var scheduleList = [];
+        var batch = false;
+        var scheduleTb = null;
+
+        // 初始化加载
+        $(function () {
+            init();
+            table.on('sort(schedule-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                table.reload('schedule-table', {
+                    initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                    ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                        orderField: obj.field //排序字段
+                        ,orderType: obj.type //排序方式
+                    },
+                    done: admin.renderPerm
+                });
+            });
+        });
+
+        // 初始化
+        function init() {
+            form.render('select');
+            // 渲染表格
+            var renderTable = function (param) {
+                scheduleTb = table.render({
+                    elem: '#schedule-table',
+                    skin: "line",
+                    url: config.base_server + config.ms_admin_api + 'schedule/list',
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    where: {status: 0},
+                    cellMinWidth: 100,
+                    headers: config.getAjaxHeadersJo(),
+                    cols: [[
+                        /* {type: 'numbers'},*/
+                        {type: 'checkbox'},
+                        {minWidth: 350, field: 'name', title: '待办名称'},
+                        {
+                            minWidth: 100, title: '待办类型', templet: function (d) {
+                                // 类型，1账号类型变更审核，2修改角色权限审核,3 账号状态变更审核
+                                if (d.type == 1) {
+                                    return "账号类型变更审核";
+                                } else if (d.type == 2) {
+                                    return "修改角色权限审核";
+                                } else if (d.type == 3) {
+                                    return "账号状态变更审核";
+                                } else if (d.type == 4) {
+                                    return "账号角色变更审核";
+                                } else {
+                                    return "其他";
+                                }
+                            }
+                        },
+                        {field: 'creatorName', minWidth: 100, title: '操作人'},
+                        {field: 'auditorName', minWidth: 100, title: '处理人'},
+                        {
+                        	field: 'createTime', sort: true, templet: function (d) {
+                                return util.toDateString(d.createTime);
+                            }, title: '操作时间'
+                        },
+                        {
+                            minWidth: 100, title: '处理状态', templet: function (d) {
+                                // 状态，0未审核，1审核通过，2审核不通过
+                                if (d.status == 0) {
+                                    return "未审核";
+                                } else if (d.status == 1) {
+                                    return "审核通过";
+                                } else if (d.status == 2) {
+                                    return "审核不通过";
+                                } else {
+                                    return "其他";
+                                }
+                            }
+                        },
+                        {align: 'center', toolbar: '#schedule-table-bar', title: '操作', width: 150, fixed: 'right'}
+                    ]]
+                });
+            };
+            renderTable();
+        }
+
+        function getWhere() {
+            var name = $('#schedule-search-name').val();
+            var status = $('#schedule-search-status').val();
+
+            var where = {name: name, status: status};
+            return where;
+
+        }
+
+        // 工具条点击事件
+        table.on('tool(schedule-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            batch = false;
+            if (layEvent === 'edit') { // 修改
+                // if (data.status != 0) {
+                //     layer.alert("已处理的待办不能再处理");
+                // } else {
+                    showEditModel(data);
+                // }
+            } else if (layEvent === 'del') {
+                // if (data.status != 0) {
+                //     layer.alert("已处理的待办不能忽略");
+                // } else {
+                    doDelete(obj);
+                // }
+            }
+        });
+
+        // 显示表单弹窗
+        function showEditModel(mSchedule) {
+            admin.open({
+                type: 1,
+                title: '处理待办',
+                area: ['750px', '450px'],
+                content: $('#modelSchedule').html(),
+                success: function (layero, dIndex) {
+                    $(layero).children('.layui-layer-content').css('overflow', 'visible');
+                    // 回显数据
+                    form.val('modelScheduleForm', mSchedule);
+
+                    //var editIndex = layedit.build('auditOpinion',{height:180}); // 建立编辑器
+                    //form.render(null, 'schedule-status-submit');
+                    //自定义验证规则
+                    // form.verify({
+                    //     msgContent: function(value){
+                    //         console.log(value);
+                    //         layedit.sync(editIndex);
+                    //     }
+                    // });
+                }
+            });
+        }
+
+        // 表单提交事件
+        form.on('submit(schedule-status-submit)', function (data) {
+            layer.load(2);
+            audit(data);
+            return false;
+        });
+
+        function audit(dataParam) {
+            if (dataParam.field.status == null || dataParam.field.status == '') {
+                admin.error('请选择处理状态');
+                layer.closeAll('loading');
+                return false;
+            }
+            var url = config.ms_admin_api + 'schedule/update';
+            var id;
+            if (batch){
+                var checkStatus = table.checkStatus('schedule-table');
+                for (var i = 0; i < checkStatus.data.length; i++) {
+                    var schedule = {};
+                    schedule.id = checkStatus.data[i].id;
+                    schedule.status = dataParam.field.status;
+                    schedule.auditOpinion = dataParam.field.auditOpinion;
+                    scheduleList.push(schedule);
+                    if(admin.util.isNullOrEmpty(id)){
+                    	id = checkStatus.data[i].id;
+                    }else{
+                    	id = id + "," + checkStatus.data[i].id;
+                    }
+                }
+            }else{
+            	
+                scheduleList.push(dataParam.field);
+                id = dataParam.field.id;
+            }
+            admin.req(url,{id:id,"scheduleList": JSON.stringify(scheduleList)}, function (res) {
+                layer.closeAll('loading');
+                if (res.code === 0) {
+                    //返回需要强制下线的userName
+                    if (res.data) {
+                        for (var i = 0; i < res.data.length; i++) {
+                            if (res.data[i]){
+                                offUser(res.data[i]);
+                            }
+                        }
+                    }
+                    admin.success(res.msg);
+                    var delCnt = 1;
+                    var page = {};
+                    page.limit = scheduleTb.config.page.limit;
+                    admin.util.countPageSize(delCnt, "#schedule-table", page);
+                    table.reload('schedule-table', {page,done: admin.renderPerm});
+                    layer.closeAll('page');
+                    batch = false;
+                } else {
+                    admin.error(res.msg);
+                }
+
+            }, 'POST');
+            console.log(JSON.stringify(scheduleList));
+            //测试
+            // admin.req(url,{"scheduleList":scheduleList}, function (res) {
+            //     layer.closeAll('loading');
+            //     if (res.code === 0) {
+            //         //返回需要强制下线的userName
+            //         if (res.data) {
+            //             for (var i = 0; i < res.data.length; i++) {
+            //                 offUser(res.data[i]);
+            //             }
+            //         }
+            //         admin.success(res.msg);
+            //         table.reload('schedule-table');
+            //         layer.closeAll('page');
+            //     } else {
+            //         admin.error(res.msg);
+            //     }
+            //
+            // }, 'POST');
+            scheduleList = [];
+        }
+
+        //下线用户
+        function offUser(userName) {
+            var param = {
+                clientId: config.ci,
+                userName: userName
+            }
+            var url = config.ms_auth_api + 'tokens/offUser';
+            admin.req(url, param, function (res) {
+                if (res.code != 0) {
+                    admin.error(res.msg);
+                }
+            }, 'POST');
+        }
+
+        function doDelete(obj) {
+            layer.confirm('确定要忽略吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api + 'schedule/delete', {"id": obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        var delCnt = 1;
+                        var page = {};
+                        page.limit = scheduleTb.config.page.limit;
+                        admin.util.countPageSize(delCnt, "#schedule-table", page);
+                        table.reload('schedule-table', {page,done: admin.renderPerm});
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(schedule-btn-search)', function (data) {
+            table.reload('schedule-table', {page: {curr: 1},done: admin.renderPerm,where: getWhere()});
+            return false;
+        });
+        
+        $('#resetId').click(function () {
+        	var where = {name: '', status: 0};
+        	 table.reload('schedule-table', {page: {curr: 1},done: admin.renderPerm,where: where});
+        });
+
+        $('#batch-audit').click(function () {
+            batch = true;
+            var checkStatus = table.checkStatus('schedule-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要批量操作的记录');
+                batch = false;
+            }else {
+            	showEditModel();
+            }
+
+            return false;
+        });
+
+
+        // 一键处理待办
+        $('#schedule-btn-deal').click(function () {
+            var checkStatus = table.checkStatus('schedule-table');
+            var length = checkStatus.data.length;
+            admin.req(config.ms_admin_api + 'schedule/batchDeal', null, function (data) {
+                if (data.code == 0) {
+                    var msg = data.msg;
+                    admin.success(msg);
+                    table.reload('schedule-table',{done: admin.renderPerm});
+                }
+
+            }, 'GET');
+            return false;
+        });
+        
+        admin.events.closeDialog = function(){
+        	var id = $(this).parents('.layui-layer').attr('id').substring(11);
+            layer.close(id);
+        };
+
+    });
+</script>

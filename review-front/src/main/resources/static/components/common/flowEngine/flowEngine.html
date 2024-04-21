@@ -1,0 +1,68 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="icon" href="/assets/images/favicon.ico"/>
+    <title>流程引擎</title>
+    <link rel="stylesheet" href="/assets/libs/layui/css/layui.css"/>
+    <link rel="stylesheet" href="/assets/module/admin.css?v=312"/>
+    <link rel="stylesheet" href="/assets/module/layui-icon-extend/iconfont.css"/>
+    <!-- <link rel="stylesheet" href="/assets/module/formSelects/formSelects-v4.css"/> -->
+    <!--[if lte IE 9]>
+    <script src="/assets/libs/html5shiv/html5shiv.min.js"></script>
+    <script src="/assets/libs/respond/respond.min.js"></script>
+    <script src="/assets/libs/base64/base64-polyfill.js"></script>
+    <![endif]-->
+    <style>
+    </style>
+</head>
+<body class="layui-layout-body">
+    流程引擎
+</body>
+</html>
+
+<!-- js部分 -->
+<script type="text/javascript" src="/assets/libs/layui/layui.js"></script>
+<script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
+<script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
+<script>
+    layui.setting({
+        version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
+        base: '/assets/module/'
+    }).extend({
+        flowEngine: 'flowEngine/flowEngine'
+    }).use(['config', 'admin','flowEngine'],function () {
+        var $ = layui.jquery;
+        var admin = layui.admin;
+        var config = layui.config;
+        window.flowEngine = layui.flowEngine;
+        parent.frameEngine = window.flowEngine;
+
+        //获取传递过来的参数
+        var ptlabel = admin.util.getUrlParam("ptlabel"); //流程模板
+        var ptversion  = admin.util.getUrlParam("ptversion");//流程版本
+        var fid = admin.util.getUrlParam("FID");//文档id
+        var companyId = admin.util.getUrlParam('companyId');//用户单位
+        var piid = admin.util.getUrlParam("piid");//流程实例id
+        var aiid = admin.util.getUrlParam("aiid");//流程环节id
+        var wiid = admin.util.getUrlParam("wiid");//流程待办id
+        var EType = admin.util.getUrlParam("EType");//打开类型
+        var EId = admin.util.getUrlParam("EId");//打开id
+
+
+        flowEngine.init(fid,ptlabel,ptversion,companyId,piid,aiid,wiid,EType,EId);
+
+        window.onunload = function(){
+            try {$(document.body).empty();} catch (error) { }
+        }
+
+    });
+</script>

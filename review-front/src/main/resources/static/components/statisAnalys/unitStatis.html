@@ -25,27 +25,24 @@
                                                lay-filter="unit-statis-search-company-ztree" type="text"
                                                class="layui-input" readonly="readonly"/>
                                     </div>
+
+                                    <label class="layui-form-label">标题</label>
+                                    <div class="layui-inline">
+                                        <div class="layui-input-inline mr0">
+                                            <input name="title" class="layui-input" type="text" maxlength="20" placeholder="请输入标题"/>
+                                        </div>
+                                    </div>
+
+                                    <label class="layui-form-label">时间选择</label>
+                                    <div class="layui-inline" style="width: 210px;">
+                                        <div class="layui-input-inline mr0">
+                                            <input name="createTime" readonly type="text" placeholder="请选择开始和结束日期"
+                                                   class="layui-input layui-datetime date-icon" style="width: 200px;"/>
+                                        </div>
+                                    </div>
                                 </div>
 
-                            </div>
-                            <div class="layui-form-item custom-form-item">
-                                <label class="layui-form-label">标题</label>
-                                <div class="layui-inline">
-                                    <div class="layui-input-inline mr0">
-                                        <input name="title" class="layui-input" type="text" maxlength="20" placeholder="请输入标题"/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="layui-form-item custom-form-item">
-                                <label class="layui-form-label">时间选择</label>
-                                <div class="layui-inline" style="width: 210px;">
-                                    <div class="layui-input-inline mr0">
-                                        <input name="createTime" readonly type="text" placeholder="请选择开始和结束日期"
-                                               class="layui-input layui-datetime date-icon" style="width: 200px;"/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="layui-form-item">
+
                                 <div class="layui-inline">
                                     <button class="layui-btn icon-btn" id="unit-statis-btn-search"
                                             lay-filter="unit-statis-btn-search" lay-submit>
@@ -55,7 +52,9 @@
                                         <i class="layui-icon">&#xe666;</i>重置
                                     </button>
                                 </div>
+
                             </div>
+
                         </form>
                     </div>
 

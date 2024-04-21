@@ -1,0 +1,221 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form" >
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <table class="layui-table" id="tableTbBas_parmTalbe" lay-filter="tableTbBas_parmTalbe"></table>
+                            <div class="text-right model-form-footer">
+                                <button class="layui-btn" lay-filter="param-form-submit" lay-submit>确定 </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="dx_paramTableList">
+	{{#  if(d.paramKey == 'sys.login.is.sso' || d.paramKey == 'sys.is.enabled.security'
+		|| d.paramKey == 'sys.no.record.operation.log'
+		|| d.paramKey == 'sys.is.enabled.sign'){ }}
+<!--		<select name="paramValue" lay-verify="required" lay-filter="paramValue">-->
+<!--          <option value="1" {{# if(d.paramValue == 1) { }} selected = "selected" {{# }}} >开启</option>-->
+<!--          <option value="0" {{# if(d.paramValue == 0) { }} selected = "selected" {{# }}}>关闭</option>-->
+<!--      </select>-->
+         <input type="checkbox" name="paramValue" lay-skin="switch" lay-verify="required" lay-text="开启|关闭" lay-filter="paramValue" {{# if(d.paramValue == 1) { }} checked = "checked" {{# }}}>
+	{{# } else if(d.paramKey == 'sys.log.capacity' ) { }}
+		<input name="paramValue" value="{{= d.paramValue }}" onmousedown="if(value > 1024) value = Number(value.substring(0, value.length - 1)); if(!/^\d+(\.\d{0,13})?$/.test(value)) value = Number(value.substring(0, value.length - 1));else value = Number(this.value);paramFn(this)" placeholder="请输入参数值" type="number"  step="0.01" class="layui-input" maxlength="30"
+               lay-verify="required|capacity" required/>
+	 {{# } else if(d.paramKey == 'sys.login.try.time') { }}
+		<input name="paramValue" value="{{= d.paramValue }}" onblur="paramFn(this)" placeholder="请输入参数值" type="number" class="layui-input" maxlength="30"
+               lay-verify="required|integer|tryTime" required/>
+	{{# } else if(d.paramKey == 'sys.deployment.ip') { }}
+		<input name="paramValue" value="{{= d.paramValue }}" onblur="paramFn(this)" placeholder="请输入参数值" type="text" class="layui-input" maxlength="16"
+               lay-verify="required|tryIp" required/>
+    {{# } else if(d.paramKey == 'sys.user.csppass.expired.time' || d.paramKey =='sys.user.off.period' || d.paramKey =='sys.pwdpass.num'
+         || d.paramKey =='sys.user.wait.period' || d.paramKey =='sys.login.temp.lock.time' || d.paramKey =='sys.user.off.warnning.time'
+         || d.paramKey =='sys.max.num.concurrent' || d.paramKey == 'sys.login.failednumaftervalidcode' || d.paramKey == 'sys.user.activation.period'
+		) { }}
+		<input name="paramValue" value="{{= d.paramValue }}" onblur="paramFn(this)" placeholder="请输入参数值" type="number" class="layui-input" maxlength="30"
+               lay-verify="required|integer" required/>
+
+    {{# } else if(d.paramKey == 'sys.user.historypwd.num') { }}
+    <input name="paramValue" value="{{= d.paramValue }}" onblur="paramFn(this)" placeholder="请输入参数值,必须大于等于2" type="number" class="layui-input" maxlength="30"
+           lay-verify="historypwdCount" oninput="value=value.replace(/[^\d]/g,'')" required/>
+    {{# } else { }}
+		<input name="paramValue" value="{{= d.paramValue }}" onblur="paramFn(this)" placeholder="请输入参数值" type="text" class="layui-input" maxlength="500"
+              lay-verify="required|paramValue" required/>
+	{{#  } }}
+
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table','util', 'admin','laytpl'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var admin = layui.admin;
+        var util = layui.util;
+        var laytpl = layui.laytpl;
+        form.render("select");
+        //是否更新标识
+        var isUpdate = null;
+
+        form.verify({
+            integer: function(value) {
+                var reg = new RegExp('^[1-9]\\d*$');
+                if (!reg.test(value)){
+        	        return '只能输入正整数';
+                }
+                if(value.length > 9) {
+                    return "参数值长度超过限制长度9位！";
+                }
+/*                 if (value <= 1){
+                    return "必须大于1";
+                } */
+            },
+            //sys.login.try.time
+            tryTime: function(value){
+            	if(value > 10){
+            		return '当日允许密码连续错误次数不能超过10';
+            	}
+            },
+            capacity: function(value){
+                if(value.length > 32){
+                    return '参数值的长度1-32位数字';
+                }
+                if(value < 0){
+                    return '容量上限不能为负数';
+                }
+                if(value > 1024){
+                    return '容量上限不能超过1T';
+                }
+            },
+            tryIp: function(value, item){
+                //ip正则
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!reg.test(value)){
+                    return "Ip格式不正确";
+                }
+            },
+            paramValue: function(value){
+                return verifyMethod(value);
+            },
+            historypwdCount:function (value) {
+                if(admin.util.regularMatching(value,18,true)){
+                    return '参数键名不能包含脚本！';
+                }
+                if (value < 2){
+                    return "参数值必须大于等于2";
+                }
+            }
+        });
+
+        var verifyMethod = function (value) {
+            if(admin.util.bXSS(value)){
+                return "不能包含特殊字符！";
+            }
+        };
+        init();
+
+        function init() {
+            // 渲染表格
+            var insTb = table.render({
+                elem: '#tableTbBas_parmTalbe',
+                skin: "line",
+                height: admin.calTableHeight('tableTbBas_parmTalbe'),
+                url: config.base_server + config.ms_admin_api + 'param/list',
+                page: false,
+                autoSort:false,
+                cellMinWidth: 100,
+                limit: 99999,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: function (res, curr, count) {
+                    admin.renderPerm();
+                    // $(".layui-table-body,.layui-table-box").css('overflow', 'scroll');
+                    $(".layui-table-cell").css('overflow', 'visible');
+                },
+                cols: [[
+                    {type: 'numbers', title: '序号'},
+                    {field: 'paramName', align: 'left', title: '参数名称', minWidth: 200},
+                    {
+                        field: 'paramValue', align: 'left', title: '<span style="color:red;">*</span>参数值', templet: function (d) {
+                            var paramValueHtml;
+                            laytpl(dx_paramTableList.innerHTML).render(d, function (html) {
+                                paramValueHtml = html;
+                            });
+                            return paramValueHtml;
+                        }
+                    }
+                ]]
+            });
+        }
+
+        window.paramFn = function(obj){
+            tableOnFn(obj.parentNode.parentNode, obj.value);
+        }
+        // form.on('select(paramValue)', function(data){
+        //     tableOnFn(data.elem, data.value);
+        // });
+
+        form.on('switch(paramValue)', function (data) {
+            tableOnFn( data.elem, this.checked ? 1 : 0);
+        });
+
+        //更新表缓存
+        var tableOnFn = function(elem, value){
+            var elem = $(elem),
+                tdElem = elem.closest('td'),
+                trElem = tdElem.closest('tr'),
+                tableData = table.cache['tableTbBas_parmTalbe'];
+            // 更新到表格的缓存数据中，才能在获得选中行等等其他的方法中得到更新之后的值
+            tableData[trElem.data('index')][tdElem.data('field')] = value;
+        }
+
+        // 表单提交事件
+        form.on('submit(param-form-submit)', function (data) {
+            var paramList = [];
+            var tableData = table.cache['tableTbBas_parmTalbe'];
+            for (var i = 0; i < tableData.length; i++) {
+                var param = {};
+                param.id = tableData[i].id;
+                param.paramValue = tableData[i].paramValue;
+                paramList.push(param);
+            }
+            var url = config.ms_admin_api+ 'param/updateBatch';
+            layer.load(2);
+            admin.req(url,  {"paramList": JSON.stringify(paramList)}, function (res) {
+                layer.closeAll('loading');
+                if (res.code === 0) {
+                    admin.success(res.msg);
+                    table.reload('tableTbBas_parmTalbe');
+                    layer.closeAll('page');
+                } else {
+                    admin.error(res.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+
+    });
+</script>

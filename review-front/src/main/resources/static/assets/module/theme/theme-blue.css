@@ -1,0 +1,19 @@
+.layui-layout-admin .layui-header{
+    background: #2d8cf0 !important;
+}
+
+.layui-layout-admin .layui-header a{
+    color: #fff !important;
+}
+
+.layui-layout-admin .layui-header .layui-nav .layui-nav-more {
+    border-color: #fff transparent transparent !important;
+}
+
+.layui-layout-admin .layui-header .layui-nav .layui-nav-mored {
+    border-color: transparent transparent #fff !important;
+}
+
+.layui-layout-admin .layui-header .layui-nav .layui-this:after, .layui-layout-admin .layui-header .layui-nav-bar{
+    background-color: #fff;
+}

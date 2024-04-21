@@ -4,10 +4,10 @@
 	<parent>
 		<groupId>com.yirong.csp</groupId>
 		<artifactId>csp-parent</artifactId>
-		<version>2.3.2.3</version>
+		<version>2.4.2.1</version>
 		<relativePath/>
 	</parent>
-	
+
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>com.yirong.review</groupId>
 	<artifactId>review-parent</artifactId>
@@ -36,8 +36,8 @@
 		<!-- appassembler-maven-plugin插件生成启动脚本的jvm参数 -->
 		<extraJvmArguments>-server -Xms1024M -Xmx1024M -Xss512k -XX:MetaspaceSize=256M -XX:MaxMetaspaceSize=256M -XX:+UseG1GC</extraJvmArguments>
 		<!-- 定义csp的版本号 -->
-		<csp.version>2.3.2.3</csp.version>
-		
+		<csp.version>2.4.2.1</csp.version>
+
 		<!-- Docker的镜像仓库地址、命名空间 -->
 		<docker.repository.url>cr.registry.res.sgsc.sgcc.com.cn</docker.repository.url>
 		<docker.repository.namespace>Review_registry</docker.repository.namespace>
@@ -238,5 +238,22 @@
 			<!--</dependency>-->
 		</dependencies>
 	</dependencyManagement>
+
+
+
+	<!--打包上传maven私服-->
+	<distributionManagement>
+		<repository>
+			<!--id的名字可以任意取，但是在setting文件中的属性<server>的ID与这里一致-->
+			<id>maven-releases</id>
+			<!--指向仓库类型为host(宿主仓库）的储存类型为Release的仓库-->
+			<url>http://192.168.11.140:8081/repository/maven-releases/</url>
+		</repository>
+		<snapshotRepository>
+			<id>maven-snapshots</id>
+			<url>http://192.168.11.140:8081/repository/maven-snapshots/</url>
+		</snapshotRepository>
+	</distributionManagement>
+
 
 </project>

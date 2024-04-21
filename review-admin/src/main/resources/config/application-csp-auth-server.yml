@@ -9,9 +9,12 @@ encrypt:
 csp:
   oauth2:
     token:
+      reuseRefreshTokens: true #是否重用refresh_token，默认true
       store:
         type: redis
   security:
+    appManager:
+      enableCheckTokenTime: true #开启应用管理页面-token有效时间判断,默认需要校验范围1~30分钟
     code:
       enable: false
       # 忽略验证码的应用编号

@@ -1,6 +1,6 @@
 <!-- add noscript start-->
 <noscript>
-    <meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+    <meta http-equiv="refresh" content="0; url=/components/noscript.html"/>
 </noscript>
 <!-- add noscript end-->
 
@@ -8,12 +8,12 @@
 <html>
 
 <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <title>登录</title>
-    <link rel="icon" href="/assets/images/favicon.ico" />
-    <link rel="stylesheet" href="/assets/libs/layui/css/layui.css" />
+    <link rel="icon" href="/assets/images/favicon.ico"/>
+    <link rel="stylesheet" href="/assets/libs/layui/css/layui.css"/>
     <link rel="stylesheet" href="/assets/css/login2.css?v=312">
     <!--[if lte IE 9]>
     <script src="/assets/libs/html5shiv/html5shiv.min.js"></script>
@@ -21,14 +21,30 @@
     <script src="/assets/libs/base64/base64-polyfill.js"></script>
     <![endif]-->
     <style>
-        .layui-form{background: rgba(0,0,0,0.3);padding: 50px;border-radius: 4px;}
-        .layui-form-label{color: #f8f8f8;}
-        .layui-layout-admin .layui-header{background-color: #fff;}
-        .layui-btn-fluid, .layui-btn:not(.layui-btn-primary):not(.layui-btn-normal):not(.layui-btn-warm):not(.layui-btn-danger):not(.layui-btn-disabled){height: 38px;font-size:14px;}
+        .layui-form {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            border-radius: 4px;
+        }
+
+        .layui-form-label {
+            color: #f8f8f8;
+        }
+
+        .layui-layout-admin .layui-header {
+            background-color: #fff;
+        }
+
+        .layui-btn-fluid, .layui-btn:not(.layui-btn-primary):not(.layui-btn-normal):not(.layui-btn-warm):not(.layui-btn-danger):not(.layui-btn-disabled) {
+            height: 38px;
+            font-size: 14px;
+        }
+
         .layui-form-item .layui-input {
             padding-left: 38px;
             height: 40px;
         }
+
         .layadmin-user-login-icon {
             position: absolute;
             left: 1px;
@@ -43,9 +59,9 @@
 
 <body class="layui-layout-body">
 <div class="layui-layout layui-layout-admin">
-    <div class="layui-header"style="height:80px">
+    <div class="layui-header" style="height:80px">
         <!-- 头部 -->
-        <a href="/"  id="appName"><img src="/assets/images/logo.png"> </a>
+        <a href="/" id="appName"><img src="/assets/images/logo.png"> </a>
     </div>
     <!-- 主体部分 -->
     <div class="layui-body" style="left: 0;">
@@ -56,36 +72,41 @@
                     <div class="layui-form-item">
                         <label class="layui-form-label form-item-required">原始密码:</label>
                         <div class="layui-input-block">
-                            <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
-                            <input type="password" name="oldPassword" placeholder="请输入原始密码"
+                            <label class="layadmin-user-login-icon layui-icon layui-icon-password"
+                                   for="LAY-user-login-password"></label>
+                            <input type="password" name="oldPassword" autocomplete="off" placeholder="请输入原始密码"
                                    maxlength="50" minlength="8" class="layui-input" lay-verType="tips"
-                                   lay-verify="required" required />
+                                   lay-verify="required" required/>
                         </div>
                     </div>
                     <div class="layui-form-item">
                         <label class="layui-form-label form-item-required">新&nbsp;&nbsp;密&nbsp;&nbsp;码:</label>
                         <div class="layui-input-block">
-                            <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
-                            <input type="password" name="newPassword" placeholder="请输入新密码"
+                            <label class="layadmin-user-login-icon layui-icon layui-icon-password"
+                                   for="LAY-user-login-password"></label>
+                            <input type="password" name="newPassword" autocomplete="off" placeholder="请输入新密码"
                                    maxlength="20" minlength="8" class="layui-input" lay-verType="tips"
-                                   lay-verify="required|psw" required />
+                                   lay-verify="required|psw" required/>
                         </div>
                     </div>
                     <div class="layui-form-item">
-                        <label class="layui-form-label form-item-required" >确认密码:</label>
+                        <label class="layui-form-label form-item-required">确认密码:</label>
                         <div class="layui-input-block">
-                            <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
-                            <input type="password" name="rePassword" placeholder="请再次输入新密码"
+                            <label class="layadmin-user-login-icon layui-icon layui-icon-password"
+                                   for="LAY-user-login-password"></label>
+                            <input type="password" name="rePassword" autocomplete="off" placeholder="请再次输入新密码"
                                    maxlength="20" minlength="8" class="layui-input" lay-verType="tips"
-                                   lay-verify="required|repsw" required />
+                                   lay-verify="required|repsw" required/>
                         </div>
                     </div>
 
                     <div class="layui-form-item" id="mobileVerify">
-                        <label class="layui-form-label form-item-required" >手机号:</label>
+                        <label class="layui-form-label form-item-required">手机号:</label>
                         <div class="layui-input-block">
-                            <label class="layadmin-user-login-icon layui-icon layui-icon-cellphone" for="LAY-user-login-password"></label>
-                            <input id= "mobile" name="mobile" placeholder="请输入手机号" type="text" class="layui-input" lay-verify="required|phone" required lay-verType="tips" />
+                            <label class="layadmin-user-login-icon layui-icon layui-icon-cellphone"
+                                   for="LAY-user-login-password"></label>
+                            <input id="mobile" name="mobile" placeholder="请输入手机号" type="text" class="layui-input"
+                                   lay-verify="required|phone" required lay-verType="tips"/>
                         </div>
                     </div>
 
@@ -94,11 +115,14 @@
                         <div class="layui-input-block">
                             <div class="layui-row" style="position: absolute;">
                                 <div class="layui-col-md7">
-                                    <input type="text" name="code" required  lay-verify="required" placeholder="短信验证码" autocomplete="off" class="layui-input formsinput "  >
+                                    <input type="text" name="code" required lay-verify="required" placeholder="短信验证码"
+                                           autocomplete="off" class="layui-input formsinput ">
                                 </div>
                                 <div class="layui-col-md5">
                                     <div style="margin-left: 10px;">
-                                        <button type="button" class="layui-btn layui-btn-primary layui-btn-fluid" name="btnSendCode" id="btnSendCode">获取验证码</button>
+                                        <button type="button" class="layui-btn layui-btn-primary layui-btn-fluid"
+                                                name="btnSendCode" id="btnSendCode">获取验证码
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -108,7 +132,7 @@
                 </div>
                 <div class="text-right model-form-footer">
                     <button class="layui-btn layui-btn-primary" type="button" id="cancelBtn">取消</button>
-                    <button class="layui-btn"  lay-filter="submit-psw" lay-submit>保存</button>
+                    <button class="layui-btn" lay-filter="submit-psw" lay-submit>保存</button>
                 </div>
             </form>
         </div>
@@ -123,11 +147,10 @@
 <!--    <script src="/assets/js/web.js"></script> -->
 <script type="text/javascript" src="/assets/libs/layui/layui.js"></script>
 <script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
-<script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
 <script>
     layui.setting({
         base: '/assets/module/'
-    }).use(['config','form','admin','sm'], function () {
+    }).use(['config', 'form', 'admin', 'sm'], function () {
         var $ = layui.jquery;
         var layer = layui.layer;
         var form = layui.form;
@@ -139,23 +162,32 @@
         var pwdRuleMsg = '';
         var privateKey = '';
 
-        //获取国密2私钥
-        privateKey = config.getPrivateKey();
-        if(null == privateKey){
-            admin.req(config.ms_admin_api+'users/getSm2PrivateKey',{},function(res){
-                if (0 == res.code) {
-                    privateKey = res.data;
-                    config.putPrivateKey(privateKey);
-                } else {
-                    admin.error('获取解密信息出错');
-                }
-            })
-        }
-
-
         init();
 
-        function init(){
+        function init() {
+            //动态加载ajaxHook，保证执行顺序
+            admin.util.loadJS('/assets/js/ajaxHook.js')
+        }
+
+        //ajaxHook.js初始化完成后执行
+        window.funAfterAjaxHookInit = function () {
+            initFun();
+
+        };
+
+        function initFun() {
+            //获取国密2私钥
+            privateKey = config.getPrivateKey();
+            if (null == privateKey) {
+                admin.req(config.ms_admin_api + 'users/getSm2PrivateKey', {}, function (res) {
+                    if (0 == res.code) {
+                        privateKey = res.data;
+                        config.putPrivateKey(privateKey);
+                    } else {
+                        admin.error('获取解密信息出错');
+                    }
+                })
+            }
             $('#appName').append(config.appName);
             $('#appBootName').append(config.appBootName + "" + config.appVersion);
             smsInit();
@@ -172,28 +204,34 @@
             var field = data.field;
             layer.load(2);
             field.mobile = SM.SG_sm2Encrypt(field.mobile, config.getPublicKey());
-            field.oldPassword = SM.SG_sm2Encrypt(field.oldPassword,config.getPublicKey());
-            field.newPassword = SM.SG_sm2Encrypt(field.newPassword,config.getPublicKey());
-            field.rePassword = SM.SG_sm2Encrypt(field.rePassword,config.getPublicKey());
+            field.oldPassword = SM.SG_sm2Encrypt(field.oldPassword, config.getPublicKey());
+            field.newPassword = SM.SG_sm2Encrypt(field.newPassword, config.getPublicKey());
+            field.rePassword = SM.SG_sm2Encrypt(field.rePassword, config.getPublicKey());
             admin.req(config.ms_admin_api + 'users/password', field, function (data) {
                 layer.closeAll('loading');
                 if (data.code == 0) {
                     // admin.success(data.msg, function () {
-                    //     debugger
-                    //     //加载布局
-                    //     config.putLocalStorage('isChangePwd', null);
-                    //     //location.replace('../../index-'+config.getLayout()+'.html');
-                    //     config.jumpToLoginPage();
+                    //      //加载布局
+                    //      config.putLocalStorage('isChangePwd', null);
+                    //      //location.replace('../../index-'+config.getLayout()+'.html');
+                    //     // config.jumpToLoginPage();
                     // });
                     config.putLocalStorage('isChangePwd', null);
                     admin.logout("修改成功");
                 } else {
                     //coed = 100，不需要重新获取，其他类型code都重新获取验证码
-                    if(true == config.isEnableSmsVerify && data.code != 100){
+                    if (true == config.isEnableSmsVerify && data.code != 100) {
                         //停止计时
                         stopRemainTime();
                     }
-                    admin.error(data.msg);
+                    if(data.msg == 'isLock'){
+                        admin.alert("连续错误次数超限制,账号被锁定！", {offset: '30px',btn: ['确定']},function(idx){
+                            admin.logout();
+                            layer.close(idx);
+                        });
+                    }else{
+                        admin.error(data.msg);
+                    }
                 }
             }, "POST");
             return false;
@@ -218,26 +256,23 @@
             }
         });
 
-        $('#cancelBtn').click(function(){
+        $('#cancelBtn').click(function () {
             var token = config.getToken();
-            if(token&&token.access_token){
+            if (token && token.access_token) {
                 var param = {};
-                var removeTokenUrl = config.base_server+config.ms_auth_api+ "oauth/remove/token?access_token="+token.access_token;
-                if(config.isEnableIsc){
-                    removeTokenUrl = config.base_server+"iscLoginOut?access_token="+token.access_token;//+ config.getTempData('ticket')
+                var removeTokenUrl = config.base_server + config.ms_auth_api + "oauth/remove/token";
+                if (config.isEnableIsc) {
+                    removeTokenUrl = config.base_server + "iscLoginOut";//+ config.getTempData('ticket')
                 }
                 admin.ajax({
                     url: removeTokenUrl,
                     xhrFields: {
                         withCredentials: true
                     },
+                    data: {"access_token":token.access_token},
                     crossDomain: true == !(document.all),
-                    type: 'GET',
+                    type: 'POST',
                     dataType: 'JSON',
-                    beforeSend: function (xhr) {
-                        xhr.setRequestHeader('Authorization', 'Basic ' + window.btoa(config.clientId + ":" + config.clientSecret));
-                        xhr.setRequestHeader("Access-Control-Allow-Origin","*")
-                    },
                     success: function (res) {
                         config.jumpToLoginPage(true);
                     }
@@ -246,23 +281,21 @@
         })
 
 
-
-
-        function smsInit(){
+        function smsInit() {
             //不显示验证码
-            if(false == config.isEnableSmsVerify){
+            if (false == config.isEnableSmsVerify) {
                 $('#smsVerify').remove();
             }
 
-            if(false == config.isEnableSmsVerify){
+            if (false == config.isEnableSmsVerify) {
                 $('#mobileVerify').remove();
-            }else{
+            } else {
                 var user = config.getUser();
 
-                // privateKey = config.processKey(config.priKey) + config.processKey(privateKey);
-                var mobile = SM.SG_sm2Decrypt(user.mobile,privateKey);
+                // privateKey = config.processKey(config.priKi) + config.processKey(privateKey);
+                var mobile = SM.SG_sm2Decrypt(user.mobile, privateKey);
                 var formpsw = {
-                    mobile:mobile
+                    mobile: mobile
                 }
                 form.val('form-psw', formpsw);
             }
@@ -273,25 +306,25 @@
         var curCount;//当前剩余秒数
         $('#btnSendCode').click(function () {
             curCount = invalidTime * 60;
-            var mobile =  $("#mobile").val();
-            if(admin.util.isNullOrEmpty(mobile)){
+            var mobile = $("#mobile").val();
+            if (admin.util.isNullOrEmpty(mobile)) {
                 admin.info("请输入手机号！");
                 return;
             }
             //发送短信验证码
-            var param = {"phoneNum":mobile,"invalidTime":invalidTime}
+            var param = {"phoneNum": mobile, "invalidTime": invalidTime}
             admin.req(config.ms_admin_api + 'sms/sendVerifyCode', param, function (data) {
                 console.log(data);
                 if (data) {
                     //成功
-                    if(data.code === 0){
+                    if (data.code === 0) {
                         admin.success("短信验证码已发送！");
                         //发送成功后开始计时。
-                        document.getElementById("btnSendCode").setAttribute("disabled","true" );//设置按钮为禁用状态
+                        document.getElementById("btnSendCode").setAttribute("disabled", "true");//设置按钮为禁用状态
                         $('#btnSendCode').addClass('layui-btn-disabled');
                         $('#btnSendCode').text(curCount + "秒后重获");
                         InterValObj = window.setInterval(SetRemainTime, 1000); // 启动计时器timer处理函数，1秒执行一次
-                    }else{
+                    } else {
                         admin.error(data.msg);
                     }
                 }
@@ -299,19 +332,19 @@
             }, 'Post');
         });
 
-        function stopRemainTime(){
+        function stopRemainTime() {
             curCount = 0;
             SetRemainTime();
         }
 
         //timer处理函数
-        function SetRemainTime(){
-            if(curCount == 0){
+        function SetRemainTime() {
+            if (curCount == 0) {
                 $('#btnSendCode').removeClass('layui-btn-disabled');
                 $('#btnSendCode').text("重获验证码");
                 window.clearInterval(InterValObj);// 停止计时器
                 document.getElementById("btnSendCode").removeAttribute("disabled");//移除禁用状态改为可用
-            } else{
+            } else {
                 curCount--;
                 $('#btnSendCode').text(curCount + "秒后重获");
             }

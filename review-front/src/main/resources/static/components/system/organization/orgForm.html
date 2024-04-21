@@ -1,0 +1,496 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    #org-form .layui-inline{width: 268px;}
+</style>
+<!-- org表单弹窗 -->
+<form id="org-form" lay-filter="org-form" class="layui-form model-form">
+    <input name="id" id="id" type="hidden"/>
+    <input name="pid" id="pid" type="hidden"/>
+    <input name="province" id="province" type="hidden"/>
+    <input name="city" id="city" type="hidden"/>
+    <input name="country" id="country" type="hidden"/>
+    <input name="provinceCode" id="provinceCode" type="hidden"/>
+    <input name="cityCode" id="cityCode" type="hidden"/>
+    <input name="countryCode" id="countryCode" type="hidden"/>
+    <input name="pcompanyName" id="pcompanyName" type="hidden"/>
+
+    <div class="model-form-body-noscroll">
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">机构名称:</label>
+                <div class="layui-input-block">
+                    <input name="name" placeholder="请输入机构名称" type="text" class="layui-input" maxlength="200"
+                           lay-verify="required|name" required/>
+                </div>
+            </div>
+
+             <div class="layui-inline">
+                    <label class="layui-form-label form-item-required">组织编码:</label>
+                    <div class="layui-input-block">
+                        <input name="code" placeholder="请输入组织编码" type="text" class="layui-input" maxlength="120"
+                               lay-verify="required|code"/>
+                    </div>
+              </div>
+         </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">组织类型:</label>
+                <div class="layui-input-block">
+                    <select name="type" xm-select="type"  lay-filter="type" >
+                        <option value="1">单位</option>
+                        <option value="2" selected>部门</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">上级组织:</label>
+                <div class="layui-input-block">
+                    <input type="text" id="org-select-tree" name="pName" readonly placeholder="请选择上级组织" lay-filter="org-select-tree" class="layui-input">
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item belong-company-item"   style="display: none">
+            <div class="layui-inline">
+                <label class="layui-form-label ">所属省级:</label>
+                <div class="layui-input-block">
+                    <input type="text" maxlength="100" id="province-org-select-tree" name="provinceName" readonly placeholder="请选择省级组织" lay-filter="province-org-select-tree" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label ">所属地市:</label>
+                <div class="layui-input-block">
+                    <input type="text" maxlength="100" id="city-org-select-tree" name="cityName" readonly placeholder="请选择地市组织" lay-filter="city-org-select-tree" class="layui-input">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item belong-company-item"  style="display: none">
+            <div class="layui-inline">
+                <label class="layui-form-label ">所属县级:</label>
+                <div class="layui-input-block">
+                    <input type="text" maxlength="100" id="country-org-select-tree" name="countryName" readonly placeholder="请选择县级组织" lay-filter="country-org-select-tree" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label ">单位性质:</label>
+                <div class="layui-input-block">
+                    <select  id="companyClass"  name="companyClass" xm-select="companyClass">
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item belong-company-item"  style="display: none">
+            <div class="layui-inline">
+                <label class="layui-form-label ">单位级别:</label>
+                <div class="layui-input-block">
+                    <select id="companyLevel" name="companyLevel" xm-select="companyLevel">
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label ">单位类型:</label>
+                <div class="layui-input-block">
+                    <select id="companyType"  name="companyType" xm-select="companyType">
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item" >
+            <div class="layui-inline">
+                <label class="layui-form-label">机构简称:</label>
+                <div class="layui-input-block">
+                    <input name="shortName" placeholder="请输入简称" lay-verify="shortName" type="text" class="layui-input" maxlength="100"/>
+                </div>
+            </div>
+            <div class="layui-inline" >
+                <label class="layui-form-label form-item-required">组织职级:</label>
+                <div class="layui-input-block">
+                    <select id="orgLevel"  name="orgLevel" xm-select="orgLevel" lay-verify="required" required>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-inline" style="display: none">
+                <label class="layui-form-label">启用状态:</label>
+                <div class="layui-input-block">
+                    <select name="status" xm-select="status">
+                        <option value="1" selected>启用</option>
+                        <option value="2">禁用</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">所属单位:</label>
+            <div class="layui-input-block">
+                <input name="companyName" type="text" class="layui-input"  disabled/>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">排序:</label>
+            <div class="layui-input-block">
+                <!-- @cc 2021/7/5 添加sort校验 -->
+                <input name="sort" value="999" autocomplete="off" lay-verify="required" type="number"  maxlength="8"
+                       oninput="if(value.length>8)value=value.slice(0,8);value=value.replace(/\D/g,'')" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">备注:</label>
+            <div class="layui-input-block">
+                <textarea name='remark' placeholder="请输入备注信息(0-255字符)" class="layui-textarea" style="width: 430px;"  maxlength="255"></textarea>
+            </div>
+        </div>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="org-form-submit" lay-submit>保存</button>
+    </div>
+</form>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'admin','config', 'treeSelect','form'], function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var treeSelect= layui.treeSelect;
+        var $ = layui.jquery;
+        form.render('select');
+
+        var isUpdate = false;
+
+        form.verify({
+            code: function(value){
+                if(!/^[_A-Za-z0-9]+$/.test(value)){
+                    return '编码只能由字母、数字、下划线组成！';
+                }
+            },
+            name:function(value){
+                if(checkSpecificKey(value)){
+                    return "不能包含特殊字符！";
+                }
+            },
+            shortName:function(value){
+                if(checkSpecificKey(value)){
+                    return "不能包含特殊字符！";
+                }
+            },
+            <!-- @cc 2021/7/5 添加sort校验 -->
+            sort:function (value) {
+                //
+                if (!/^[1-9]\d*$|^0$|^$/.test(value)) {
+                    return "排序只能是非负整数";
+                }
+                if (!/^\d{1,8}$/.test(value)) {
+                    return "排序长度最大为8位";
+                }
+            }
+        });
+
+        function  checkSpecificKey(str){
+            var patrn = /[`~!@#$%^&*()\-+=<>?:"{}|,.\/;'\\[\]·~！@#￥%……&*（）——\-+={}|《》？：“”【】、；‘’，。、]/im;
+            if(!patrn.test(str)){return false;}
+            return true;
+        }
+
+        var setting = {
+            check: {enable: false},
+            data: {
+                simpleData: {
+                    enable: true,
+                    idKey : "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                    pIdKey : "pid",
+                },
+                key :{
+                    name:"name"
+                }
+            }
+        };
+
+        var org = admin.getLayerData('#org-form');
+        if(org && org.isUpdate){
+        	isUpdate = org.isUpdate;
+        }
+        $('#org-form').attr('method', 'POST');
+
+        form.on('select(type)', function(data){
+            if($("#id").val()!=""){
+                layer.confirm('您是否要更改组织类型，更改后会同步更新子部门的归属单位信息', {
+                    skin: 'layui-layer-admin',
+                    shade: .1
+                }, function (index) {
+                    layer.close(index);
+                    if(data.value == 2){
+                        $('.belong-company-item').hide();
+                        $("input[name='companyName']").val($("#pcompanyName").val());
+                    }else {
+                        $('.belong-company-item').show();
+                        $("input[name='companyName']").val($("input[name='name']").val());
+                    }
+                });
+            }else{
+                if(data.value == 2){
+                    $('.belong-company-item').hide();
+                    $("input[name='companyName']").val($("#pcompanyName").val());
+                }else {
+                    $('.belong-company-item').show();
+                    $("input[name='companyName']").val($("input[name='name']").val());
+                }
+            }
+
+
+        })
+
+        //加载单位级别
+        admin.req(config.ms_admin_api + 'admin/dictItem/getItemsByDictKey/companyLevel'  ,null, function (res) {
+            var result = res.data;
+            if (result.length>0) {
+               var companyLevelSel = $('#companyLevel').html('');
+                var selectItemKey = "";
+                if(org) selectItemKey= org.companyLevel;
+                $("<option value=''>请选单位级别</option>").appendTo(companyLevelSel);
+                for (var i = 0; i < result.length; i++) {
+                    $("<option value='" + result[i].itemKey  + "' "+(selectItemKey==result[i].itemKey?"selected":"")+">" + result[i].itemValue + "</option>").appendTo(companyLevelSel);
+                }
+                form.render('select');
+            }
+        }, 'GET');
+        //加载单位性质
+        admin.req(config.ms_admin_api + 'admin/dictItem/getItemsByDictKey/companyClass'  ,null, function (res) {
+            var result = res.data;
+            if (result.length>0) {
+                var companyClassSel = $('#companyClass').html('');
+                var selectItemKey = "";
+                if(org) selectItemKey= org.companyClass;
+                $("<option value=''>请选单位性质</option>").appendTo(companyClassSel);
+                for (var i = 0; i < result.length; i++) {
+                    $("<option value='" + result[i].itemKey + "' "+(selectItemKey==result[i].itemKey?"selected":"")+">" + result[i].itemValue + "</option>").appendTo(companyClassSel);
+                }
+
+                form.render('select');
+            }
+        }, 'GET');
+        // //单位类别
+        admin.req(config.ms_admin_api + 'admin/dictItem/getItemsByDictKey/companyType'  ,null, function (res) {
+            var result = res.data;
+            if (result.length>0) {
+                var companyTypeSel = $('#companyType').html('');
+                var selectItemKey = "";
+                if(org) selectItemKey= org.companyType;
+                $("<option value=''>请选单位类别</option>").appendTo(companyTypeSel);
+                for (var i = 0; i < result.length; i++) {
+                    $("<option value='" + result[i].itemKey + "' "+(selectItemKey==result[i].itemKey?"selected":"")+">" + result[i].itemValue + "</option>").appendTo(companyTypeSel);
+                }
+                form.render('select');
+            }
+        }, 'GET');
+        //加载组织职级
+        admin.req(config.ms_admin_api + 'admin/dictItem/getItemsByDictKey/orgLevel'  ,null, function (res) {
+            var result = res.data;
+            if (result.length>0) {
+                var orgLevelSel = $('#orgLevel').html('');
+                var selectItemKey = "";
+                if(org) selectItemKey= org.orgLevel;
+                $("<option value=''>请选组织职级</option>").appendTo(orgLevelSel);
+                for (var i = 0; i < result.length; i++) {
+                    $("<option value='" + result[i].itemKey + "' "+(selectItemKey==result[i].itemKey?"selected":"")+">" + result[i].itemValue + "</option>").appendTo(orgLevelSel);
+                }
+                form.render('select');
+            }
+        }, 'GET');
+
+        if (org) {
+            if(org.type == 1)$('.belong-company-item').show();
+            form.val('org-form', org);
+            //编辑机构，且该机构类型为2（部门）
+            if(org.pcompanyName && org.type == 2){//初始化
+        		$("input[name='companyName']").val(org.pcompanyName);
+        	}else{
+                //新增或添加下级机构
+                if(org.type == undefined && $("select[name='type'] option:selected").val() == 2){
+                    $("input[name='companyName']").val(org.pcompanyName);
+                }
+            }
+            $('#org-form').attr('method', 'POST');
+        }
+        form.render("select");
+//         treeSelect.render({
+//             // 选择器
+//             elem: '#org-select-tree',
+//             // 数据
+//             data:config.base_server+ config.ms_admin_api+'org/treeData?access_token='+config.getToken().access_token,
+//             // 异步加载方式：get/post，默认get
+//             type: 'get',
+//             headers: config.getAjaxHeadersJo(),
+//             zSetting:setting,
+//             style: {
+//                 folder: {
+//                     enable: true
+//                 },
+//                 line: {
+//                     enable: true
+//                 }
+//             },
+//             // 占位符
+//             placeholder: '请选择上级机构信息',
+//             // 是否开启搜索功能：true/false，默认false
+//             search: true,
+//             // 点击回调
+//             click: function(d){
+//                 console.log(d);
+//                 var id=$(":input[name='id']").val();
+//                 var pid=$(":input[name='pid']").val();
+//                 if(d.current.id == id){
+//                     treeSelect.checkNode('org-select-tree',pid);
+//                     layer.msg('上级组织不允许选择本结点', {icon: 5});
+//                  }else{
+//                      $('#pid').val(d.current.id);
+//                  }
+
+//             },
+//             // 加载完成后的回调函数
+//             success: function (d) {
+//                 console.log(d);
+// //                选中节点，根据id筛选
+// //                treeSelect.checkNode('tree', 3);
+// //                获取zTree对象，可以调用zTree方法
+// //                var treeObj = treeSelect.zTree('tree');
+// //                console.log(treeObj);
+// //                刷新树结构
+// //                treeSelect.refresh();
+//                 // 回显user数据
+
+
+//                 var pid = $('#pid').val();
+//                 if(pid!=''&& !(pid ==='undefined')) {
+//                     treeSelect.checkNode('org-select-tree',pid);
+//                 }
+
+//             }
+//         });
+
+        // 表单提交事件
+        form.on('submit(org-form-submit)', function (data) {
+            layer.load(2);
+            //JSON.stringify()
+            if(data.field.type == 2){
+                data.field.province = "";
+                data.field.provinceName = "";
+                /* data.field.code = ""; */
+                data.field.city = "";
+                data.field.cityName = "";
+                data.field.cityCode= "";
+                data.field.country = "";
+                data.field.countryCode= "";
+                data.field.countryName = "";
+                data.field.companyLevel = "";
+                data.field.companyClass = "";
+                data.field.companyType = "";
+            }
+
+          	//日志要求区分新增和修改，将后端请求进行区分。
+            data.field.isUpdate = isUpdate;
+            admin.req(config.ms_admin_api+ 'org/saveOrUpdate', data.field, function (data) {
+                layer.closeAll('loading');
+                if (data.code == 0) {
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(data.msg);
+                }
+            }, "POST");
+            return false;
+        });
+
+        $('#org-select-tree').click(function () {
+            //showSelectOrgModel();
+            admin.showOrgSelectDialog(false,{},function(res){
+                if(res){
+                    if(!res.isEdit){
+                        admin.error("不能选择该机构");
+                        return;
+                    }
+                    if(res.id == $("#id").val()){
+                        admin.error("上级组织不能与当前组织一致!");
+                        return;
+                    }
+                    $("#pid").val(res.id);
+                    $("#org-select-tree").val(res.name);
+                    var type = $("select[name='type'] option:selected").val();
+                    $("#pcompanyName").val(res.companyName);
+                    if(type == 2){
+                        $("input[name='companyName']").val(res.companyName);
+                    }
+                }
+
+            })
+        });
+
+        $('#province-org-select-tree').click(function () {
+            admin.showOrgSelectDialog(false,{type:1},function(res){
+                if(res){
+                    $("#province").val(res.id);
+                    $("#provinceCode").val(res.code);
+                    $("#province-org-select-tree").val(res.name);
+                }
+
+            })
+        });
+
+        $('#city-org-select-tree').click(function () {
+            admin.showOrgSelectDialog(false,{type:1},function(res){
+                if(res){
+                    $("#city").val(res.id);
+                    $("#cityCode").val(res.code);
+                    $("#city-org-select-tree").val(res.name);
+                }
+
+            })
+        });
+
+        $('#country-org-select-tree').click(function () {
+            admin.showOrgSelectDialog(false,{type:1},function(res){
+                if(res){
+                    $("#country").val(res.id);
+                    $("#countryCode").val(res.code);
+                    $("#country-org-select-tree").val(res.name);
+                }
+            })
+        });
+
+
+        //显示组织选择弹窗
+        function showSelectOrgModel(){
+            var data = {orgNameEle:'pid',orgDisplayNameEle:'org-select-tree'};//存放组织id跟组织中文名的元素或者id
+            admin.open({
+                type: 1,
+                title: '组织选择',
+                area: '250px',
+                data:data,
+                url: 'components/common/selectOrg.html',
+                success: function (layero, dIndex) {
+                }
+            });
+        }
+        $("input[name='name']").bind('input propertychange', function() {
+        	var type = $("select[name='type'] option:selected").val();
+        	if(type && type == 1){
+	            var a = $("input[name='name']").val();
+	            $("input[name='companyName']").val(a);
+        	}
+        })
+
+    });
+</script>

@@ -1,0 +1,537 @@
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+<!--                <div class="layui-row-tree layui-col-sm12 layui-col-md4 layui-col-lg2">-->
+<!--                    <div class="" style="overflow: auto;height:70vh!important;">-->
+<!--                        <div class=" ">-->
+<!--                            <ul id="kgTree" class="ztree"></ul>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+                <div class="layui-row-table layui-col-sm12 layui-card-body">
+
+            <!-- 查询操作区 -->
+            <form id="kgNode-search-form" class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label w-auto">搜索:</label>
+                        <div class="layui-input-inline mr10">
+                            <select id="kgNode-search-field">
+                                <option value="">-请选择搜索字段-</option>
+<!--                                <option value="kgName">所属图谱</option>-->
+                                <option value="ename" selected>节点字段</option>
+                                <option value="cname">节点名称</option>
+                                <option value="nodeDesc">节点描述</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-input-inline mr10">
+                            <input id="kgNode-search-value" class="layui-input" type="text" placeholder="输入关键字">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" id="kgNode-search-btn" lay-submit lay-filter="kgNode-search-btn">
+                            <i class="layui-icon">&#xe615;</i>查询
+                        </button>
+                        <button class="layui-btn icon-btn" id="kgNode-search-reset" type="reset">
+                            <i class="layui-icon">&#xe666;</i>重置
+                        </button>
+                    </div>
+                </div>
+            </form>
+            <!-- 操作按钮 -->
+            <div class="layui-toolbar">
+                <div class="layui-inline">
+                    <button type="button" class="layui-btn" id="kgNode-import"><i class="layui-icon layui-icon-upload" ></i>导入本体设计</button>
+                    <button type="button" class="layui-btn" id="kgNode-designView" style="margin-left: 10px;"><i class="layui-icon layui-icon-tree" ></i>可视化</button>
+                    <button type="button" class="layui-btn" id="kgNode-deploy"><i class="layui-icon layui-icon-link" ></i>发布</button>
+                    <button type="button" class="layui-btn" id="kgNode-btn-add"><i class="layui-icon layui-icon-add-1" ></i>新增</button>
+                    <button type="button" class="layui-btn" id="kgNode-btn-del"><i class="layui-icon layui-icon-delete"></i>删除</button>
+                </div>
+            </div>
+            <!-- 数据表格 -->
+            <table class="layui-table" id="kgNode-table" lay-filter="kgNode-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="kgNode-tablebar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="addLink">添加关系</a>
+<!--    <a class="layui-btn-opt layui-btn-xs" lay-event="nodeProps">字段</a>-->
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">修改</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="kgLink-tablebar">
+<!--    <a class="layui-btn-opt layui-btn-xs" lay-event="linkProps">字段</a>-->
+    <a class="layui-btn-opt layui-btn-xs" lay-event="linkEdit">修改</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="linkDel">删除</a>
+</script>
+
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit', 'upload'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var layedit = layui.layedit;
+        var util = layui.util;
+        var $ = layui.jquery;
+        var upload = layui.upload;
+        var treeObj = null;
+        var curKgId = null;
+
+        function filter(treeId, parentNode, childNodes) {
+        }
+
+        var setting = {
+            async: {
+                headers: config.getAjaxHeadersJo(),
+                autoParam: ["pid"],
+                enable: true,
+                type: "get",
+                url: getUrl,
+                dataFilter: filter,
+            },
+            check: {enable: false},
+            data: {
+                simpleData: {
+                    enable: true,
+                    idKey: "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                    // pIdKey: "",
+                },
+                key: {
+                    name: "kgName"
+                }
+            },
+            callback: {
+                onAsyncSuccess: ztreeOnAsyncSuccess,
+                onClick: zTreeOnClick
+            }
+        };
+
+        function initTree() {
+            zTree = $.fn.zTree.init($('#kgTree'), setting);
+            treeObj = $.fn.zTree.getZTreeObj("kgTree");
+        }
+
+        function zTreeOnClick(event, treeId, treeNode) {
+            curKgId = treeNode.id;
+            table.reload('kgNode-table', {where:{kgId: treeNode.id}});
+        }
+
+        function getUrl() {
+        }
+
+        function ztreeOnAsyncSuccess(event, treeId, treeNode) {
+            // console.log(event,treeId,treeNode);
+            var sURL = config.ms_kg_api + 'kgInfo/list'
+            //if(treeNode != undefined)sURL += '?pid='+treeNode.id;
+            var param = {};
+            if (treeNode != undefined) {
+                param.pid = treeNode.id
+            }
+            admin.req(sURL, param, function (data) {
+                if (data.data != null && data.data.length != 0) {
+                    if (treeNode == undefined) {
+                        treeObj.addNodes(null, data.data, true);// 如果是根节点，那么就在null后面加载数据
+                    } else {
+                        treeObj.addNodes(treeNode, data.data, true);//如果是加载子节点，那么就是父节点下面加载
+                    }
+                }
+                var node = treeNode ? treeNode : zTree.getNodeByParam('level', 0);
+                if (node && !node.open) {
+                    //treeObj.expandAll(true);    //默认展开
+                    zTree.expandNode(node, true);
+                    treeObj.selectNode(node); // 选择点
+                }
+                curKgId = node.id;
+                renderTable({kgId: node.id});
+                layer.closeAll('loading');
+            })
+        }
+
+        // 页面初始化加载
+        $(function () {
+            curKgId = admin.getTempData('design-view-kgId');
+            form.render('select');
+            renderTable({kgId: curKgId});
+            // initTree();
+        });
+
+        // 渲染表格
+        function renderTable(params) {
+            table.render({
+                elem: '#kgNode-table',
+                skin: "line",
+                url: config.base_server + config.ms_kg_api + 'kgNode/page',
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    return {
+                        "code": res.code,
+                        "msg": res.msg,
+                        "count": (res.data||{}).total,
+                        "data": (res.data||{}).records
+                    };
+                },
+                request: {
+                    pageName: 'current',
+                    limitName: 'size'
+                },
+                where: params,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                cols: [[
+                    // {type: 'numbers'},
+                    {type: 'checkbox'},
+                    {sort: false, field: 'ename', title: '节点字段',event: 'collapse',
+                        templet: function(d) {
+                            return '<div style="position: relative;\n' + '    padding: 0 10px 0 20px;">' + d.ename + '<i style="left: 0px;" lay-tips="展开" class="layui-icon layui-colla-icon layui-icon-right"></i></div>'
+                        }},
+                    {sort: false, field: 'cname', title: '节点名称',
+                        templet: function(d) {
+                            return '<span style="color:'+d.nodeColor+'">'+d.cname+'</span>'
+                        }},
+                    {sort: false, field: 'kgName', title: '所属图谱'},
+                    {sort: false, field: 'nodeDesc', title: '节点描述'},
+                    {sort: false, field: 'createTime', title: '创建时间'},
+                    {align: 'center', toolbar: '#kgNode-tablebar', title: '操作', width: 250, fixed: 'right'}
+                ]]
+            });
+        }
+
+        // 列表操作列按钮事件
+        table.on('tool(kgNode-table)', function (row) {
+            var data = row.data;
+            var layEvent = row.event;
+            if (layEvent === 'edit') {
+                showForm(data);
+            } else if (layEvent === 'del') {
+                del([data.id]);
+            }  else if (layEvent === 'nodeProps') {
+                showPropsForm(data, 0);
+            } else if (layEvent === 'addLink') {
+                showLinkForm({
+                    kgId: data.kgId,
+                    fromNode: data.ename,
+                    fromNodeCname: data.cname
+                });
+            } else if (layEvent === 'collapse') {
+                var trObj = layui.$(this).parent('tr'); //当前行
+                collapseClick(trObj, data);
+            }
+        });
+
+        // 列表操作列按钮事件
+        table.on('tool(kgLink-table)', function (row) {
+            var data = row.data;
+            var layEvent = row.event;
+            if (layEvent === 'linkEdit') {
+                showLinkForm(data);
+            } else if (layEvent === 'linkDel') {
+                delLink([data.id]);
+            } else if (layEvent === 'linkProps') {
+                showPropsForm(data, 1);
+            }
+        });
+
+        // 查询按钮事件
+        form.on('submit(kgNode-search-btn)', function () {
+            table.reload('kgNode-table', searchCondition());
+            return false;
+        });
+
+        // 清除查询
+        $('#kgNode-search-reset').click(function () {
+            table.reload('kgNode-table', {where: {kgId: curKgId}});
+        });
+
+        // 添加数据按钮事件
+        $('#kgNode-btn-add').click(function () {
+            showForm({kgId: curKgId});
+        });
+
+        // 可视化
+        $('#kgNode-designView').click(function () {
+            admin.putTempData('design-view-kgId', curKgId);
+            window.location.href = "#/kg/kgNode/design-view";
+        });
+
+        // 发布
+        $('#kgNode-deploy').click(function () {
+            showDeployForm({kgId : curKgId});
+        });
+
+        // 导入本体设计按钮事件
+        upload.render({
+            elem: '#kgNode-import'
+            , url: config.base_server + config.ms_kg_api + 'kgInfo/importNodeAndLink' //上传接口
+            , accept: 'file'
+            , data: {}
+            , acceptMime: '.csv'
+            , exts: 'csv' //只允许上传csv文件
+            , headers: config.getAjaxHeadersJo({
+                'data': {id: curKgId}
+            })
+            // , headers: {'Authorization': 'bearer ' + config.getToken().access_token}
+            , before: function (obj) { //obj参数包含的信息，跟 choose回调完全一致，可参见上文。
+                var id = curKgId;
+                this.data = {
+                    id: id
+                }
+            }
+            , done: function (res) {
+                if (res.code === 0) {
+                    layer.alert("导入成功");
+                    table.reload('kgNode-table', {where:{kgId: curKgId}});
+                }
+            }
+            , error: function () {
+                console.log('导入失败');
+            }
+        })
+
+        // 批量删除数据按钮事件
+        $('#kgNode-btn-del').click(function () {
+            var checkStatus = table.checkStatus('kgNode-table');
+            var data = checkStatus.data;
+            if (data.length > 0) {
+                var ids = data.map(function (item) {
+                    return item.id
+                })
+                del(ids);
+            } else {
+                admin.error('请选择要删除的数据行')
+            }
+        });
+
+        // 弹出表单Form
+        function showForm(data) {
+            var action = data&&data.id ? '修改' : '新增';
+            admin.popupCenter({
+                title: action + '图谱节点',
+                area: ['800px', '700px'],
+                data: data,
+                url: 'components/kg/kgNode/form.html',
+                end: function () {
+                    var nodeData = admin.getTempData('nodeData');
+                    admin.putTempData("nodeData", null);
+                    if(nodeData){
+                        table.reload('kgNode-table');
+                    }
+                }
+            });
+        }
+         // 弹出发布表单Form
+        function showDeployForm(data) {
+            admin.popupCenter({
+                title: '图谱发布',
+                area: ['500px', '530px'],
+                data: data,
+                url: 'components/kg/kgDeploy/form.html',
+                end: function () {
+                }
+            });
+        }
+
+
+
+        // 构造查询条件
+        function searchCondition() {
+            var condition = {
+                ename: null,
+                cname: null,
+                nodeDesc: null,
+            }
+            var field = $('#kgNode-search-field').val();
+            if(null == field || '' == field){
+                admin.error('请选择搜索字段.')
+                return false;
+            }else {
+                condition[field] = $('#kgNode-search-value').val();
+            }
+            return {where: condition};
+        }
+
+        // 根据传入的 id 列表删除数据
+        function del(ids) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_kg_api + 'kgNode/delete', {ids: ids.join(',')}, function (response) {
+                    layer.closeAll('loading');
+                    if (response.code === 0) {
+                        admin.success(response.msg);
+                        table.reload('kgNode-table');
+                    } else {
+                        admin.error(response.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        function collapseClick(trObj, rowData){
+            var accordion = true //开启手风琴，那么在进行折叠操作时，始终只会展现当前展开的表格。
+            var content = '<table lay-filter="kgLink-table"></table>' //内容
+            //表格行折叠方法
+            collapseTable({
+                elem: trObj,
+                accordion: accordion,
+                content: content,
+                success: function(trObjChildren, index) { //成功回调函数
+                    //trObjChildren 展开tr层DOM
+                    //index 当前层索引
+                    trObjChildren.find('table').attr("id", index);
+                    table.render({
+                        elem: "#" + index,
+                        url: config.base_server + config.ms_kg_api + 'kgLink/page',
+                        headers: config.getAjaxHeadersJo(),
+                        where: {fromNode: rowData.ename, kgId: rowData.kgId},
+                        parseData: function (res) {
+                            return {
+                                "code": res.code,
+                                "msg": res.msg,
+                                "count": (res.data||{}).total,
+                                "data": (res.data||{}).records
+                            };
+                        },
+                        request: {
+                            pageName: 'current',
+                            limitName: 'size'
+                        },
+                        limit: 9999,
+                        cellMinWidth: 60,
+                        data: [],
+                        cols: [[
+                            {type: 'checkbox'},
+                            {sort: false, field: 'kgName', title: '所属图谱'},
+                            {sort: false, field: 'fromNodeCname', title: '开始节点'},
+                            {sort: false, field: 'toNodeCname', title: '指向节点'},
+                            {sort: false, field: 'ename', title: '关系名',
+                                templet: function(d) {
+                                    return '<span style="color:'+d.linkColor+'">'+d.cname+'</span>'
+                                }},
+                            {sort: false, field: 'cname', title: '关系中文名',
+                                templet: function(d) {
+                                    return '<span style="color:'+d.fontColor+'">'+d.cname+'</span>'
+                                }},
+                            {sort: false, field: 'linkDesc', title: '关系描述'},
+                            {sort: false, field: 'createTime', title: '创建时间'},
+                            {align: 'center', toolbar: '#kgLink-tablebar', title: '操作', width: 250, fixed: 'right'}
+                        ]]
+                    });
+
+                }
+            });
+        }
+
+        // 根据传入的 id 列表删除数据
+        function delLink(ids) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_kg_api + 'kgLink/delete', {ids: ids.join(',')}, function (response) {
+                    layer.closeAll('loading');
+                    if (response.code === 0) {
+                        admin.success(response.msg);
+                        table.reload('kgNode-table');
+                    } else {
+                        admin.error(response.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        // 弹出表单Form
+        function showLinkForm(data) {
+            var action = data&&data.id ? '修改' : '新增';
+            admin.popupCenter({
+                title: action + '知识图谱节点关系',
+                area: ['800px', '700px'],
+                data: data,
+                url: 'components/kg/kgLink/form.html',
+                end: function () {
+                    var nodeData = admin.getTempData('linkData');
+                    admin.putTempData("linkData", null);
+                    if(nodeData){
+                        table.reload('kgNode-table');
+                    }
+                }
+            });
+        }
+
+        // 弹出表单Form
+        function showPropsForm(data, objectType) {
+            // $('#kgProps').show();
+            // renderPropsTable({objectId: data.id})
+
+            data['objectType'] = objectType;
+            admin.popupCenter({
+                title: '图谱属性',
+                area: ['1000px', '800px'],
+                data: data,
+                url: 'components/kg/kgProps/list.html'
+            });
+        }
+
+        function collapseTable(options) {
+            var trObj = options.elem;
+            if (!trObj) return;
+            var accordion = options.accordion,
+                success = options.success,
+                content = options.content || '';
+            var tableView = trObj.parents('.layui-table-view'); //当前表格视图
+            var id = tableView.attr('lay-id'); //当前表格标识
+            var index = trObj.data('index'); //当前行索引
+            var leftTr = tableView.find('.layui-table-fixed.layui-table-fixed-l tr[data-index="' + index + '"]'); //左侧当前固定行
+            var rightTr = tableView.find('.layui-table-fixed.layui-table-fixed-r tr[data-index="' + index + '"]'); //右侧当前固定行
+            var colspan = trObj.find('td').length; //获取合并长度
+            var trObjChildren = trObj.next(); //展开行Dom
+            var indexChildren = id + '-' + index + '-children'; //展开行索引
+            var leftTrChildren = tableView.find('.layui-table-fixed.layui-table-fixed-l tr[data-index="' + indexChildren + '"]'); //左侧展开固定行
+            var rightTrChildren = tableView.find('.layui-table-fixed.layui-table-fixed-r tr[data-index="' + indexChildren + '"]'); //右侧展开固定行
+            var lw = leftTr.width() + 15; //左宽
+            var rw = rightTr.width() + 15; //右宽
+            //不存在就创建展开行
+            if (trObjChildren.data('index') != indexChildren) {
+                //装载HTML元素
+                var tr = '<tr data-index="' + indexChildren + '"><td colspan="' + colspan + '"><div style="height: auto;padding-left:' + lw + 'px;padding-right:' + rw + 'px" class="layui-table-cell">' + content + '</div></td></tr>';
+                trObjChildren = trObj.after(tr).next().hide(); //隐藏展开行
+                var fixTr = '<tr data-index="' + indexChildren + '"></tr>';//固定行
+                leftTrChildren = leftTr.after(fixTr).next().hide(); //左固定
+                rightTrChildren = rightTr.after(fixTr).next().hide(); //右固定
+            }
+            //展开|折叠箭头图标
+            trObj.find('td[lay-event="collapse"] i.layui-colla-icon').toggleClass("layui-icon-right layui-icon-down");
+            //显示|隐藏展开行
+            trObjChildren.toggle();
+            //开启手风琴折叠和折叠箭头
+            if (accordion) {
+                trObj.siblings().find('td[lay-event="collapse"] i.layui-colla-icon').removeClass("layui-icon-down").addClass("layui-icon-right");
+                trObjChildren.siblings('[data-index$="-children"]').hide(); //展开
+                rightTrChildren.siblings('[data-index$="-children"]').hide(); //左固定
+                leftTrChildren.siblings('[data-index$="-children"]').hide(); //右固定
+            }
+            success(trObjChildren, indexChildren); //回调函数
+            heightChildren = trObjChildren.height(); //展开高度固定
+            rightTrChildren.height(heightChildren + 115).toggle(); //左固定
+            leftTrChildren.height(heightChildren + 115).toggle(); //右固定
+        }
+
+    });
+</script>

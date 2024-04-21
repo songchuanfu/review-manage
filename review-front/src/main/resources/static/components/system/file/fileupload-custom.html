@@ -1,0 +1,268 @@
+<!--<form id="file-manage-form" lay-filter="file-manage-form" class="layui-form model-form">-->
+
+<!--</form>-->
+<script type="text/javascript" src="/assets/js/spark-md5.min.js"></script>
+<style>
+    .file-button {
+
+    }
+
+    .file-list {
+        height: 430px;
+        overflow-y: auto;
+    }
+
+    .file-list em {
+        font-style: normal;
+        cursor: pointer;
+    }
+
+    .upload-constainer {
+        padding: 10px;
+    }
+
+    .upload-footer {
+        position: absolute;
+        right: 50px;
+        bottom: 33px;
+        text-align: right;
+    }
+</style>
+<div class="upload-constainer" id="csp-upload">
+    <div class="file-button">
+        <input id="upload_ipt" type="file" style="display: none" multiple>
+        <button id="select-file-btn" type="button" class="layui-btn layui-btn-primary">选择文件</button>
+        <button id="upload-file-btn" type="button" class="layui-btn">开始上传</button>
+    </div>
+    <ul class="file-list">
+    </ul>
+    <div class="upload-footer">
+        <button class="layui-btn" type="button" ew-event="closeDialog" id="file-upload-confirm-btn">完成</button>
+    </div>
+</div>
+
+<script>
+    layui.use(['layer', 'admin', 'config', 'element'], function () {
+        var $ = layui.jquery;
+        var element = layui.element;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+
+        let upload = document.querySelector('#csp-upload');
+        let upload_input = upload.querySelector('#upload_ipt');
+        let upload_button_select = upload.querySelector('#select-file-btn');
+        let upload_button_upload = upload.querySelector('#upload-file-btn');
+        let file_upload_confirm_btn = upload.querySelector('#file-upload-confirm-btn');
+        let upload_list = upload.querySelector('.file-list');
+        let upload_progress_ing = '上传中';
+        let upload_progress_success = '上传成功';
+        let upload_progress_ready = '处理中，等待上传';
+        var _files = [];//文件对象
+        var chunkSize = 5 * 1024 * 1024; //每片文件大小: 5M
+        let str = '';//文件列表
+        upload_input.addEventListener('change', async function () {
+            // 获取用户选择的文件
+            _files = Array.from(upload_input.files);
+            _files = _files.map((file) => {
+                return {
+                    file,
+                    filename: file.name,
+                    key: createRandom(),
+                };
+            });
+            _files.forEach((item, index) => {
+                str += `
+                <li key=${item.key}>
+                    <span>${index + 1} : ${item.filename}</span>
+                    <div class="layui-progress layui-progress-big" lay-showPercent="true" lay-filter="upload-progress-${item.key}">
+                      <div class="layui-progress-bar" lay-percent="0%"></div>
+                    </div>
+                    <span>
+                        <em>移除</em>
+                    </span>
+                </li>
+            `;
+            });
+            upload_list.innerHTML = str;
+        });
+
+        file_upload_confirm_btn.addEventListener('click',function () {
+            admin.finishPopupCenter();
+        });
+
+        upload_button_upload.addEventListener('click', function () {
+            if (_files.length === 0) {
+                return alert('请先选择文件');
+            }
+            /**
+             * 循环发送请求
+             */
+            var upload_list_arr = Array.from(upload_list.querySelectorAll('li'));
+
+            _files.map((item) => {
+                var fm = new FormData();
+                var curLi = upload_list_arr.find(
+                    (liBox) => liBox.getAttribute('key') === item.key
+                );
+                var curSpan = curLi
+                    ? curLi.querySelector('span:nth-last-child(1)')
+                    : null;
+                fm.append('file', item.file);
+                fm.append('filename', item.filename);
+
+                //1. 计算文件md5
+                curSpan.innerText = upload_progress_ready;
+                parseFileMd5(item.file).then(md5 => {
+                    //2. 校验文件上传进度
+                    chunkCheck(md5, item.filename, function (data) {
+                        //执行秒传
+                        if (data.skipUpload) {
+                            console.log('执行秒传');
+                            curSpan.innerText = upload_progress_success;
+                            element.progress('upload-progress-' + item.key, '100%');
+                            return;
+                        }
+                        var alreadyChunkList = []; //已经上传的分块列表,服务端反馈数组:[1,2,3,4]
+                        var totalChunks = Math.ceil(item.file.size / chunkSize); // 最大允许分割的切片数
+                        //断点续传
+                        if (data.uploaded && data.uploaded.length > 0) {
+                            console.log('执行断点续传');
+                            alreadyChunkList = data.uploaded;
+                            curSpan.innerText = upload_progress_ing;
+                            element.progress('upload-progress-' + item.key, ((alreadyChunkList.length / totalChunks) * 100).toFixed(2) + '%');
+                            //上传余下分片
+                            uploadFileChunk(alreadyChunkList.length, totalChunks, item, md5, curSpan);
+                            return;
+                        }
+                        //新的文件，开始分片上传
+                        console.log('新的文件，开始分片上传');
+                        uploadFileChunk(alreadyChunkList.length, totalChunks, item, md5, curSpan);
+                    });
+                });
+            });
+        });
+
+        function uploadFileChunk(startIndex, totalIndex, item, md5, curSpan) {
+            var tempFile = item.file.slice(startIndex * chunkSize, (startIndex + 1) * chunkSize); // 文件块
+            var fm = new FormData();
+            fm.append('file', tempFile);
+            fm.append('filename', item.file.name);
+            fm.append('currentChunkNumber', startIndex + 1);
+            fm.append('currentChunkSize', tempFile.size);
+            fm.append('identifier', md5);
+            fm.append('totalSize', item.file.size);
+            fm.append('totalChunks', totalIndex);
+            $.ajax({
+                type: "post",
+                url: config.base_server + config.ms_admin_api + 'devdemo/chunkUpload',
+                // contentType:'multipart/form-data',
+                data: fm,
+                dataType: "JSON",
+                processData: false,  // 告诉jQuery不要去处理发送的数据
+                contentType: false,
+                success: function (response) {
+                    if (response.code === 0) {
+                        debugger;
+                        if (response.data) {
+                            //说明文件上传完成
+                            debugger;
+                            curSpan.innerText = upload_progress_success;
+                            element.progress('upload-progress-' + item.key, '100%');
+                        } else {
+                            startIndex++;
+                            curSpan.innerText = upload_progress_ing;
+                            element.progress('upload-progress-' + item.key, ((startIndex / totalIndex) * 100).toFixed(2) + '%');
+                            uploadFileChunk(startIndex, totalIndex, item, md5, curSpan);
+                        }
+                    }
+                },
+                error: function (err) {
+                    clearFileList();
+                    alert('文件上传出错：' + err);
+                }
+            });
+        }
+
+        // 点击文件选择按钮,触发上传文件的行为
+        upload_button_select.addEventListener('click', function () {
+            upload_input.click();
+        });
+
+        //文件列表删除按钮
+        upload_list.addEventListener('click', function (e) {
+            var target = e.target;
+            if (target.tagName === 'EM') {
+                const curli = target.parentNode.parentNode;
+                if (!curli) {
+                    return;
+                }
+                const key = curli.getAttribute('key');
+                upload_list.removeChild(curli); // 移除元素
+                _files = _files.filter((item) => item.key !== key);
+            }
+        });
+
+        function chunkCheck(md5, filename, callback) {
+            admin.req(config.ms_admin_api + 'devdemo/chunkUpload', {
+                identifier: md5,
+                filename: filename
+            }, function (response) {
+                if (response.code === 0) {
+                    callback(response.data);
+                }
+            }, "GET");
+        }
+
+        function parseFileMd5(file) {
+            return new Promise((resolve, reject) => {
+                let blobSlice = File.prototype.slice || File.prototype.mozSlice || File.prototype.webkitSlice;
+                let chunks = Math.ceil(file.size / chunkSize);
+                let currentChunk = 0;
+                let spark = new SparkMD5.ArrayBuffer();
+                let fileReader = new FileReader();
+                fileReader.onload = function (e) {
+                    spark.append(e.target.result);
+                    currentChunk++;
+                    if (currentChunk < chunks) {
+                        loadNext();
+                    } else {
+                        let md5 = spark.end();
+                        resolve(md5);
+                    }
+                };
+                fileReader.onerror = function (e) {
+                    reject(e);
+                };
+
+                function loadNext() {
+                    let start = currentChunk * chunkSize;
+                    let end = start + chunkSize;
+                    if (end > file.size) {
+                        end = file.size;
+                    }
+                    fileReader.readAsArrayBuffer(blobSlice.call(file, start, end));
+                }
+
+                loadNext();
+            });
+        }
+
+        /**
+         * 生成随机数
+         * @returns
+         */
+        function createRandom() {
+            let ran = Math.random() * new Date()
+            return ran.toString(16).replace('.', '')
+        }
+
+        function clearFileList() {
+            upload_list.innerHTML = '';
+            _files = [];
+        }
+    })
+    ;
+
+</script>
+

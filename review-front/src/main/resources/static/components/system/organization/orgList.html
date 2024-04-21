@@ -1,0 +1,349 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+<style>
+    .ztree li a{width:80%;white-space: nowrap; overflow: hidden;text-overflow: ellipsis;}
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-content" >
+            <div class="layui-row">
+                <!-- 左树 -->
+                <div class="layui-row-tree layui-col-sm12 layui-col-md4 layui-col-lg2">
+                    <div class="" style="overflow:hidden;overflow-y: auto;height:100%">
+                        <ul id="orgTree" class="ztree" ></ul>
+                    </div>
+                </div>
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg10 layui-card-body">
+                    <form class="layui-form" action="">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                               <!-- <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">搜索：</label>
+                                    <div class="layui-input-inline mr0">
+                                        <select id="org-search-key">
+                                            <option value="">-请选择-</option>
+                                            <option value="name">机构名称</option>
+                                            <option value="code">机构编码</option>
+                                        </select>
+                                    </div>
+                                </div>-->
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">机构名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="org-search-value" name="org-search-value" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="输入关键字" maxlength="200"/>
+                                    </div>
+                                </div>
+
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" lay-filter="orgFormSearch" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset" id="resetId">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                    <!-- <a class="ico-collapse" id="btnCollapse">展开<i class="layui-icon">&#xe61a;</i></a> -->
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="layui-toolbar" id="layui-toolbar-org">
+                        <button class="layui-btn icon-btn layui-btn-perm" id="orgBtnAdd" perm-show="org-btn-add">
+                            <i class="layui-icon">&#xe654;</i>新增
+                        </button>
+
+                        <button class="layui-btn icon-btn layui-btn-perm" id="orgBtnImport" perm-show="org-btn-import">
+                            <i class="layui-icon">&#xe654;</i>导入
+                        </button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="orgBtnExport" perm-show="org-btn-export">
+                            <i class="layui-icon">&#xe654;</i>导出
+                        </button>
+
+                        <!-- <button class="layui-btn icon-btn" perm-show="org-btn-del">
+                            <i class="layui-icon">&#xe640;</i>删除
+                        </button> -->
+                    </div>
+
+                    <table class="layui-table" id="org-table" lay-filter="org-table" ></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="orgTableBar">
+    <a class="layui-btn-opt  layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="org-btn-add">修改</a>
+    <a class="layui-btn-opt  layui-btn-xs layui-btn-perm" lay-event="del" perm-show="org-btn-del">删除</a>
+    <a class="layui-btn-opt  layui-btn-xs layui-btn-perm" lay-event="addSubOrg" perm-show="org-btn-add">添加下级</a>
+</script>
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table', 'util', 'admin'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var config = layui.config;
+        var admin = layui.admin;
+        var treeObj  = null;
+        var zTree = null;
+        var orgtable = null;
+        // 渲染表格
+        var renderTable = function (param) {
+            orgtable = table.render({
+                elem: '#org-table',
+                skin: "line",
+                height: admin.calTableHeight('org-table'),//也可通过如 full-200 方式设置
+                //height: 'full-220',//也可通过如 full-200 方式设置
+                method: 'GET',
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                done: admin.renderPerm,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                url: config.base_server + config.ms_admin_api+ 'org/listData',
+                where: param,
+                cols: [[
+                    {type: 'numbers'},
+                    {field: 'name', title: '机构名称'},
+                    {field: 'code',width: 120, title: '组织编码'},
+                    {field: 'type',width: 80, title: '类型',templet:function (d) {
+                       if(d.type==1){
+                            return "单位";
+                        } else{
+                            return "部门";
+                        }
+                    }},
+                   /* {field: 'status',width: 80,  align: 'center', title: '状态',hidden:true},*/
+                    {field: 'companyName',width: 180, title: '所属单位'},
+                    {field: 'remark', width: 80, align: 'center', title: '备注'},
+                    {templet: '#orgTableBar', width: 200, align: 'center', title: '操作',fixed: 'right'}
+                ]]
+            });
+        };
+
+       function getUrl(){}
+
+       function filter(treeId, parentNode, childNodes){}
+
+        var setting = {
+            async:{
+                headers:config.getAjaxHeadersJo(),
+                autoParam:["pid"],
+                enable:true,
+                type:"get",
+                url:getUrl,
+                dataFilter:filter,
+            },
+            check: {enable: false},
+            data: {
+                simpleData: {
+                    enable: true,
+                    idKey : "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                    pIdKey : "pid",
+                },
+                key :{
+                    name:"name",
+                    companyName:"companyName"
+                }
+            },
+            callback: {
+                onAsyncSuccess : ztreeOnAsyncSuccess,
+                onClick: zTreeOnClick
+            }
+        };
+
+        init();
+
+        function init(){
+            zTree =  $.fn.zTree.init($('#orgTree'), setting);
+            treeObj =  $.fn.zTree.getZTreeObj("orgTree");
+        }
+
+        function ztreeOnAsyncSuccess(event, treeId, treeNode){
+            var sURL = config.ms_admin_api+'org/treeDataByNode'
+            //if(treeNode != undefined)sURL += '?pid='+treeNode.id;
+            var param = {};
+            if(treeNode != undefined){
+                param.pid = treeNode.id
+            }
+            admin.req(sURL, param, function (data) {
+                if(data.data != null && data.data.length != 0){
+                    $(data.data).each(function(i,d){
+                        if(d.type==1) d.icon = '/assets/images/16/company.png';
+                        if(d.type==2) d.icon = '/assets/images/16/org.png';
+                    })
+                    if(treeNode == undefined){
+                        treeObj.addNodes(null,data.data,true);// 如果是根节点，那么就在null后面加载数据
+                        if(!data.data[0].isEdit){
+                            $("#layui-toolbar-org").attr('style',"display: none;");
+                        }
+                    }
+                    else{
+
+                        treeObj.addNodes(treeNode,data.data,true);//如果是加载子节点，那么就是父节点下面加载
+                    }
+                }
+                var node =  treeNode?treeNode:zTree.getNodeByParam('level', 0);
+                if(node&&!node.open){
+                    //treeObj.expandAll(true);    //默认展开
+                    zTree.expandNode(node, true);
+                    treeObj.selectNode(node); // 选择点
+                    var isFirstLevel = false;
+                    if(node.level == 0){
+                        isFirstLevel = true;
+                    }
+                    renderTable({pid: node.id, isFirstLevel: isFirstLevel});// 调用事件方法
+                }
+                layer.closeAll('loading');
+            })
+        }
+
+        // 单击事件
+        function zTreeOnClick(event, treeId, treeNode) {
+            var isFirstLevel = false;
+            if(treeNode.level == 0){
+                isFirstLevel = true;
+            }
+            $("#layui-toolbar-org").removeAttr('style');
+            if(!treeNode.isEdit){
+                $("#layui-toolbar-org").attr('style',"display: none;")
+            }
+            table.reload('org-table', {
+                page: {curr: 1}, // @cc 2021/6/27 用户管理分页bug，点击机构时参数page回归1
+                where:{pid: treeNode.id, isFirstLevel: isFirstLevel},
+                done: admin.renderPerm
+            });
+        }
+
+        $('#resetId').click(function () {
+            table.reload('org-table', {done: admin.renderPerm,where: {searchKey: '', searchValue: ''}});
+        });
+
+        //监听工具条
+        table.on('tool(org-table)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+
+            if (layEvent === 'edit') { // 查看
+                showEditModel(data);
+            } else if (layEvent === 'del') { // 删除
+                doDelete(obj);
+            }else if(layEvent ==='addSubOrg'){
+                showEditModel(data,true);
+            }
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(orgFormSearch)', function (data) {
+            var key = "name";//$('#org-search-key').val();
+            var value = $('#org-search-value').val();
+            table.reload('org-table', {done: admin.renderPerm,where: {searchKey: key, searchValue: value}});
+            return false;
+        });
+
+        // 添加
+       $('#orgBtnAdd').click(function () {
+            showEditModel();
+        });
+
+        //修改
+
+        function doDelete (obj){
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api+'org/delete',{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        var delCnt = 1;
+                        var page = {};
+                        page.limit = orgtable.config.page.limit;
+                        admin.util.countPageSize(delCnt, "#org-table", page);
+                        table.reload('org-table', {page,done: admin.renderPerm});
+                        var curNode = treeObj.getNodeByParam('id',obj.data.id);
+                        treeObj.removeNode(curNode);
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        function refreshNode() {
+            nodes = zTree.getSelectedNodes();
+            var parentNode = zTree.getNodeByTId(nodes[0].parentTId);
+            treeObj.reAsyncChildNodes(parentNode, 'refresh');
+
+            setTimeout(function(){
+                var node = treeObj.getNodeByParam('id',nodes[0].id);
+                zTree.expandNode(node, true);
+                zTree.selectNode(node);
+            },100)
+        }
+
+        //显示表单弹窗
+        var showEditModel = function (data,bSub) {
+        	var title = data ? '修改机构' : '添加机构';
+            if(data){
+         		data.isUpdate = true;
+         	}
+            var curNode = treeObj.getSelectedNodes()[0];
+            if(!data){
+                data = {};
+                data.pid = curNode?curNode.id:'';
+            }
+            data.pcompanyName = curNode?curNode.companyName:'';
+            data.pName = curNode?curNode.name:'';
+            //新增标记
+            if(bSub){
+                var jo = {};
+                jo.pid = data.id;
+                jo.pName = data.name;
+                jo.pcompanyName = data.companyName;
+                data = jo;
+                title = '添加下级';
+
+            }
+            admin.popupCenter({
+                title: title,
+                area: '650px',
+                data:data,
+                url: 'components/system/organization/orgForm.html',
+                finish: function () {
+                    table.reload('org-table', {done: admin.renderPerm});
+                    refreshNode();
+                }
+            });
+        };
+
+        // 导入
+        $('#orgBtnImport').click(function () {
+            admin.popupCenter({
+                title: '导入组织机构',
+                area: '400px',
+                url: 'components/system/organization/importOrgForm.html'
+            });
+        });
+
+        // 导出
+        $('#orgBtnExport').click(function () {
+            layui.admin.util.doDownload(config.base_server + config.ms_admin_api+'org/exportOrgToExcel',null);
+        });
+
+    });
+</script>

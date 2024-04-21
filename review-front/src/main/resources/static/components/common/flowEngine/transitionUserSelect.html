@@ -1,0 +1,702 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+.model-form .model-form-body-noscroll{padding: 10px 30px;}
+.flow-send-form .layui-form-item{margin-bottom: 10px;}
+.flow-send-form .layui-form-label{width: 90px;text-align: left;}
+.flow-send-form .layui-input-block {margin-left: 100px;}
+.flow-user-sel-tree,.flow-user-sel-res{width: 230px;}
+.flow-user-sel .tit{height: 32px;line-height: 32px;color: #333;}
+.flow-user-sel .cnt{height: 246px;border: 1px solid #e6e6e6;border-radius: 3px;}
+.flow-user-sel .cnt .layui-input{border-width: 0 0 1px 0;border-radius: 0;border-color: #e6e6e6;}
+.flow-user-sel .cnt .layui-input:focus{border-color: #e6e6e6!important;}
+.sel-res-item,.srh-res-item,.opinion-public-item,.opinion-my-item{height: 24px;line-height: 24px; padding: 0 10px;cursor: pointer;position: relative;overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.sel-res-item:hover,.srh-res-item:hover,.opinion-public-item:hover,.opinion-my-item:hover{background-color: #f8f8f8;}
+.sel-res-item-del,.opinion-item-del{position: absolute;right:10px;}
+.user-sel-delAll{cursor: pointer;}
+.flow-send-form .layui-form-checkbox{margin: 0!important;}
+.btn-srh-res-back{position: absolute;top: 3px;right: 5px;z-index: 99;color: #555;cursor: pointer;}
+.btn-srh-res-back:hover{color:#999 ;}
+.flow-opinion,.flow-appertain,.flow-notice{display: none;}
+.flow-send-form .layui-textarea {min-height: 50px;resize: none;}
+.flow-opinion-tab,.flow-opinion-edit{height: 215px;width:230px;border: 1px solid #e6e6e6;border-radius: 3px;}
+.flow-opinion-edit .layui-textarea {height: 174px;border: none;}
+.flow-opinion-tab .layui-tab{margin: 0;}
+.flow-opinion-tab .layui-tab-content{height:175px;padding: 0;}
+.flow-opinion-tab .layui-tab-item{height: 100%;overflow: auto;}
+
+.flow-opinion-edit .toolbar{line-height: 40px;height: 40px;border-bottom: 1px solid #e6e6e6;padding: 0 10px;}
+.flow-opinion-edit .toolbar a{margin-right: 10px;cursor: pointer;}
+</style>
+<form class="layui-form model-form flow-send-form" id="flow-send-form" >
+    <div class="model-form-body-noscroll" style="padding-bottom: 0;">
+        <div class="layui-form-item">
+            <label class="layui-form-label">请选择路径：</label>
+            <div class="layui-input-block">
+                <select id="transition" lay-filter="transition"></select>
+            </div>
+        </div>
+        <div class="layui-form-item flow-user-sel">
+            <div class="flow-user-sel-tree pull-left">
+                <div class="tit">请选择流程环节和人员：</div>
+                <div class="cnt">
+                    <input type="text" name="srhKey"  placeholder="请输入名称搜索" autocomplete="off" class="layui-input">
+                    <div id="flowUserSelTree" style="height:215px;overflow: auto;"></div>
+                    <div id="flowUserSrhRes" style="height:215px;overflow: auto;display: none;position: relative;">
+                    </div>
+                </div>
+            </div>
+            <div class="flow-user-sel-res pull-right">
+                <div class="tit">选择结果：<a class="user-sel-delAll">[全部删除]</a></div>
+                <div class="cnt" id="flowUserSelRes"></div>
+            </div>
+        </div>
+        <div class="layui-form-item flow-opinion">
+            <div class="flow-opinion-tab fl">
+                <div class="layui-tab layui-tab-brief" lay-filter="opinionTabBrief">
+                    <ul class="layui-tab-title">
+                        <li class="layui-this" lay-id="my">我的意见</li>
+                        <li lay-id="public">公共意见</li>
+                    </ul>
+                    <div class="layui-tab-content">
+                        <div class="layui-tab-item layui-show" id="divOpinionMy"></div>
+                        <div class="layui-tab-item" id="divOpinionPublic"></div>
+                    </div>
+                  </div>
+            </div>
+            <div class="flow-opinion-edit fr">
+                <div class="toolbar">
+                    <a class="btn-opinion-save" title="保存到我的意见"><i class="layui-icon layui-icon-addition"></i>保存意见</a>
+                    <a class="btn-opinion-clear" title="清空当前意见"><i class="layui-icon layui-icon-close"></i>清空意见</a>
+                </div>
+                <textarea id="flow-opinion" placeholder="请填写意见" class="layui-textarea" ></textarea>
+            </div>
+        </div>
+        <div class="layui-form-item flow-appertain">
+            <textarea id="flow-appertain" placeholder="请填写附言" class="layui-textarea"></textarea>
+        </div>
+        <div class="layui-form-item flow-notice" id="tr_SMS" style="height: 20px;">
+            <input type="checkbox" name="tx" lay-skin="primary" title="短信提醒"  value="SMS" id="SMS" checked="">
+        </div>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" type="button" id="flow-send-form-submit" >确定</button>
+    </div>
+</form>
+
+<!-- 选择结果渲染模板 -->
+<script id="selResTpl" type="text/html">
+    <ul>
+    {{#  layui.each(d, function(index, item){ }}
+    <li class="sel-res-item" id="{{item.id}}"  title="{{item.title}}" sid="{{item.sid}}" sname="{{item.sname}}">{{item.text}}<a class="sel-res-item-del"><i class="layui-icon">&#xe640;</i></a></li>
+    {{# }) }}
+    </ul>
+</script>
+
+<!-- 搜索结果渲染模板 -->
+<script id="srhResTpl" type="text/html">
+    <a class="btn-srh-res-back"><i class="layui-icon">&#xe65c;</i>&nbsp;返回</a>
+    <ul>
+    {{#  layui.each(d, function(index, item){ }}
+    <li class="srh-res-item" ><input type="checkbox" name="userSrhItem" lay-filter="userSrhItem" lay-skin=primary value="{{item.id}}" sid="{{item.sid}}"  sTitle="{{item.title}}" sText="{{item.text}}" selectoption="{{item.selectoption}}"><span class="layui-tree-txt">{{item.title+"/"+item.sname}}</span></li>
+    {{# }) }}
+    </ul>
+</script>
+
+<!-- 公共意见渲染模板 -->
+<script id="publicOpinionTpl" type="text/html">
+    <ul>
+    {{#  layui.each(d, function(index, item){ }}
+    <li class="opinion-public-item" id="{{item.id}}"  title="{{item.text}}" >{{item.text}}</li>
+    {{# }) }}
+    </ul>
+</script>
+
+<!-- 我的意见渲染模板 -->
+<script id="myOpinionTpl" type="text/html">
+    <ul>
+    {{#  layui.each(d, function(index, item){ }}
+    <li class="opinion-my-item" id="{{item.id}}"  title="{{item.text}}" >{{item.text}}<a class="opinion-item-del"><i class="layui-icon">&#xe640;</i></a></li>
+    {{# }) }}
+    </ul>
+</script>
+
+<script>
+    layui.use(['config', 'admin','form','tree','laytpl','flowBiz','flowForm','element'],function () {
+        var $ = layui.jquery;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var tree = layui.tree;
+        var laytpl = layui.laytpl;
+        var flowBiz = layui.flowBiz;
+        var flowForm = layui.flowForm;
+        var element = layui.element;
+        
+        //获取到父页面中的查询结果json对象
+        var stateInfoJson = frameEngine.getStateJson();
+        var stateJson = frameEngine.getStateJson();
+        var engineConfigJson = frameEngine.getEngineConfigJson();
+        var engineOpinion  = frameEngine.flowOpinion;
+
+        var stateNotion = stateInfoJson.stateNotion;
+        var stateDoc = stateInfoJson.stateDoc;
+
+        var selRes = [];//用户选择结果
+        var stateId = '',stateName = '';//供发送拼接参数对象使用
+
+        var treeDataArr = [];//树节点所有数据（非层级关系），方便用户数据比对
+        var treeData = [];//树节点所有数据（层级关系）
+
+        var transitionAndUserresultArray = {};//定义存储路径与人员关系的数组
+
+        var winData;//弹窗传参
+        var isreject;
+        var sTransType = admin.util.getUrlParam('sTransType');
+        var isresubmit = admin.util.getUrlParam('isresubmit');//是否补发
+
+        var bShowStep = false;//选择结果是否显示环节信息
+    
+        init();
+
+        function init(){
+            frameEngine.opinionAreaObj = document.getElementById("flow-opinion");
+            //附言是否需要填写
+            if(stateDoc.notes=='1')$('#flow-appertain').parent().show();
+
+            //dialog 是否显示意见框 availabel 意见是否必填 0 不必填写意见
+		    if(stateNotion.availabel !=0 && stateNotion.dialog!='0'){
+                // if(stateNotion.opinionDefaultValue)$('#flow-opinion').val(stateNotion.opinionDefaultValue);
+                $('#flow-opinion').parent().parent().show();
+            }
+
+            frameEngine.showMsgNotifyTypeAndCheckStatus();
+            form.render();
+            var winData = admin.getLayerData('#flow-send-form');
+            isreject = winData.isreject;
+            var bReject = isreject=="yes";
+            var sendType  = admin.util.def(sTransType,"send");
+            afterTransitionEnginePost_page(parent.frameEngine.getTransitionAndUser(bReject?'reject':sendType));
+
+            initMyOpinion();
+            initPublicOpinion();
+             //查询对应的该代办环节是否存在原先的待办
+             getHavedOpinion();
+        }
+
+        //搜索
+        $('input[name="srhKey"]').keypress(function(e){
+            if(e.keyCode ==13){
+                e.preventDefault();
+                var arr = [];
+                var reg = new RegExp(this.value,"i");
+                var _this = this;
+                $(treeDataArr).each(function(i,d){
+                    if(reg.test(d.title)&&d.nodeType=='org_user')arr.push(d);
+                    // if(reg.test(d.title))arr.push(d);
+                })
+                if(arr.length){
+                    $('#flowUserSelTree').hide();
+                    $('#flowUserSrhRes').show();
+                    laytpl(srhResTpl.innerHTML).render(arr, function (html) {
+                        $('#flowUserSrhRes').html(html);
+                        //搜索结果返回树形操作
+                        $('.btn-srh-res-back').click(function(){
+                            $('#flowUserSelTree').show();
+                            $('#flowUserSrhRes').hide();
+                            _this.value = '';
+                        })
+
+                        form.render();
+                        form.on('checkbox(userSrhItem)', function(obj){
+                            var selOption =  $(obj.elem).attr('selectoption');
+                            var jo = {};
+                            jo.id = obj.value;
+                            jo.title = $(obj.elem).attr('sTitle');
+                            jo.text = $(obj.elem).attr('sText');
+                            jo.sid = $(obj.elem).attr('sid');
+                            jo.sname = $(obj.elem).attr('sname');
+                            jo.selectoption = selOption;
+
+                            var flag = true;
+                            if(selOption=='1'&&obj.elem.checked&&selRes.length){
+                                $(selRes).each(function(i,d){
+                                    if(d.sid == jo.sid){
+                                        obj.elem.checked = false;
+                                        form.render();
+                                        admin.info('抱歉，该环节限选一人!');
+                                        flag = false
+                                        return false;
+                                    }
+                                })
+                            }
+                            if(selOption=='3'&&obj.elem.checked&&selRes.length){
+                                var curOrg = obj.value.substring(obj.value.indexOf('/')+1,obj.value.lastIndexOf('/'));
+                                $(selRes).each(function(i,d){
+                                    var selOrg = d.value.substring(d.value.indexOf('/')+1,d.value.lastIndexOf('/'));
+                                    if(selOrg==curOrg){
+                                        obj.elem.checked = false;
+                                        form.render();
+                                        admin.info('抱歉，每部门限选一人!');
+                                        flag = false;
+                                        return false;
+                                    }
+                                })
+                                
+                            }
+                            if(flag){
+                                // dealSelResItem(jo,obj.elem.checked);
+                                // renderSelRes();
+                                // 选中树节点
+                                checkNodes([{id:obj.value,sid:$(obj.elem).attr('sid')}],obj.elem.checked);
+                            }
+                        })
+                    });
+                }else{
+                    admin.info('抱歉，未所搜到到该用户!');
+                }
+            }
+        });
+
+        //处理结果集中某对象 
+        function dealSelResItem(jo,bAdd){
+            var flag = false;
+            $(selRes).each(function(i,d){
+                if(d.id==jo.id){
+                    flag = true;
+                    if(!bAdd)selRes.splice(i,1);
+                }
+            })
+            if(bAdd&&!flag)selRes.push(jo);
+        }
+
+     
+        //全部删除操作
+        $('.user-sel-delAll').click(function(){
+            var arr = [];
+            $(selRes).each(function(i,d){var jo={}; jo.id=d.id;jo.sid=d.text.split('/')[1];arr.push(jo);})
+            selRes = [];
+            checkNodes(arr);
+        })
+
+        //处理数据以满足树形
+        function deal2TreeData(arr,sid,sname){
+            if(arr.length){
+                //环节节点{id,name},人员节点{value,text}
+                $(arr).each(function(i,d){
+                    d.id = d.value||d.id;
+                    d.title = d.itemTxt;
+                    d.spread = true;
+                    d.sid = sid||d.sid;
+                    d.sname = sname||d.name;
+                    d.checked = d.checked || false;
+                    treeDataArr.push(d);
+                    if(d.children)deal2TreeData(d.children,d.sid,d.sname);
+                })
+            }
+        }
+
+        //渲染人员选择树
+        function renderUserTree(dataJson){
+            treeDataArr = [];
+            treeData = [];
+            deal2TreeData(dataJson);
+            treeData = dataJson;
+            tree.render({
+                elem: '#flowUserSelTree'
+                ,data: dataJson
+                ,showCheckbox: true
+                ,showLine: false
+                ,id: 'flowUserSelTreeObj'
+                ,click: function(obj){
+                }
+                ,oncheck: function(obj){
+                    var selOption = obj.data.selectoption; //选择控制
+		            //1:限选1人    2:多人    3:每部门1人
+                    var isLeaf = obj.elem.find('div.layui-tree-set').length?false:true;//判断是否为叶子节点
+                    if(isLeaf){
+                        var flag = true;
+                        var curInput = obj.elem.find('input[name="layuiTreeCheck"]')[0];
+                        if(selOption=='1'&&obj.checked){
+                            $(selRes).each(function(i,d){
+                                if(d.sid == obj.data.sid){
+                                    curInput.checked = false;
+                                    form.render();
+                                    admin.info('抱歉，该环节限选一人!');
+                                    flag = false
+                                    return false;
+                                }
+                            })
+                        }
+                        if(selOption=='3'&&obj.checked&&selRes.length){
+                            var curOrg = obj.data.value.substring(obj.data.value.indexOf('/')+1,obj.data.value.lastIndexOf('/'));
+                            $(selRes).each(function(i,d){
+                                var selOrg = d.value.substring(d.value.indexOf('/')+1,d.value.lastIndexOf('/'));
+                                if(selOrg==curOrg){
+                                    curInput.checked = false;
+                                    form.render();
+                                    admin.info('抱歉，每部门限选一人!');
+                                    flag = false;
+                                    return false;
+                                }
+                            })
+                            
+                        }
+                        if(flag){
+                            //叶子节点直接操作数据
+                            var sid = obj.elem.parent().parent().attr('data-id');
+                            var sname = obj.elem.parent().prev().find('.layui-tree-txt').html();
+                            obj.data.text = obj.data.title + (bShowStep?('/'+ sname):'');//拼接环节名称
+                            dealSelResItem(obj.data,obj.checked);
+                        }
+                        
+                    }else if(!isLeaf){
+                        //非叶子节点计算所有下级节点数据
+                        var arr = obj.elem.children('.layui-tree-pack').find('input[name="layuiTreeCheck"]');
+                        var orgs = {};
+                        if(selOption=='1'&&arr.length>1&&obj.checked){
+                            $(selRes).each(function(i,d){
+                                if(d.sid == obj.data.sid){
+                                    admin.info('抱歉，该环节限选一人!');
+                                    return false;
+                                }
+                            })
+                        }
+                        if(selOption=='3'){
+                            $(arr).each(function(i,d){
+                                var selOrg = d.value.substring(d.value.indexOf('/')+1,d.value.lastIndexOf('/'));
+                                if(!orgs[selOrg])orgs[selOrg] = d.value;
+                            })
+                        }
+                        $(arr).each(function(i,d){
+                            var selOrg = d.value.substring(d.value.indexOf('/')+1,d.value.lastIndexOf('/'));
+                            if((selOption=='1'&&obj.checked&&arr.length>1&&i)||(selOption=='3'&&obj.checked&&orgs[selOrg]!=d.value)){
+                                d.checked = false;
+                                form.render();
+                                return true;
+                            }
+                            var bLeaf = $(d).parent().parent().siblings('div.layui-tree-pack').length?false:true;
+                            var jo = {};
+                            jo.id = $(d).val();
+                            jo.title = $(d).siblings('span.layui-tree-txt').html();
+                            jo.text = $(d).siblings('span.layui-tree-txt').html()+(bShowStep?('/'+obj.data.sname):'');//拼接环节名称
+                            jo.sid = obj.data.sid;
+                            jo.sname = obj.data.sname;
+                            dealSelResItem(jo,obj.checked&&bLeaf);
+                            
+                        })
+                        if(selRes.length<arr.length && selOption=='3' && obj.checked)admin.info('抱歉，每部门限选一人!');
+                    }
+                    renderSelRes();
+                }
+            });
+        }
+
+        //删除结果
+        function delRes(obj){
+            var id = obj.attr('id');
+            var curSid = obj.attr('sid');
+            $(selRes).each(function(idx,item){
+                var sid = item.sid;
+                if(item.id==id&&sid==curSid)selRes.splice(idx,1);
+            })
+            checkNodes([{id:id,sid:curSid}]);
+        }
+
+        //节点勾选
+        function checkNodes(arr,bChk){
+            $(arr).each(function(i,d){
+                var obj = $('#flowUserSelTree').find('input[name="layuiTreeCheck"][value="'+d.id+'"]');
+                $(obj).each(function(si,sd){
+                    var sid = $(sd).parent().parent().parent().parent().parent().attr('data-id');
+                    if((sd.checked&&!bChk&&sid==d.sid)||(!sd.checked&&bChk&&sid==d.sid))$(sd).next().click();
+                })
+                
+                //搜索结果存在时
+                if($('#flowUserSrhRes').is(':visible')){
+                    try {
+                        $('input[lay-filter="userSrhItem"][value="'+d.id+'"]')[0].checked = bChk;
+                        form.render();
+                    } catch (e) {}
+                }
+            })
+            renderSelRes();
+        }
+
+        //渲染选择结果
+        function renderSelRes(){
+            //过滤非用户类型节点
+            $(selRes).each(function(i,d){
+                $(treeDataArr).each(function(idx,item){
+                    if(d.id == item.id && item.nodeType != 'org_user'){
+                        selRes.splice(i,1);
+                        return false;
+                    }
+                })
+            })
+
+            $('#flowUserSelRes').html('');
+            if(selRes.length){
+                laytpl(selResTpl.innerHTML).render(selRes, function (html) {
+                    $('#flowUserSelRes').html(html);
+                    $('.sel-res-item-del').click(function(){
+                        delRes($(this).parent());
+                    })
+                    $('.sel-res-item').dblclick(function(){
+                        delRes($(this));
+                    })
+                });
+            }
+        }
+
+        //路径请求后处理函数
+        function afterTransitionEnginePost_page(json){
+            var opt ="";
+            var opt0 ="";
+            var optIndex = 0;
+            var pathSelect = $('#transition');
+            for (var i=0; i<json.length; i++){
+                var sName= json[i].name;
+                var sTo=   json[i].to;
+                var toNode = json[i].toNode;
+                var defaultPath = json[i].defaultPath;
+                if(defaultPath=="true" || defaultPath==true){
+                    opt = sName+"@"+sTo+"@"+toNode;
+                    optIndex = i;
+                }
+                if(i==0){
+                    opt0 = sName+"@"+sTo+"@"+toNode;
+                }
+                //向路径选择下拉框赋值
+                var sVal = sName+"@"+sTo+"@"+toNode;
+                pathSelect.append('<option value ="'+sVal+'">'+sName+'</option>');
+                //当只有一条路径时隐藏路径选择
+            }
+            form.render('select');
+            form.on('select(transition)', function(data){
+                transitionSelectChange_page(data.value);
+                selRes = [];
+                renderSelRes();
+            });
+            pathSelect.get(0).selectedIndex = optIndex;
+            transitionSelectChange_page(opt==""?opt0:opt);
+        }
+
+        //路径下拉框选择后触发事件
+        function transitionSelectChange_page(opt,isSelectCandidates){
+            isSelectCandidates = admin.util.def(isSelectCandidates,false);
+            
+            var tinfo = opt.split("@");//todo 传参方式待修改
+            try{
+                var dataJson = transitionAndUserresultArray[opt];
+                if(dataJson){
+                    if(dataJson.length>1)bShowStep = true;
+                    if(typeof(fnFilterUser)=='function')dataJson = fnFilterUser(dataJson);
+                    renderUserTree(dataJson);
+                    // $(dataJson).each(function(i,d){
+                    //     if(d.name==tinfo[0]&&d.sid==tinfo[1]&&d.children){
+                    //         renderUserTree(d.children);
+                    //         stateId = d.sid;
+                    //         stateName = d.name;
+                    //     }
+                    // })
+                }else{
+                    if(!isSelectCandidates){
+                        frameEngine.engineCandicationQuery(opt.split("@")[1],opt.split("@")[0],isreject,function(json){
+                            //if (json.errorCode!=0){ showMsg(json.errorInfo,'加载路径人员',5000); return; }
+                            var vs = json.data;
+                            var vsJson = typeof vs == "object" ? vs : admin.util.parseJSON(vs);
+                            transitionAndUserresultArray[opt] = vsJson;
+                            transitionSelectChange_page(opt,true);
+                        },opt.split("@")[2])
+                    }
+
+                }
+            }catch(e){}
+        }
+
+        $('#flow-send-form-submit').click(function (data) {
+            engineSubmit();
+            return false;
+        })
+
+        //点击确定按钮进行发送
+        function engineSubmit(){
+            //选择的路径信息
+            var index  = $('#transition').get(0).selectedIndex ;
+            var temptinfo = $('#transition').get(0)[index].value.split("@");
+            var tinfo_to =(temptinfo[2] && temptinfo[2]!="")?temptinfo[2]:temptinfo[1] ;
+            var tinfo_to_name = temptinfo[0];
+            //判断发送人员是否选择
+            var arrSelectUser = [];
+            $(treeData).each(function(i,d){
+                var jo = {user:[],state:{}};
+                jo.state.id = d.id;
+                jo.state.name = d.name;
+                jo.state.execType = d.type;
+
+                $(selRes).each(function(si,sd){
+                    $(d.children).each(function(ssi,ssd){
+                        var sid = sd.sid;
+                        if(sd.id == ssd.id && sid == d.id){
+                            var aUser={};
+                            aUser.text = ssd.text;
+                            aUser.value = ssd.id; 
+                            aUser.itemTxt = ssd.title;
+                            aUser.itemVal = d.id;
+                            jo.user.push(aUser);
+                        }
+                    })
+                })
+                arrSelectUser.push(jo);
+            })
+
+
+            if (selRes.length==0){ admin.error('请选择发送人员'); return; }
+            
+            var selUserId = '';
+
+            for (var i=0; i<arrSelectUser.length; i++){
+                // if(arrSelectUser.length>1&&arrSelectUser[i].user.length==0){admin.error('并发每个环节都必须指定发送人员'); return;}
+                for (var j=0; j<arrSelectUser[i].user.length; j++){ selUserId += (selUserId==''?'':',') + arrSelectUser[i].user[j].value; } 
+            }
+
+            //获取附言信息
+		    
+            //判断是否为必填意见
+            if(stateNotion.availabel =='1' && stateNotion.dialog!='0'){
+                if(admin.util.isNullOrEmpty($('#flow-opinion').val())){
+                    admin.error('请填写意见');
+                    return;
+                }
+            }
+           
+            //获取消息发送机制
+		    var arr = [];
+            $('input[name="tx"]:checked').each(function(i,d){arr.push($(d).val());})
+
+            //引擎请求的xml串
+            var sXML = "";
+            //传递的参数
+            var json = {};
+            json.tinfo_to = tinfo_to;
+            json.tinfo_name = tinfo_to_name;
+            json.rejectrequest = (isreject=="yes"?"true":"false");
+            json.resubmitrequest = (isresubmit && (isresubmit==true || isresubmit=='true'))?true:false;
+            json.state = arrSelectUser;
+            json.msgchannel = arr.join(",");
+            //发送请求，获取流程引擎返回结果
+            var postData = {};
+            postData.xmlJson = json; //拼接xml需要的json
+            postData.opinion = $('#flow-opinion').val();//意见信息
+            postData.appertain = $('#flow-appertain').val();//附言信息
+            postData.txfs = arr;//选择的消息发送方式
+            postData.flowinfo = admin.util.Obj2Str(parent.frameEngine.getJSonParam());
+            postData.selUserId = selUserId;
+            parent.frameEngine.engineSubmitFlowFunAfter(postData);
+        }
+
+        if(typeof(flow_Action_After)!='function'){
+             //发送成功回调
+            window.flow_Action_After = function(json){
+                if(json.errorCode==0 &&json.engineWithBamBean){
+                    admin.req(flowForm.URL_UpdateBusinessData, json.engineWithBamBean, function (resp) {
+                        if(resp.code == 0){
+                            var bReject = isreject=="yes";
+                            admin.success(bReject?'退回成功':'发送成功');
+                            setTimeout(function(){
+                                // admin.closeDialog($('#flowUserSelTree'));
+                                admin.closeAllDialog();
+                                try {
+                                    flowBiz.reloadDocMainGrid();
+                                    flowBiz.FORM_BUTTON_ACTION.closeSelf();
+                                } catch (e) {}
+                            },1000)
+                        }else{
+                            admin.error("流程引擎业务数据回写失败");
+                        }
+
+                    },'post')
+                }else{
+                    admin.error(json.errorInfo);
+                }
+            }
+        }
+        
+        //选择我的意见
+        function selMyOpinion(){
+            element.tabChange('opinionTabBrief', 'my');
+            initMyOpinion();
+        }
+
+        //加载我的意见
+        function initMyOpinion(){
+            engineOpinion.loadSelfOpinion(function(arr){
+                laytpl(myOpinionTpl.innerHTML).render(arr, function (html) {
+                    $('#divOpinionMy').html(html);
+                    $('.opinion-my-item').dblclick(function(){
+                        engineOpinion.addOpinion($(this).attr('title'));
+                    })
+                    $('.opinion-item-del').click(function(){
+                        engineOpinion.delFromSelfOpinion($(this).parent().attr('id'),selMyOpinion);
+                    })
+                });
+            },true)
+        }
+        
+        //加载公共意见
+        function initPublicOpinion(){
+            var publicOpinion = engineOpinion.getPublicOpinion();
+            laytpl(publicOpinionTpl.innerHTML).render(publicOpinion, function (html) {
+                $('#divOpinionPublic').html(html);
+                $('.opinion-public-item').dblclick(function(){
+                    engineOpinion.addOpinion($(this).attr('title'));
+                })
+            });
+        }
+
+        //查询该模块意见存在的意见
+        function getHavedOpinion(){
+            engineOpinion.getHavedOpinion(function (msg){
+                if(null!=msg && msg!=""){
+                    if (/<span .*\bclass\b.*\bHandWriting\b/i.test(msg)){
+                        admin.error('电脑端暂不支持手写签名');
+                        msg = '';
+                    }
+                    engineOpinion.addOpinion(msg);
+                } else {
+                    //默认意见
+                    var opinionDefaultValue = stateNotion.opinionDefaultValue;
+                    if (admin.util.isNotNullOrEmpty(opinionDefaultValue)) {
+                        engineOpinion.addOpinion(opinionDefaultValue);
+                    }
+                }
+            },false);
+        }
+
+
+        //意见保存
+        $('.btn-opinion-save').click(function(){
+            engineOpinion.addToSelfOpinion(selMyOpinion);
+        })
+
+        //清空意见
+        $('.btn-opinion-clear').click(function(){
+            $('#flow-opinion').val('');
+        })
+
+        $('#flow-opinion').mouseup(function(){
+            engineOpinion.saveCursorPos(this);
+        });
+
+        $('#flow-opinion').keyup(function(){
+            engineOpinion.saveCursorPos(this);
+        });
+
+    })
+</script>

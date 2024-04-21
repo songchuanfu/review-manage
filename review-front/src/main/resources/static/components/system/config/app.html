@@ -1,0 +1,262 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <div class="layui-form">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">应用标识：</label>
+                            <div class="layui-input-inline mr10">
+                                <input id="app-edit-search" class="layui-input search-input" type="text"
+                                       onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="输入关键字"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button id="app-btn-search" class="layui-btn icon-btn"><i class="layui-icon">&#xe615;</i>搜索
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-toolbar" id="layui-toolbar-app">
+                    <div class="layui-inline">
+                        <button id="app-btn-add" class="layui-btn icon-btn layui-btn-perm" perm-show="app-btn-add"><i class="layui-icon">&#xe654;</i>添加
+                        </button>
+                    </div>
+                </div>
+                <!-- 数据表格 -->
+                <table class="layui-table" id="app-table" lay-filter="app-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="app-table-bar">
+    <a class="layui-btn-opt  layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="dict-btn-add">修改</a>
+    <a class="layui-btn-opt  layui-btn-xs layui-btn-perm" lay-event="del"><i class="layui-icon" perm-show="dict-btn-del"></i>删除</a>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="app-model">
+    <div style="width: 95%;margin-top: 10px;">
+        <form id="app-form" lay-filter="app-form" class="layui-form model-form">
+            <input name="id" type="hidden"/>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">应用标识</label>
+                <div class="layui-input-block">
+                    <input name="clientId" placeholder="请输入应用标识" type="text" class="layui-input" maxlength="20"
+                           lay-verify="required" required/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">应用名称</label>
+                <div class="layui-input-block">
+                    <input name="clientName" placeholder="请输入应用名称" type="text" class="layui-input" maxlength="20"
+                           lay-verify="required" required/>
+                </div>
+            </div>
+            <div class="layui-form-item" id="clientSecretId">
+                <label class="layui-form-label">应用密钥</label>
+                <div class="layui-input-block">
+                    <input name="clientSecret" placeholder="请输入应用密钥" type="text" class="layui-input" maxlength="20"
+                    />
+                </div>
+            </div>
+            <div class="layui-form-item" id="redirectUrlId">
+                <label class="layui-form-label">回调地址</label>
+                <div class="layui-input-block">
+                    <input name="webServerRedirectUri" placeholder="请输入回调地址" type="text" class="layui-input"
+                           maxlength="20"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">有效时间</label>
+                <div class="layui-input-block">
+                    <input name="accessTokenValiditySeconds" placeholder="请输入数字(单位秒),有效取值30分钟" type="text"
+                           class="layui-input" lay-verify="time" oninput="value=value.replace(/[^\d]/g,'')"/>
+                </div>
+            </div>
+            <div class="layui-form-item model-form-footer">
+                <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+                <button class="layui-btn" lay-filter="app-form-submit" lay-submit>保存</button>
+            </div>
+        </form>
+    </div>
+
+</script>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'sm', 'config', 'admin'], function () {
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var SM = layui.sm;
+        var $ = layui.$;
+
+        var publicKey = config.getPublicKey();
+
+
+        if (config.appIsSecurityModel) {
+            $('#layui-toolbar-app').hide();
+            $('#app-btn-add').hide();
+            // 渲染表格
+            table.render({
+                elem: '#app-table',
+                skin: 'line',
+                height: admin.calTableHeight('app-table'),
+                url: config.base_server + config.ms_auth_api + 'clients/list',
+                method: 'GET',
+                headers: {'Authorization': 'Bearer ' + config.getToken().access_token},
+                page: true,
+                cols: [[
+                    {type: 'numbers'},
+                    {field: 'clientId', width: 180, sort: true, title: '应用标识'},
+                    {field: 'clientName', width: 200, sort: true, title: '应用名称'},
+                    {field: 'webServerRedirectUri', sort: true, title: '回调地址'},
+                    {field: 'authorizedGrantTypes', width: 350, sort: true, title: 'oauth授权方式'},
+                    {align: 'center', width: 200, toolbar: '#app-table-bar', title: '操作'}
+                ]]
+            });
+        } else {
+            // 渲染表格
+            table.render({
+                elem: '#app-table',
+                skin: 'line',
+                height: admin.calTableHeight('app-table'),
+                url: config.base_server + config.ms_auth_api + 'clients/list',
+                method: 'GET',
+                headers: {'Authorization': 'Bearer ' + config.getToken().access_token},
+                page: true,
+                cols: [[
+                    {type: 'numbers'},
+                    {field: 'clientId', width: 180, sort: true, title: '应用标识'},
+                    {field: 'clientName', width: 200, sort: true, title: '应用名称'},
+                    {field: 'clientSecret', width: 180, sort: true, title: '应用密钥'},
+                    {field: 'webServerRedirectUri', sort: true, title: '回调地址'},
+                    {field: 'authorizedGrantTypes', width: 250, sort: true, title: 'oauth授权方式'},
+                    {align: 'center', width: 150, toolbar: '#app-table-bar', title: '操作'}
+                ]]
+            });
+        }
+
+        // 工具条点击事件
+        table.on('tool(app-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+
+            if (layEvent === 'del') { // 删除
+                doDelete(obj);
+            } else if (layEvent === 'edit') { //修改
+                showEditModel(data);
+            }
+        });
+
+
+        // 删除
+        var doDelete = function (obj) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_auth_api + 'clients/delete', {id: obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    layer.msg('成功', {icon: 1, time: 500});
+                    obj.del();
+                }, 'GET');
+            });
+        };
+
+        // 搜索按钮点击事件
+        $('#app-btn-search').click(function () {
+            var key = $('#app-edit-search').val();
+            table.reload('app-table', {where: {searchKey: key},done: admin.renderPerm});
+        });
+
+        // 添加按钮点击事件
+        $('#app-btn-add').click(function () {
+            showEditModel();
+        });
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            layer.open({
+                type: 1,
+                title: data ? '修改应用' : '添加应用',
+                area: '450px',
+                offset: '120px',
+                content: $('#app-model').html(),
+                success: function () {
+                    $('#app-form')[0].reset();
+                    $('#app-form').attr('method', 'POST');
+                    if (data) {
+                        $("input[name='clientId']").attr('disabled', true);
+                        $("input[name='clientId']").attr('class', "layui-input layui-disabled");
+                        // $("input[name='webServerRedirectUri']").attr('disabled',true);
+                        // $("input[name='webServerRedirectUri']").attr('class',"layui-input layui-disabled");
+                        $("input[name='clientSecret']").attr('disabled', true);
+                        $("input[name='clientSecret']").attr('class', "layui-input layui-disabled");
+                        form.val('app-form', data);
+                        $('#app-form').attr('method', 'POST');
+                        if (config.appIsSecurityModel) {
+                            $('#clientSecretId').hide();
+                            $('#redirectUrlId').hide();
+                            $("input[name='clientName']").attr('disabled', true);
+                            $("input[name='clientName']").attr('class', "layui-input layui-disabled");
+                        }
+                    } else {
+                        $('#clientSecretId').hide();
+                    }
+                }
+            });
+        };
+
+        // 表单提交事件
+        form.on('submit(app-form-submit)', function (data) {
+            //如果有设置有效时间，则默认刷新的有效时间为 有效时间*2
+            if (data.field.accessTokenValiditySeconds != "") {
+                data.field.refreshTokenValiditySeconds = data.field.accessTokenValiditySeconds * 2;
+            }
+            //SM2加密
+            // var clientSecret =  data.field.clientSecret;
+            // if(clientSecret){
+            // 	 data.field.clientSecret = SM.SG_sm2Encrypt(clientSecret,publicKey);
+            // }
+            layer.load(2);
+            admin.req(config.ms_auth_api + 'clients/saveOrUpdate', data.field, function (data) {
+                layer.closeAll('loading');
+                if (data.code == 0) {
+                    layer.msg(data.msg, {icon: 1, time: 500});
+                    table.reload('app-table',{done: admin.renderPerm});
+                    layer.closeAll('page');
+                } else {
+                    layer.msg(data.msg, {icon: 2, time: 500});
+                }
+            }, $('#app-form').attr('method'));
+            return false;
+        });
+
+        form.verify({
+            time: function (value, item) {
+                if (value) {
+                    if (value >= 60) {
+                    } else {
+                        return "有效时间必须大于60秒"
+                    }
+                } else {
+                    return "有效时间格式错误"
+                }
+            }
+        });
+    });
+</script>

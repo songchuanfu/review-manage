@@ -3855,16 +3855,12 @@ layui.define(['form', 'jquery'], function (exports) { //提示：模块也可以
         headers = zSetting.async?(zSetting.async.headers === undefined ? {}:zSetting.async.headers):{},
         // 节点点击回调
         click = options.click,
-        // 节点选中回调
-        check = options.check,
         // 渲染成功后的回调函数
         success = options.success,
         // 占位符（提示信息）
         placeholder = options.placeholder === undefined ? '请选择' : options.placeholder,
         // 是否开启搜索
         search = options.search === undefined ? false : options.search,
-        // 数据过滤
-        filter = typeof options.filter === 'function' ? options.filter : function(d){return d},
         // 唯一id
         tmp = new Date().getTime(),
         DATA = {},
@@ -3893,7 +3889,6 @@ layui.define(['form', 'jquery'], function (exports) { //提示：模块也可以
             if(Array.isArray(d)&&d.length){
               d = {code:0,msg:'读取成功',data:d};
             }
-            d = filter(d);
             //临时解决数据返回格式不一致问题
             DATA = d;
             a.hideElem().input().toggleSelect().loadCss().preventEvent();
@@ -3928,25 +3923,12 @@ layui.define(['form', 'jquery'], function (exports) { //提示：模块也可以
           callback: {
             onClick: a.onClick,
             onExpand: a.onExpand,
-            onCollapse: a.onCollapse,
-            onCheck: a.onCheck
+            onCollapse: a.onCollapse
           }
         };
         //[修改]扩展自定义key
         $.extend(true, setting, zSetting);
         return setting;
-      },
-      onCheck: function (event, treeId, treeNode) {
-    	  a.focusInput();
-    	  var nodes = TREE_OBJ.getCheckedNodes(true);
-    	  if(check){
-    		  var obj = {
-	            data: DATA,
-	            current: treeNode,
-	            treeId: TREE_SELECT_ID
-	          };
-    		  check(obj,nodes);
-    	  }
       },
       onCollapse: function () {
         a.focusInput();
@@ -3958,14 +3940,14 @@ layui.define(['form', 'jquery'], function (exports) { //提示：模块也可以
         $('#' + TREE_INPUT_ID).focus();
       },
       onClick: function(event, treeId, treeNode){
-    	if (click){
         //[修改]扩展自定义key
         var name = treeNode[a.setting().data.key.name],
             id = treeNode.id,
             $input = $('#' + TREE_SELECT_TITLE_ID + ' input');
         $input.val(name);
         $('#' + TREE_SELECT_ID).removeClass(selected);
-        
+
+        if (click){
           var obj = {
             data: DATA,
             current: treeNode,

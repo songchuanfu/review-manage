@@ -1,0 +1,122 @@
+<div class="layui-card-body" style="padding-top: 20px;">
+    <form id="kgNodeData-form" lay-filter="kgNodeData-form" class="layui-form model-form">
+        <input id="kgNodeData-kgId" name="kgId" type="hidden"/>
+        <div class="layui-form-item">
+            <div class="layui-col-md6">
+                <label class="layui-form-label form-item-required">节点id</label>
+                <div class="layui-input-block">
+                    <input type="text" id="kgNodeData-id" name="id" readonly="readonly" class="layui-input" lay-verify="required" maxlength="50">
+                </div>
+            </div>
+            <div class="layui-col-md6">
+                <label class="layui-form-label form-item-required">节点标签</label>
+                <div class="layui-input-block">
+                    <input type="text" id="kgNodeData-label" name="label" class="layui-input" lay-verify="required" maxlength="255">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item" style="text-align: center;">
+            <div class="layui-input-block" style="margin-left: 0px;">
+                <button type="button" class="layui-btn" lay-submit lay-filter="kgNodeData-save">保存</button>
+                <button type="button" class="layui-btn layui-btn-primary" id="kgNodeData-cancel">取消</button>
+            </div>
+        </div>
+    </form>
+    <table class="layui-table" id="kgNodePropData-table" lay-filter="kgNodePropData-table"></table>
+</div>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+
+        // 读取传递给弹出层的数据, 赋值到 form 中
+        var receiveData = admin.getLayerData('#kgNodeData-form');
+
+        // 初始化加载
+        $(function () {
+            console.log(receiveData)
+            var data = new Array()
+            for(var key in receiveData.props){
+                if('kgId' != key && '_labelShow' != key && '_showFieldValue' != key && '_showField' != key){
+                    data.push({
+                        propName: key,
+                        propValue: receiveData.props[key]
+                    })
+                }
+            }
+            renderTable(data);
+        });
+
+        form.val('kgNodeData-form', receiveData);
+
+        // 渲染表格
+        function renderTable(data) {
+            table.render({
+                elem: '#kgNodePropData-table',
+                skin: "line",
+                height: 300,
+                headers: config.getAjaxHeadersJo(),
+                request: {
+                    pageName: 'current',
+                    limitName: 'size'
+                },
+                limit: 1000,
+                cellMinWidth: 120,
+                cols: [[
+                    {type: 'numbers'},
+                    {sort: false, field: 'propName', title: '字段'},
+                    {sort: false, field: 'propValue', title: '字段值(可编辑)', edit: 'text'}
+                ]],
+                data: data,
+                done: function (res, curr, count) {
+                    // var tableElem = this.elem.next('.layui-table-view');
+                    // // count || tableElem.find('.layui-table-header').css('overflow', 'auto');
+                    // layui.each(tableElem.find('select'), function (index, item) {
+                    //     var elem = $(item);
+                    //     elem.val(elem.data('value')).parents('div.layui-table-cell').css('overflow', 'visible');
+                    // });
+                    // form.render('select');
+                }
+            });
+        }
+
+        // 表单提交
+        form.on('submit(kgNodeData-save)', function (data) {
+            var tableData = layui.table.cache["kgNodePropData-table"]
+            var field = data.field
+            var props = {}
+            tableData.forEach(function (prop) {
+                props[prop.propName] = prop.propValue
+            })
+            var saveData = {
+                id: field.id,
+                label: field.label,
+                props: props
+            }
+            console.log(saveData)
+            // saveNodeData(saveData)
+            admin.req(config.ms_kg_api + 'kgInfo/saveNodeData', JSON.stringify(saveData), function(response) {
+                layer.closeAll('loading');
+                if (response.code === 0) {
+                    admin.success(response.msg);
+                    table.reload('kgNodeData-table');
+                    layer.closeAll('page');
+                } else {
+                    admin.error(response.msg);
+                }
+            }, 'POST', 'application/json');
+            return false;
+        });
+
+        // 取消按钮
+        $('#kgNodeData-cancel').click(function () {
+            layer.closeAll('loading');
+            layer.closeAll('page');
+        });
+    });
+</script>

@@ -1,0 +1,338 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form">
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">应用标识:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="excLog-search-clientId">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">用户名:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="excLog-search-userName" class="layui-input" type="text" placeholder="请输入用户名" maxlength="32" lay-verify="excLogUserNameVerify"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">登录IP:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="excLog-search-ip" class="layui-input" lay-verify="ip" type="text" placeholder="请输入登录IP" maxlength="128"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">操作状态:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="excLog-search-status">
+                                    </select>
+                                </div>
+                            </div>
+
+<!--                                <div class="layui-inline">-->
+<!--                                    <label class="layui-form-label layui-form-label-60 w-auto">事件类型:</label>-->
+<!--                                    <div class="layui-input-inline mr10">-->
+<!--                                        <select id="excLog-search-eventType">-->
+<!--                                        </select>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="layui-inline">-->
+<!--                                    <label class="layui-form-label layui-form-label-60 w-auto">操作内容:</label>-->
+<!--                                    <div class="layui-input-inline mr10">-->
+<!--                                        <input id="excLog-search-eventDesc" class="layui-input" type="text" placeholder="输入关键字" maxlength="100"/>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="layui-inline">-->
+<!--                                    <label class="layui-form-label layui-form-label-60 w-auto">异常事件类型:</label>-->
+<!--                                    <div class="layui-input-inline mr10">-->
+<!--                                        <select id="excLog-search-eventDesc">-->
+<!--                                        </select>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">操作时间:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input  id="excLog-search-dateRange"  type="text" class="layui-input dateRange"readonly="readonly" name="startTime" lay-verify="dateRanges" placeholder="请选操作时间范围"
+                                    >
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn"  id="excLog-btn-search"  lay-submit lay-filter="excLog-btn-search">
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="excLog-btn-resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-perm" id="excLog-btn-bakcup" perm-show="excLog-btn-bakcup"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>备份</button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="excLog-btn-recovery" perm-show="excLog-btn-recovery"><i class=" layui-icon  iconfont layui-extend-chehuisekuai"></i>恢复</button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="excLog-btn-statics" perm-show="excLog-btn-statics"><i class=" layui-icon  iconfont layui-extend-tubiao-bingtu"></i>统计图表</button>
+                    </div>
+                </div>
+
+                <!-- 数据表格 -->
+                <table class="layui-table" id="excLog-table" lay-filter="excLog-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin','laydate', 'formSelects'],function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var statusOptions = [{label:'成功',value:'0'},{label:'失败',value:'1'}]
+        var operEventOptions = [{label:'查看',value:'0'},{label:'新增',value:'1'},{label:'编辑',value:'2'},{label:'删除',value:'3'},{label:'恢复',value:'4'},{label:'备份',value:'5'},{label:'上传',value:'6'},{label:'下载',value:'7'},{label:'权限分配',value:'8'},{label:'异常事件',value:'9'},{label:'非法请求',value:'10'},{label:'其它',value:'99'}]
+        var eventTypeOptions = [{label:'系统事件',value:'0'},{label:'业务事件',value:'1'}]
+        var levelOptions = [{label:'info',value:'0'},{label:'warn',value:'1'}]
+        //登陆异常未读
+        var loginOptions = [{label:'IP异常',value:'IP异常'},{label:'连续登录失败',value:'连续登录失败'},{label:'越权访问',value:'越权访问'},{label:'连接超时', value: '连接超时'}];
+        var clientIdOptions = [];
+        // 初始化加载
+        $(function () {
+            init();
+            table.on('sort(excLog-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                table.reload('excLog-table', {
+                    initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                    ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                        orderField: obj.field //排序字段
+                        ,orderType: obj.type //排序方式
+                    }
+                });
+            });
+        });
+
+
+        // 初始化
+        function init() {
+
+            laydate.render({
+                elem: '#excLog-search-dateRange',
+                range: '~',
+                type: 'datetime',
+                done: function(value, date){
+                	$("#excLog-search-dateRange").attr('title',value);
+                }
+            });
+
+            var statusSel = $('#excLog-search-status').html('');
+            var statusOp = $("<option value=''>请选择操作状态</option>").appendTo(statusSel);
+            for (var i = 0; i < statusOptions.length; i++) {
+                var statusOp = $("<option value='" + statusOptions[i].value + "'>" + statusOptions[i].label + "</option>").appendTo(statusSel);
+            }
+
+            var eventTypeSel = $('#excLog-search-eventType').html('');
+            var eventTypeSelOp = $("<option value=''>请选择事件类型</option>").appendTo(eventTypeSel);
+            for (var i = 0; i < eventTypeOptions.length; i++) {
+                var eventTypeSelOp = $("<option value='" + eventTypeOptions[i].value + "'>" + eventTypeOptions[i].label + "</option>").appendTo(eventTypeSel);
+            }
+
+            //登录失败类型
+            var loginTypeSel = $('#excLog-search-eventDesc').html('');
+            var loginTypeOp = $("<option value=''>请选择异常事件类型</option>").appendTo(loginTypeSel);
+            for (var i = 0; i < loginOptions.length; i++) {
+                var loginTypeOp = $("<option value='" + loginOptions[i].value + "'>" + loginOptions[i].label + "</option>").appendTo(loginTypeSel);
+            }
+            getClientIdSelect();
+            form.render('select');
+            // 渲染表格
+            var renderTable = function (param) {
+                table.render({
+                    elem: '#excLog-table',
+                    skin: "line",
+                    height: admin.calTableHeight('excLog-table'),
+                    url: config.base_server + config.ms_admin_api+ 'log/excLog/list',
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    autoSort:false,
+                    where:{eventType:0, clientId: config.ci},
+                    cellMinWidth: 100,
+                    headers:config.getAjaxHeadersJo(),
+                    parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                    cols: [[
+                        {type: 'numbers'},
+                        {
+                            field: 'clientId', title: '应用标识', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in clientIdOptions) if (clientIdOptions[i].clientId === d.clientId) return clientIdOptions[i].clientId;
+                                return '';
+                            }
+                        },
+                        {field: 'userName', minWidth: 100, title: '用户名',sort:true},
+                        {field: 'fullName', minWidth: 100, title: '姓名',sort:true},
+                        {field: 'orgName', minWidth: 100, title: '所在部门'},
+                        {field: 'ip',  minWidth: 150,align: 'center', title: '登录IP',sort:true},
+                        {
+                            field: 'eventType', title: '事件类型', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in eventTypeOptions) if (eventTypeOptions[i].value === d.eventType) return eventTypeOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {field: 'operUrl',  minWidth: 110,align: 'center', title: '访问地址',sort:true},
+                        {field: 'eventDesc', title: '操作内容', minWidth: 150, align: "center"},
+                        {
+                            field: 'status', title: '操作状态', align: 'center', minWidth: 110,sort:true, templet: function (d) {
+                                for (i in statusOptions) if (statusOptions[i].value === d.status) return statusOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'operTime', title: '操作时间', align: 'center',sort:true, minWidth: 180, templet: function (d) {
+                                return d.operTime;
+                            }
+                        }
+                    ]]
+                });
+            };
+            renderTable();
+        }
+
+        function getClientIdSelect() {
+            var excLogClientIdSel = $('#excLog-search-clientId').html('');
+            var excLogClientIdSelOp = $("<option value='" + config.ci + "'selected>" + config.ci + "</option>").appendTo(excLogClientIdSel);
+            clientIdOptions.push({clientId: config.ci});
+            admin.req(  config.ms_admin_api+'clients/all', {}, function (data) {
+                if (data.code == 0) {
+                    var res = data.data;
+                    for (var i = 0; i < res.length; i++) {
+                        if(res[i].clientId != config.ci) {
+                            clientIdOptions.push(res[i]);
+                            var excLogClientIdSelOp = $("<option value='" + res[i].clientId + "'>" + res[i].clientId + "</option>").appendTo(excLogClientIdSel);
+                        }
+                    }
+                    form.render('select');
+                }
+
+            }, 'GET');
+        }
+
+
+        function getWhere() {
+            var userName = $('#excLog-search-userName').val();
+            var ip = $('#excLog-search-ip').val();
+            var status = $('#excLog-search-status').val();
+            var level = $('#excLog-search-level').val();
+            var operEvent = $('#excLog-search-operEvent').val();
+            // var eventType = $('#excLog-search-eventType').val();
+            var eventType = '0';
+            var eventDesc = $('#excLog-search-eventDesc').val();
+            var dateRange = $('#excLog-search-dateRange').val();
+            var clientId = $('#excLog-search-clientId').val();
+            var startTime ="";
+            var endTime = "";
+            if(dateRange!=null&& dateRange!=''){
+                startTime =  dateRange.substring(0, dateRange.indexOf('~')).trim();
+                endTime = dateRange.substring(dateRange.indexOf('~') + 1).trim();
+            }
+
+            var where =  {userName:userName,ip:ip,status:status,level:level,operEvent:operEvent,eventType:eventType,eventDesc:eventDesc,startTime:startTime,endTime:endTime, clientId: clientId};
+            return where;
+
+        }
+
+        //表单自定义验证
+        form.verify({
+            excLogUserNameVerify: function (value, item){
+                if(admin.util.bXSS(value)){
+                    return "不能包含特殊字符！";
+                }
+            },
+            ip: function(value, item){
+                if(admin.util.bXSS(value.replace(/\./g,""))){
+                    return "不能包含特殊字符！";
+                }
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                    return "ip格式不正确";
+                    return false;
+                }
+            },
+            dateRanges: function(value, item){
+                var startTime ="";
+                var endTime = "";
+                if(value!=null&& value!=''){
+                    startTime =  value.substring(0, value.indexOf('~')).trim();
+                    endTime = value.substring(value.indexOf('~') + 1).trim();
+                    if(startTime > endTime){
+                    	return "开始时间晚于结束时间，请重新选择";
+                    	return false;
+                    }
+                }
+            }
+        });
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(excLog-btn-search)', function (data) {
+            table.reload('excLog-table', {page: {curr: 1},where:getWhere() });
+            return false;
+        });
+
+        $('#excLog-btn-resetId').click(function () {
+          	 var where =  {userName: '',ip: '',status: '',level: '',operEvent: '',eventType: '',eventDesc: '',startTime: '',endTime: '', clientId: config.ci};
+          	 table.reload('excLog-table', {page: {curr: 1},where: where});
+          });
+
+        // 备份
+        $('#excLog-btn-bakcup').click(function () {
+            admin.req(  config.ms_admin_api+'log/excLog/backup', {}, function (data) {
+                if (data.code == 0) {
+                    var msg = "备份成功，备份" + data.data.copyCount + "条记录到备份表，从原表删除" + data.data.deleteCount + "条记录。";
+                    admin.success(msg);
+                    table.reload('excLog-table');
+                }
+
+            }, 'POST');
+            return false;
+        });
+
+        // 恢复
+        $('#excLog-btn-recovery').click(function () {
+            admin.req(  config.ms_admin_api+'log/excLog/recovery', {}, function (data) {
+                if (data.code == 0) {
+                    var msg =  "恢复成功，恢复" + data.data.recoveryCount + "条记录。";
+                    admin.success(msg);
+                    table.reload('excLog-table');
+                }
+
+            }, 'POST');
+
+            return false;
+        });
+
+        $('#excLog-btn-statics').click(function () {
+            admin.putTempData('t_log_where', getWhere());
+            var data = {'t_log_where':getWhere(),'type':'excLog'};
+            admin.popupCenter({
+                title: "日志统计",
+                data:data,
+                area: ['850px','600px'],
+                url: 'components/system/audit/logStatics.html'
+            });
+        });
+    });
+</script>

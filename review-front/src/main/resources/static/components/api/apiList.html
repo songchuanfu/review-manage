@@ -1,0 +1,241 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <!-- 表单  -->
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">接口名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="api-search-title" class="layui-input" type="text"
+                                            placeholder="请输入接口名称"
+                                            maxlength="50"/>
+                                    </div>
+
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="api-btn-search"
+                                            lay-filter="api-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                </div>
+                                <button type="button" class="layui-btn file-btn-upload layui-btn-perm" id="file-btn-upload" perm-show="api-file-btn-upload"><i
+                                        class="layui-icon"></i>上传
+                                </button>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn layui-btn-perm" id="api-btn-in"
+                                            lay-filter="api-btn-in" perm-show="api-btn-add">
+                                        <i class="layui-icon">&#xe654;</i>新增
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="api-table" lay-filter="api-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="api-table-bar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="debug">调试</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">编辑</a>
+
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<script type="text/html" id="isEnabled">
+    <input type="checkbox" name="isEnabled" value="{{d.id}}" lay-skin="switch" lay-text="开|关"
+           lay-filter="isEnabled-checkbox" {{ d.isEnabled== 1 ? 'checked' : '' }}>
+</script>
+<script>
+    layui.use(['form', 'index','table', 'util', 'config', 'admin', 'upload'], function () {
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var $ = layui.jquery;
+        var upload = layui.upload;
+        var index = layui.index;
+        // 渲染表格
+        var renderTable = function (param) {
+            ins = table.render({
+                elem: '#api-table',
+                url: config.base_server + config.ms_Interface_api + 'api/pageList',
+                skin: "line",
+                height: admin.calTableHeight('api-table'),
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm
+                ,
+                cols: [[
+                 /*   {type: 'numbers', width: '5%',},*/
+                    {field: 'name', sort: true, title: '接口名称'},
+                    {
+                        field: 'type', sort: true, title: '接口类型', templet: function (d) {
+                            return d.type == 'EXTERNAL' ? '外部接口':'内部接口'
+                        }, width: 120
+                    },
+                    {
+                        field: 'isSys', sort: true, title: '是否内置', templet: function (d) {
+                            return d.isSys == '0' ? '否':'是'
+                        }, width: 120
+                    },
+                    {field: 'isEnabled', sort: true, title: '启用状态', templet: '#isEnabled', width: 120},
+                    {
+                        field: 'createTime', sort: true, title: '创建时间', width: 200, templet: function (d) {
+                            return util.toDateString(d.createTime);
+                        }
+                    },
+                    {align: 'center', toolbar: '#api-table-bar', title: '操作', width: 250}
+                ]]
+            });
+
+            // 上传
+            upload.render({
+                elem: '.file-btn-upload',
+                url: config.ms_Interface_api + 'm/api/cci_ai/service/v1/table_recog',
+                data:{},
+                headers:config.getAjaxHeadersJo( ),
+                accept: 'file',
+                done: function(res, index, upload){ //上传后的回调
+                    return false;
+                }
+            });
+        };
+        renderTable();
+
+        table.on('sort(api-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('api-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                }
+            });
+        });
+
+        function getWhere() {
+            var name = $('#api-search-title').val();
+            // var type = $('#api-search-type').val();
+            var where = {};
+            where = {name: name};
+            return where;
+        }
+
+        // 查询按钮事件
+        $('#api-btn-search').click(function () {
+            var where  = getWhere();
+            where.page = 1;
+            where.limit = 10;
+            table.reload('api-table', {where: where});
+            return false;
+        })
+
+        // 新增/入库
+        $('#api-btn-in').click(function () {
+            showEditModel();
+            return false;
+        });
+
+        // 工具条点击事件
+        table.on('tool(api-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'edit') { // 修改
+                showEditModel(data);
+            } else if (layEvent === 'del') {//删除
+                doDelete(obj);
+            }else if(layEvent === 'debug'){//调试
+               /* admin.req(config.ms_Interface_api + 'i/api/cci_ai/service/v1/table_recog', {"id": obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');*/
+            }
+        });
+
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            var title = '新建';
+            if (data) title = '修改';
+            admin.popupCenter({
+                title: title,
+                data: data,
+                area: '850px',
+                url: 'components/api/apiForm.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+
+
+        function doDelete(obj) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_Interface_api + 'api/delete', {"id": obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        //监听是否启用操作
+        form.on('switch(isEnabled-checkbox)', function (obj) {
+            admin.req(config.ms_Interface_api + 'api/enabled', {
+                id: this.value,
+                isEnabled: obj.elem.checked ? 1 : 0
+            }, function (data) {
+                if (data.code === 0) {
+                    layer.closeAll('loading');
+                    admin.success(data.msg);
+                    table.reload('api-table', {
+                        url: config.base_server + config.ms_Interface_api + 'api/pageList'
+                        , where: {} //设定异步数据接口的额外参数
+                    });
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST", 'application/x-www-form-urlencoded');
+            return false;
+        });
+        form.render();
+    });
+</script>

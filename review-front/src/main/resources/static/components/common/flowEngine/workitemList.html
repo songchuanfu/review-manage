@@ -1,0 +1,232 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    #flowTplSelectForm .flow-tpl{height:32px;line-height: 32px;color: #555;padding:0 10px;cursor: pointer;}
+    #flowTplSelectForm .active,#flowTplSelectForm ul li:hover{background-color: #57A3F2;color: #fff;}
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <form class="layui-form">
+                <div class="layui-form layui-form-collapse">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">标题:</label>
+                            <div class="layui-input-inline mr10">
+                                <input id="workitem-list-search-title" class="layui-input" type="text" placeholder="请输入标题名称" maxlength="50"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn"  id="workitem-list-btn-search"  lay-submit lay-filter="workitem-list-btn-search">
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                            <button class="layui-btn icon-btn" type="reset">
+                                <i class="layui-icon">&#xe666;</i>重置
+                            </button>
+                            <button class="layui-btn icon-btn" id="workitem-list-btn-del" class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>删除待办</button>
+                            <button class="layui-btn icon-btn" id="workitem-list-btn-done" class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>完成待办</button>
+                            <button class="layui-btn icon-btn" id="workitem-list-btn-send" class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>特送</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <!-- 数据表格 -->
+            <table class="layui-table" id="workitem-list-table" lay-filter="workitem-list-table"></table>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table',  'config', 'admin','layer','laytpl'],function () {
+        var $ = layui.jquery;
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laytpl = layui.laytpl;
+
+        var companyId = "yr000";
+
+        // 渲染表格
+        var renderTable = function (param) {
+            table.render({
+                elem: '#workitem-list-table',
+                skin: "line",
+                method: 'post',
+                where:{method:"queryWorkitemList",companyId:companyId},
+                url:  '/engine/engineOp',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                height: admin.calTableHeight('workitem-list-table'),//也可通过如 full-200 方式设置
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                    return {
+                        "code": res.data.errorCode,
+                        "msg": res.data.errorInfo,
+                        "count": res.data.totalCount,
+                        "data": res.data.data
+                    }
+                },
+                done: admin.renderPerm,
+                cols: [[
+                    {type: 'checkbox'},
+                    {field: 'START_TIME', minWidth: 180, title: '接收时间'},
+                    {field: 'DOC_DOCNUM', minWidth: 50, title: '文号'},
+                    {field: 'DOC_TITLE', minWidth: 50, title: '标题'},
+                    {field: 'HANDLER_NAME', minWidth: 50, title: '待办人'},
+                    {field: 'DOC_MODULE_NAME', minWidth: 100, title: '业务模块'},
+                    {field: 'STATE_NAME', minWidth: 120, title: '环节名称'},
+                    {field: 'STATUS', minWidth: 120, title: '待办状态'}//{STATUS?2001|已办|2006|已结束|2004|已撤办|ELSE|待办}
+                ]]
+            });
+        };
+        renderTable();
+
+        function getWhere() {
+            var title = $('#workitem-list-search-title').val();
+            var where =  {};
+            where =  {customerName:title};
+            return where;
+        }
+
+        // 查询按钮事件
+        form.on('submit(workitem-list-btn-search)', function (data) {
+            table.reload('workitem-list-table', {where:getWhere(),done: admin.renderPerm});
+            return false;
+        });
+
+        // 特送
+        $('#workitem-list-btn-send').click(function () {
+            var checkStatus = table.checkStatus('workitem-list-table');
+            var length = checkStatus.data.length;
+            if(length != 1){
+                admin.error('请选择一条要特送的记录');
+            }else {
+                layer.confirm('您是否要特送记录，请确认不影响流程?', {
+                    skin: 'layui-layer-admin',
+                    shade: .1
+                }, function (index) {
+                    layer.close(index);
+                    layer.load(2);
+
+                });
+            }
+            return false;
+        });
+        //删除
+        $('#workitem-list-btn-del').click(function () {
+            var checkStatus = table.checkStatus('workitem-list-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要删除的记录');
+            }else {
+                layer.confirm('您是否要将待办删除，请确认不影响流程?', {
+                    skin: 'layui-layer-admin',
+                    shade: .1
+                }, function (index) {
+                    var objs = checkStatus.data;
+                    var ids = new Array();
+                    for (var i = 0; i < objs.length; i++) {
+                        ids[i] = objs[i].ID;
+                    }
+
+                    admin.req(admin.getFlowEngineMsApi() + 'engine/engineOp', {"method":"delWorkitem","ids":ids.toString()}, function (res) {
+                        layer.closeAll('loading');
+
+                        var resp = res.data;
+                        if (resp.errorCode === 0) {
+                            var respData = resp.data;
+                            for (var i = 0; i < respData.length; i++) {
+                                if(respData[i].errorCode=="Success"){
+                                    admin.req(admin.getFlowEngineMsApi() + "worksheet/updateBusinessDataByFlowEngine", respData[i].engineWithBamBean, function (resp) {
+                                        if(resp.code == 0){
+                                        }else{
+                                            admin.error("流程引擎业务数据回写失败");
+                                        }
+
+                                    },'post')
+                                }else {
+                                    admin.error(respData[i].errorInfo);
+                                }
+                            }
+                            layer.close(index);
+                            table.reload('workitem-list-table', {where:getWhere(),done: admin.renderPerm});
+                        } else {
+                            admin.error(resp.msg);
+                        }
+                    }, 'POST');
+
+                });
+            }
+            return false;
+        });
+        // 完成待办
+        $('#workitem-list-btn-done').click(function () {
+            var checkStatus = table.checkStatus('workitem-list-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择一条要结束的记录');
+            }else {
+                layer.confirm('您是否要将待办修改为完成?', {
+                    skin: 'layui-layer-admin',
+                    shade: .1
+                }, function (index) {
+                    var objs = checkStatus.data;
+                    var ids = new Array();
+                    for (var i = 0; i < objs.length; i++) {
+                        ids[i] = objs[i].ID;
+                    }
+                    admin.req(admin.getFlowEngineMsApi() + 'engine/engineOp', {"method":"updateWorkitemDone","ids":ids.toString()}, function (res) {
+                        layer.closeAll('loading');
+
+                        var resp = res.data;
+                        if (resp.errorCode === 0) {
+                            var respData = resp.data;
+                            for (var i = 0; i < respData.length; i++) {
+                               if(respData[i].errorCode=="Success"){
+                                   admin.req(admin.getFlowEngineMsApi() + "worksheet/updateBusinessDataByFlowEngine", respData[i].engineWithBamBean, function (resp) {
+                                       if(resp.code == 0){
+                                       }else{
+                                           admin.error("流程引擎业务数据回写失败");
+                                       }
+
+                                   },'post')
+                               }else {
+                                   admin.error(respData[i].errorInfo);
+                               }
+                            }
+                            layer.close(index);
+                            table.reload('workitem-list-table', {where:getWhere() });
+                        } else {
+                            admin.error(resp.msg);
+                        }
+                    }, 'POST');
+
+
+                });
+
+            }
+            return false;
+        });
+
+
+        //刷新表格方法,供外层使用
+        window.reloadMainTable = function(){
+            table.reload('workitem-list-table', {where:getWhere() });
+        }
+    });
+</script>

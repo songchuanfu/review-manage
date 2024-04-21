@@ -1,0 +1,193 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    #divFlowLogShow .layui-table-body{overflow: hidden;}
+    #divFlowLogShow .btn-show-grap{cursor: pointer;}
+    #divFlowLogShow .layui-table-cell{height: auto;}
+    /* .engineUrgencyCss{width:14px; height:14px; background-image: url('/assets/images/speaker.gif') ;background-position: 50% 50%;background-repeat: repeat-x;display:inline-block;} */
+    .redWorkitem{font-weight: bold;font-size: 14px;color: red;}
+</style>
+<!-- 正文开始 -->
+<div id="divFlowLogShow">
+    <div style="text-align: right;"><a class="btn-show-grap"><i class="layui-icon">&#xe628;</i>&nbsp;查看流程跟踪图</a></div>
+    <!-- 数据表格 -->
+    <table class="layui-table" id="flow-processlog-table" lay-filter="flow-processlog-table"></table>
+</div>
+
+<script type="text/html" id="flowUrgencyTpl">
+    <form id="flowUrgencyForm" class="layui-form model-form">
+       <div  class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label">请输入催办消息</label>
+                <div class="layui-input-block">
+                    <textarea name="remark" class="layui-textarea" id="inputmes" name="inputmes"  ></textarea>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">催办消息将以下面的形式发送</label>
+                <div class="layui-input-block">
+                    <textarea name="remark" class="layui-textarea layui-disabled"  id="inputmessage" name="inputmessage" readonly></textarea>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">提醒方式</label>
+                <div class="layui-input-block" style="height: 36px;">
+                    <input type="checkbox" class="layui-input" name="tx" lay-skin="primary" title="短信提醒"  value="SMS" id="SMS" checked="">
+                </div>
+            </div>
+       </div>
+       <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+        <button class="layui-btn" lay-filter="urgencyModelSubmit" lay-submit>发送</button>
+    </div>
+    </form>
+</script>
+<!-- js部分 -->
+<script>
+    layui.use(['layer', 'util' ,'admin','form','config','table','flowForm'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var table = layui.table;
+        var flowForm = layui.flowForm;
+
+        var piid = jFormData?jFormData.flowPiid:flowForm.jFormData.flowPiid;
+        var docid = jFormData?jFormData.id:flowForm.jFormData.id;
+
+        var workitemId  = '', formatStr = "";
+        
+        // var piid = "2500";
+        // var docid = "7cc0aea92698d933fd5286ef29bfd1e3";
+        var url = config.base_server + admin.getFlowEngineMsApi() + "engine/engineQuery/getAllProcess?mayUrgent=1";
+        // 渲染表格
+        var renderTable = function (param) {
+            var iW = $('#flow-processlog-table').parents('.layui-tab-item').siblings('.layui-show').width();
+            table.render({
+                elem: '#flow-processlog-table',
+                skin: "line",
+                where:{docid:docid,piid:piid},
+                method: 'post',
+                width:iW,
+                url: url,
+                request: {
+                    pageName: 'startIndex' //页码的参数名称，默认：page
+                    ,limitName: 'pageSize' //每页数据量的参数名，默认：limit
+                },
+                limits:[2,10,20,30,40,50,60,70,80,90],
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                    if(res.data.processStrList){
+                        $(res.data.processStrList).each(function(i,d){
+                            try {if(d[6])d[6] = d[6].replace(/<span (.*?)>|<\/span>/gi,"");} catch (e) {}
+                            // try {if(d[6])d[6] = d[6].replace(/engineUrgencyCss/gi,"layui-icon layui-icon-speaker");} catch (e) {}
+                        })
+                    }
+                    return {
+                        "code": res.data.errorCode,
+                        "msg": res.data.errorInfo,
+                        "count": res.data.ps.totalCount,
+                        "data": res.data.processStrList
+                    }
+                },
+                done: admin.renderPerm,
+                cols: [[
+                    {field: '0', width: 20, title: '*'},
+                    {field: '1', width: 150, title: '接收时间'},
+                    {field: '2', width: 100, title: '办理人'},
+                    {field: '3', width: 150, title: '部门'},
+                    {field: '4', width: 180, title: '流程环节'},
+                    {field: '5', width: 150, title: '提交时间'},
+                    {field: '6', title: '下一步处理',fixed:'right'}
+                ]]
+            });
+        };
+        renderTable();
+
+        $('.btn-show-grap').click(function(){
+            var str = jFormData.flowLabel+'@'+jFormData.flowVer+'@'+jFormData.companyId+'@'+jFormData.flowPiid+'@'+frameEngine.getProcessJson().PSTATUS;
+            var data = {pt:str};
+            var layerFlowGrap = admin.open({
+                type: 1,
+                title: '流程跟踪图',
+                data:data,
+                scrollbar: false,
+                area: ['1100px','650px'],
+                url: '/components/common/flowEngine/flowGrap.html',
+                success: function (layero, dIndex) {
+                    
+                }
+            });
+            layer.full(layerFlowGrap);
+        })
+
+        window.sendUrgency = function(wiid){
+            workitemId = wiid;
+            admin.open({
+                type: 1,
+                title: '催办消息发送窗口',
+                area: ['500px','450px'],
+                content: $('#flowUrgencyTpl').html(),
+                success: function (layero, dIndex) {
+                //    layer.close(dIndex);
+                    form.render();
+                    $('#inputmes').keyup(function(){
+                        formatter();
+                    })
+                    getUrgencyFormatter();
+                }
+            });
+        }
+
+        function getUrgencyFormatter(){
+            var sURL = admin.getFlowEngineMsApi() + 'engine/queryUrgencyConfig';
+            admin.req(sURL, {wiid:workitemId},function (res){
+                formatStr = res.data.data_desc;
+                formatter();
+            }); 
+        }
+
+        function formatter(){
+            var formattermessage = "";
+            var message = $("#inputmes").val();
+            if(formatStr.indexOf("$AppMsg$")!=-1){
+                formattermessage = formatStr.replace("$AppMsg$",message);
+            }else{
+                formattermessage = message + formatStr;
+            }
+            $("#inputmessage").html(formattermessage);
+        }
+
+        form.on('submit(urgencyModelSubmit)', function (data) {
+            var url = admin.getFlowEngineMsApi() + 'engine/sentUrgenMessage';
+            var json = {};
+            //获取消息发送机制
+           //获取消息发送机制
+		    var arr = [];
+            $('input[name="tx"]:checked').each(function(i,d){arr.push($(d).val());})
+            json.msgchannel = arr.join(",");
+            json.wiid = workitemId;
+            json.inputmes = $('#inputmes').val();
+            admin.req(url, json, function (res) {
+                if (res.code === 0) {
+                    admin.success(res.msg);
+                    layer.closeAll('page');
+                   
+                } else {
+                    admin.error(res.msg);
+                }
+            });
+            return false;
+        });
+    });
+</script>

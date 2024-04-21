@@ -41,6 +41,7 @@
 
     {{#  if(0==d.publishStatus){ }}
     <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="edit" perm-show="makePublish-list-done">编辑</a>
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="makePublish" perm-show="makePublish-list-done">发布</a>
     {{#  } else { }}
     <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="query">查看</a>
     <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="queryBack">详情</a>
@@ -223,8 +224,7 @@
                     "                                            <input name=\"makeTaskTitle\" class=\"layui-input\" type=\"text\" maxlength=\"20\" placeholder=\"请输入标题\"/>\n" +
                     "                                        </div>\n" +
                     "                                    </div>\n" +
-                    "                                </div>\n" +
-                    "                                <div class=\"layui-form-item\">\n" +
+
                     "                                    <div class=\"layui-inline\">\n" +
                     "                                        <button class=\"layui-btn icon-btn\" lay-filter=\""+item+"-search\" lay-submit>\n" +
                     "                                            <i class=\"layui-icon\">&#xe615;</i>查询\n" +
@@ -233,7 +233,9 @@
                     "                                            <i class=\"layui-icon\">&#xe666;</i>重置\n" +
                     "                                        </button>\n" +
                     "                                    </div>\n" +
-                    "                            </div>\n" +
+
+                    "                                </div>\n" +
+
                     "                            </div>\n" +
                     "                        </form>\n" +
                     "                        <table class=\"layui-table\" id=\""+item+"-table\" lay-filter=\""+item+"\"></table>\n" +
@@ -267,6 +269,8 @@
                     openTaskPublishDetail(data.id);
                 }else if(layEvent==='del'){
                     del(data.id,tableId);
+                }else if(layEvent==='makePublish'){
+                    makePublish(data.id,'makePublish',idname+ "-table");
                 }
             });
 
@@ -303,6 +307,25 @@
                 }
             });
         }
+
+        function makePublish(id,eventWay,reloadTableId) {
+            layer.confirm('您是否要发布该任务，发布成功后不能再次修改该任务内容？', {
+                btn: ['确定', '取消'], //按钮
+                skin: 'layui-layer-admin',
+                shade: .1
+            }, function () {
+                admin.req('makeManage/saveOrUpdateMakeManage', JSON.stringify({publishId:id}), function(res){
+                    if(res.code === 0){
+                        layer.msg(res.msg);
+                        table.reload(reloadTableId);
+                    }else{
+                        layer.msg(res.msg);
+                    }
+                },'post','application/json');
+
+            });
+        }
+
 
 
         function initTable(elem,publishStatus){

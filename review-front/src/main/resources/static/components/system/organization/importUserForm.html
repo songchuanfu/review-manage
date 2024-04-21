@@ -1,0 +1,67 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- <script type="text/javascript" src="../../assets/libs/jquery/jquery-3.2.1.min.js"></script> -->
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/exhide.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/fuzzysearch.js"></script>
+<!-- import弹窗 -->
+    <div align="center" style="margin-top: 10px;">
+        <div >
+            <div class="layui-upload-drag" id="importUpload">
+                <i class="layui-icon"></i>
+                <p>点击上传，或将文件拖拽到此处</p>
+            </div>
+        </div>
+    </div>
+    <div align="right" style="margin-right: 10px;margin-top: 10px;margin-bottom: 10px;">
+        <button class="layui-btn" id="downUserTemplate" perm-show="down-user-template">模板下载</button>
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" >取消</button>
+    </div>
+<script src="/assets/js/web.js"></script>
+
+<script>
+    layui.use(['layer', 'admin', 'config', 'sm', 'form', 'formSelects','upload'], function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        // var formSelects = layui.formSelects;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var upload = layui.upload;
+
+        //拖拽上传
+        upload.render({
+            elem: '#importUpload'
+            ,url: config.base_server + config.ms_admin_api+'users/importUserByExcel' //此处用的是第三方的 http 请求演示，实际使用时改成您自己的上传接口即可。
+            ,accept:'file'
+            ,field: "file"
+            ,exts:'xls|xlsx' //允许上传的类型
+            ,acceptMime: 'application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            // ,auto: false
+            // ,bindAction: '#import-form-submit'
+            ,before: function(obj){ //obj参数包含的信息，跟 choose回调完全一致，可参见上文。
+                layer.load(); //上传loading
+            }
+            ,done: function(res){
+                if (0 === res.code) {
+                    admin.success(res.msg);
+                } else {
+                    admin.error(res.msg);
+                }
+                layer.closeAll('loading'); //关闭loading
+            }
+            ,error: function(res){ //obj参数包含的信息，跟 choose回调完全一致，可参见上文。
+                layer.closeAll('loading'); //关闭loading
+            }
+
+        });
+        $('#downUserTemplate').click(function () {
+            layui.admin.util.doDownload(config.base_server + config.ms_admin_api+'users/exportUserTemplateToExcel',null);
+        });
+    })
+
+</script>

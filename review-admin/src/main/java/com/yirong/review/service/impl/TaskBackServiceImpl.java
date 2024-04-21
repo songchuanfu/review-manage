@@ -40,7 +40,6 @@ import okhttp3.Request;
 import okhttp3.Response;
 import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.action.update.UpdateResponse;
-import org.elasticsearch.common.inject.internal.ErrorsException;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.openqa.selenium.*;
 import org.openqa.selenium.remote.RemoteWebDriver;
@@ -558,7 +557,7 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
             //根据任务链接获取渠道编号
             String channelCode = getChannelCodeByUrl(url);
             if(StringUtil.isNullOrEmpty(channelCode)){
-                throw new Exception("渠道编号为空taskId=" + taskId);
+                throw new ErrorCodeException("渠道编号为空taskId=" + taskId);
             }
 
             //获取用户渠道账号密码或token

@@ -1,0 +1,489 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+ <style>
+.layui-form-label-w{
+    width: 110px;
+}
+.layui-input-block {
+	margin-left: 120px;
+}
+</style>
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form">
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">应用标识:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="operLog-search-clientId">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">用户名:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="operLog-search-userName" class="layui-input" type="text" placeholder="请输入用户名" maxlength="32" lay-verify="operLogUserNameVerify"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">登录IP:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="operLog-search-operIp" class="layui-input" lay-verify="ip" type="text" placeholder="请输入登录IP" maxlength="128"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">操作状态:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="operLog-search-status">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">日志级别:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="operLog-search-level">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">操作类型:</label>
+                                <div class="layui-input-inline mr10">
+                                <select id="operLog-search-operEvent">
+                                    </select>
+                                </div>
+                            </div>
+<!--                                <div class="layui-inline">-->
+<!--                                    <label class="layui-form-label layui-form-label-60 w-auto">事件类型:</label>-->
+<!--                                    <div class="layui-input-inline mr10">-->
+<!--                                        <select id="operLog-search-eventType">-->
+<!--                                        </select>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="layui-inline">-->
+<!--                                    <label class="layui-form-label layui-form-label-60 w-auto">操作内容:</label>-->
+<!--                                    <div class="layui-input-inline mr10">-->
+<!--                                        <input id="operLog-search-eventDesc" class="layui-input" type="text" placeholder="输入关键字" maxlength="100"/>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">操作时间:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input  id="operLog-search-dateRange"  type="text" class="layui-input dateRange"readonly="readonly" name="startTime" lay-verify="dateRanges" placeholder="请选操作时间范围"
+                                        >
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn"  id="operLog-btn-search"  lay-submit lay-filter="operLog-btn-search">
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="operLog-btn-resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+                                <!--<button id="operLog-btn-add" class="layui-btn icon-btn"><i class="layui-icon">&#xe654;</i>添加</button>
+                                <button id="operLog-btn-expand" class="layui-btn icon-btn">全部展开</button>
+                                <button id="operLog-btn-fold" class="layui-btn icon-btn">全部折叠</button>-->
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-perm" id="operLog-btn-bakcup" perm-show="operLog-btn-bakcup"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>备份</button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="operLog-btn-recovery" perm-show="operLog-btn-recovery"><i class=" layui-icon  iconfont layui-extend-chehuisekuai"></i>恢复</button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="operLog-btn-statics" perm-show="operLog-btn-statics"><i class=" layui-icon  iconfont layui-extend-tubiao-bingtu"></i>统计图表</button>
+                    </div>
+                </div>
+
+                <!-- 数据表格 -->
+                <table class="layui-table" id="operLog-table" lay-filter="operLog-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="operLogListBar">
+    <a class="layui-btn-opt  layui-btn-xs" lay-event="showOperParam">操作详情</a>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="showDetailMsg">
+    <form id="showDetailMsgForm" lay-filter="showDetailMsgForm" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label layui-form-label-w">用户名:</label>
+                    <div class="layui-input-block">
+                        <input  name="userName" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label layui-form-label-w">姓名:</label>
+                    <div class="layui-input-block">
+                        <input  name="fullName" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label layui-form-label-w">IP地址:</label>
+                    <div class="layui-input-block">
+                        <input  name="operIp" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label layui-form-label-w">操作时间:</label>
+                    <div class="layui-input-block">
+                        <input  name="operTime" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label layui-form-label-w">应用标识:</label>
+                    <div class="layui-input-block">
+                        <input  name="clientId" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                    </div>
+                </div>
+               	<div class="layui-inline">
+                    <label class="layui-form-label layui-form-label-w">事件类型:</label>
+                    <div class="layui-input-block">
+                        <input  name="eventType" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label layui-form-label-w">操作内容:</label>
+                <div class="layui-input-block">
+                    <input  name="eventDesc" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label layui-form-label-w">唯一标识号:</label>
+                <div class="layui-input-block">
+                    <input  name="remark" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label layui-form-label-w">操作唯一标识号:</label>
+                <div class="layui-input-block">
+                    <input  name="id" type="text" class="layui-input layui-disabled" maxlength="50"/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label layui-form-label-w">相关参数:</label>
+                <div class="layui-input-block">
+                    <textarea name="operParam" disabled rows="9" cols="80"></textarea>
+                </div>
+            </div>
+        </div>
+    </form>
+</script>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin','laydate', 'formSelects'],function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var statusOptions = [{label:'成功',value:'0'},{label:'失败',value:'1'}]
+        var operEventOptions = [{label:'查看',value:'0'},{label:'新增',value:'1'},{label:'编辑',value:'2'},{label:'删除',value:'3'},{label:'恢复',value:'4'},{label:'备份',value:'5'},{label:'上传',value:'6'},{label:'下载',value:'7'},{label:'权限分配',value:'8'},{label:'异常事件',value:'9'},{label:'非法请求',value:'10'},{label:'其它',value:'99'}]
+        var eventTypeOptions = [{label:'系统事件',value:'0'},{label:'业务事件',value:'1'}]
+        var levelOptions = [{label:'info',value:'0'},{label:'warn',value:'1'}]
+        var clientIdOptions = [];
+        // 初始化加载
+        $(function () {
+            init();
+            table.on('sort(operLog-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                table.reload('operLog-table', {
+                    initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                    ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                        orderField: obj.field //排序字段
+                        ,orderType: obj.type //排序方式
+                    }
+                });
+            });
+        });
+
+
+        // 初始化
+        function init() {
+
+            laydate.render({
+                elem: '#operLog-search-dateRange',
+                range: '~',
+                type: 'datetime',
+                done: function(value, date){
+                	$("#operLog-search-dateRange").attr('title',value);
+                }
+            });
+
+            var statusSel = $('#operLog-search-status').html('');
+            var statusOp = $("<option value=''>请选择操作状态</option>").appendTo(statusSel);
+            for (var i = 0; i < statusOptions.length; i++) {
+                var statusOp = $("<option value='" + statusOptions[i].value + "'>" + statusOptions[i].label + "</option>").appendTo(statusSel);
+            }
+
+            var levelSel = $('#operLog-search-level').html('');
+            var levelOp = $("<option value=''>请选择日志级别</option>").appendTo(levelSel);
+            for (var i = 0; i < levelOptions.length; i++) {
+                var levelOp = $("<option value='" + levelOptions[i].value + "'>" + levelOptions[i].label + "</option>").appendTo(levelSel);
+            }
+
+            var operEventSel = $('#operLog-search-operEvent').html('');
+            var operEventSelOp = $("<option value=''>请选择操作类型</option>").appendTo(operEventSel);
+            for (var i = 0; i < operEventOptions.length; i++) {
+                var operEventSelOp = $("<option value='" + operEventOptions[i].value + "'>" + operEventOptions[i].label + "</option>").appendTo(operEventSel);
+            }
+
+            // var eventTypeSel = $('#operLog-search-eventType').html('');
+            // var eventTypeSelOp = $("<option value=''>请选择事件类型</option>").appendTo(eventTypeSel);
+            // for (var i = 0; i < eventTypeOptions.length; i++) {
+            //     var eventTypeSelOp = $("<option value='" + eventTypeOptions[i].value + "'>" + eventTypeOptions[i].label + "</option>").appendTo(eventTypeSel);
+            // }
+            getClientIdSelect();
+            form.render('select');
+            // 渲染表格
+            var renderTable = function (param) {
+                table.render({
+                    elem: '#operLog-table',
+                    skin: "line",
+                    height: admin.calTableHeight('operLog-table'),
+                    url: config.base_server + config.ms_admin_api+ 'log/operLog/list',
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    autoSort:false,
+                    where:{eventType:0, clientId: config.ci},
+                    cellMinWidth: 100,
+                    headers:config.getAjaxHeadersJo(),
+                    parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                    cols: [[
+                        {type: 'numbers'},
+                        {
+                            field: 'clientId', title: '应用标识', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in clientIdOptions) if (clientIdOptions[i].clientId === d.clientId) return clientIdOptions[i].clientId;
+                                return '';
+                            }
+                        },
+                        {field: 'userName', minWidth: 100, title: '用户名',sort:true},
+                        {field: 'fullName', minWidth: 100, title: '姓名',sort:true},
+                        {field: 'orgName', minWidth: 100, title: '所在部门'},
+                        {field: 'operIp',  minWidth: 140,align: 'center', title: '登录IP',sort:true},
+                        {
+                            field: 'operEvent', title: '操作类型', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in operEventOptions) if (operEventOptions[i].value === d.operEvent) return operEventOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'eventType', title: '事件类型', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in eventTypeOptions) if (eventTypeOptions[i].value === d.eventType) return eventTypeOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {field: 'eventDesc', title: '操作内容', minWidth: 150, align: "center"},
+                        /* {field: 'remark', title: '操作详情', minWidth: 150, align: "center"}, */
+                        {
+                            field: 'status', title: '操作状态', align: 'center', minWidth: 110,sort:true, templet: function (d) {
+                                for (i in statusOptions) if (statusOptions[i].value === d.status) return statusOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'logLevel', title: '日志级别', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in levelOptions) if (levelOptions[i].value === d.logLevel) return levelOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'operTime', title: '操作时间', align: 'center',sort:true, minWidth: 180, templet: function (d) {
+                                return d.operTime;
+                            }
+                        },
+                        {title: '操作', width: 100, templet: '#operLogListBar', fixed: "right", align: "center"}
+                    ]]
+                });
+            };
+            renderTable();
+        }
+
+        function getClientIdSelect() {
+            var operLogClientIdSel = $('#operLog-search-clientId').html('');
+            var operLogClientIdSelOp = $("<option value='" + config.ci + "'selected>" + config.ci + "</option>").appendTo(operLogClientIdSel);
+            clientIdOptions.push({clientId: config.ci});
+            admin.req(  config.ms_admin_api+'clients/all', {}, function (data) {
+                if (data.code == 0) {
+                    var res = data.data;
+                    for (var i = 0; i < res.length; i++) {
+                        if(res[i].clientId != config.ci) {
+                            clientIdOptions.push(res[i]);
+                            var operLogClientIdSelOp = $("<option value='" + res[i].clientId + "'>" + res[i].clientId + "</option>").appendTo(operLogClientIdSel);
+                        }
+                    }
+                    form.render('select');
+                }
+
+            }, 'GET');
+        }
+
+
+        function getWhere() {
+            var userName = $('#operLog-search-userName').val();
+            var operIp = $('#operLog-search-operIp').val();
+            var status = $('#operLog-search-status').val();
+            var level = $('#operLog-search-level').val();
+            var operEvent = $('#operLog-search-operEvent').val();
+            // var eventType = $('#operLog-search-eventType').val();
+            var eventType = '0';
+            var eventDesc = $('#operLog-search-eventDesc').val();
+            var dateRange = $('#operLog-search-dateRange').val();
+            var clientId = $('#operLog-search-clientId').val();
+            var startTime ="";
+            var endTime = "";
+            if(dateRange!=null&& dateRange!=''){
+                startTime =  dateRange.substring(0, dateRange.indexOf('~')).trim();
+                endTime = dateRange.substring(dateRange.indexOf('~') + 1).trim();
+            }
+
+           var where =  {userName:userName,operIp:operIp,status:status,level:level,operEvent:operEvent,eventType:eventType,eventDesc:eventDesc,startTime:startTime,endTime:endTime, clientId: clientId};
+           return where;
+
+        }
+
+        //表单自定义验证
+        form.verify({
+            operLogUserNameVerify: function (value, item){
+                if(admin.util.bXSS(value)){
+                    return "不能包含特殊字符！";
+                }
+            },
+            ip: function(value, item){
+                if(admin.util.bXSS(value.replace(/\./g,""))){
+                    return "不能包含特殊字符！";
+                }
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                    return "ip格式不正确";
+                    return false;
+                }
+            },
+            dateRanges: function(value, item){
+                var startTime ="";
+                var endTime = "";
+                if(value!=null&& value!=''){
+                    startTime =  value.substring(0, value.indexOf('~')).trim();
+                    endTime = value.substring(value.indexOf('~') + 1).trim();
+                    if(startTime > endTime){
+                    	return "开始时间晚于结束时间，请重新选择";
+                    	return false;
+                    }
+                }
+            }
+        });
+
+        // 工具条点击事件
+        table.on('tool(operLog-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+
+            if (layEvent === 'showOperParam') { // 修改
+                // if (data.operParam != null && data.operParam != '') {
+                //     layer.alert(data.operParam);
+                // } else {
+                //     layer.alert('无参数信息');
+                // }
+                console.log(data.operParam);
+                showEditModel(data);
+            }
+        });
+
+        // 显示表单弹窗
+        function showEditModel(mUserMsg) {
+            admin.open({
+                type: 1,
+                title:   '操作详情',
+                area: ['750px','550px'],
+                content: $('#showDetailMsg').html(),
+                success: function (layero, dIndex) {
+                    $(layero).children('.layui-layer-content').css('overflow', 'visible');
+                    // 回显数据
+                    form.val('showDetailMsgForm', mUserMsg);
+                    $("input[name=eventDesc]").attr("title", mUserMsg.eventDesc);
+                    for (i in eventTypeOptions) if (eventTypeOptions[i].value === mUserMsg.eventType) {
+                    	$("input[name='eventType']").val(eventTypeOptions[i].label);
+                    }
+                }
+            });
+        }
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(operLog-btn-search)', function (data) {
+            table.reload('operLog-table', {page: {curr: 1},where:getWhere() });
+            return false;
+        });
+
+        $('#operLog-btn-resetId').click(function () {
+        	var where =  {userName: '',operIp: '',status: '',level: '',operEvent: '',eventType: '0',eventDesc: '',startTime: '',endTime: '', clientId: config.ci};
+        	table.reload('operLog-table', {page: {curr: 1},where: where});
+        });
+
+        // 备份
+        $('#operLog-btn-bakcup').click(function () {
+            admin.req(  config.ms_admin_api+'log/operLog/backup', {}, function (data) {
+                if (data.code == 0) {
+                    var msg = "备份成功，备份" + data.data.copyCount + "条记录到备份表，从原表删除" + data.data.deleteCount + "条记录。";
+                    admin.success(msg);
+                    table.reload('operLog-table');
+                }
+
+            }, 'POST');
+            return false;
+        });
+
+        // 恢复
+        $('#operLog-btn-recovery').click(function () {
+            admin.req(  config.ms_admin_api+'log/operLog/recovery', {}, function (data) {
+                if (data.code == 0) {
+                    var msg =  "恢复成功，恢复" + data.data.recoveryCount + "条记录。";
+                    admin.success(msg);
+                    table.reload('operLog-table');
+                }
+
+            }, 'POST');
+
+            return false;
+        });
+
+        $('#operLog-btn-statics').click(function () {
+            var data = {'t_log_where':getWhere(),'type':'operLog'};
+            admin.popupCenter({
+                title: "日志统计",
+                data:data,
+                area: ['850px','600px'],
+                url: 'components/system/audit/logStatics.html'
+            });
+        });
+    });
+</script>

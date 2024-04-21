@@ -1,0 +1,436 @@
+﻿<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    .lay-step {padding-top: 30px;}
+    .layui-carousel>[carousel-item]{padding:30px;width: 790px;height:356px;overflow: auto;}
+    .layui-carousel>[carousel-item]>.my-step-item{width: 780px;padding: 30px;}
+    .layui-form-item .layui-table .layui-form-checkbox[lay-skin=primary]{margin-top: 0px;padding-left: 0px;}
+    .layui-form-item .layui-table td,.layui-form-item .layui-table th{padding: 9px 5px;}
+
+</style>
+<div class="layui-form model-form">
+    <div class="model-form-body-noscroll" style="height: 500px;padding: 0px;">
+        <div class="layui-carousel" id="stepForm" lay-filter="stepForm" >
+            <div carousel-item>
+                <div class="my-step-item">lay-filter="api-update-form1" id="api-update-form1"
+                    <form  lay-filter="api-update-form1" id="api-update-form1">
+                        <!--                        居中的样式：style="margin: 0 auto;max-width: 460px;padding-top: 40px;"-->
+                        <input type="hidden" name="id"/>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label form-item-required">分组:</label>
+                            <div class="layui-input-block">
+                                <select name="groupId" id="api-group-update-select"
+                                        lay-filter="api-group-update-select"
+                                        lay-verify="required">
+                                    <option value="">请选择</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label form-item-required">接口名称:</label>
+                            <div class="layui-input-block">
+                                <input name="name" lay-verify="required" autocomplete="off" type="text"
+                                        class="layui-input"/>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label form-item-required">路径:</label>
+                            <div class="layui-input-block">
+                                <input name="frontPath" lay-verify="pathFormat" placeholder="路径以“/”开头，支持数字、字母、下划线" autocomplete="off" type="text"
+                                        class="layui-input"/>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label form-item-required">请求方式:</label>
+                            <div class="layui-input-block">
+                                <select name="frontRequestMethod" lay-verify="required">
+                                    <option value="GET">GET</option>
+                                    <option value="POST">POST</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label">描述:</label>
+                            <div class="layui-input-block">
+                                <textarea name="remark" placeholder="请输入内容" class="layui-textarea"></textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">参数配置:</label>
+                            <div class="layui-input-block">
+                                <button type="button" id="btn-addRow" class="layui-btn layui-btn-normal layui-btn-sm"><i class="layui-icon layui-icon-addition"></i></button>
+                                <button type="button" id="btn-delRow" class="layui-btn layui-btn-normal layui-btn-sm"><i class="layui-icon layui-icon-subtraction"></i></button>
+                                <table class="layui-table" id="table-param" lay-skin="line">
+                                    <colgroup>
+                                      <col width="30">
+                                      <col width="180">
+                                      <col width="90">
+                                      <col width="60">
+                                      <col width="120">
+                                      <col>
+                                    </colgroup>
+                                    <thead>
+                                      <tr>
+                                        <th><input type="checkbox" name="paramCheckAll" lay-filter="paramCheckAll" lay-skin="primary"></th>
+                                        <th>参数名称</th>
+                                        <th>类型</th>
+                                        <th>必选</th>
+                                        <th>默认值</th>
+                                        <th>备注</th>
+                                      </tr> 
+                                    </thead>
+                                    <tbody>
+                                      
+                                    </tbody>
+                                  </table>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <button class="layui-btn" lay-submit lay-filter="formStep">
+                                    &emsp;下一步&emsp;
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="my-step-item">
+                    <form lay-filter="api-update-form2" id="api-update-form2">
+                        <!--                        居中的样式：style="margin: 0 auto;max-width: 460px;padding-top: 40px;"-->
+                            <div class="layui-form-item">
+                                <label class="layui-form-label form-item-required">所属类型:</label>
+                                <div class="layui-input-block">
+                                    <select name="type" lay-verify="required" lay-filter="type-select">
+                                        <option value="INTERNAL">内部</option>
+                                        <option value="EXTERNAL">外部</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="layui-form-item layui-hide" id="serverAddr">
+                                <label class="layui-form-label form-item-required">后端地址:</label>
+                                <div class="layui-input-block">
+                                    <input name="serverAddr" autocomplete="off" type="text"
+                                           class="layui-input"/>
+                                </div>
+                            </div>
+
+                            <div class="layui-form-item">
+                                <label class="layui-form-label form-item-required">路径:</label>
+                                <div class="layui-input-block">
+                                    <input name="serverPath" lay-verify="pathFormat" placeholder="路径以“/”开头，支持数字、字母、下划线" autocomplete="off" type="text"
+                                           class="layui-input"/>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <label class="layui-form-label form-item-required">请求方式:</label>
+                                <div class="layui-input-block">
+                                    <select name="serverRequestMethod" lay-verify="required">
+                                        <option value="GET">GET</option>
+                                        <option value="POST">POST</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <label class="layui-form-label form-item-required">后端超时:</label>
+                                <div class="layui-input-block">
+                                    <input name="serverTimeout" placeholder="单位：秒" lay-verify="required" autocomplete="off" type="number"
+                                           class="layui-input"/>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <label class="layui-form-label form-item-required">后端缓存:</label>
+                                <div class="layui-input-block">
+                                    <input name="serverCacheTime" placeholder="单位：天" lay-verify="required" autocomplete="off" type="number"
+                                           class="layui-input"/>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    <button type="button" class="layui-btn layui-btn-primary pre2">&emsp;上一步&emsp;</button>
+                                    <button class="layui-btn" lay-submit lay-filter="formStep2">
+                                        &emsp;下一步&emsp;
+                                    </button>
+
+                                </div>
+                            </div>
+
+                    </form>
+                </div>
+                <div class="my-step-item">
+                    <form lay-filter="api-update-form3" id="api-update-form3">
+                        <!--                        居中的样式：style="margin: 0 auto;max-width: 460px;padding-top: 40px;"-->
+                            <div class="layui-form-item">
+                                <label class="layui-form-label form-item-required">响应类型:</label>
+                                <div class="layui-input-block">
+                                    <select name="returnContentType" lay-verify="required">
+                                        <option value="JSON">JSON</option>
+                                        <option value="HTML">HTML</option>
+                                        <option value="TEXT">TEXT</option>
+                                        <option value="XML">XML</option>
+                                        <option value="BINARY">BINARY</option>
+                                    </select>
+                                </div>
+                            </div>
+
+<!--                            <div class="layui-form-item">-->
+<!--                                <label class="layui-form-label form-item-required">路径:</label>-->
+<!--                                <div class="layui-input-block">-->
+<!--                                    <input name="serverPath" lay-verify="pathFormat" placeholder="路径以“/”开头，支持数字、字母、下划线" autocomplete="off" type="text"-->
+<!--                                           class="layui-input"/>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                            <div class="layui-form-item">-->
+<!--                                <label class="layui-form-label form-item-required">请求方式:</label>-->
+<!--                                <div class="layui-input-block">-->
+<!--                                    <select name="serverRequestMethod" lay-verify="required">-->
+<!--                                        <option value="GET">GET</option>-->
+<!--                                        <option value="POST">POST</option>-->
+<!--                                    </select>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                            <div class="layui-form-item">-->
+<!--                                <label class="layui-form-label form-item-required">后端超时:</label>-->
+<!--                                <div class="layui-input-block">-->
+<!--                                    <input name="serverTimeout" placeholder="单位：秒" lay-verify="required" autocomplete="off" type="number"-->
+<!--                                           class="layui-input"/>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                            <div class="layui-form-item">-->
+<!--                                <label class="layui-form-label form-item-required">后端缓存:</label>-->
+<!--                                <div class="layui-input-block">-->
+<!--                                    <input name="serverCacheTime" placeholder="单位：天" lay-verify="required" autocomplete="off" type="number"-->
+<!--                                           class="layui-input"/>-->
+<!--                                </div>-->
+<!--                            </div>-->
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    <button type="button" class="layui-btn layui-btn-primary pre3">&emsp;上一步&emsp;</button>
+                                    <button class="layui-btn" lay-submit lay-filter="formStep3">
+                                        &emsp;保存&emsp;
+                                    </button>
+                                </div>
+                            </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'table', 'admin', 'config', 'form', 'step'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var step = layui.step;
+        var form1Data = {};//定义表单1的数据存储对象
+        var form2Data = {};//定义表单1的数据存储对象
+
+        getAllGroup();//获取所有分组，渲染select
+        var layerData = admin.getLayerData("#api-update-form1");//获取选中的行所有数据
+        if (layerData) {
+            form.val('api-update-form1', layerData);
+            form.val('api-update-form2', layerData);
+            form.val('api-update-form3', layerData);
+            if (layerData.type == "EXTERNAL"){//外部接口
+                $('#serverAddr').removeClass("layui-hide");
+            }
+        }
+        form.render();
+
+        //获取所有分组;limit=-1表示获取所有
+        function getAllGroup() {
+            admin.ajax({
+                url: config.base_server + config.ms_mobile_api + 'apiGroup/pageList?page=1&limit=-1',
+                async: false,
+                type: 'GET',
+                success: function (res) {
+                    if (res.code == 0) {
+                        layer.closeAll('loading');
+                        $("#api-group-update-select").empty();
+                        $("#api-group-update-select").append('<option value="" class="option">请选择</option>');
+                        for (var i = 0; i < res.data.length; i++) {
+                            $("#api-group-update-select").append('<option value="' + res.data[i].id + '" class="option">' + res.data[i].name + '</option>');
+                        }
+                        form.render("select");
+                    } else {
+                        admin.error(res.msg);
+                    }
+                }
+            });
+        }
+
+        form.on('select(type-select)', function(data){
+            if (data.value == 'INTERNAL'){//内部
+                $('#serverAddr').addClass("layui-hide");
+            }else {
+                $('#serverAddr').removeClass("layui-hide");
+            }
+
+        });
+
+        step.render({
+            elem: '#stepForm',
+            filter: 'stepForm',
+            width: '100%', //设置容器宽度
+            // stepWidth: '100%',
+            stepWidth: '500px',
+            // height: '500px',
+            stepItems: [{
+                title: '前端配置'
+            }, {
+                title: '后端配置'
+            },{
+                title: '响应结果'
+            }]
+        });
+
+        //添加行
+        $('#btn-addRow').click(function(){
+            var sHTML = '';
+            sHTML +='<tr>';
+            sHTML +='    <td><input type="checkbox" name="paramItem" lay-skin="primary" ></td>';
+            sHTML +='    <td><input type="text" name="paramName"  autocomplete="off" placeholder="参数由字母、数字、下划线组成" class="layui-input"></td>';
+            sHTML +='    <td>';
+            sHTML +='        <select name="paramType" lay-filter="param-type">';
+            sHTML +='            <option value="0" selected="true">String</option>';
+            sHTML +='            <option value="1" >Number</option>';
+            sHTML +='        </select>';
+            sHTML +='    </td>';
+            sHTML +='    <td>';
+            sHTML +='        <select name="paramRequired" lay-filter="param-required">';
+            sHTML +='            <option value="1" selected="true">是</option>';
+            sHTML +='            <option value="0" >否</option>';
+            sHTML +='        </select>';
+            sHTML +='    </td>';
+            sHTML +='    <td><input type="text" name="defVal"  autocomplete="off" placeholder="请输入默认值" class="layui-input"></td>';
+            sHTML +='    <td><input type="text" name="remark"  autocomplete="off" placeholder="请输入描述" class="layui-input"></td>';
+            sHTML +='    </tr>';
+            $('#table-param tbody').append(sHTML);
+            form.render();
+        })
+        //删除行
+        $('#btn-delRow').click(function(){
+            var rows =  $("input[name='paramItem']:checked");
+            if(rows.length){
+                rows.each(function(){
+                    $(this).parent().parent().remove();
+                })
+            }else{
+                admin.error('请选择要删除的记录');
+            }
+            if(!$("input[name='paramItem']").length){
+                $("input[name='paramCheckAll']").prop('checked',false);
+                form.render('checkbox');
+            }
+        })
+
+        form.on('checkbox(paramCheckAll)',function(data){
+            if(data.elem.checked){
+                $("input[name='paramItem']").prop('checked',true);
+            }else{
+                $("input[name='paramItem']").prop('checked',false);
+            }
+            form.render('checkbox');
+        })
+
+        //表单1的按钮
+        form.on('submit(formStep)', function (data) {
+            form1Data = data;
+            step.next('#stepForm');
+            return false;
+        });
+
+        //表单2的按钮
+        form.on('submit(formStep2)', function (data) {
+            if(data.field.type == 'INTERNAL'){
+                data.field.serverAddr = null;
+            }else {
+                if (!data.field.serverAddr){
+                    layer.msg('服务地址不能为空', {icon: 5});
+                    return false;
+                }
+            }
+            form2Data = data;
+            step.next('#stepForm');
+            return false;
+        });
+
+        //表单3的按钮
+        form.on('submit(formStep3)', function (data) {
+            //获取表单1、2区域所有值
+            data = Object.assign(data.field,form1Data.field);
+            data = Object.assign(data,form2Data.field);
+
+            //参数表格拼接
+            var rows = $('#table-param tbody tr');
+            var arr = [];//表格参数拼接结果
+            if(rows.length){
+                $(rows).each(function(){
+                    var jo = {};
+                    var elems = $(this).children('td').find('input,select');
+                    $(elems).each(function(i,d){
+                        if(i){
+                            if(d.name)jo[d.name]=d.value;
+                        }
+                    })
+                    arr.push(jo);
+                })
+            }
+
+            admin.req(config.ms_mobile_api + 'api/saveOrUpdate', JSON.stringify(data), function (data) {
+                if (data.code === 0) {
+                    layer.closeAll('loading');
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST", "application/json");
+            return false;
+        });
+
+        //页面2上一步按钮
+        $('.pre2').click(function () {
+            step.pre('#stepForm');
+        })
+
+        //页面3上一步按钮
+        $('.pre3').click(function () {
+            step.pre('#stepForm');
+        });
+
+        //下一步按钮
+        $('.next').click(function () {
+            step.next('#stepForm');
+        });
+
+        //自定义验证规则
+        form.verify({
+            title: function(value){
+                if(value.length < 5){
+                    return '标题至少得5个字符啊';
+                }
+            }
+            ,pathFormat: [
+                /^(\/[0-9a-zA-Z_]*)+$/
+                ,'格式错误'
+            ]
+        });
+
+        form.render();
+    });
+
+</script>

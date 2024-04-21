@@ -1,0 +1,406 @@
+<div class="layui-card-body" style="padding-top: 20px;">
+    <form id="kgNode-form" lay-filter="kgNode-form" class="layui-form model-form">
+        <input id="kgNode-id" name="id" type="hidden"/>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">所属图谱</label>
+            <div class="layui-input-block">
+                <!--                <input type="hidden" id="kgNode-kgId" name="kgId" class="layui-input" lay-verify="required" maxlength="32">-->
+                <select name="kgId" disabled="disabled" id="kgNode-kgId" lay-search lay-filter="kgId"
+                        lay-verify="required" lay-reqtext="请选择所属图谱">
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-col-md6">
+                <label class="layui-form-label form-item-required">节点字段</label>
+                <div class="layui-input-block">
+                    <input type="text" id="kgNode-ename" name="ename" class="layui-input" lay-verify="required" maxlength="50">
+                </div>
+            </div>
+            <div class="layui-col-md6">
+                <label class="layui-form-label form-item-required">节点名称</label>
+                <div class="layui-input-block">
+                    <input type="text" id="kgNode-cname" name="cname" class="layui-input" lay-verify="required" maxlength="255">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-col-md6">
+                <label class="layui-form-label">节点大小</label>
+                <div class="layui-input-block">
+                    <input type="text" id="kgNode-nodeSize" name="nodeSize" class="layui-input" lay-verify="number" maxlength="50">
+                </div>
+            </div>
+            <div class="layui-col-md6">
+                <label class="layui-form-label">字体大小</label>
+                <div class="layui-input-block">
+                    <input type="text" id="kgNode-fontSize" name="fontSize" class="layui-input" placeholder="数值+px/em,例如12px,1em" lay-verify="fontSize" maxlength="50">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-col-md6">
+                <label class="layui-form-label">节点图标</label>
+                <div class="layui-input-block">
+                    <input type="text" id="kgNode-nodeIcon" lay-filter="kgNode-nodeIcon" name="nodeIcon" class="layui-input" lay-verify="" maxlength="255">
+                </div>
+            </div>
+            <div class="layui-col-md3">
+                <label class="layui-form-label">节点背景</label>
+                <div class="layui-input-block">
+                    <div id="kgNode-nodeColor-select"></div>
+                    <input type="hidden" id="kgNode-nodeColor" name="nodeColor" class="layui-input" lay-verify="" maxlength="255">
+                </div>
+            </div>
+            <div class="layui-col-md3">
+                <label class="layui-form-label">字体颜色</label>
+                <div class="layui-input-block">
+                    <div id="kgNode-fontColor-select"></div>
+                    <input type="hidden" id="kgNode-fontColor" name="fontColor" class="layui-input" lay-verify="" maxlength="255">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label ">节点描述</label>
+            <div class="layui-input-block">
+                <textarea type="text" id="kgNode-nodeDesc" name="nodeDesc" rows="5" class="layui-input"  maxlength="500"></textarea>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button type="button" class="layui-btn" lay-submit lay-filter="kgNode-save">保存</button>
+                <button type="button" class="layui-btn" id="kgNode-delete">删除</button>
+                <button type="button" class="layui-btn" id="kgNode-addProp">新增属性</button>
+                <button type="button" class="layui-btn layui-btn-primary" id="kgNode-cancel">取消</button>
+            </div>
+        </div>
+    </form>
+    <table class="layui-table" id="kgProps-table" lay-filter="kgProps-table"></table>
+</div>
+<link rel="stylesheet" href="/assets/libs/kg-font/iconfont.css"/>
+<!-- 表格操作列 -->
+<script type="text/html" id="kgProps-tablebar">
+    {{# if(d.propEname != 'uid' && d.propEname != 'object_value'){ }}
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">保存</a>
+    {{# } }}
+    {{# if(d.propEname != 'uid' && d.propEname != 'object_value' && undefined != d.id && null != d.id){ }}
+        <a class="layui-btn-opt layui-btn-xs" lay-event="del">删除</a>
+    {{# } }}
+</script>
+<script>
+
+    layui.extend({
+        kgIconPicker: 'kgIconPicker/kgIconPicker' //自定义组件的目录
+    }).use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit', 'colorpicker', 'kgIconPicker'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var colorpicker = layui.colorpicker;
+        var kgIconPicker = layui.kgIconPicker;
+        var $ = layui.jquery;
+        var propsData = []
+
+        // 读取传递给弹出层的数据, 赋值到 form 中
+        var receiveData = admin.getLayerData('#kgNode-form');
+
+        // 初始化加载
+        $(function () {
+            if(null != receiveData.id){
+                $('#kgNode-delete').show();
+                $('#kgNode-addProp').show();
+                admin.req(config.ms_kg_api + 'kgNode/' + receiveData.id, null, function(response) {
+                    layer.closeAll('loading');
+                    if (response.code === 0) {
+                        receiveData = response.data
+                        init();
+                    } else {
+                        admin.error(response.msg);
+                    }
+                }, 'GET');
+            }else{
+                $('#kgNode-delete').hide();
+                $('#kgNode-addProp').hide();
+                init();
+            }
+        });
+
+        function init(){
+            initKgName();
+            loadPropsTable()
+            initColorSelect('nodeColor', null);
+            initColorSelect('fontColor', '#000');
+            initNodeIconPicker('nodeIcon')
+            form.val('kgNode-form', receiveData)
+            form.render()
+        }
+        function initColorSelect(id, defaultColor){
+            colorpicker.render({
+                elem: '#kgNode-'+id+'-select'
+                ,color: receiveData[id] ? receiveData[id] : defaultColor
+                ,predefine: true // 开启预定义颜色
+                ,done: function(color){
+                    $('#kgNode-' + id).val(color);
+                }
+            });
+        }
+
+        function initNodeIconPicker() {
+            kgIconPicker.render({
+                // 选择器，推荐使用input
+                elem: '#kgNode-nodeIcon',
+                // 数据类型：fontClass/unicode，推荐使用fontClass
+                type: 'fontClass',
+                // 是否开启搜索：true/false
+                search: true,
+                // 是否开启分页：true/false，默认true
+                page: true,
+                // 每页显示数量，默认12
+                limit: 12,
+                // 点击回调
+                click: function (data) {
+                    //alert(data.icon);
+                    $("#kgNode-nodeIcon").val(data.icon);
+                },
+                // 渲染成功后的回调
+                success: function(d) {
+                    kgIconPicker.checkIcon('kgNode-nodeIcon', receiveData.nodeIcon);
+                }
+            });
+        }
+
+        form.verify({
+            number: function(value){
+                var reg=/^\d+.?\d*$/;
+                if (null != value && "" != value && !reg.test(value)) {
+                    return "请填写数字."
+                }
+            },
+            fontSize: function(value){
+                var reg=/^\d+.?\d*(px|em)$/;
+                if (null != value && "" != value && !reg.test(value)) {
+                    return "请按规则填写，例如：12px或1em"
+                }
+            }
+        })
+        // 表单提交
+        form.on('submit(kgNode-save)', function (data) {
+            var url = config.ms_kg_api + 'kgNode/save';
+            var formData = data.field
+
+            admin.req(url, formData, function(response) {
+                layer.closeAll('loading');
+                if (response.code === 0) {
+                    admin.putTempData("nodeData", formData);
+                    admin.success(response.msg);
+                    layer.closeAll('page');
+                } else {
+                    admin.error(response.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+
+        // 删除按钮
+        $('#kgNode-delete').click(function () {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_kg_api + 'kgNode/delete', {ids: $('#kgNode-id').val()}, function(response) {
+                    layer.closeAll('loading');
+                    if (response.code === 0) {
+                        admin.putTempData("nodeData", true);
+                        admin.success(response.msg);
+                        layer.closeAll('page');
+                    } else {
+                        admin.error(response.msg);
+                    }
+                }, 'POST');
+            });
+        });
+
+        // 取消按钮
+        $('#kgNode-cancel').click(function () {
+            layer.closeAll('loading');
+            layer.closeAll('page');
+        });
+
+        // 新增属性
+        $('#kgNode-addProp').click(function () {
+            propsData.push({
+                "objectId": $('#kgNode-id').val(),
+                "objectType": 0,
+                "propEname": null,
+                "propCname": null,
+                "defaultValue": 0
+            })
+            renderTable(propsData)
+        });
+
+        function loadPropsTable() {
+            var params = {objectId: receiveData.id, objectType: 0};
+            params.current = 1
+            params.size = 1000
+            admin.req(config.ms_kg_api + 'kgProps/page', params, function(response) {
+                layer.closeAll('loading');
+                if (response.code === 0) {
+                    propsData = response.data.records
+                    renderTable(propsData)
+                } else {
+                    admin.error(response.msg);
+                }
+            }, 'GET');
+        }
+        // 渲染表格
+        function renderTable(data) {
+            table.render({
+                elem: '#kgProps-table',
+                skin: "line",
+                height: 300,
+                // url: 'kgProps/page',
+                headers: config.getAjaxHeadersJo(),
+                // parseData: function (res) {
+                //     return {
+                //         "code": res.code,
+                //         "msg": res.msg,
+                //         "count": (res.data||{}).total,
+                //         "data": (res.data||{}).records
+                //     };
+                // },
+                request: {
+                    pageName: 'current',
+                    limitName: 'size'
+                },
+                // where: params,
+                limit: 1000,
+                // page: {
+                //     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                // },
+                cellMinWidth: 120,
+                cols: [[
+                    // {type: 'numbers'},
+                    {type: 'checkbox'},
+                    // {sort: false, field: 'objectId', title: '对象id'},
+                    // {sort: false, field: 'objectType', title: '对象类型(0:节点,1:关系)'},
+                    {sort: false, field: 'propEname', title: '字段英文名' , edit: 'text'},
+                    {sort: false, field: 'propCname', title: '字段中文名' , edit: 'text'},
+                    {sort: false, field: 'defaultValue', title: '是否默认值' , templet: function (d) {
+                        if('uid' == d.propEname){
+                            return '否';
+                        }else if('object_value' == d.propEname){
+                            return '未自定义时的默认字段';
+                        }else{
+                            var html = '<select name="defaultValue" lay-filter="defaultValue" lay-verify="required" data-value="' + d.defaultValue + '" >\n';
+                            html += '<option value="1" '+(d.defaultValue==1?'selected="selected"':'')+'>是</option>\n';
+                            html += '<option value="0" '+(d.defaultValue==0?'selected="selected"':'')+'>否</option>\n';
+                            html += '</select>';
+                            // 模板的实现方式也是多种多样，这里简单返回固定的
+                            return html;
+                        }
+                    }},
+                    {align: 'center', toolbar: '#kgProps-tablebar', title: '操作', width: 150, fixed: 'right'}
+                ]],
+                data: data,
+                done: function (res, curr, count) {
+                    var tableElem = this.elem.next('.layui-table-view');
+                    count || tableElem.find('.layui-table-header').css('overflow', 'auto');
+                    layui.each(tableElem.find('select'), function (index, item) {
+                        var elem = $(item);
+                        elem.val(elem.data('value')).parents('div.layui-table-cell').css('overflow', 'visible');
+                    });
+                    form.render('select');
+                }
+            });
+        }
+
+        form.on('select(defaultValue)', function (data) {
+            var elem = $(data.elem);
+            var trElem = elem.parents('tr');
+            var tableData = table.cache['kgProps-table'];
+            // 更新到表格的缓存数据中，才能在获得选中行等等其他的方法中得到更新之后的值
+            tableData[trElem.data('index')]['defaultValue'] = data.value;
+            // predictOrderTable.config.data = tableData;
+            // table.reload('predictOrder-table', {
+            //     elem: '#predictOrder-table'
+            //     ,url: ''
+            //     ,data: tableData
+            // });
+            console.log(tableData)
+        });
+
+        // 列表操作列按钮事件
+        table.on('tool(kgProps-table)', function (row) {
+            var data = row.data;
+            var layEvent = row.event;
+            if (layEvent === 'edit') {
+                saveProp(data)
+            } else if (layEvent === 'del') {
+                delProp(data)
+            }
+        });
+
+        //保存属性
+        function saveProp(data){
+            if(!$('#kgNode-id').val()){
+                admin.error("请先保存节点信息.");
+                return;
+            }
+            if(null == data.propEname || '' == data.propEname.trim()){
+                admin.error("字段名不能为空.");
+                return;
+            }
+            admin.req(config.ms_kg_api + 'kgProps/save', data, function(response) {
+                layer.closeAll('loading');
+                if (response.code === 0) {
+                    loadPropsTable()
+                } else {
+                    admin.error(response.msg);
+                }
+            }, 'POST');
+        }
+        //删除属性
+        function delProp(data){
+            if(undefined == data.id || null == data.id){
+                admin.error("字段id为空.");
+                return;
+            }
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_kg_api + 'kgProps/delete', {ids: data.id}, function(response) {
+                    layer.closeAll('loading');
+                    if (response.code === 0) {
+                        loadPropsTable()
+                    } else {
+                        admin.error(response.msg);
+                    }
+                }, 'POST');
+            });
+
+        }
+
+        //初始化图谱下拉
+        function initKgName() {
+            $("#kgNode-kgId").html("");
+            //加载下拉框候选值
+            var html1 = "";
+            admin.req(config.ms_kg_api + 'kgInfo/list', null, function (response) {
+                var data = response.data;
+                var kgId = !receiveData||!receiveData.kgId?'':receiveData.kgId;
+                html1 += "<option value=''>请选择</option>"
+                for (var i = 0; i < data.length; i++) {
+                    if (kgId != undefined && kgId != "" && data[i].id == kgId) {
+                        html1 += ("<option value='" + data[i].id + "' selected='selected'>" + data[i].kgName + "</option>")
+                    } else {
+                        html1 += ("<option value='" + data[i].id + "'>" + data[i].kgName + "</option>")
+                    }
+                }
+                $("#kgNode-kgId").append(html1);
+                form.render('select');
+            }, "GET");
+        }
+    });
+</script>

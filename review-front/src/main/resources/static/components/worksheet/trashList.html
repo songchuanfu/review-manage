@@ -1,0 +1,175 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    #flowTplSelectForm .flow-tpl{height:32px;line-height: 32px;color: #555;padding:0 10px;cursor: pointer;}
+    #flowTplSelectForm .active,#flowTplSelectForm ul li:hover{background-color: #57A3F2;color: #fff;}
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <form class="layui-form">
+                <div class="layui-form layui-form-collapse">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">标题:</label>
+                            <div class="layui-input-inline mr10">
+                                <input id="workSheet-trash-trash-search-title" class="layui-input" type="text" placeholder="请输入标题名称" maxlength="50"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn"  id="workSheet-trash-trash-btn-search"  lay-submit lay-filter="workSheet-trash-trash-btn-search">
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                            <button class="layui-btn icon-btn" type="reset">
+                                <i class="layui-icon">&#xe666;</i>重置
+                            </button>
+                            <button class="layui-btn icon-btn" id="workSheet-trash-trash-btn-recover" class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>还原</button>
+                            <button class="layui-btn icon-btn" id="workSheet-trash-trash-btn-del" class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>删除</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <!-- 数据表格 -->
+            <table class="layui-table" id="workSheet-trash-trash-table" lay-filter="workSheet-trash-trash-table"></table>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table',  'config', 'admin','layer','laytpl'],function () {
+        var $ = layui.jquery;
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laytpl = layui.laytpl;
+        form.render('select');
+
+        var curUser = config.getUser();
+
+        // 渲染表格
+        var renderTable = function (param) {
+            table.render({
+                elem: '#workSheet-trash-trash-table',
+                skin: "line",
+                method: 'get',
+                url: config.base_server + admin.getFlowEngineMsApi() + 'worksheet/trashList',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                height: admin.calTableHeight('workSheet-trash-trash-table'),//也可通过如 full-200 方式设置
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                    return res;
+                },
+                done: admin.renderPerm,
+                cols: [[
+                    {type: 'checkbox'},
+                    {field: 'createrName', minWidth: 50, title: '拟稿人'},
+                    {field: 'createDate', minWidth: 50, title: '拟稿时间'},
+                    {field: 'createDeptName', minWidth: 50, title: '拟稿部门'},
+                    {field: 'subjet', minWidth: 50, title: '标题'},
+                    {field: 'bizName', minWidth: 100, title: '所属业务'},
+                    {field: 'moduleName', minWidth: 120, title: '业务模块'}
+                ]]
+            });
+        };
+        renderTable();
+
+        function getWhere() {
+            var title = $('#workSheet-trash-trash-search-title').val();
+            var where =  {};
+            where =  {customerName:title};
+            return where;
+        }
+
+        // 查询按钮事件
+        form.on('submit(workSheet-trash-trash-btn-search)', function (data) {
+            table.reload('workSheet-trash-trash-table', {where:getWhere() });
+            return false;
+        });
+
+        // 还原
+        $('#workSheet-trash-trash-btn-recover').click(function () {
+            var checkStatus = table.checkStatus('workSheet-trash-trash-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要批量修改的记录');
+            }else {
+                trashOpt(checkStatus.data,0)
+            }
+            return false;
+        });
+        //删除
+        $('#workSheet-trash-trash-btn-del').click(function () {
+            var checkStatus = table.checkStatus('workSheet-trash-trash-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要删除的记录');
+            }else {
+                trashOpt(checkStatus.data,-1);
+            }
+            return false;
+        });
+
+        //还原、删除操作 0(还原)、-1(删除)
+        function trashOpt(data,opeType){
+            var piids='',ids='';
+            $(data).each(function(i,d){
+                piids += d.flowPiid+(i<data.length-1?',':'');
+                ids += d.id+(i<data.length-1?',':'');
+            })
+
+            if(admin.util.isNullOrEmpty(piids)||admin.util.isNullOrEmpty(piids)){
+                admin.error('文档id为空');
+                return;
+            }
+            var trashRequest = {
+                "piinfo": {
+                    "userinfo": curUser.userName + "/" + curUser.orgCode, //用户ID/用组织ID
+                    "username": curUser.fullName, //用户名称
+                    "companyid": curUser.companyCode, //单位ID
+                    "piid":piids //流程实例
+                }
+            }
+            var requesttype = '';
+            if(opeType==0)requesttype = 'resumerequest';//取消作废
+            if(opeType==-1)requesttype = 'deleterequest';//删除
+
+            var postData = {};
+            postData.requesttype = requesttype;
+            postData.requestmsg = admin.util.Obj2Str(trashRequest);
+
+            admin.req( admin.getFlowEngineMsApi() +"engine/engineServlet", postData, function (res, e) {
+                var json = res.data;
+                if (json.errorCode == '0') {
+                    admin.req(config.ms_admin_api + 'worksheet/trash', {opeType:opeType,ids:ids}, function (res) {
+                        if (res.code === 0) {
+                            try {
+                                table.reload('workSheet-trash-trash-table', {where:getWhere() });
+                            } catch (e) {}
+                        }else{
+                            admin.error(res.msg);
+                        }
+                    })
+                } else {
+                    admin.error(json.msg);
+                }
+            },'post');
+        }
+
+    });
+</script>

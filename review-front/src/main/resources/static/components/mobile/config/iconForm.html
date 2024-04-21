@@ -1,0 +1,142 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<form class="layui-form model-form" lay-filter="mobileAppIcon-update-form" id="mobileAppIcon-update-form">
+    <div class="model-form-body-noscroll">
+        <input type="hidden" name="id"/>
+        <input name="icon" id="icon" type="hidden"/>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">分组名称:</label>
+            <div class="layui-input-block">
+                <input name="groupName" autocomplete="off" maxlength="20" lay-verify="required" type="text" class="layui-input"/>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">名称:</label>
+            <div class="layui-input-block">
+
+                <input name="name" autocomplete="off" maxlength="20" lay-verify="required" type="text" class="layui-input"/>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">图标(70*70px):</label>
+            <div class="layui-input-block">
+
+                <button type="button" class="layui-btn" id="applicationImgBtn">图标上传</button>
+                <div class="layui-upload-list">
+                    <img class="layui-upload-img" id="applicationImg" style="width:70px;height:70px;">
+                    <p id="applicationImgText"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">URL:</label>
+            <div class="layui-input-block">
+                <input name="url" autocomplete="off" maxlength="500" lay-verify="required" type="text" class="layui-input"/>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">排序:</label>
+            <div class="layui-input-block">
+                <input name="sort" value="99" autocomplete="off" lay-verify="required" type="number" class="layui-input"/>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">备注:</label>
+            <div class="layui-input-block">
+                <textarea name="remark" class="layui-textarea" maxlength="500"></textarea>
+            </div>
+        </div>
+
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="mobileAppIcon-update-form-submit" lay-submit>保存</button>
+    </div>
+
+</form>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'table', 'admin', 'config', 'form', 'laydate', 'upload'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var laydate = layui.laydate;
+        var upload = layui.upload;
+
+        var layerData = admin.getLayerData('#mobileAppIcon-update-form');
+
+        if (layerData) {
+            form.val('mobileAppIcon-update-form', layerData);
+
+           if(layerData&&layerData.icon&&layerData.icon!= undefined) $('#applicationImg').attr('src',config.base_server+ layerData.icon+"?access_token="+config.getToken().access_token);
+        }
+
+        //普通图片上传
+        var uploadInst = upload.render({
+            elem: '#applicationImgBtn'
+            ,data:{"dir":""}
+            ,url:config.base_server + config.ms_file_api +'files/upload'
+            //, headers:{'Authorization': 'Bearer ' + config.getToken().access_token}
+            ,headers:config.getAjaxHeadersJo({
+            	'data':  {"dir":""}
+            })
+            ,before: function(obj){
+                //预读本地文件示例，不支持ie8
+                obj.preview(function(index, file, result){
+                    $('#applicationImg').attr('src', result); //图片链接（base64）
+                });
+            }
+            ,done: function(res){
+                //如果上传失败
+                if(res.code > 0){
+                    return layer.msg('上传失败');
+                }
+                //上传成功
+                $('#icon').val(res.url);
+
+            }
+            ,error: function(){
+                //失败状态，并实现重传
+                var demoText = $('#applicationImgText');
+                demoText.html('<span style="color: #FF5722;">上传失败</span> <a class="layui-btn layui-btn-xs demo-reload">重试</a>');
+                demoText.find('.demo-reload').on('click', function(){
+                    uploadInst.upload();
+                });
+            }
+        });
+
+
+        // 表单提交事件
+        form.on('submit(mobileAppIcon-update-form-submit)', function (data) {
+            layer.load(2);
+            admin.req(config.ms_mobile_api + 'mobileAppIcon/saveOrUpdate', JSON.stringify(data.field), function (data) {
+                if (data.code === 0) {
+                    layer.closeAll('loading');
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST", "application/json");
+
+            return false;
+        });
+
+        form.render();
+    });
+
+</script>

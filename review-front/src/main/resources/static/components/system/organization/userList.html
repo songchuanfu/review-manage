@@ -1,0 +1,1115 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<link rel="stylesheet" href="/assets/module/zTree/css/metroStyle/metroStyle.css"/>
+<!-- <script type="text/javascript" src="../../assets/libs/jquery/jquery-3.2.1.min.js"></script> -->
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/exhide.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/fuzzysearch.js"></script>
+<style>
+    .ztree li a{width:80%;white-space: nowrap; overflow: hidden;text-overflow: ellipsis;}
+        .select-role-body{
+        overflow: scroll;
+        height: 400px;
+    }
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-content">
+            <div class="layui-row">
+                <!-- 左树 -->
+                <div class="layui-row-tree layui-col-sm12 layui-col-md4 layui-col-lg2">
+                    <div class="" style="overflow:hidden;overflow-y: auto;height:100%">
+                        <ul id="user-orgTree" class="ztree" ></ul>
+                    </div>
+                </div>
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg10 layui-card-body">
+                    <form class="layui-form" action="">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">搜索：</label>
+                                    <div class="layui-input-inline mr10">
+                                        <select id="user-search-key">
+                                           <!--  <option value="user_id">ID</option> -->
+                                            <option value="user_name">账号</option>
+                                            <option value="full_name">姓名</option>
+                                            <option value="nick_name">昵称</option>
+                                           <!--  <option value="mobile">手机号</option> -->
+                                        <!--     <option value="status">用户状态</option> -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <div class="layui-input-inline mr10" id = "user-search-key-value">
+                                        <input id="user-search-value" class="layui-input" type="text" placeholder="输入关键字"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="100"/>
+                                    </div>
+                                </div>
+                                <!-- @cc 2021/6/27 添加status下拉框 -->
+                                <div class="layui-inline">
+                                    <div class="layui-input-inline mr10">
+                                        <select id="user-search-status" name="status" lay-filter="user-search-status">
+                                            <option value="null" disabled selected hidden>状态</option>
+                                            <option value="0">未激活</option>
+                                            <option value="1">已激活</option>
+                                            <option value="2">已锁定</option>
+                                            <option value="3">已休眠</option>
+                                            <option value="4">已注销</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn"  id="user-btn-search"  lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset" id="user-resetId">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                    <!--<button id="user-btn-add" class="layui-btn icon-btn"><i class="layui-icon">&#xe654;</i>添加</button>
+                                    <button id="user-btn-expand" class="layui-btn icon-btn">全部展开</button>
+                                    <button id="user-btn-fold" class="layui-btn icon-btn">全部折叠</button>-->
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="layui-toolbar" id="layui-toolbar-user">
+                        <button class="layui-btn icon-btn layui-btn-perm" id="user-btn-add" perm-show="user-btn-add"><i class="layui-icon">&#xe654;</i>新增</button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="userBtnImport" perm-show="user-btn-import">
+                            <i class="layui-icon">&#xe654;</i>导入
+                        </button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="userBtnExport" perm-show="user-btn-export">
+                            <i class="layui-icon">&#xe654;</i>导出
+                        </button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="user-btn-status" perm-show="user-btn-status"><i class="layui-icon"><img src="assets/images/status-edit.png"></i>状态修改</button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="user-btn-userType" perm-show="user-btn-userType"><i class="layui-icon">&#xe642;</i>类型修改</button>
+                        <button class="layui-btn icon-btn layui-btn-perm" id="user-btn-password" perm-show="user-btn-password"><i class="layui-icon">&#xe639;</i>重置密码</button>
+                        <!-- 	                        <button class="layui-btn icon-btn" id="user-btn-exp-resetpwd" perm-show="user-btn-exp-resetpwd"><i class="layui-icon">&#xe639;</i>导出密码</button>
+                                                    <button class="layui-btn icon-btn" id="user-btn-reset-jm"><i class="layui-icon">&#xe639;</i>重新加密</button> -->
+                        <button class="layui-btn icon-btn layui-btn-perm" id="user-btn-role" perm-show="user-btn-role"><i class="layui-icon">&#xe642;</i>PC端角色分配</button>
+                    </div>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="user-table" lay-filter="user-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- 表格操作列 -->
+<script type="text/html" id="user-table-bar">
+	{{#  if(d.type != 1 && d.status != 4 ){ }}
+		<a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="user-btn-add">修改</a>
+	{{#  } }}
+
+    <a class="layui-btn-opt layui-btn-xs" lay-event="reset">重置密码</a>
+    <!-- 删除即将用户修改为已注销，故已注销用户不展示删除按钮 -->
+    {{#  if(d.status != 4 ){ }}
+    <a class="layui-btn-opt layui-btn-xs" lay-event="del">删除</a>
+    {{#  } }}
+
+</script>
+<!-- 表格状态列 -->
+<script type="text/html" id="user-tpl-state">
+    <input type="checkbox" lay-filter="user-tpl-state" value="{{d.id}}" lay-skin="switch" lay-text="正常|锁定"
+           {{d.enabled==true?'checked':''}}/>
+</script>
+<!-- 表单弹窗 -->
+<script type="text/html" id="userStatusModel">
+    <form id="user-status-form" class="layui-form model-form">
+        <input name="id" id = "user-status-id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div id="userStatusFrom" class="layui-form-item ">
+                <label class="layui-form-label form-item-required">用户状态</label>
+                <div class="layui-input-block">
+                    <select name="status">
+                        <option value="0">未激活</option>
+                        <option value="1">已激活</option>
+                        <option value="2">已锁定</option>
+                        <option value="3">已休眠</option>
+                        <option value="4">已注销</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="user-status-submit" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+<!-- 表单弹窗 -->
+<script type="text/html" id="userTypeModel">
+    <form id="user-type-form" class="layui-form model-form">
+        <input name="id" id = "user-type-id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div id="userTypeFrom" class="layui-form-item ">
+                <label class="layui-form-label form-item-required">用户类型</label>
+                <div class="layui-input-block">
+                    <select name="userType" lay-verType="tips">
+                        <option value="1">正式账户</option>
+                        <option value="0">临时账户</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="user-type-submit" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+<!--角色列表弹框-->
+<script type="text/html" id="roleListDialog">
+    <div style="margin: 10px">
+        <div class="layui-inline">
+            <input class="layui-input" type="text" value="" id="keywordRole" style="width: 200px;float: left" placeholder="搜索">
+			<button type="button" class="layui-btn layui-btn-primary myClear" id="myClearId"
+                    style="margin-left: -5px;">
+                x
+            </button>
+            <button type="button" id="menusExpand" class="layui-btn layui-btn-primary" style="margin-left: 20px">全部展开
+            </button>
+            <button type="button" id="menusFold" class="layui-btn layui-btn-primary">全部折叠</button>
+        </div>
+        <div class="layui-row">
+            <div id="menuContent" class="menuContent layui-col-xs6 select-role-body">
+                <ul id="roleTreeMenu" class="ztree"></ul>
+            </div>
+            <div id="selected-role" class="layui-col-xs6 select-role-body" style="background-color: #F1F3F4;width:265px;padding: 5px 0px 0px 5px;margin: 5px 0px 0px 35px">
+            </div>
+        </div>
+    </div>
+
+</script>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    var selectData = {};
+    // 国密2(B)私钥
+    var privateKey = '';
+    layui.use(['form', 'table', 'util', 'osm','sm','config', 'admin', 'upload','md5', 'signUtils'],function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var util = layui.util;
+        var SM = layui.sm;
+        var OSM = layui.osm;
+        var $ = layui.jquery;
+        var md5 = layui.md5;
+        var signUtils = layui.signUtils;
+        //上传
+        var upload = layui.upload;
+        var treeObj = null;
+        var zTree = null;
+        var isMobile = "0";
+        //获取国密2私钥
+        privateKey = config.getPrivateKey();
+        if(null == privateKey){
+            var uri;
+            if (config.isEnableBlur) uri = "users/getSm2PrivateKey?isBlur=true";
+            else uri = "users/getSm2PrivateKey";
+        	admin.req(config.ms_admin_api + uri,{},function(res){
+        		if (0 == res.code) {
+                    if (config.isEnableBlur) {
+                        privateKey = config.processKey(config.priKi) + config.processKey(res.data);
+                    } else {
+                        privateKey = config.priKi + res.data;
+                    }
+                    config.putPrivateKey(privateKey);
+                } else {
+                    admin.error('获取解密信息出错');
+                }
+            })
+        }
+
+        form.render('select');
+        // 渲染表格
+        var renderTable = function (param) {
+            table.render({
+                elem: '#user-table',
+                skin: "line",
+                height: admin.calTableHeight('user-table'),
+                //height: 'full-200',
+                url: config.base_server + config.ms_admin_api+ 'users/list',
+                method: 'GET',
+                headers:config.getAjaxHeadersJo(),//封装头部信息
+                parseData:function(res){
+                    if (config.isEnableResponseSign){
+                        var arr = [];
+                        for (let i = 0; i < res.data.length; i++) {
+                            var sortedEntries = signUtils.sortAsc(res.data[i]);
+                            arr.push(sortedEntries);
+                        }
+                        var jsonString = JSON.stringify(arr, function(key, value) {
+                            // 排除属性值为 null 的属性
+                            if (value === null) {
+                                return undefined;
+                            }
+                            return value;
+                        });
+                        var sign = SM.SG_sm3encrypt(jsonString);
+                        if (res.sign != sign){
+                            admin.error('数据完整性被破坏，请联系管理员');
+                            return {};
+                        }
+                    }
+                },//请求完成后回调处理
+                done: admin.renderPerm,//动态按钮按权限渲染
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                autoSort:false,
+                where: param,
+                cols: [[
+                    {type: 'checkbox'},
+                    /*{field: 'id', sort: true, hidden:true,title: '用户编号'},*/
+                    {field: 'userName', sort: true, title: '账号',width:120},
+                    {field: 'fullName', sort: true, title: '姓名',width:120},
+                    {field: 'nickName', sort: true, title: '昵称',width:120},
+                    {width:100,title: '用户类型',templet:function (d) {
+                        if(d.userType==0){
+                            return "临时账户";
+                        } else if(d.userType==1){
+                            return "正式账户";
+                        } else{
+                            return "未分类账户";
+                        }
+                        }
+                    },
+                    { title: '手机号',width:120,templet:function (d) {
+
+                    	var mwmobile = SM.SG_sm2Decrypt(d.mobile,privateKey);
+                    	if (mwmobile == undefined || mwmobile == null) return "";
+                    	/* if(null == mwmobile || '' == mwmobile ){
+                    		mwmobile = OSM.SG_sm2Decrypt(d.mobile,privateKey);
+                    	} */
+                    	// var showMobile  = admin.util.mobileForStar(mwmobile);
+                    	var showMobile  = mwmobile;
+                    	return showMobile;
+                            //return SM.SG_sm2Decrypt(d.mobile,privateKey)
+                    }},
+                    {width:80,title: '性别',templet:function (d) {
+                            return d.sex==0?"男":"女"
+                        }},
+                    {
+                        /* sort: true, */ templet: function (d) {
+                            return util.toDateString(d.createTime);
+                        }, title: '创建时间',width:180
+                    },
+                    {
+                        /* sort: true, */ templet: function (d) {
+                            if(d.userType==0){
+                                return util.toDateString(d.failureTime);
+                            } else{
+                                return "";
+                            }
+                        }, title: '失效时间',width:180
+                    },
+                    {width:100,title: '用户状态',templet:function (d) {
+                        // 状态: 0-未激活，1-已激活 2-锁定，3-休眠，4-注销
+                        if(d.status==0){
+                            return "未激活";
+                        } else if(d.status==1){
+                            return "已激活";
+                        } else if(d.status==2){
+                            return "已锁定";
+                        } else if(d.status==3){
+                            return "已休眠";
+                        }else{
+                            return "已注销";
+                        }
+                        }
+                    },
+                    // {field: 'enabled', sort: true, templet: '#user-tpl-state', title: '锁定状态',width:100},
+                    {fixed: 'right', align: 'center', toolbar: '#user-table-bar', title: '操作', width: 180}
+                ]]
+            });
+        }
+
+        function getUrl(){}
+
+        function filter(treeId, parentNode, childNodes){}
+
+        var setting = {
+            async:{
+                headers:config.getAjaxHeadersJo(),
+                autoParam:["pid"],
+                enable:true,
+                type:"get",
+                url:getUrl,
+                dataFilter:filter,
+            },
+            check: {enable: false},
+            data: {
+                simpleData: {
+                    enable: true,
+                    idKey : "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                    pIdKey : "pid",
+                },
+                key :{
+                    name:"name"
+                }
+            },
+            callback: {
+                onAsyncSuccess : ztreeOnAsyncSuccess,
+                onClick: zTreeOnClick
+            }
+        };
+
+        init();
+
+        function init(){
+            zTree =  $.fn.zTree.init($('#user-orgTree'), setting);
+            treeObj =  $.fn.zTree.getZTreeObj("user-orgTree");
+            if(false == config.isEnableInit){
+            	$('#user-btn-reset-jm').hide();
+            }else{
+            	$('#user-btn-reset-jm').show();
+            }
+        }
+
+        function ztreeOnAsyncSuccess(event, treeId, treeNode){
+            var sURL = config.ms_admin_api+'org/treeDataByNode'
+            //if(treeNode != undefined)sURL += '?pid='+treeNode.id;
+            var param = {};
+            if(treeNode != undefined){
+                param.pid = treeNode.id
+            }
+            admin.req(sURL, param, function (data) {
+                if(data.data != null && data.data.length != 0){
+                    if(treeNode == undefined){
+                        treeObj.addNodes(null,data.data,true);// 如果是根节点，那么就在null后面加载数据
+                        if(!data.data[0].isEdit){
+                            $("#layui-toolbar-user").attr('style',"display: none;");
+                        }
+                    }else{
+                        treeObj.addNodes(treeNode,data.data,true);//如果是加载子节点，那么就是父节点下面加载
+                    }
+                }
+                var node =  zTree.getNodeByParam('level', 0);
+                if(node&&!node.open){
+                    //treeObj.expandAll(true);    //默认展开
+                    zTree.expandNode(node, true);
+                    treeObj.selectNode(node); // 选择点
+                    renderTable({orgId: node.id});// 调用事件方法
+                    setTempData(node);
+                }
+                layer.closeAll('loading');
+            })
+        }
+
+        //初始化缓存
+        function setTempData(treeNode){
+            //添加orgIdent 数据权限控制
+            admin.putTempData('orgIdent', treeNode.orgIdent);
+       	 	admin.putTempData('orgId', treeNode.id);
+            admin.putTempData('orgCode', treeNode.code);
+            admin.putTempData('orgName', treeNode.name);
+            admin.putTempData('orgLevel', treeNode.orgLevel);
+        }
+
+        table.on('sort(user-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('user-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                },
+                done: admin.renderPerm
+            });
+        });
+
+        // 单击事件
+        function zTreeOnClick(event, treeId, treeNode) {
+            $("#layui-toolbar-user").removeAttr('style');
+            if(!treeNode.isEdit){
+                $("#layui-toolbar-user").attr('style',"display: none;")
+            }
+            table.reload('user-table', {
+                page: {curr: 1}, // @cc 2021/6/27 用户管理分页bug，点击机构时参数page回归1
+                where: {orgId: treeNode.id},
+                done: admin.renderPerm
+            });
+            //添加orgIdent 数据权限控制
+            admin.putTempData('orgIdent', treeNode.orgIdent);
+            admin.putTempData('orgId', treeNode.id);
+            admin.putTempData('orgCode', treeNode.code);
+            admin.putTempData('orgName', treeNode.name);
+            admin.putTempData('orgLevel', treeNode.orgLevel);
+        }
+
+        // 添加按钮点击事件(新增)
+        $('#user-btn-add').click(function () {
+            showUserEditModel();
+            return false;
+        });
+        // 添加按钮点击事件（状态修改）
+        $('#user-btn-status').click(function () {
+
+            var checkStatus = table.checkStatus('user-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要批量修改的记录');
+            }else {
+            	var isHasDelRes = false;//是否包含注销的记录
+	        	for(var i=0; i<checkStatus.data.length;i++){
+	        		var data = checkStatus.data[i];
+	        		//包含状态为：注销的记录
+	                if(data && data.status == 4){
+	                	isHasDelRes = true;
+	                	break;
+	                }
+	            }
+	        	if(isHasDelRes){
+	        		admin.error('请选择不是注销状态的记录');
+	        	}else{
+	        		//显示操作密码弹窗
+	                var typeId = "user-status-id";
+	                showConfirmPasswordModel(typeId);
+	        	}
+            }
+            return false;
+        });
+
+        function updateStatusCall(){
+            var checkStatus = table.checkStatus('user-table');
+            var length = checkStatus.data.length;
+            var ids = '';
+                for(var i=0; i<checkStatus.data.length;i++){
+                    if(i==checkStatus.data.length-1){
+                        ids += checkStatus.data[i].id
+                    }else{
+                        ids += checkStatus.data[i].id+','
+                    }
+                }
+                showStatusModel(ids);
+        };
+        // 添加按钮点击事件（类型修改）
+        $('#user-btn-userType').click(function () {
+            var checkStatus = table.checkStatus('user-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要批量修改的记录');
+            }else {
+                 //显示操作密码弹窗
+                var typeId = "user-type-id";
+                showConfirmPasswordModel(typeId);
+
+            }
+            return false;
+        });
+        var selectRoleData = [];
+        // 添加按钮点击事件（角色分配）
+        $('#user-btn-role').click(function () {
+        	var typeId = "user-btn-role";
+            roleBtnClick(typeId);
+        });
+        function roleBtnClick(typeId){
+            var checkStatus = table.checkStatus('user-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要批量分配角色的记录');
+            }else {
+                 //显示角色分配弹窗
+                var ids = new Array();
+                for(var i=0; i<checkStatus.data.length;i++){
+                	ids[i] = checkStatus.data[i].id;
+                }
+              //显示操作密码弹窗
+            	showConfirmPasswordModel(typeId, ids);
+            }
+            return false;
+        };
+
+        // 菜单管理
+        var showRoleDialog = function (ids) {
+            admin.open({
+                type: 1,
+                title: '角色绑定',
+                area: ['700px', '550px'],
+                content: $('#roleListDialog').html(),
+                btn: ['确定', '关闭'],
+                //窗口弹出回调
+                success: function (layero, index) {
+                    layer.closeAll('loading');
+                    layer.load(2);
+                    var selectRole = $('#selected-role').html('');
+                    form.render('select')
+                    InitialZtree();
+                },
+                //确定回调
+                yes: function (index,layero) {
+                    var search = $('#keywordRole').val();
+                    if (admin.util.isNotNullOrEmpty(search)) {
+                        admin.error("请先清空搜索栏")
+                        return;
+                    }
+                    var treeObj = $.fn.zTree.getZTreeObj('roleTreeMenu');
+                    var nodes = treeObj.getCheckedNodes(true);
+                    var roleIds = new Array();
+                    for (var i = 0; i < nodes.length; i++) {
+                    	roleIds[i] = nodes[i].id;
+                    }
+                    var data = new Object();
+                    data.roleIds = roleIds;
+                    data.ids = ids;
+                    data.isMobile = isMobile;
+                    admin.req(config.ms_admin_api + 'users/roles', JSON.stringify(data), function (data) {
+                        if (0 == data.code) {
+                            admin.success(data.msg);
+                            layer.closeAll('loading');
+                        } else {
+                            admin.error(data.msg);
+                            layer.closeAll('loading');
+                        }
+                    }, 'POST', 'application/json');
+                    layer.close(index);
+                },
+                //关闭按钮回调
+                btn2: function(index, layero){
+                    //按钮【按钮二，关闭】的回调
+                    resetSelectedData();
+                    layer.close(index);
+                },
+                //右上角关闭按钮回调
+                cancel: function(){
+                    //右上角关闭回调
+                    resetSelectedData();
+                }
+            });
+        }
+        function InitialZtree() {
+            let param;
+            const checkStatus = table.checkStatus('user-table');
+            if(checkStatus.data.length === 1){
+                param = {userId: checkStatus.data[0].id};
+            }else{
+                param = {};
+            }
+            if (config.isEnableDev) param.isEnableDev = true;
+            param.isMobile = isMobile;
+            admin.req(config.ms_admin_api + 'role/selectOrgRoleTree', param, function (data) {
+            	var result = $.fn.zTree.init($('#roleTreeMenu'), roleSetting, data);
+                if(result){
+	                fuzzySearch('roleTreeMenu', '#keywordRole', true, true); //初始化模糊搜索方法
+	                var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+	                resetSelectedData();
+	                $("#menusExpand").bind("click", function () {
+	                    zTree.expandAll(true);
+	                });
+	                $("#menusFold").bind("click", function () {
+	                    zTree.expandAll(false);
+	                });
+	                $('#myClearId').bind('click', function () {
+	                    $('#keywordRole').val('');
+	                    var result2 = $.fn.zTree.init($('#roleTreeMenu'), roleSetting, data);
+	                    if(result2){
+	                    	fuzzySearch('roleTreeMenu', '#keywordRole', true, true); //初始化模糊搜索方法
+	                    }
+	                });
+                }
+                layer.closeAll('loading');
+
+            }, 'GET');
+        }
+        function resetSelectedData(){
+            $('#selected-role').empty();
+            selectRoleData = [];
+            var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+            var nodes = zTree.getCheckedNodes(true);
+            if (nodes){
+                for (var i = 0; i < nodes.length; i++) {
+                    addSelectedRoleItem($('#selected-role'),nodes[i]);
+                }
+            }
+        }
+        /**
+         * 显示选中的角色选项
+         */
+        function addSelectedRoleItem(sourceObj,nodeData){
+            $('<div style="margin-bottom: 5px" id="'+nodeData.id+'"><button type="button" class="layui-btn layui-btn-primary layui-btn-radius">'+nodeData.resName+'</button></div>').appendTo(sourceObj);
+            selectRoleData.push(nodeData.id);
+        }
+        function removeSelectedRoleItem(nodeData){
+            selectRoleData.splice(selectRoleData.indexOf(nodeData.id), 1);
+            var box=document.getElementById(nodeData.id);
+            box.remove();
+        }
+        var roleSetting = {
+                check: {enable: true},
+                data: {
+                    simpleData: {
+                        enable: true,
+                        idKey: "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                        pIdKey: "pid",
+                    },
+                    key: {
+                        name: "resName"
+                    }
+                },
+                callback: {
+                    onCheck: onCheck
+                }
+            };
+        function onCheck(e, treeId, treeNode) {
+            //树对象
+            var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+            if(treeNode.checked){    //注意，这里的树节点的checked状态表示勾选之后的状态
+                if(config.isEnableUserSelectRoleRadio){
+                    removeAllSelectedRoleItem();
+                    zTree.checkAllNodes(false);//取消所有节点的选中状态
+                    zTree.checkNode(treeNode,true,false,false);//重新选中被勾选的节点
+                }
+            }
+            if (selectRoleData.indexOf(treeNode.id) > -1) {
+                removeSelectedRoleItem(treeNode);
+            }else {
+      			addSelectedRoleItem($('#selected-role'),treeNode);
+            }
+        }
+        function removeAllSelectedRoleItem(){
+            $('#selected-role').empty();
+            selectRoleData = [];
+        }
+
+        function updateTypeCall(){
+            var checkStatus = table.checkStatus('user-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要批量修改的记录');
+            }else {
+                var ids = '';
+                for(var i=0; i<checkStatus.data.length;i++){
+                    if(i==checkStatus.data.length-1){
+                        ids += checkStatus.data[i].id
+                    }else{
+                        ids += checkStatus.data[i].id+','
+                    }
+                }
+                showUserTypeModel(ids);
+            }
+
+        };
+        function resetPasswordBatchCall(){
+            var checkStatus = table.checkStatus('user-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要重置密码的记录');
+            }else {
+                var ids = '';
+                for(var i=0; i<checkStatus.data.length;i++){
+                    if(i==checkStatus.data.length-1){
+                        ids += checkStatus.data[i].id
+                    }else{
+                        ids += checkStatus.data[i].id+','
+                    }
+                }
+                layer.confirm('确定要重置选中的记录吗？', {
+                    title: '温馨提示',
+                    skin: 'layui-layer-admin'
+                }, function () {
+                    layer.load(2);
+                    var url = config.ms_admin_api+'users/batchUpdateUser';
+                    admin.req(url, {id:ids,updateType:'resetPassword'}, function (data) {
+                        layer.closeAll('loading');
+                        if (data.code === 0) {
+                            admin.success(data.msg);
+                            table.reload('user-table',{done: admin.renderPerm});
+                            layer.closeAll('page');
+                        } else {
+                            admin.error(data.msg);
+                        }
+                    }, 'POST');
+                    return false;
+                });
+            }
+        }
+
+
+        // 添加按钮点击事件（重置密码）
+        $('#user-btn-password').click(function () {
+            var checkStatus = table.checkStatus('user-table');
+            var length = checkStatus.data.length;
+            if(length == 0){
+                admin.error('请选择要重置密码的记录');
+            }else {
+                 //显示操作密码弹窗
+                 var typeId = "reset-password-id";
+                 showConfirmPasswordModel(typeId);
+            }
+                return false;
+        });
+
+     	// 按钮点击事件（导出重置密码）
+        $('#user-btn-exp-resetpwd').click(function () {
+        	 //var signJson =  config.getSignJson();
+        	 var url = config.base_server + config.ms_admin_api + 'users/exportRestpd';
+             var xhr = new XMLHttpRequest();
+             xhr.open('POST', url, true);
+             xhr.responseType = "blob";
+             xhr.setRequestHeader("client_type", "DESKTOP_WEB");
+             xhr.setRequestHeader("Authorization", "Bearer " + config.getToken().access_token);
+             /* xhr.setRequestHeader('SignParam', JSON.stringify(signJson));
+             xhr.setRequestHeader('Sign', config.getSignByToken(signJson, config.getToken())); */
+             //获取签名头部
+             var headers = signUtils.geSignHeadersByToken(config.getToken());
+             for (var i = 0; i < headers.length; i++) {
+                 xhr.setRequestHeader(headers[i].name, headers[i].value);
+             }
+
+             xhr.onload = function() {
+                 if (this.status == 200) {
+                     var fileName = "userRestPwd.xlsx";
+                     var blob = this.response;
+                     var a = document.createElement('a');
+                     a.innerHTML = fileName;
+                     // 指定生成的文件名
+                     a.download = fileName;
+                     a.href = URL.createObjectURL(blob);
+                     document.body.appendChild(a);
+                     var evt = document.createEvent("MouseEvents");
+                     evt.initEvent("click", false, false);
+                     a.dispatchEvent(evt);
+                     document.body.removeChild(a);
+                 }
+             }
+             xhr.send();
+
+        });
+
+
+
+        // 工具条点击事件
+        table.on('tool(user-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            var dataId = data.id;
+            selectData.dataId = dataId;
+            selectData.data = data;
+             //显示操作密码弹窗
+             var typeId = "monitor-on-id";
+             showConfirmPasswordModel(typeId,layEvent,dataId);
+
+        });
+
+        function listenUserTableOnCall(layEvent,dataId){
+            // var checkStatus = table.checkStatus('user-table');
+            // var checkStatus = table.checkStatus(dataId);
+            // var obj = checkStatus.data;
+            if (layEvent === 'edit') { //修改
+                if(selectData.dataId == dataId){
+                    showUserEditModel(selectData.data);
+                }
+
+            } else if (layEvent === 'reset') { // 重置密码
+                layer.confirm('确定重置此用户的密码吗？', function () {
+                    layer.load(2);
+                    var userId = SM.SG_sm2Encrypt(dataId, config.getPublicKey());
+                    admin.req( config.ms_admin_api+'users/reset/password', {id:userId}, function (data) {
+                        layer.closeAll('loading');
+                        if (data.code == 0) {
+                            admin.success(data.msg);
+                        } else {
+                            admin.error(data.msg);
+                        }
+                    }, 'POST');
+                });
+                return false;
+
+            } else if (layEvent === 'del') { // 删除
+                layer.confirm('确定删除此用户吗？', function () {
+                    layer.load(2);
+                    var userId = SM.SG_sm2Encrypt(dataId, config.getPublicKey());
+                    admin.req(config.ms_admin_api+'users/delete',{id:userId}, function (data) {
+                        layer.closeAll('loading');
+                        if (data.code == 0) {
+                            admin.success(data.msg);
+                            table.reload('user-table', {done: admin.renderPerm});
+                        } else {
+                            admin.error(data.msg);
+                        }
+                    }, 'POST');
+                });
+                return false;
+            }
+        }
+        //监听下拉选择框
+        form.on('select(type)', function(data){
+            $("#user-search-key-value").empty();
+            var html = '<input id="user-search-value" class="layui-input" type="text" placeholder="输入关键字"/>';
+            if("status" == data.value){ //得到被选中的值
+                html = '<select id="user-search-value" >'+
+                    '<option value="0">未激活</option>'+
+                    '<option value="1">已激活</option>'+
+                    '<option value="2">已锁定</option>'+
+                    '<option value="3">已休眠</option>'+
+                    '<option value="4">已注销</option></select>';
+            }
+            $("#user-search-key-value").append(html);
+            form.render();
+        });
+
+
+        // @cc 2021/6/27 监听状态status下拉选择框
+        // form.on('select(user-search-status)', function(data){
+        //
+        //     var value = $('#user-search-status').val();
+        //     table.reload('user-table', {where: {status: value}});
+        // });
+
+
+        var showUserEditModel = function (data) {
+            //修改sex值
+            if (data){
+                data.sex = data.sex+'';
+                data.isMobile = isMobile;
+            }
+            ;
+            var title = data ? '修改用户' : '添加用户';
+            admin.popupCenter({
+                title: title,
+                area: '600px',
+                data:data ? data:{isMobile : isMobile} ,
+                url: 'components/system/organization/userForm.html',
+                finish: function () {
+                    table.reload('user-table', {done: admin.renderPerm});
+                }
+            });
+        };
+
+        // 搜索按钮点击事件
+        $('#user-btn-search').click(function () {
+            var key = $('#user-search-key').val();
+            var value = $('#user-search-value').val();
+
+            // @cc 2021/6/27 添加status筛选条件
+            var status = $('#user-search-status').val();
+            table.reload('user-table', {done: admin.renderPerm,where: {searchKey: key, searchValue: value, status: status}});
+            return false;
+        });
+
+        $('#user-resetId').click(function () {
+        	table.reload('user-table', {page: {curr: 1},done: admin.renderPerm,where: {searchKey: '', searchValue: '', status: ''}});
+        });
+
+        // 修改user状态
+        form.on('switch(user-tpl-state)', function (obj) {
+            layer.load(2);
+            admin.req(config.ms_admin_api+'users/updateEnabled', {
+                id: obj.elem.value,
+                enabled: obj.elem.checked ? true : false
+            }, function (data) {
+                layer.closeAll('loading');
+                if (data.code == 0) {
+                    admin.success(data.msg);
+                    //table.reload('table-user', {});
+                } else {
+                    admin.error(data.msg);
+                    $(obj.elem).prop('checked', !obj.elem.checked);
+                    form.render('checkbox');
+                }
+            }, 'GET');
+        });
+
+        //上传
+       /* var importUrl = config.base_server + 'api-user/users/import?access_token='+config.getToken().access_token;
+        upload.render({
+            elem: '#user-btn-import'
+            ,url: importUrl
+            ,accept: 'file' //普通文件
+            ,multiple: true
+            ,done: function(data){
+                if (data.code == 0) {
+                    layer.msg(data.msg, {icon: 1, time: 500});
+                    table.reload('user-table', {});
+                } else {
+                    layer.msg(data.msg, {icon: 2, time: 500});
+                }
+            }
+        });*/
+
+         // 显示表单弹窗
+        function showStatusModel(data) {
+            admin.open({
+                type: 1,
+                title: '用户状态修改',
+                area: '450px',
+                offset: '120px',
+                content: $('#userStatusModel').html(),
+                success: function (layero, dIndex) {
+                    $('#user-status-form').attr('method', 'POST');
+                    $('#user-status-id').attr('value', data);
+                    form.render();
+                }
+            });
+        }
+         // 显示表单弹窗
+        function showUserTypeModel(data) {
+            admin.open({
+                type: 1,
+                title: '用户类型修改',
+                area: '450px',
+                offset: '120px',
+                content: $('#userTypeModel').html(),
+                success: function (layero, dIndex) {
+                    $('#user-type-form').attr('method', 'POST');
+                    $('#user-type-id').attr('value', data);
+                    form.render();
+                }
+            });
+        }
+        // 显示操作密码弹窗
+        function showConfirmPasswordModel(typeId,layEvent,dataId) {
+        	if(config.isEnableIsc){
+        		showDialog( typeId, layEvent, dataId);
+        	}else{
+	            admin.showPwdConfirm('',function(bSuccess){
+	                if(bSuccess){
+	                	showDialog( typeId, layEvent, dataId);
+	                }
+	            })
+
+        	}
+
+        }
+
+        function showDialog( typeId, layEvent, dataId){
+          if(typeId == "user-status-id"){
+              updateStatusCall();
+          }else if(typeId == "user-type-id"){
+              updateTypeCall();
+          }else if(typeId == "reset-password-id"){
+              resetPasswordBatchCall();
+          }else if(typeId == "monitor-on-id"){
+              listenUserTableOnCall(layEvent,dataId);
+          }else if(typeId == "user-btn-role"){
+          	showRoleDialog(layEvent);
+          }
+        }
+
+        // 表单提交事件
+        form.on('submit(user-status-submit)', function (data) {
+            var url = config.ms_admin_api+'users/batchUpdateUser';
+            admin.req(url, data.field, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    table.reload('user-table',{done: admin.renderPerm});
+                    layer.closeAll('page');
+                } else {
+                    admin.error(data.msg);
+                }
+            }, $('#user-status-form').attr('method'));
+            return false;
+        });
+        // 表单提交事件
+        form.on('submit(user-type-submit)', function (data) {
+            layer.load(2);
+            var url = config.ms_admin_api+'users/batchUpdateUser';
+            admin.req(url, data.field, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    table.reload('user-table',{done: admin.renderPerm});
+                    layer.closeAll('page');
+                } else {
+                    admin.error(data.msg);
+                }
+            }, $('#user-type-form').attr('method'));
+            return false;
+        });
+        $('#user-btn-reset-jm').click(function () {
+        	var publicKey = config.getPublicKey();
+        	 var url = config.ms_admin_api+'users/init/getAll';
+             admin.req(url,null, function (data) {
+
+            	 if(data && data.length == 0){
+            		 admin.info("没有需要重新加密的记录！");
+            	 }
+            	 if(data && data.length>0){
+            		 var list = [];
+            		 for(var i =0;i<data.length ;i++){
+                		 var user = data[i];
+                		 var mobile = user.mobile;
+                		 var idcardNo = user.idcardNo;
+                		 var id = user.id;
+                		 var nuser= {};
+                		 var isAdd = false;
+                		 if(mobile || idcardNo){
+                			try {
+                				var mwmobile = SM.SG_sm2Decrypt(mobile,privateKey);
+                    			if(null == mwmobile || '' == mwmobile ){
+                              		mwmobile = OSM.SG_sm2Decrypt(mobile,privateKey);
+                              		if(null != mwmobile && '' != mwmobile){
+                              			isAdd = true;
+                              		}
+                    			}
+                    			var mwidcardNo = SM.SG_sm2Decrypt(idcardNo,privateKey);
+                    			if(null == mwidcardNo || '' == mwidcardNo ){
+                    				mwidcardNo = OSM.SG_sm2Decrypt(idcardNo,privateKey);
+                              		if(null != mwidcardNo && '' != mwidcardNo){
+                              			isAdd = true;
+                              		}
+                    			}
+                    			if(isAdd && true == isAdd){
+                    				nuser.id = id;
+                    				nuser.mobile = SM.SG_sm2Encrypt(mwmobile,publicKey);
+                    				nuser.idcardNo = SM.SG_sm2Encrypt(mwidcardNo,publicKey);;
+                    				list.push(nuser);
+                    			}
+                			}catch(err){
+                				console.log("异常用户ID："+id);
+                				console.log(err);
+                			}
+                		 }
+                	 }
+            		 if(list && list.length > 0){
+            			 layer.confirm('有'+list.length+'记录，确定要重新加密吗？', function () {
+                             /* layer.load(2); */
+                             var param = JSON.stringify(list);
+                             admin.req(config.ms_admin_api+'users/init/updateUser',{param:param}, function (data) {
+                                 if (data.code === 0) {
+                                     admin.success(data.msg);
+                                 } else {
+                                     admin.error(data.msg);
+                                 }
+                             }, 'POST');
+                         });
+            		 }else{
+            			 admin.info("没有需要重新加密的数据");
+            		 }
+
+                }
+            }, 'POST');
+        });
+
+        // 导入
+        $('#userBtnImport').click(function () {
+            admin.popupCenter({
+                title: '导入用户',
+                area: '400px',
+                url: 'components/system/organization/importUserForm.html'
+            });
+        });
+
+        // 导出
+        $('#userBtnExport').click(function () {
+            layui.admin.util.doDownload(config.base_server + config.ms_admin_api+'users/exportUserToExcel',null);
+        });
+
+    });
+</script>

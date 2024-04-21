@@ -1,0 +1,519 @@
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+<style>
+    .ztree li a {
+        width: 80%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 左树 -->
+                <div class="layui-row-tree layui-col-sm12 layui-col-md4 layui-col-lg2">
+                    <div class="" style="overflow:hidden;overflow-y: auto;height:100%">
+                        <ul id="fileClassifyTree" class="ztree"></ul>
+                    </div>
+                </div>
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg10 layui-card-body">
+                    <form class="layui-form">
+                        <div class="layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">文件名：</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input name="originalName" class="layui-input" type="text" placeholder="请输入文件名称"
+                                               maxlength="100"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" type="button" lay-filter="file-manage-search" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="button" type="reset" id="file-manage-reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="button" id="file-manage-btn-add">
+                                        <i class="layui-icon">&#xe681;</i>上传
+                                    </button>
+                                    <button type="button" class="layui-btn icon-btn" id="file-manage-btn-del">
+                                        <i class="layui-icon">&#xe640;</i>批量删除
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </form>
+                    <table class="layui-table" id="file-manage-table" lay-filter="file-manage-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="file-manage-table-bar">
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="preview-file" perm-show="preview-file">预览</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="download-file">下载</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table', 'util', 'admin', 'laydate', 'tree','base64'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var Base64 = layui.base64;
+        var util = layui.util;
+        var config = layui.config;
+        var admin = layui.admin;
+        var laydate = layui.laydate;
+        var unitB = 1024;
+        var unitKb = unitB * 1024;
+        var unitMB = unitKb * 1024;
+        var unitGB = unitMB * 1024;
+        var classifyId = '2'; //默认再内置组下
+        var clickNode;
+        var treeObj = null;
+        var zTree = null;
+        // 渲染表格
+        var renderTable = function () {
+            table.render({
+                elem: '#file-manage-table',
+                skin: "line",
+                height: admin.calTableHeight('file-manage-table'),
+                url: config.base_server + config.ms_admin_api + 'storage/file/list',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                done: admin.renderPerm,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                autoSort: false,
+                cols: [[
+                    {type: 'checkbox', fixed: 'left'},
+                    {field: 'originalName', align: 'center', width: '27%', title: '文件名'},
+                    {field: 'fileSuffix', align: 'center', width: '10%', title: '后缀名'},
+                    {
+                        field: 'size', align: 'center', sort: true, title: '文件大小', width: '10%', templet: function (d) {
+                            if (d.size < unitB) {
+                                return d.size + 'B';
+                            }
+                            if (d.size > unitB && d.size < unitKb) {
+                                return (d.size / unitB).toFixed(2) + 'KB';
+                            }
+                            if (d.size > unitKb && d.size < unitMB) {
+                                return (d.size / unitKb).toFixed(2) + 'MB';
+                            }
+                            if (d.size > unitMB && d.size < unitGB) {
+                                return (d.size / unitMB).toFixed(2) + 'GB';
+                            }
+                            return d.size + 'B';
+                        }
+                    },
+                    // {field: 'storeKey', align: 'center',  title: '存储的路径'},
+                    {field: 'storageType', align: 'center', width: '10%', title: '存储类型'},
+                    {field: 'createBy', align: 'center', width: '10%', title: '创建人'},
+                    {field: 'createTime', align: 'center', width: '15%', sort: true, title: '创建时间'},
+                    {
+                        align: 'center',
+                        toolbar: '#file-manage-table-bar',
+                        title: '操作',
+                        width: '15%',
+                        minWidth: 200,
+                        fixed: 'right'
+                    }
+                ]]
+            });
+        };
+
+        function getUrl() {
+        }
+
+        function filter(treeId, parentNode, childNodes) {
+        }
+
+        var setting = {
+            async: {
+                headers: config.getAjaxHeadersJo(),
+                autoParam: ["pid"],
+                enable: true,
+                type: "get",
+                url: getUrl,
+                dataFilter: filter,
+            },
+            check: {enable: false},
+            data: {
+                simpleData: {
+                    enable: true,
+                    idKey: "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                    pid: "pid",
+                    code: "code",
+                },
+                key: {
+                    name: "name",
+                    companyName: "companyName"
+                }
+            },
+            view: {
+                addHoverDom: addHoverDom,
+                removeHoverDom: removeHoverDom,
+                selectedMulti: false
+            },
+            edit: {
+                enable: true,
+                drag: {
+                    isMove: false,
+                    prev: false,
+                    autoOpenTime: 0
+                },
+                editNameSelectAll: true,
+                showRemoveBtn: showRemoveBtn,
+                removeTitle: "删除节点",
+                renameTitle: "编辑节点名称",
+                showRenameBtn: showRenameBtn
+
+            },
+            callback: {
+                onAsyncSuccess: ztreeOnAsyncSuccess,
+                onClick: zTreeOnClick,
+                beforeRemove: beforeRemove,
+                beforeEditName: beforeEditName,
+            }
+        };
+
+        function showFileClassifyForm(treeNode, isAdd) {
+            var data = {};
+            var title = '新建分组';
+            if (isAdd) {
+                data.pid = treeNode.id;
+            } else {
+                title = '修改分组';
+                data.name = treeNode.name;
+                data.id = treeNode.id;
+                data.pid = treeNode.pid;
+                data.code = treeNode.code;
+            }
+            admin.popupCenter({
+                title: title,
+                area: ['500px', '280px'],
+                data: data,
+                url: 'components/system/file/fileClassifyForm.html',
+                finish: function (data) {
+                    $.fn.zTree.init($('#fileClassifyTree'), setting);
+                }
+            });
+        }
+
+        function beforeEditName(treeId, treeNode) {
+            showFileClassifyForm(treeNode, false);
+            return false;
+        }
+
+        function beforeRemove(treeId, treeNode) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.load(2);
+                admin.req(config.ms_admin_api + 'storage/classify/del/' + treeNode.id, {}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        $.fn.zTree.init($('#fileClassifyTree'), setting);
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+            return false;
+        }
+
+        var newCount = 1;
+
+        function addHoverDom(treeId, treeNode) {
+            if (treeNode.code == 'default') return false;
+            var sObj = $("#" + treeNode.tId + "_span");
+            if (treeNode.editNameFlag || $("#addBtn_" + treeNode.tId).length > 0) return;
+            var addStr = "<span class='button add' id='addBtn_" + treeNode.tId
+                + "' title='add node' onfocus='this.blur();'></span>";
+            sObj.after(addStr);
+            var btn = $("#addBtn_" + treeNode.tId);
+            if (btn) btn.bind("click", function () {
+
+                showFileClassifyForm(treeNode, true);
+                //var zTree = $.fn.zTree.getZTreeObj("fileClassifyTree");
+                //zTree.addNodes(treeNode, {id: (100 + newCount), pId: treeNode.id, name: "new node" + (newCount++)});
+                return false;
+            });
+        };
+
+        function removeHoverDom(treeId, treeNode) {
+            $("#addBtn_" + treeNode.tId).unbind().remove();
+        };
+
+        function showRemoveBtn(treeId, treeNode) {
+            if (treeNode.pid == -1) return false;
+            if (treeNode.code == 'default') return false;
+            return true;
+        }
+
+        function showRenameBtn(treeId, treeNode) {
+            if (treeNode.pid == -1) return false;
+            if (treeNode.code == 'default') return false;
+            return true;
+        }
+
+        function init() {
+            zTree = $.fn.zTree.init($('#fileClassifyTree'), setting);
+            treeObj = $.fn.zTree.getZTreeObj("fileClassifyTree");
+        }
+
+        init();
+
+
+        function ztreeOnAsyncSuccess(event, treeId, treeNode) {
+            var sURL = config.ms_admin_api + 'storage/classify/treeData';
+            //if(treeNode != undefined)sURL += '?pid='+treeNode.id;
+            var param = {};
+            if (treeNode != undefined) {
+                param.pid = treeNode.id
+            }
+            admin.req(sURL, param, function (data) {
+                if (data.data != null && data.data.length != 0) {
+                    $(data.data).each(function (i, d) {
+                        if (d.type == 1) d.icon = '/assets/images/16/company.png';
+                        if (d.type == 2) d.icon = '/assets/images/16/org.png';
+                    })
+                    if (treeNode == undefined) {
+                        treeObj.addNodes(null, data.data, true);// 如果是根节点，那么就在null后面加载数据
+                        if (!data.data[0].isEdit) {
+                            $("#layui-toolbar-org").attr('style', "display: none;");
+                        }
+                    } else {
+
+                        treeObj.addNodes(treeNode, data.data, true);//如果是加载子节点，那么就是父节点下面加载
+                    }
+                }
+                var node = treeNode ? treeNode : zTree.getNodeByParam('level', 0);
+                if (node && !node.open) {
+                    //treeObj.expandAll(true);    //默认展开
+                    zTree.expandNode(node, true);
+                    treeObj.selectNode(node); // 选择点
+                    var isFirstLevel = false;
+                    if (node.level == 0) {
+                        isFirstLevel = true;
+                    }
+                    renderTable({pid: node.id, isFirstLevel: isFirstLevel});// 调用事件方法
+                }
+                layer.closeAll('loading');
+            })
+        }
+
+        // 单击事件
+        function zTreeOnClick(event, treeId, treeNode) {
+            classifyId = treeNode.id;
+            table.reload('file-manage-table', {
+                page: {curr: 1}, // @cc 2021/6/27 用户管理分页bug，点击机构时参数page回归1
+                where: {classifyId: treeNode.id}
+            });
+        }
+
+        //监听工具条
+        table.on('tool(file-manage-table)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if (layEvent === 'download-file') { // 下载文件
+                layer.load(2, {
+                    shade: [0.1, '#fff'],
+                    content: '<span class="loadtip">文件下载中，请等待...</span>',
+                    success: function (layer) {
+                        layer.find('.layui-layer-content').css({
+                            'padding-top': '40px',
+                            'width': '100px',
+                        });
+                        layer.find('.loadtip').css({
+                            'font-size': '14px',
+                            'margin-left': '-30px'
+                        });
+                    }
+                });
+                layui.admin.util.doDownload(config.base_server + config.ms_admin_api + 'storage/file/download?id=' + data.id, null, true);
+                //get请求携带防重放案例
+                // if (data.storageType == 'local'){
+                //     var fileUrl = admin.security.addUrlSignParam(config.base_server + config.ms_admin_api + data.fileUrl);
+                //     window.location.href = fileUrl;
+                // }else {
+                //
+                // }
+            } else if (layEvent === 'del') { // 删除
+                doDelete(obj);
+            } else if (layEvent === 'preview-file') {
+                admin.req(config.ms_admin_api + 'storage/file/info', {id: data.id}, function (data) {
+                    if (data.code === 0) {
+                        // layui.admin.kkfile.onlinePreview(data.data.fileUrl);
+                        // layui.admin.kkfile.onlinePreviewForSecurity(data.data.fileUrl);
+
+                        //iframe 层
+                        // var targetUrl = config.kkFileServer + '/onlinePreview?url=' + encodeURIComponent(Base64.encode(data.data.fileUrl));
+                        var targetUrl = layui.admin.kkfile.genViewUrl(data.data.fileUrl);
+                        layer.open({
+                            type: 2,
+                            title: '文件预览',
+                            shadeClose: true,
+                            shade: false,
+                            maxmin: true, //开启最大化最小化按钮
+                            area: ['60%', '90%'],
+                            content: targetUrl
+                        });
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'GET',);
+            }
+        });
+
+        table.on('sort(file-manage-table)', function (obj) { //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            if (obj && obj.field == 'createTime') {
+                obj.field = 'create_time';
+            }
+            table.reload('file-manage-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                , where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    , orderType: obj.type //排序方式
+                }
+            });
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(file-manage-search)', function (data) {
+            data.field.classifyId = classifyId;
+            table.reload('file-manage-table', {where: data.field,done: admin.renderPerm});
+            return false;
+        });
+
+        //触发行双击事件
+        table.on('rowDouble(file-manage-table)', function (obj) {
+            admin.req(config.ms_admin_api + 'storage/file/info', {id: obj.data.id}, function (data) {
+                if (data.code === 0) {
+                    var input = document.createElement('input');
+                    document.body.appendChild(input);
+                    input.setAttribute('value', data.data.fileUrl);
+                    input.select();
+                    if (document.execCommand('copy')) {
+                        document.execCommand('copy');
+                        admin.success("文件地址复制成功");
+                    }
+                    document.body.removeChild(input);
+                } else {
+                    admin.error(data.msg);
+                }
+            }, 'GET',);
+        });
+
+        // 重置按钮点击事件
+        $('#file-manage-reset').click(function () {
+            var where = {};
+            where.originalName = '';
+            where.classifyId = classifyId;
+            table.reload('file-manage-table', {page: {curr: 1}, where: where,done: admin.renderPerm});
+        });
+
+        // 上传
+        $('#file-manage-btn-add').click(function () {
+            if (classifyId == 1) classifyId = 2;//如果分组是最顶级，默认上传到内置组中；
+            var title = '文件上传';
+            admin.popupCenter({
+                title: title,
+                area: ['900px', '500px'],
+                data: {
+                    classifyId: classifyId, //文件分组，默认内置
+                    multiple: true, //支持上传多个
+                    chunkSize: 1024 * 1024 * 5, //分片大小
+                    server: config.base_server + config.ms_admin_api + 'storage/file/chunkUpload', //上传接口
+                    threads: 3 //并发数
+                },
+                url: 'components/system/file/fileupload.html',
+                finish: function (fileList) {
+                    //这里可以拿到上传的文件的列表: [{},{},{}]
+                    table.reload('file-manage-table', {
+                        page: {curr: 1},
+                        where: {classifyId: classifyId},
+                        done: admin.renderPerm
+                    });
+                }
+            });
+        });
+
+        // 批量删除
+        $('#file-manage-btn-del').click(function () {
+
+            var checkStatus = table.checkStatus('file-manage-table');
+            var length = checkStatus.data.length;
+            if (length == 0) {
+                admin.error('请选择要批量删除的记录');
+                return false;
+            }
+            var ids = [];
+            checkStatus.data.forEach(item => {
+                ids.push(item.id);
+            });
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api + 'storage/file/del', JSON.stringify({ids: ids}), function (data) {
+                    layer.closeAll('loading');
+                    if (data.code === 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST', 'application/json');
+            });
+        });
+
+        // 删除
+        var doDelete = function (obj) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api + 'storage/file/del', JSON.stringify({ids: [obj.data.id]}), function (data) {
+                    layer.closeAll('loading');
+                    if (data.code === 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST', 'application/json');
+            });
+        };
+
+        // 表单提交事件
+        form.on('submit(file-manage-form-submit)', function (data) {
+            layer.load(2);
+            var url = config.ms_admin_api + 'storage/file/saveOrUpdate';
+            admin.req(url, data.field, function (res) {
+                layer.closeAll('loading');
+                if (res.code === 0) {
+                    admin.success(res.msg);
+                    table.reload('file-manage-table');
+                    layer.closeAll('page');
+                } else {
+                    admin.error(res.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+    });
+</script>

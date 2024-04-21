@@ -1,7 +1,8 @@
 package com.taobao.pamirs.schedule.taskmanager;
 
+import org.apache.commons.lang3.builder.ToStringBuilder;
+
 import java.sql.Timestamp;
-import org.apache.commons.lang.builder.ToStringBuilder;
 
 public class ScheduleTaskTypeRunningInfo {
 

@@ -1,0 +1,401 @@
+<!--<form id="file-manage-form" lay-filter="file-manage-form" class="layui-form model-form">-->
+
+<!--</form>-->
+
+<!--引入JS-->
+<script type="text/javascript" src="/assets/module/spark-md5/spark-md5.min.js"></script>
+<script type="text/javascript" src="/assets/module/webupload/jquery-1.10.1.min.js"></script>
+<script type="text/javascript" src="/assets/module/webupload/webuploader.min.js"></script>
+<!--&lt;!&ndash;引入CSS&ndash;&gt;-->
+<link rel="stylesheet" type="text/css" href="/assets/module/webupload/webuploader.css">
+<style>
+    #picker {
+        display: inline-block;
+    }
+
+
+    .uploader-list-header {
+        height: 30px;
+        line-height: 30px;
+        font-weight: bolder;
+        margin-top: 3px;
+        border-bottom: solid 1px #DDDD;
+    }
+
+    .uploader-list {
+        overflow-y: auto;
+        height: 350px;
+    }
+
+    #ctlBtn {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        background: #EFEFEF;
+        padding: 10px 15px;
+        color: #2E2E2E;
+        text-align: center;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    #upload_complete {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        background: #EFEFEF;
+        padding: 10px 15px;
+        color: #2E2E2E;
+        text-align: center;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    #upload_complete:hover {
+        background: #DDDDDD;
+    }
+
+    #ctlBtn:hover {
+        background: #DDDDDD;
+    }
+
+    .uploader_form_container {
+        padding: 10px;
+        height: 525px;
+    }
+
+    .uploader_form_wrapper {
+        position: relative;
+    }
+
+    .item {
+        height: 35px;
+        line-height: 35px;
+        border-bottom: #DDDDDD dashed 1px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .file-progress{
+        position: relative;
+    }
+
+    .file-progress-bar{
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 100%;
+        background-color: #EBEBEB;
+        transition: width 0.3s linear;
+    }
+
+    .layui-icon-ok{
+        font-size: 23px;
+        color: green;
+    }
+
+    .layui-icon-close{
+        font-size: 23px;
+        color: #ff0000b8;
+        cursor: pointer;
+    }
+
+    .disabled {
+        pointer-events: none;
+        cursor: default;
+        opacity: 0.6;
+    }
+</style>
+<div class="uploader_form_wrapper" id="uploader_form_wrapper">
+    <input type="hidden" name="classifyId"/>
+    <input type="hidden" name="multiple"/>
+    <input type="hidden" name="chunkSize"/>
+    <input type="hidden" name="server"/>
+    <input type="hidden" name="threads"/>
+    </button>
+    <div class="uploader_form_container">
+        <div class="upload-container" id="uploader">
+            <div class="btns">
+                <div id="picker">选择文件</div>
+                <div id="ctlBtn" style="margin: 0px 5px;background-color: #2d8cf0;color: white" class="webuploader-upload disabled">开始上传</div>
+                <div id="upload_complete" style="background-color: #2d8cf0;color: white">完成</div>
+            </div>
+            <!--用来存放文件信息-->
+            <div class="uploader-list-header">
+                <div class="layui-row">
+                    <div class="layui-col-md2" style="text-align: center">序号</div>
+                    <div class="layui-col-md5">文件名称</div>
+                    <div class="layui-col-md3">进度</div>
+                    <div class="layui-col-md2">操作</div>
+                </div>
+            </div>
+            <div id="uploader-list" class="uploader-list">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    layui.use(['layer', 'admin', 'config', 'element'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var layerData = admin.getLayerData('#uploader_form_wrapper');
+        var uploaderData = {
+            classifyId: 2, //文件分组，默认内置
+            multiple: true, //支持上传多个
+            chunkSize: 1024 * 1024 * 5, //分片大小
+            server: config.base_server + config.ms_admin_api + 'storage/file/chunkUpload', //上传接口
+            threads: 3 //并发数
+        };
+        for(let key in layerData) {
+            uploaderData[key] = layerData[key];
+        }
+        //开始上传按钮
+        var $btn = $('#ctlBtn');
+        var $btnComplete = $('#upload_complete');
+        //文件信息显示区域
+        var $list = $('#uploader-list');
+        //已上传文件的id列表
+        var uploadedFileIdList = [];
+        //待上传文件的md5值（key为file id）
+        var md5List = {};
+        var _existFileChunks = {}; //服务端返回，已上传的分片块下标（key为file id）
+
+        // WebUploader提供的钩子（hook），在文件上传前先判断服务是否已存在这个文件
+        WebUploader.Uploader.register({
+            name: 'cspUploader',
+            'before-send-file': 'beforeSendFile', //整个文件上传前
+            'before-send': 'beforeSend' //整个文件上传前
+        }, {
+            beforeSend: function (data) {
+                //促发每个分片都会进入
+                //每个分片开始上传前检查分片是否存在
+                var deferred = WebUploader.Deferred();
+                var identifier = md5List[data.file.id];
+                var chunks = _existFileChunks[identifier];
+                var skip = false;
+                if (chunks && chunks.length > 0) {
+                    chunks.forEach(index => {
+                        if (index == (data.chunk + 1)) {
+                            skip = true;
+                        }
+                    })
+                }
+                if (skip) {
+                    //跳过上传
+                    deferred.reject();
+                } else {
+                    // 继续后面行为
+                    deferred.resolve();
+                }
+                //this.owner.options.formData.fileMd5 = fileMd5;
+                return deferred.promise();
+            },
+            beforeSendFile: function (file) {
+                //触发文件上传按钮前进入
+                var that = this;
+                var deferred = WebUploader.Deferred();
+                //上传前请求服务端,判断文件是否已经上传过
+                admin.ajax({
+                    url: config.base_server + config.ms_admin_api + 'storage/file/chunkUpload',
+                    data: {
+                        identifier: md5List[file.id],
+                        classifyId: uploaderData.classifyId,
+                        totalSize: file.size,
+                        filename: file.name
+                    },
+                    success: function (res) {
+                        if (res.code === 0) {
+                            if (res.data.skipUpload == true) {
+                                //秒传
+
+                                uploadedFileIdList.push(res.data.fileInfo);
+                                that.owner.skipFile(file);
+                            } else if (res.data.uploaded && res.data.uploaded.length > 0) {
+                                //断点续传(本地保存服务端已上传的文件分块，在分块上传前在本地校验分片是否存在；)
+                                var key = md5List[file.id];
+                                _existFileChunks[key] = res.data.uploaded;
+                            }
+                        } else {
+                            $('#' + file.id).find('span.state').text('上传失败');
+                            deferred.reject();
+                        }
+                        // 继续后面行为
+                        deferred.resolve();
+                    },
+                    error: function (res) {
+                        $('#' + file.id).find('span.state').text('上传失败');
+                        deferred.reject();
+                    }
+                });
+                return deferred.promise();
+            }
+        });
+
+        //初始化Web Uploader
+        var uploader = WebUploader.create({
+            // swf文件路径
+            swf: 'webuploader/Uploader.swf',
+            // 文件接收服务端。
+            server: config.base_server + config.ms_admin_api + 'storage/file/chunkUpload',
+            // 选择文件的按钮。可选。
+            // 内部根据当前运行是创建，可能是input元素，也可能是flash.
+            pick: {
+                id: '#picker',
+                label: 'innerHTML',
+                innerHTML: '选择文件',
+                multiple: true
+            },
+            // 开起分片上传。
+            chunked: true,
+            threads: 3,
+            chunkSize: 1024 * 1024 * 5,//每个文件大小5MB
+            formData: {
+                classifyId: uploaderData.classifyId
+            }
+        });
+
+        uploader.on('uploadBeforeSend', function (block, data) {
+            data.currentChunkNumber = block.chunk + 1;
+            data.totalChunks = block.chunks;
+            data.currentChunkSize = block.blob.size;
+            data.totalSize = data.size;
+            data.filename = data.name;
+            data.identifier = md5List[data.id];
+        });
+
+        var originFileLen = 0;
+        var waitFileLen = 0;
+        // 当有文件被添加进队列的时候（选择文件后调用）
+        uploader.on('fileQueued', function (file) {
+            originFileLen++;
+            var htmlStr = `<div id=${file.id} class="layui-row file-progress">
+                    <div class="file-progress-bar"></div>
+                    <span class="sort item layui-col-md2" style="text-align: center">${Number(originFileLen)}</span>
+                    <span class="info item layui-col-md5">${file.name}</span>
+                    <span class="state item layui-col-md3"></span>
+                    <span class="remove item layui-col-md2"><i class="layui-icon layui-icon-close"></i></span>
+                </div>`;
+            $list.append(htmlStr);
+            var $li = $('#' + file.id);
+            $li.find('span.remove').on('click', '.layui-icon-close', function() {
+                originFileLen--;
+                waitFileLen--;
+                uploader.removeFile( file,true);
+                $li.remove();
+                var st = 1;
+                $list.find('.layui-row').each(function() {
+                    $(this).find('span.sort').text(st++);
+                });
+            });
+
+            //获取文件MD5值
+            md5List[file.id] = '';
+            $btn.addClass('disabled');
+            parseFileMd5(file.source.source, $('#' + file.id)).then(md5 => {
+                md5List[file.id] = md5;
+                waitFileLen++;
+                if (waitFileLen == originFileLen) {
+                    $btn.removeClass('disabled');
+                }
+            })
+        });
+
+        // 文件上传过程中创建进度条实时显示。
+        uploader.on('uploadProgress', function (file, percentage) {
+            var $li = $('#' + file.id);
+            $li.find('span.state').text('上传中（' + parseInt(percentage * 100) + '%）');
+            $li.find('.file-progress-bar').width((percentage * 100) + '%');
+        });
+
+        // 文件上传成功后会调用
+        uploader.on('uploadSuccess', function (file) {
+            var $li = $('#' + file.id);
+            if (file.skipped) {
+                uploadSuccessShow($li);
+            } else {
+                $li.find('span.state').text('正在合并');
+                var data = {};
+                data.totalSize = file.size;
+                data.filename = file.name;
+                data.identifier = md5List[file.id];
+                data.classifyId = uploaderData.classifyId;
+                $.post(config.base_server + config.ms_admin_api + 'storage/file/mergeChunk', data,
+                    function (res) {
+                        if (res.code === 0) {
+                            uploadSuccessShow($li);
+                            uploadedFileIdList.push(res.data);
+                        }
+                    });
+            }
+        });
+
+        // 文件上传失败后会调用
+        uploader.on('uploadError', function (file) {
+            $('#' + file.id).find('span.state').text('上传出错');
+            $('#' + file.id).find('span.state').css('color','red');
+        });
+
+        // 开始上传按钮点击事件响应
+        $btn.on('click', function () {
+            uploader.upload();
+        });
+
+        $btnComplete.on('click', function () {
+            uploader.reset();
+            uploader.destroy();
+            WebUploader.Uploader.unRegister('cspUploader');
+            layer.closeAll('loading');
+            admin.finishPopupCenter(uploadedFileIdList);
+        });
+
+        var chunkSize = 1024 * 1024 * 5;
+
+        function parseFileMd5(file, $file) {
+            return new Promise((resolve, reject) => {
+                let blobSlice = File.prototype.slice || File.prototype.mozSlice || File.prototype.webkitSlice;
+                let chunks = Math.ceil(file.size / chunkSize);
+                let currentChunk = 0;
+                let spark = new SparkMD5.ArrayBuffer();
+                let fileReader = new FileReader();
+                fileReader.onload = function (e) {
+                    spark.append(e.target.result);
+                    currentChunk++;
+                    $file.find('.state').text('读取文件：' + parseInt((currentChunk / chunks) * 100) + "%");
+                    if (currentChunk < chunks) {
+                        loadNext();
+                    } else {
+                        $file.find('.state').text('等待上传...');
+                        let md5 = spark.end();
+                        resolve(md5);
+                    }
+                };
+                fileReader.onerror = function (e) {
+                    reject(e);
+                };
+
+                function loadNext() {
+                    let start = currentChunk * chunkSize;
+                    let end = start + chunkSize;
+                    if (end > file.size) {
+                        end = file.size;
+                    }
+                    fileReader.readAsArrayBuffer(blobSlice.call(file, start, end));
+                }
+
+                loadNext();
+            });
+        }
+
+        function uploadSuccessShow($li) {
+            $li.find('span.state').text('上传成功');
+            $li.find('.file-progress-bar').width('100%');
+            $li.find('span.remove i').attr('class','layui-icon layui-icon-ok');
+        }
+    });
+</script>

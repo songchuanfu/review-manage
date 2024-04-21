@@ -1,0 +1,532 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="icon" href="/assets/images/favicon.ico"/>
+    <title>统一应用开发平台</title>
+    <link rel="stylesheet" href="/assets/libs/layui/css/layui.css"/>
+    <link rel="stylesheet" href="/assets/module/admin.css?v=312"/>
+    <link rel="stylesheet" href="/assets/module/layui-icon-extend/iconfont.css"/>
+    <!-- <link rel="stylesheet" href="/assets/module/formSelects/formSelects-v4.css"/> -->
+    <!--[if lte IE 9]>
+    <script src="assets/libs/html5shiv/html5shiv.min.js"></script>
+    <script src="assets/libs/respond/respond.min.js"></script>
+    <script src="assets/libs/base64/base64-polyfill.js"></script>
+    <![endif]-->
+    <style>
+        /* html{background-color: #e7e9ea;} */
+        .layui-layout-body{position:static;}
+        .layui-layout-admin .layui-header{position:fixed;}
+        .layui-layout-admin .layui-header i{position: absolute;font-size: 32px;line-height: 50px;padding-left: 20px;color: #57A3F2;}
+        .layui-layout-admin .layui-main{width:1200px;margin: 50px auto;padding-top: 20px;}
+        .layui-layout-admin .toolbar{padding: 9px 20px;text-align: right;}
+        .layui-main .flow-doc-wrap{border: 1px solid #ddd;border-radius: 5px;background-color: #fff;}
+        .layui-main .flow-doc-wrap .flow-doc-header{height: 32px;line-height: 32px;padding: 0 20px;border-bottom: 1px solid #ddd;}
+        .layui-main .flow-doc-wrap .flow-doc-header span{margin-right: 20px;font-size: 12px;}
+        .layui-main .flow-doc-wrap .layui-tab{margin-top: -10px;}
+        .layui-main .flow-doc-wrap .layui-tab .layui-tab-content{padding: 20px 0;}
+        .layui-main .flow-doc-wrap .layui-card{border: 1px solid #eee;}
+        .layui-main .flow-doc-wrap .flow-doc-content{padding: 20px;}
+        .layui-main .flow-doc-wrap .flow-doc-content .flow-doc-title{text-align:center;height: 50px;line-height: 50px;font-size: 32px;font-weight: 500;}
+        .layui-main .flow-doc-wrap .flow-doc-content .layui-form-item{margin: 10px 0;}
+        .layui-main .flow-doc-wrap .flow-doc-content .layui-form-item .layui-inline{width: 366px;margin-bottom: 10px;}
+        .layui-main .flow-doc-wrap .flow-doc-content .layui-form-item .layui-form-label{width: 100px;}
+        .flow-appertain-wrap{color: red;font-weight: bold; display:none;padding-left:10px;padding-top:10px;text-align:left;}
+        .flow-appertain-wrap span{font-weight: normal;color: #333;}
+    </style>
+</head>
+<body class="layui-layout-body">
+    <div class="layui-layout layui-layout-admin">
+        <div class="layui-header">
+            <i class="layui-icon">&#xe653;</i>
+            <div class="toolbar" id="divToolbar">
+
+            </div>
+        </div>
+         <!-- 主体部分 -->
+        <div class="layui-main site-fix">
+            <div class="flow-doc-wrap">
+                <div class="flow-doc-header" id="docTopInfo">
+                </div>
+                <div class="flow-doc-content">
+                    <div id="appertain" class="flow-appertain-wrap"></div>
+                    <div class="flow-doc-title" id="divDocTitle"></div>
+                    <div class="layui-tab layui-tab-brief" lay-filter="docDemoTabBrief">
+                        <ul class="layui-tab-title">
+                            <li class="layui-this" tabType="form">表单信息</li>
+                            <li tabType="opinion" style="display: none;">流程意见</li>
+                            <li tabType="graphic" style="display: none;">流程记录</li>
+                        </ul>
+                        <div class="layui-tab-content">
+                            <div class="layui-tab-item layui-show">
+                                <!--表单-->
+                                <form id="flowMainForm" lay-filter="flowMainForm" class="layui-form model-form">
+                                    <!--解决layui表单无法手动触发验证问题-->
+                                    <button class="layui-btn" lay-filter="flowMainFormSubmit" lay-submit style="display: none;">保存</button>
+                                     <!--解决layui表单无法手动触发验证问题-->
+                                    <input name="id" type="hidden"/>
+                                    <input name="moduleId" type="hidden" value="worksheet"/>
+                                    <input name="moduleName" type="hidden"  value="工单管理"/>
+                                    <input name="bizName" type="hidden"  value="工单审批"/>
+                                    <input name="bizId" type="hidden" value="worksheet_01"/>
+                                    <input name="flowState" type="hidden" value="NEWFLOW"/>
+                                    <input name="flowLabel" type="hidden" value="GDWTLC"/>
+                                    <input name="flowVer" type="hidden" value="1.0.0"/>
+                                    <input name="flowEndUser" type="hidden" />
+                                    <input name="flowCurUser" type="hidden" />
+                                    <input name="flowCurUserId" type="hidden" />
+                                    <input name="flowStateList" type="hidden" />
+                                    <input name="flowPiid" type="hidden" />
+                                    <div class="layui-card">
+                                        <div class="layui-card-header">信息分类一</div>
+                                        <div class="layui-card-body">
+                                            <div class="layui-form-item">
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label form-item-required">标题:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="subject"  placeholder="请输入标题" type="text" class="layui-input" maxlength="50"  lay-verify="required" required/>
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">用户姓名:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="customerName" id="user-name-worksheet" placeholder="请输入用户姓名" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">用户电话:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="customerPhone" id="user-telephone-worksheet" placeholder="请输入用户电话" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">用户单位:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="customerUnit" id="user-unit-worksheet" placeholder="请输入用户单位" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">工单编号:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="workSheetId" placeholder="自动生成" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">所属系统:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="system" id="system-worksheet" placeholder="请输入所属系统" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">服务流程:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="serverType" id="servertype-worksheet" placeholder="请输入服务流程" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">处理方式:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="way" id="way-worksheet" placeholder="请输入处理方式" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label ">问题类型:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="problemType"id="problemtype-worksheet" placeholder="请输入问题类型" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">所属项目id:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="projectId" id="name-project-worksheet" placeholder="请输入所属项目id" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">优先级:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="priority"id="priority-worksheet" placeholder="请输入优先级" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">工作描述:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="content" id="content-worksheet" placeholder="请输入工作描述" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="layui-card">
+                                        <div class="layui-card-header">信息分类二</div>
+                                        <div class="layui-card-body">
+                                            <div class="layui-form-item">
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">补充信息:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="supplementary"id="supplementary-worksheet" placeholder="请输入补充信息" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">受理人:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="fieldStaffName" id="fieldstaffname-worksheet" placeholder="请输入受理人" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">受理电话:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="fieldStaffPhone"id="fieldstaffphone-worksheet" placeholder="请输入受理电话" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">受理工作量:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="expectedWorkload"id="expectedworkload-worksheet" placeholder="受理工作量" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">负责人:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="serverStaff" id="serverstaff-worksheet" placeholder="请输入负责人" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">处理工作量:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="sureWorkload" id="sureWorkload-worksheet" placeholder="处理工作量" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">研发编号:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="researche"id="researche-worksheet" placeholder="请输入研发编号" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">确认人:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="fieldConfirm"id="fieldconfirm-worksheet" placeholder="请输入确认人" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">确认工作量:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="confirmWorkload" id="confirmworkload-worksheet" placeholder="请输入确认工作量" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+
+                                                <div class="layui-inline">
+                                                    <label class="layui-form-label">备注信息:</label>
+                                                    <div class="layui-input-block">
+                                                        <input name="remark"id="remark-worksheet" placeholder="请输入补充信息" type="text" class="layui-input" maxlength="50"
+                                                            />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="layui-tab-item">
+                                <!--流程意见-->
+                                <div id="divFlowOpinion"></div>
+                            </div>
+
+                            <div class="layui-tab-item">
+                                <!--流程图-->
+                                <div id="divFlowLog"></div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <iframe name="frameEngine_" src="" frameborder="0" style="display:none"></iframe>
+
+</body>
+</html>
+
+<!-- js部分 -->
+<script type="text/javascript" src="/assets/libs/layui/layui.js"></script>
+<script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
+<script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
+<script type="text/javascript" src="/assets/js/mainEngine.js?v=307"></script>
+<script>
+    layui.use(['layer','config', 'admin', 'element', 'form','flowForm','flowBiz'],function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var element = layui.element;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var flowForm = layui.flowForm;
+        var flowBiz = layui.flowBiz;
+
+        var curUser = config.getUser();
+
+        // admin.setFlowEngineMsApi('xxxx')//可以自定义修改流程引擎核心微服务名
+
+
+        var FORM_BUTTON =[
+            { BUTTON_SCRIPT: "closeSelf()", BUTTON_NAME: "关闭", BUTTON_CODE: "BTN_FORM_CLOSE", BUTTON_REALNAME: "表单关闭", BUTTON_ICON: "16_2.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "actFormSave()", BUTTON_NAME: "保存", BUTTON_CODE: "BTN_FORM_SAVE", BUTTON_REALNAME: "表单保存", BUTTON_ICON: "16_2.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "callTrashDoc();", BUTTON_NAME: "作废", BUTTON_CODE: "BTN_FORM_TRASH", BUTTON_REALNAME: "表单作废", BUTTON_ICON: "16_5.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "cancelTrashDoc();", BUTTON_NAME: "取消作废", BUTTON_CODE: "BTN_FORM_RESTORE", BUTTON_REALNAME: "表单取消作废", BUTTON_ICON: "16_31.png", BUTTON_FORMULA: "COMMON" },
+            // { BUTTON_SCRIPT: "DraftWord()", BUTTON_NAME: "起草正文", BUTTON_CODE: "BTN_FILE_DRAFT_WORD", BUTTON_REALNAME: "起草正文", BUTTON_ICON: "16_50.png", BUTTON_FORMULA: "COMMON" },
+            // { BUTTON_SCRIPT: "ApproveWord()", BUTTON_NAME: "批阅正文", BUTTON_CODE: "BTN_FILE_APPROVE_WORD", BUTTON_REALNAME: "批阅正文", BUTTON_ICON: "16_51.png", BUTTON_FORMULA: "COMMON" },
+            // { BUTTON_SCRIPT: "ViewWord()", BUTTON_NAME: "查看正文", BUTTON_CODE: "BTN_FILE_VIEW_WORD", BUTTON_REALNAME: "查看正文", BUTTON_ICON: "16_18.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "actFlowWriteOpinion()", BUTTON_NAME: "填写意见", BUTTON_CODE: "BTN_FLOW_WRITE_OPINION", BUTTON_REALNAME: "填写意见", BUTTON_ICON: "16_7.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "actFlowSend()", BUTTON_NAME: "发送", BUTTON_CODE: "BTN_FLOW_SEND", BUTTON_REALNAME: "发送", BUTTON_ICON: "16_44.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "actFlowEnd()", BUTTON_NAME: "办理完毕", BUTTON_CODE: "BTN_FLOW_END", BUTTON_REALNAME: "办理完毕", BUTTON_ICON: "16_40.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "actFlowReturnBack()", BUTTON_NAME: "退回", BUTTON_CODE: "BTN_FLOW_BACK", BUTTON_REALNAME: "退回", BUTTON_ICON: "16_42.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "actFlowCancel()", BUTTON_NAME: "撤办", BUTTON_CODE: "BTN_FLOW_CANCEL", BUTTON_REALNAME: "撤办", BUTTON_ICON: "16_31.png", BUTTON_FORMULA: "COMMON" },
+            // { BUTTON_SCRIPT: "actFlowShowGraphic()", BUTTON_NAME: "流程跟踪图", BUTTON_CODE: "BTN_FLOW_SHOWGRAPHIC", BUTTON_REALNAME: "流程跟踪图", BUTTON_ICON: "16_10.png", BUTTON_FORMULA: "COMMON" },
+            // { BUTTON_SCRIPT: "actFlowOpinionView()", BUTTON_NAME: "查看意见", BUTTON_CODE: "BTN_FLOW_OPINION_VIEW", BUTTON_REALNAME: "查看意见", BUTTON_ICON: "16_10.png", BUTTON_FORMULA: "COMMON" },
+            // { BUTTON_SCRIPT: "actFlowSendUrgency()", BUTTON_NAME: "催办", BUTTON_CODE: "BTN_FLOW_URGENCY", BUTTON_REALNAME: "催办", BUTTON_ICON: "16_4.png", BUTTON_FORMULA: "COMMON" },
+            { BUTTON_SCRIPT: "actFlowCancelEnd()", BUTTON_NAME: "取消办毕", BUTTON_CODE: "BTN_FLOW_CANCEL_END", BUTTON_REALNAME: "流程取消办毕", BUTTON_ICON: "16_31.png", BUTTON_FORMULA: "COMMON" }
+        ];
+
+        flowForm.formId = 'flowMainForm';
+        flowForm.jFormTemp = {};
+        flowForm.jFormTemp.FORM_BUTTON = FORM_BUTTON;
+        flowForm.bizId = $('input[name="bizId"]').val();
+        flowForm.moduleId = $('input[name="moduleId"]').val();
+
+        flowForm.URL_Add = admin.getFlowEngineMsApi() + 'worksheet/saveOrUpdate';
+        flowForm.URL_Delete = admin.getFlowEngineMsApi() + 'worksheet/trash';
+        flowForm.URL_FormData = admin.getFlowEngineMsApi() + 'worksheet/queryById';
+        flowForm.URL_UpdateBusinessData =  admin.getFlowEngineMsApi() +"worksheet/updateBusinessDataByFlowEngine"
+        flowBiz.init();
+
+        //window.funPage_AfterEngineFrameLoad = function(){}
+
+        //自定义表单验证
+        form.verify({})
+
+        //自定义表单保存方法
+        form.on('submit(flowMainFormSubmit)', function (data) {
+            var bAdd = admin.util.isNullOrEmpty(flowForm.FID);
+            admin.req(flowForm.URL_Add, data.field, function (data) {
+                if (data.code === 0) {
+                    admin.success('保存成功！');
+
+                    var docJson = {};
+                    docJson.docid = data.data.id;
+                    docJson.moduleid = $('input[name="moduleId"]').val();
+                    docJson.modulename = $('input[name="moduleName"]').val();//模块名称
+                    docJson.businessid = $('input[name="bizId"]').val();
+                    docJson.businessname = $('input[name="bizName"]').val();//业务名称
+                    docJson.docnum = $('input[name="workSheetId"]').val();//文号
+                    // docJson.docword = jFormData.C_BizType;//业务类型
+                    // docJson.doctitle = jFormData.C_Subject;	 //文档标题
+                    // docJson.docnum =  jFormData.C_DocMark;//文号
+                    // docJson.businesstime = jFormData.businessTime;//业务时间
+                    // docJson.businessdept = jFormData.businessDept;//业务部门
+                    // docJson.businessuser = jFormData.businessUser;//业务人员
+                    if(bAdd){
+                        frameEngine.engineSaveFlow(docJson, function(res){ //流程保存
+                            if(res.errorCode==0 &&res.engineWithBamBean){
+                                admin.req(flowForm.URL_UpdateBusinessData, res.engineWithBamBean, function (resp) {
+                                    if(resp.code == 0){
+                                        flowBiz.engineSaveFlow_After(resp.data);
+                                        if(typeof(formSaveAfterCallback)=='function')formSaveAfterCallback();
+                                    }else{
+                                        admin.error("流程引擎业务数据回写失败");
+                                    }
+
+                                },'post')
+                            }
+
+                        });
+                    }else{
+                        flowBiz.engineSaveFlow_After(data.data);
+                        if(typeof(formSaveAfterCallback)=='function')formSaveAfterCallback();
+                    }
+
+                } else {
+                    admin.error(data.msg);
+                }
+            },'post');
+            return false;
+        })
+
+        //显示附言
+        window.showEngineAppertain = function(sHTML){
+            $('#appertain').html(sHTML);
+	        $('#appertain').show();
+        }
+
+        //作废回调1(作废)、0(还原)、-1(删除)
+        window.funPage_ActFlowTrash = function(opeType){
+            admin.req(flowForm.URL_Delete, {opeType:opeType,ids:flowForm.FID}, function (res) {
+                if (res.code === 0) {
+                    try {
+                        flowBiz.reloadDocMainGrid();
+                        flowBiz.FORM_BUTTON_ACTION.closeSelf();
+                    } catch (e) {}
+                }else{
+                    admin.error(res.msg);
+                }
+            })
+
+        }
+
+        //自行解析表单
+        window.funPage_ParseForm = function(){
+            //定义全局参数供流程引擎使用
+            window.jFormData = flowForm.jFormData;
+            form.val(flowForm.formId,flowForm.jFormData);
+
+            //设置表单是否可编辑，业务系统可自行设置展示方式
+            if(!flowForm.jFormState.EditMode){
+                //处理input
+                $('#'+flowForm.formId).find('input').each(function(i,d){
+                    $(d).attr('readonly','true');
+                })
+
+            }
+            // frameEngine.bReload = true;
+        }
+
+        //流程处理完成回调（需区分发送、办毕、取消办毕、特送等）
+        window.flow_Action_After = function(json){
+            if(json.errorCode==0 &&json.engineWithBamBean){
+                admin.req(flowForm.URL_UpdateBusinessData, json.engineWithBamBean, function (resp) {
+                    if(resp.code == 0){
+                        var text = '流程执行成功!';
+                        if(json.requestType==frameEngine.requestJson.REQ_CANCELENDSUBMIT)text = '取消办毕成功!';
+                        if(json.requestType==frameEngine.requestJson.REQ_STATESUBMIT){
+                            //发送send、退回back、办毕end
+                            text = frameEngine.operType == 'end'?'办理成功!':(frameEngine.operType == 'back'?'退回成功':'发送成功');
+                            if(frameEngine.operType == 'send'&&json.todo != ''){
+                               //todo somethings
+                            }
+                        }
+                        if(json.requestType==frameEngine.requestJson.REQ_SPECIAL_STATESUBMIT)text = '特送成功!';
+                        admin.success(text);
+                        setTimeout(function(){
+                            try {
+                                flowBiz.reloadDocMainGrid();
+                                flowBiz.FORM_BUTTON_ACTION.closeSelf();
+                            } catch (e) {}
+                        },1000)
+                    }else{
+                        admin.error("流程引擎业务数据回写失败");
+                    }
+
+                },'post')
+            }else{
+                admin.error(json.errorInfo);
+                return false;
+            }
+        }
+
+
+        //根据name获取表单中元素的属性,无法访问子表元素
+        window.getFieldAttr = function(name,attr){
+            var oForm = $('#'+flowForm.formId);
+            var sObj;var sVal='';
+            try {
+                // sObj = oForm[name];
+                sObj = oForm.find("[name='"+name+"']");
+                //数据库取值
+                if(sObj == undefined){
+                    if(!flowForm.jFormData[name] && name.match(/FLD_(\S*)/)) return getFieldAttr(name.match(/FLD_(\S*)/)[1]);
+                    return flowForm.jFormData[name];
+                }
+                //文档表单取值
+                if(!attr) attr = 'value';
+
+                if(/select/ig.test(sObj.get(0).tagName)){
+                    if(attr == 'text') sVal = $(sObj).find("option:selected").text();
+                    if(attr == 'value') sVal = sObj.get(0)[attr];
+                    return sVal;
+                }
+                if((sObj.length&&(/checkbox/ig.test(sObj.get(0).type))) || (sObj.length&&(/radio/ig.test(sObj.get(0).type)))){
+                    $.each(sObj,function(i,d){
+                        if(!d.checked) return;
+                        if(sVal != '') sVal += ',';
+                        if(attr == 'text') sVal+=d.title;
+                        if(attr == 'value') sVal+=d[attr];
+                    });
+                    return sVal;
+                }
+                sVal=sObj.get(0)[attr];
+                return sVal;
+            } catch (error) {
+                return sVal;
+            }
+        }
+
+
+        // 流程设置应用接口参数
+        window.engineGetContextJson = function (json, fields, stateJson) {
+            var arrFld = fields.split(";");
+            for (var i = 0, j = arrFld.length; i < j; i++) {
+                // json[arrFld[i]] = isHasAssist;
+
+
+                // json[arrFld[i]] = isHasAssist;
+            }
+            return json;
+        }
+
+        //过滤候选人[配合配置的表单字段取值]
+        window.fnFilterUser = function(arr){
+            try {
+                $(arr).each(function(i,d){
+                    frameEngine.checkTransDefUser(d,arr.length==1,function(arrUser,sUser){
+                        $(arrUser).each(function(si,sd){
+                            if(d.children){
+                                $(d.children).each(function(ssi,ssd){
+                                    if(ssd.value == sd.value)ssd.checked = true;
+                                })
+                            }
+                        })
+                    })
+                })
+            } catch (error) {}
+
+            return arr;
+        }
+
+    });
+</script>

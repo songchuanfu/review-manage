@@ -1,0 +1,233 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form">
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">类型：</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="type" name="type">
+                                        <option value="" selected="">请选择</option>
+                                        <option value="1">用户</option>
+                                        <option value="2">角色</option>
+                                        <option value="3">机构</option>
+                                        <option value="4">岗位</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">状态：</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="status" name="status">
+                                        <option value="" selected="">请选择</option>
+                                        <option value="0">待同步</option>
+                                        <option value="1">同步成功</option>
+                                        <option value="2">同步失败</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn" lay-filter="formSubSearchTbBas" lay-submit>
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-perm" id="gapSynInt" perm-show="gap-btn-synInt"><i class=" layui-icon  iconfont"> </i>初始化数据</button>
+                    </div>
+                </div>
+                <table class="layui-table" id="synTable" lay-filter="synTable"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="synTableBar">
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="synchronization" perm-show="isc-roleUser-btn-save">同步</a>
+</script>
+
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelIscRoleUser">
+
+</script>
+
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table', 'util', 'dropdown','admin'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var dropdown = layui.dropdown;
+        var config = layui.config;
+        var admin = layui.admin;
+        var status = '';
+        // 渲染表格
+        var renderTable = function (param) {
+            var insTb= table.render({
+                elem: '#synTable',
+                skin: "line",
+                height: admin.calTableHeight('synTable'),//也可通过如 full-200 方式设置
+                method: 'GET',
+                // headers:config.getAjaxHeadersJo(),
+                // parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                done: admin.renderPerm,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                url: config.base_server + config.ms_admin_api+ 'gapSynInt/listPage?status='+status,
+                where: param,
+                cols: [[
+                //     类型：1-用户 2-角色 3-机构  4-岗位',
+                // `status` varchar(1) NOT NULL COMMENT '状态：0-待同步 1-同步成功 2-同步失败',
+                    {type: 'checkbox'},
+                    {field: 'cspObjId',minWidth:120, title: '表实体ID'},
+                    {field: 'cspObjName',minWidth:120, title: '表实体名称'},
+                    {field: 'cspObjCode',minWidth:120, title: '表实体编码'},
+                    {field: 'type',minWidth:120, title: '类型',
+                        templet:function (d) {
+                            var type;
+                            if (d.type == 1){
+                                type = '用户';
+                            }else if (d.type == 2){
+                                type = '角色';
+                            } else if (d.type == 3){
+                                type = '机构';
+                            }else if (d.type == 4){
+                                type = '岗位';
+                            }
+                            return type;
+                        }},
+                    {field: 'opType',minWidth:120, title: '操作类型',
+                     	//操作类型：1-新增或更新 2-删除
+                         templet:function (d) {
+                             var type;
+                             if (d.opType == 2){
+                                 type = '删除';
+                             }else{
+                                 type = '新增或更新';
+                             }
+                             return type;
+                    }},
+                    {field: 'cspOrgType',minWidth:120, title: '机构类型',
+                     	//csp机构类型，1-顶级单位 2-子单位 3-部门
+                         templet:function (d) {
+                             var type = "";
+                             if (d.cspOrgType == 1){
+                                 type = '顶级单位';
+                             }
+                             else if(d.cspOrgType == '2'){
+                            	 type = '子单位';
+                             }
+                             else if(d.cspOrgType == '3'){
+                            	 type = '部门';
+                             }
+                             return type;
+                    }},
+                    {field: 'status',minWidth:120, title: '状态',align: 'center',
+                        templet:function (d) {
+                            var status;
+                            if (d.status == 0){
+                                status = '<span>待同步</span>';
+                            }else if (d.status == 1){
+                                status = '<span style="color: green">同步成功</span>';
+                            } else if (d.status == 2){
+                                status = '<span style="color: red">同步失败</span>';
+                            }
+                            return status;
+                        }},
+                    {field: 'updateTime',minWidth:120, align: 'center',title: '更新时间',templet: "<div>{{layui.util.toDateString(d.updateTime, 'yyyy-MM-dd HH:mm:ss')}}</div>"},
+                    {templet: '#synTableBar',minWidth:100, align: 'center', title: '操作',fixed: 'right'}
+                ]]
+            });
+
+            // 搜索按钮点击事件
+            form.on('submit(formSubSearchTbBas)', function (data) {
+                insTb.reload({
+                    url: config.base_server + config.ms_admin_api+ 'gapSynInt/listPage',
+                    where:data.field,
+                    done: admin.renderPerm,
+                });
+                return false;
+            });
+        };
+        renderTable();
+
+        //监听工具条
+        table.on('tool(synTable)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if (layEvent === 'synchronization') { // 同步
+                synchronization(data);
+            }
+        });
+
+        //搜索条件
+        function getWhere() {
+            //获取表单区域所有值
+            var type = $('#type').val();
+            var status = $('#status').val();
+            var where = {};
+            where.type = type;
+            where.status = status;
+            return where;
+        }
+
+        //处理
+        function synchronization(data){
+            layer.load(2);
+            var url = config.ms_admin_api+'gapSynInt/doSynInfo';
+            var params = {
+                id : data.id
+            }
+            admin.req(url, params, function (res) {
+                layer.closeAll('loading');
+                if (res.code == 0) {
+                    admin.success(res.msg);
+                    table.reload('synTable', {where: getWhere()});
+                } else {
+                    admin.error(res.msg);
+                }
+
+            }, "POST");
+            return false;
+        }
+
+        //from渲染
+        form.render();
+
+        //临时添加
+        $('#gapSynInt').click(function () {
+            admin.req(config.ms_admin_api+'gapSynInt/initSynInfo', {}, function (data) {
+                if (data.code == 0) {
+                    var msg = data.msg;
+                    admin.success(msg);
+                    renderTable();
+                }
+            }, 'Post');
+            return false;
+        });
+    });
+</script>

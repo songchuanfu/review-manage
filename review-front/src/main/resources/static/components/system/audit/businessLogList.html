@@ -1,0 +1,382 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 业务审计日志 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label layui-form-label-60 w-auto">应用标识:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <select id="businessLog-search-clientId">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label layui-form-label-60 w-auto">用户名:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="businessLog-search-userName" class="layui-input" type="text" placeholder="请输入用户名" lay-verify="businessLogUserNameVerify" maxlength="32"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label layui-form-label-60 w-auto">登录IP:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="businessLog-search-operIp" class="layui-input" lay-verify="ip" type="text" placeholder="请输入登录IP" maxlength="128"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label layui-form-label-60 w-auto">操作状态:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <select id="businessLog-search-status">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label layui-form-label-60 w-auto">日志级别:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <select id="businessLog-search-level">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label layui-form-label-60 w-auto">操作类型:</label>
+                                    <div class="layui-input-inline mr10">
+                                    <select id="businessLog-search-operEvent">
+                                        </select>
+                                    </div>
+                                </div>
+                            <!--   <div class="layui-inline">
+                                    <label class="layui-form-label layui-form-label-60 w-auto">事件类型:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <select id="businessLog-search-eventType">
+                                        </select>
+                                    </div>
+                                </div> -->
+<!--                                <div class="layui-inline">-->
+<!--                                    <label class="layui-form-label layui-form-label-60 w-auto">操作内容:</label>-->
+<!--                                    <div class="layui-input-inline mr10">-->
+<!--                                        <input id="businessLog-search-eventDesc" class="layui-input" type="text" placeholder="输入关键字" maxlength="100"/>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+                                <div class="layui-inline">
+                                    <label class="layui-form-label layui-form-label-60 w-auto">操作时间:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input  id="businessLog-search-dateRange"  type="text" class="layui-input dateRange"readonly="readonly" name="startTime" lay-verify="dateRanges" placeholder="请选操作时间范围"
+                                            >
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn"  id="businessLog-btn-search"  lay-submit lay-filter="businessLog-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset" id="businessLog-btn-resetId">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                    <!--<button id="businessLog-btn-add" class="layui-btn icon-btn"><i class="layui-icon">&#xe654;</i>添加</button>
+                                    <button id="businessLog-btn-expand" class="layui-btn icon-btn">全部展开</button>
+                                    <button id="businessLog-btn-fold" class="layui-btn icon-btn">全部折叠</button>-->
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="layui-toolbar">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn" id="businessLog-btn-bakcup" perm-show="businessLog-btn-bakcup"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>备份</button>
+                            <button class="layui-btn icon-btn" id="businessLog-btn-recovery" perm-show="businessLog-btn-recovery"><i class=" layui-icon  iconfont layui-extend-chehuisekuai"></i>恢复</button>
+                            <button class="layui-btn icon-btn" id="businessLog-btn-statics" perm-show="businessLog-btn-statics"><i class=" layui-icon  iconfont layui-extend-tubiao-bingtu"></i>统计图表</button>
+                        </div>
+                    </div>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="businessLog-table" lay-filter="businessLog-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="businessLogListBar">
+    <a class="layui-btn-opt  layui-btn-xs" lay-event="showOperParam">日志参数</a>
+</script>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin','laydate', 'formSelects'],function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var statusOptions = [{label:'成功',value:'0'},{label:'失败',value:'1'}]
+        var operEventOptions = [{label:'查看',value:'0'},{label:'新增',value:'1'},{label:'编辑',value:'2'},{label:'删除',value:'3'},{label:'恢复',value:'4'},{label:'备份',value:'5'},{label:'上传',value:'6'},{label:'下载',value:'7'},{label:'权限分配',value:'8'},{label:'异常事件',value:'9'},{label:'非法请求',value:'10'},{label:'其它',value:'99'}]
+        var eventTypeOptions = [{label:'系统事件',value:'0'},{label:'业务事件',value:'1'}]
+        var levelOptions = [{label:'info',value:'0'},{label:'warn',value:'1'}]
+        var clientIdOptions = [];
+        // 初始化加载
+        $(function () {
+            init();
+            table.on('sort(businessLog-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                table.reload('businessLog-table', {
+                    initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                    ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                        orderField: obj.field //排序字段
+                        ,orderType: obj.type //排序方式
+                    },done: admin.renderPerm
+                });
+            });
+        });
+
+
+        // 初始化
+        function init() {
+
+            laydate.render({
+                elem: '#businessLog-search-dateRange',
+                range: '~',
+                type: 'datetime',
+                done: function(value, date){
+                	$("#businessLog-search-dateRange").attr('title',value);
+                }
+            });
+
+            var statusSel = $('#businessLog-search-status').html('');
+            var statusOp = $("<option value=''>请选择操作状态</option>").appendTo(statusSel);
+            for (var i = 0; i < statusOptions.length; i++) {
+                var statusOp = $("<option value='" + statusOptions[i].value + "'>" + statusOptions[i].label + "</option>").appendTo(statusSel);
+            }
+
+            var levelSel = $('#businessLog-search-level').html('');
+            var levelOp = $("<option value=''>请选择日志级别</option>").appendTo(levelSel);
+            for (var i = 0; i < levelOptions.length; i++) {
+                var levelOp = $("<option value='" + levelOptions[i].value + "'>" + levelOptions[i].label + "</option>").appendTo(levelSel);
+            }
+
+            var operEventSel = $('#businessLog-search-operEvent').html('');
+            var operEventSelOp = $("<option value=''>请选择操作类型</option>").appendTo(operEventSel);
+            for (var i = 0; i < operEventOptions.length; i++) {
+                var operEventSelOp = $("<option value='" + operEventOptions[i].value + "'>" + operEventOptions[i].label + "</option>").appendTo(operEventSel);
+            }
+
+            var eventTypeSel = $('#businessLog-search-eventType').html('');
+            var eventTypeSelOp = $("<option value=''>请选择事件类型</option>").appendTo(eventTypeSel);
+            for (var i = 0; i < eventTypeOptions.length; i++) {
+                var eventTypeSelOp = $("<option value='" + eventTypeOptions[i].value + "'>" + eventTypeOptions[i].label + "</option>").appendTo(eventTypeSel);
+            }
+            getClientIdSelect();
+            form.render('select');
+            // 渲染表格
+            var renderTable = function (param) {
+                table.render({
+                    elem: '#businessLog-table',
+                    skin: "line",
+                    height: admin.calTableHeight('businessLog-table'),
+                    url: config.base_server + config.ms_admin_api+ 'log/businessLog/list',
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    autoSort:false,
+                    cellMinWidth: 100,
+                    headers:config.getAjaxHeadersJo(),
+                    where: {clientId: config.ci},
+                    parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                    cols: [[
+                        {type: 'numbers'},
+                        {
+                            field: 'clientId', title: '应用标识', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in clientIdOptions) if (clientIdOptions[i].clientId === d.clientId) return clientIdOptions[i].clientId;
+                                return '';
+                            }
+                        },
+                        {field: 'userName', minWidth: 100, title: '用户名',sort:true},
+                        {field: 'fullName', minWidth: 100, title: '姓名',sort:true},
+                        {field: 'orgName', minWidth: 100, title: '所在部门'},
+                        {field: 'operIp',  minWidth: 140,align: 'center', title: '登录IP',sort:true},
+                        {
+                            field: 'operEvent', title: '操作类型', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in operEventOptions) if (operEventOptions[i].value === d.operEvent) return operEventOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'eventType', title: '事件类型', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in eventTypeOptions) if (eventTypeOptions[i].value === d.eventType) return eventTypeOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {field: 'eventDesc', title: '操作内容', minWidth: 150, align: "center"},
+                        {
+                            field: 'status', title: '操作状态', align: 'center', minWidth: 110,sort:true, templet: function (d) {
+                                for (i in statusOptions) if (statusOptions[i].value === d.status) return statusOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'logLevel', title: '日志级别', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in levelOptions) if (levelOptions[i].value === d.logLevel) return levelOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'operTime', title: '操作时间', align: 'center',sort:true, minWidth: 180, templet: function (d) {
+                                return d.operTime;
+                            }
+                        },
+                        {title: '操作', width: 100, templet: '#businessLogListBar', fixed: "right", align: "center"}
+                    ]]
+                });
+            };
+            renderTable();
+        }
+
+        function getClientIdSelect() {
+            var businessLogClientIdSel = $('#businessLog-search-clientId').html('');
+            var businessLogClientIdSelOp = $("<option value='" + config.ci + "'selected>" + config.ci + "</option>").appendTo(businessLogClientIdSel);
+            clientIdOptions.push({clientId: config.ci});
+            admin.req(  config.ms_admin_api+'clients/all', {}, function (data) {
+                if (data.code == 0) {
+                    var res = data.data;
+                    for (var i = 0; i < res.length; i++) {
+                        if(res[i].clientId != config.ci) {
+                            clientIdOptions.push(res[i]);
+                            var businessLogClientIdSelOp = $("<option value='" + res[i].clientId + "'>" + res[i].clientId + "</option>").appendTo(businessLogClientIdSel);
+                        }
+                    }
+                    form.render('select');
+                }
+
+            }, 'GET');
+        }
+
+
+        function getWhere() {
+            var userName = $('#businessLog-search-userName').val();
+            var operIp = $('#businessLog-search-operIp').val();
+            var status = $('#businessLog-search-status').val();
+            var level = $('#businessLog-search-level').val();
+            var operEvent = $('#businessLog-search-operEvent').val();
+            var eventType = $('#businessLog-search-eventType').val();
+            var eventDesc = $('#businessLog-search-eventDesc').val();
+            var dateRange = $('#businessLog-search-dateRange').val();
+            var clientId = $('#businessLog-search-clientId').val();
+
+            var startTime ="";
+            var endTime = "";
+            if(dateRange!=null&& dateRange!=''){
+                startTime =  dateRange.substring(0, dateRange.indexOf('~')).trim();
+                endTime = dateRange.substring(dateRange.indexOf('~') + 1).trim();
+            }
+
+           var where =  {userName:userName,operIp:operIp,status:status,level:level,operEvent:operEvent,eventType:eventType,eventDesc:eventDesc,startTime:startTime,endTime:endTime, clientId: clientId};
+           return where;
+
+        }
+
+        //表单自定义验证
+        form.verify({
+            businessLogUserNameVerify: function (value, item){
+                if(admin.util.bXSS(value)){
+                    return "不能包含特殊字符！";
+                }
+            },
+            ip: function(value, item){
+                if(admin.util.bXSS(value.replace(/\./g,""))){
+                    return "不能包含特殊字符！";
+                }
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                    return "ip格式不正确";
+                    return false;
+                }
+            },
+            dateRanges: function(value, item){
+                var startTime ="";
+                var endTime = "";
+                if(value!=null&& value!=''){
+                    startTime =  value.substring(0, value.indexOf('~')).trim();
+                    endTime = value.substring(value.indexOf('~') + 1).trim();
+                    if(startTime > endTime){
+                    	return "开始时间晚于结束时间，请重新选择";
+                    	return false;
+                    }
+                }
+            }
+        });
+
+        // 工具条点击事件
+        table.on('tool(businessLog-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+
+            if (layEvent === 'showOperParam') { // 修改
+                if (data.operParam != null && data.operParam != '') {
+                    layer.alert(data.operParam);
+                } else {
+                    layer.alert('无参数信息');
+                }
+            }
+        });
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(businessLog-btn-search)', function (data) {
+            table.reload('businessLog-table', {page: {curr: 1},where:getWhere(),done: admin.renderPerm });
+            return false;
+        });
+
+        $('#businessLog-btn-resetId').click(function () {
+       	 var where =  {userName: '',operIp: '',status: '',level: '',operEvent: '',eventType: '',eventDesc: '',startTime: '',endTime: '', clientId: config.ci};
+       	 table.reload('businessLog-table', {page: {curr: 1},where: where,done: admin.renderPerm});
+       });
+
+        // 备份
+        $('#businessLog-btn-bakcup').click(function () {
+            admin.req(  config.ms_admin_api+'log/businessLog/backup', {}, function (data) {
+                if (data.code == 0) {
+                    var msg = "备份成功，备份" + data.data.copyCount + "条记录到备份表，从原表删除" + data.data.deleteCount + "条记录。";
+                    admin.success(msg);
+                    table.reload('businessLog-table',{done: admin.renderPerm});
+                }
+
+            }, 'POST');
+            return false;
+        });
+
+        // 恢复
+        $('#businessLog-btn-recovery').click(function () {
+            admin.req(  config.ms_admin_api+'log/businessLog/recovery', {}, function (data) {
+                if (data.code == 0) {
+                    var msg =  "恢复成功，恢复" + data.data.recoveryCount + "条记录。";
+                    admin.success(msg);
+                    table.reload('businessLog-table',{done: admin.renderPerm});
+                }
+
+            }, 'POST');
+
+            return false;
+        });
+
+        $('#businessLog-btn-statics').click(function () {
+            var data = {'t_log_where':getWhere(),'type':'businessLog'};
+            admin.popupCenter({
+                title: "日志统计",
+                data:data,
+                area: ['850px','600px'],
+                url: 'components/system/audit/logStatics.html'
+            });
+        });
+    });
+</script>

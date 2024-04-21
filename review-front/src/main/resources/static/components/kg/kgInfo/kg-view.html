@@ -1,0 +1,564 @@
+<style>
+    #app{
+        width: 100%;
+        overflow-y: auto;
+    }
+    .my-icon-btn{
+        margin: 10px 10px;
+        font-size: 30px;
+        color: #1E9FFF;
+        cursor: pointer;
+    }
+    .layui-form-label{
+        width: 68px;
+    }
+    .layui-input-block{
+        margin-left: 80px;
+    }
+</style>
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div  class="">
+                <div id="kg-view-left" class="layui-row-tree layui-col-sm12 layui-col-md4 layui-col-lg2">
+                    <div class="" style="height:75vh!important;padding-right: 10px;">
+<!--                        <div class=" ">-->
+<!--                            <ul id="kgTree" class="ztree"></ul>-->
+<!--                        </div>-->
+                        <form id="kg-search-form" lay-filter="kg-search-form" class="layui-form model-form">
+                            <div class="layui-form-item">
+                                <label class="layui-form-label form-item-required">图谱实例</label>
+                                <div class="layui-input-block">
+                                    <select name="kgId" id="kg-search-kgId" class="layui-input" lay-filter="kgId" lay-search lay-verify="required" lay-reqtext="请选择图谱">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label form-item-required">展开实体</label>
+                                <div class="layui-input-block">
+                                    <select name="nodeEname" id="kg-search-nodeEname" class="layui-input" lay-search lay-filter="nodeEname" lay-verify="required" lay-reqtext="请选择实体">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label form-item-required">实体属性</label>
+                                <div class="layui-input-block">
+                                    <select name="nodeProp" id="kg-search-nodeProp" class="layui-input" lay-search lay-filter="nodeProp" lay-verify="required" lay-reqtext="请选择实体属性">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label form-item-required">属性值</label>
+                                <div class="layui-input-block">
+<!--                                    <select name="nodePropVal" id="kg-search-nodePropVal" class="layui-input" lay-search lay-filter="nodePropVal" lay-verify="required" lay-reqtext="请选择属性值">-->
+<!--                                    </select>-->
+                                    <input id="kg-search-nodePropVal" name="nodePropVal" type="hidden">
+                                    <input type="text" placeholder="请选择属性值" autocomplete="off" class="layui-input" id="kg-search-nodePropValShow">
+                                </div>
+                            </div>
+
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label">指向实体</label>
+                                <div class="layui-input-block">
+                                    <select name="endNodeEname" id="kg-search-endNodeEname" class="layui-input" lay-search lay-filter="endNodeEname" lay-reqtext="请选择实体">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label">指向属性</label>
+                                <div class="layui-input-block">
+                                    <select name="endNodeProp" id="kg-search-endNodeProp" class="layui-input" lay-search lay-filter="endNodeProp" lay-reqtext="请选择实体属性">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label">指向值</label>
+                                <div class="layui-input-block">
+<!--                                    <select name="endNodePropVal" id="kg-search-endNodePropVal" class="layui-input" lay-search lay-filter="endNodePropVal" lay-reqtext="请选择属性值">-->
+<!--                                    </select>-->
+                                    <input id="kg-search-endNodePropVal" name="endNodePropVal" type="hidden">
+                                    <input type="text" placeholder="请选择属性值" autocomplete="off" class="layui-input" id="kg-search-endNodePropValShow">
+                                </div>
+                            </div>
+
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label">包含实体</label>
+                                <div class="layui-input-block">
+                                    <select name="containLabel" xm-select="kg-search-containLabel">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label">节点方向</label>
+                                <div class="layui-input-block">
+                                    <input type="checkbox" name="direction" lay-skin="switch" lay-text="单|双">
+                                </div>
+                            </div>
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label">路径</label>
+                                <div class="layui-input-block">
+                                    <input type="checkbox" name="path" lay-skin="switch" lay-text="最短路径|全路径">
+                                </div>
+                            </div>
+                            <div class="layui-form-item k-view">
+                                <label class="layui-form-label form-item-required">查询深度</label>
+                                <div class="layui-input-block">
+                                    <select name="deep" id="kg-search-deep" class="layui-input" lay-verify="required" lay-reqtext="查询深度">
+                                        <option value="1">查询深度:1</option>
+                                        <option value="2">查询深度:2</option>
+                                        <option value="3">查询深度:3</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    <button type="button" class="layui-btn" lay-submit lay-filter="kg-search-submit">查询</button>
+                                    <button class="layui-btn icon-btn" id="kg-search-reset" type="reset">重置</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg10 layui-card-body">
+<!--                    <div style="right: 15px;position: absolute;">-->
+<!--                        <i class="layui-icon my-icon-btn" title="添加节点" id="kg-addNode">&#xe61f;</i>-->
+<!--                        <i class="layui-icon my-icon-btn" title="添加关系" id="kg-addLink">&#xe64c;</i>-->
+<!--                        <i class="layui-icon my-icon-btn" title="导出图片" id="kg-export">&#xe64a;</i>-->
+<!--                        <i class="layui-icon my-icon-btn" title="还原" id="kg-reset">&#xe669;</i>-->
+<!--                    </div>-->
+<!--                    <div id="app">-->
+                        <d3-force id="app"
+                            ref="force"
+                            :chart="chart"
+                            :width="width"
+                            :height="height"
+                            :animation-time="3000"
+                            :nodes="nodes"
+                            :node-sizes="nodeSizes"
+                            :node-text-colors="nodeTextColors"
+                            :node-text-sizes="nodeTextSizes"
+                            :node-colors="nodeColors"
+                            :node-images="nodeImages"
+                            :links="links"
+                            :link-widths="linkWidths"
+                            :link-distances="linkDistances"
+                            :link-colors="linkColors"
+                            :link-text-colors="linkTextColors"
+                            :link-text-sizes="linkTextSizes"
+                            :link-marker-size="linkMarkerSize"
+                            :tree-graph-show="true"
+                            :zoom-reset-show="true"
+                            :box-select-show="true"
+                            :export-svg-show="true"
+                            :export-csv-show="true"
+                            @chart-refresh="chartRefresh"
+                            @add-node="addNode"
+                            @add-link="addLink"
+                            @node-click="nodeClick"
+                            @link-click="linkClick"
+                            @sector-extend-click="sectorExtendClick"
+                            @sector-shrink-click="sectorShrinkClick"
+                            @sector-center-click="sectorCenterClick"
+                            @sector-begin-click="sectorBeginClick"
+                            @sector-end-click="sectorEndClick"
+                            @node-extend="nodeExtend"
+                        ></d3-force>
+<!--                    </div>-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>-->
+<script type="text/javascript" src="/assets/libs/vue/vue.min.js"></script>
+<script type="text/javascript" src="/assets/libs/d3js/d3-force.js"></script>
+<!--<script type="text/javascript" src="/assets/libs/kg-font/iconfont.js"></script>-->
+
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit', 'laytpl', 'element', 'tableSelect'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var formSelects = layui.formSelects;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var laytpl = layui.laytpl;
+        var element = layui.element;
+        var tableSelect = layui.tableSelect;
+        var curKgId = null;
+        // var kgData = {};
+        var d3Force;
+        var configData;
+
+        element.init();
+
+        // 页面初始化加载
+        $(function () {
+            // initTree();
+            form.render('select');
+            initSelect('kg-search-kgId', config.ms_kg_api + 'kgInfo/list', null, 'kgName', 'id', curKgId);
+            if(curKgId){
+                $('#kg-search-kgId').attr('disabled', 'disabled');
+                kgIdChange(curKgId);
+            }
+            form.render('checkbox');
+
+            // setTimeout(function () {
+            //     renderForce();
+            // }, 500);
+        });
+
+        /**
+         * 加载图谱
+         */
+        function renderForce(kgData){
+            var height = $('.layui-fluid .layui-card').height()
+            d3Force = new Vue({
+                el: '#app',
+                data: function () {
+                    return {
+                        width: $('#app').parent().width(),
+                        chart: 'force',
+                        height: height-55,
+                        nodes: kgData.nodes,
+                        links: kgData.links,
+                        linkMarkerSize: 8,
+                        nodeColors: kgData.configs.nodeColors,
+                        nodeImages: kgData.configs.nodeImages,
+                        nodeTextColors: kgData.configs.nodeTextColors,
+                        nodeTextSizes: kgData.configs.nodeTextSizes,
+                        nodeSizes: kgData.configs.nodeSizes,
+                        linkColors: kgData.configs.linkColors,
+                        linkDistances: kgData.configs.linkDistances,
+                        linkWidths: kgData.configs.linkWidths,
+                        linkTextColors: kgData.configs.linkTextColors,
+                        linkTextSizes: kgData.configs.linkTextSizes,
+                    }
+                },
+                methods: {
+                    chartRefresh: function(){
+
+                    },
+                    addNode(node) {
+                        this.$refs.force.addNode(node)
+                    },
+                    addLink(link){
+                        this.$refs.force.addLink(link)
+                    },
+                    //append:true 追加数据,animationTime: 加载动画时间
+                    reload: function(kgData, append, animationTime){
+                        this.$refs.force.reload(kgData, append, animationTime)
+                    },
+                    nodeClick: function(node){
+                        nodeClickDoing(node);
+                    },
+                    linkClick(link){
+                        linkClickDoing(link);
+                    },
+                    nodeExtend(nodes){
+                        extendNode(nodes)
+                    },
+                    sectorExtendClick(node){
+                        var nodeArr = []
+                        nodeArr.push(node)
+                        extendNode(nodeArr)
+                    },
+                    sectorShrinkClick(node){
+
+                    },
+                    sectorCenterClick(node){
+                    },
+                    sectorBeginClick(node){
+                        selectStartNode(node);
+                    },
+                    sectorEndClick(node){
+                        selectEndNode(node);
+                    }
+                }
+            })
+        }
+
+        // 查询条件按钮
+        $('#kg-search').click(function () {
+            showSearchForm();
+        });
+        // 导出图片按钮
+        $('#kg-export').click(function () {
+            d3Force.exportClick();
+        });
+        // 还原按钮
+        $('#kg-reset').click(function () {
+            d3Force.resetClick();
+        });
+
+        //节点点击事件
+        function nodeClickDoing(node){
+            console.log(node)
+        }
+
+        //关系点击事件
+        function linkClickDoing(link){
+            console.log(link)
+        }
+
+        //选择开始节点
+        function selectStartNode(node){
+            $('#kg-search-nodeEname').val(node.label);
+            var objectId = $('#kg-search-nodeEname').find("option:selected").attr('data-id');
+            initSelect('kg-search-nodeProp', config.ms_kg_api + 'kgProps/list', {objectId: objectId, objectType: 0}, 'propCname', 'propEname', 'uid');
+            // propChange('kg-search-nodeEname', config.ms_kg_api + 'kg-search-nodePropVal', {value: 'uid'}, node.id)
+            $("#kg-search-nodePropVal").val(node.id);
+            $("#kg-search-nodePropValShow").val(node.props['uid']);
+            renderNodePropVal('kg-search-nodePropVal', 'kg-search-nodeEname', 'kg-search-nodeProp');
+            form.render('select');
+        }
+
+        //选择结束节点
+        function selectEndNode(node){
+            $('#kg-search-endNodeEname').val(node.label);
+            var objectId = $('#kg-search-endNodeEname').find("option:selected").attr('data-id');
+            initSelect('kg-search-endNodeProp', config.ms_kg_api + 'kgProps/list', {objectId: objectId, objectType: 0}, 'propCname', 'propEname', 'uid');
+            // propChange('kg-search-endNodeEname', config.ms_kg_api + 'kg-search-endNodePropVal', {value: 'uid'}, node.id)
+            $("#kg-search-endNodePropVal").val(node.id);
+            $("#kg-search-endNodePropValShow").val(node.props['uid']);
+            renderNodePropVal('kg-search-endNodePropVal', 'kg-search-endNodeEname', 'kg-search-endNodeProp');
+            form.render('select');
+        }
+
+        function extendNode(nodes){
+            // this.$refs.force.reload({nodes: appendNodeData, links: appendLinkData}, true)
+            admin.req(config.ms_kg_api + 'kgInfo/extendNode', JSON.stringify(nodes), function (res) {
+                var data = res.data;
+                var kgData = {}
+                kgData['nodes'] = data.nodes;
+                kgData['links'] = data.links;
+                d3Force.reload(kgData, true);
+            }, 'POST', 'application/json');
+        }
+
+        //重新加载图谱
+        function kgView(searchParam) {
+            // var props = {}
+            // props[searchParam.nodeProp] = searchParam.nodePropVal
+            var param = {
+                startNode:{
+                    label: searchParam.nodeEname,
+                    id: searchParam.nodePropVal,
+                },
+                deep: searchParam.deep,
+                containLabel: searchParam.containLabel,
+                direction: searchParam.direction ? true : false,
+                path: searchParam.path ? "short" : "all"
+            }
+            if(searchParam.endNodeEname && searchParam.endNodePropVal){
+                param.endNode = {
+                    label: searchParam.endNodeEname,
+                    id: searchParam.endNodePropVal,
+                }
+            }
+            admin.req(config.ms_kg_api + 'kgInfo/kgGraphView', JSON.stringify(param), function (res) {
+                var data = res.data;
+                var kgData = {}
+                kgData['nodes'] = data.nodes;
+                kgData['links'] = data.links;
+                kgData['configs'] = configData;
+                if(null != d3Force){
+                    d3Force.reload(kgData, false, 3000);
+                }else{
+                    renderForce(kgData)
+                }
+            }, 'POST', "application/json");
+        }
+
+        //查询条件表单页面
+        function showSearchForm() {
+            admin.popupRight({
+                title: '查询条件',
+                area: '600px',
+                data: {
+                    kgId: curKgId
+                },
+                url: 'components/kg/kgInfo/search-form.html',
+                success: function(){
+                },
+                end: function () {
+                    var searchParam = admin.getTempData('searchParam');
+                    admin.putTempData("searchParam", null);
+                    if(searchParam){
+                        reload(searchParam);
+                    }
+                }
+            });
+        }
+
+        form.on('select(kgId)', function(data){
+            curKgId = data.value;
+            kgIdChange(curKgId)
+        });
+        form.on('select(nodeEname)', function(data){
+            var objectId = $(data.elem).find("option:selected").attr('data-id');
+            initSelect('kg-search-nodeProp', config.ms_kg_api + 'kgProps/list', {objectId: objectId, objectType: 0}, 'propCname', 'propEname');
+        });
+        form.on('select(endNodeEname)', function(data){
+            var objectId = $(data.elem).find("option:selected").attr('data-id');
+            initSelect('kg-search-endNodeProp', config.ms_kg_api + 'kgProps/list', {objectId: objectId, objectType: 0}, 'propCname', 'propEname');
+        });
+        form.on('select(nodeProp)', function(data){
+            // propChange('kg-search-nodeEname', 'kg-search-nodePropVal', data)
+            renderNodePropVal('kg-search-nodePropVal', 'kg-search-nodeEname', 'kg-search-nodeProp');
+        });
+        form.on('select(endNodeProp)', function(data){
+            // propChange('kg-search-endNodeEname', 'kg-search-endNodePropVal', data)
+            renderNodePropVal('kg-search-endNodePropVal', 'kg-search-endNodeEname', 'kg-search-endNodeProp');
+        });
+        // 清除查询
+        $('#kg-search-reset').click(function () {
+            // table.reload('kgInfo-table', {where: null});
+        });
+        // 表单提交
+        form.on('submit(kg-search-submit)', function (data) {
+            kgView(data.field);
+        });
+
+        function kgIdChange(kgId){
+            kgConfig(kgId);
+            initSelect('kg-search-nodeEname', config.ms_kg_api + 'kgNode/list', {kgId: kgId}, 'cname', 'ename');
+            initSelect('kg-search-endNodeEname', config.ms_kg_api + 'kgNode/list', {kgId: kgId}, 'cname', 'ename');
+            initContainLabel(kgId);
+        }
+
+        function kgConfig(kgId){
+            admin.req(config.ms_kg_api + 'kgInfo/kgNodeAndLinkConfig', {kgId: kgId}, function (res) {
+                configData = res.data
+            }, 'POST');
+        }
+        function propChange(labelId, propValueId, data, defaultValue){
+            var propName = data.value;
+            var label = $('#' + labelId).find("option:selected").val();
+            var labelShow = $('#' + labelId).find("option:selected").text();
+            admin.req(config.ms_kg_api + 'kgInfo/listKgLabelData', {label: label, labelShow: labelShow, propName: propName, kgId: curKgId}, function (res) {
+                var html = "";
+                var data = res.data;
+                html += "<option value=''></option>";
+                for (var i = 0; i < data.length; i++) {
+                    if(undefined != defaultValue && defaultValue == data[i]["id"]){
+                        html += ("<option data-id='"+data[i].id+"' value='" + data[i]["id"] + "'selected>" + data[i]["props"][propName] + "</option>")
+                    }else{
+                        html += ("<option data-id='"+data[i].id+"' value='" + data[i]["id"] + "'>" + data[i]["props"][propName] + "</option>")
+                    }
+                }
+                $("#" + propValueId).html(html);
+                form.render('select');
+            }, 'GET');
+        }
+        //指向实体下拉多选框
+        function initContainLabel(kgId) {
+            admin.req(config.ms_kg_api + 'kgNode/list', {kgId: kgId}, function (res) {
+                // 渲染多选下拉框
+                var labelSelectData = new Array();
+                var lds = new Array();
+                for (var i = 0; i < res.data.length; i++) {
+                    var selData = {name: res.data[i].cname, value: res.data[i].ename }
+                    labelSelectData.push(selData);
+                    lds.push(res.data[i].ename);
+                }
+                formSelects.data('kg-search-containLabel', 'local', {arr: labelSelectData});
+                // formSelects.value('kg-search-containLabel', lds);
+            }, 'GET');
+        }
+
+        //加载下拉选项
+        function initSelect(id, url, param, showField, valueField, defaultValue, notHavingEmpty){
+            admin.req(url, param, function (res) {
+                var html = "";
+                var data = res.data;
+                if(!notHavingEmpty){
+                    html += "<option value=''></option>"
+                }
+                for (var i = 0; i < data.length; i++) {
+                    if(undefined != defaultValue && defaultValue == data[i][valueField]){
+                        html += ("<option data-id='"+data[i].id+"' value='" + data[i][valueField] + "'selected>" + data[i][showField] + "</option>")
+                    }else{
+                        html += ("<option data-id='"+data[i].id+"' value='" + data[i][valueField] + "'>" + data[i][showField] + "</option>")
+                    }
+                }
+                $("#" + id).html(html);
+                form.render('select');
+            }, 'GET');
+        }
+
+        function renderNodePropVal(id, label, propNameId) {
+            var label = $('#' + label).find("option:selected").val();
+            var propName = $('#' + propNameId).find("option:selected").val();
+            var params = {
+                label: label,
+                filterAndList:[{
+                    propName: 'kgId',
+                    opeType: "=",
+                    propVal: curKgId
+                },{
+                    propName: propName,
+                    opeType: "IS NOT NULL",
+                    propVal: null
+                }],
+                key: propName
+            }
+            //下拉table选择框
+            tableSelect.render({
+                elem: '#' + id + 'Show',	//定义输入框input对象 必填
+                checkedKey: 'id', //表格的唯一建值，非常重要，影响到选中状态 必填
+                searchKey: 'keyWord',	//搜索输入框的name值 默认keyword
+                searchPlaceholder: '关键词搜索',	//搜索输入框的提示文字 默认关键词搜索
+                table: {	//定义表格参数，与LAYUI的TABLE模块一致，只是无需再定义表格elem
+                    skin: "line",
+                    method: 'post',
+                    url: params?config.base_server + config.ms_kg_api + 'kgInfo/nodeDataPage':'',
+                    contentType: 'application/json',
+                    headers: config.getAjaxHeadersJo(),
+                    parseData: function (res) {
+                        return {
+                            "code": res.code,
+                            "msg": res.msg,
+                            "count": res.data.total,
+                            "data": res.data.records
+                        };
+                    },
+                    request: {
+                        pageName: 'current',
+                        limitName: 'size'
+                    },
+                    where: params,
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    data:[],
+                    cols: [
+                        [
+                            {type: 'radio'},
+                            {field: 'id', title: 'id'},
+                            {field: 'propName', title: propName, templet: function(d) {
+                                    return d.props[propName];
+                                }}
+                        ]
+                    ],
+                    done: function(){
+                    }
+                },
+                done: function (elem, data) {
+                    //选择完后的回调，包含2个返回值 elem:返回之前input对象；data:表格返回的选中的数据 []
+                    //拿到data[]后 就按照业务需求做想做的事情啦~比如加个隐藏域放ID...
+                    var selectData = data.data;
+                    $("#" + id).val(selectData[0].id);
+                    $("#" + id + 'Show').val(selectData[0].props[propName]);
+                }
+            })
+        }
+    });
+</script>

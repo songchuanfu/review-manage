@@ -1,0 +1,578 @@
+﻿<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    .model-form-body .layui-form-item {
+        margin-bottom: 5px
+    }
+
+    .disabled:disabled {
+        cursor: not-allowed;
+        pointer-events: none;
+        background: #EEEEEE;
+    }
+
+    .layui-btn .layui-btn-sm .disabled {
+        background-color: #57A3F2 !important;
+    }
+</style>
+<form class="layui-form model-form" lay-filter="mobileVersion-update-form" id="mobileVersion-update-form">
+    <div class="model-form-body" style="height: 400px">
+        <input type="hidden" name="id"/>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">类型:</label>
+                <div class="layui-input-inline" style="margin-left: 20px;">
+                    <select name="type" id="mobileVersion-update-type" lay-filter="app-type" lay-verify="required"
+                            class="disabled">
+                        <option value="">请选择</option>
+                        <option value="MICRO_APP">微应用</option>
+                        <option value="APP">APP</option>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-inline layui-hide" id="clientIdDiv">
+                <label class="layui-form-label form-item-required">应用标识:</label>
+                <div class="layui-input-block">
+                    <input name="clientId" id="clientId" maxlength="32" autocomplete="off" type="text"
+                           class="disabled layui-input"
+                           lay-verify="required"/>
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">发布时间:</label>
+                <div class="layui-input-inline" style="margin-left: 20px;">
+                    <input type="text" class="layui-input disabled" lay-verify="required" name="releaseTime"
+                           id="releaseTime"
+                           placeholder="yyyy-MM-dd HH:mm:ss">
+                </div>
+                </label>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">版本号:</label>
+                <div class="layui-input-inline" style="margin-left: 20px;">
+                    <input name="version" autocomplete="off" lay-verify="required" type="text" placeholder="版本号格式：1.0.0"
+                           class="disabled layui-input" maxlength="32"/>
+                </div>
+                <span class="layui-word-aux" id="currentVersion"></span>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">强制更新:</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="isForced" checked lay-skin="switch" lay-text="开|关" class="disabled">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">更新模式:</label>
+            <div class="layui-input-block">
+                <input type="radio" name="updateType" value="0" title="热更新" checked="" class="disabled">
+                <input type="radio" name="updateType" value="1" title="整包更新" class="disabled">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">标题:</label>
+            <div class="layui-input-block">
+                <input name="title" maxlength="20" autocomplete="off" type="text" class="layui-input"/>
+            </div>
+        </div>
+
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">更新日志:</label>
+            <div class="layui-input-block">
+                <textarea placeholder="请输入内容" name="updateInfo" class="layui-textarea"></textarea>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">备注:</label>
+            <div class="layui-input-block">
+                <input name="remark" autocomplete="off" type="text" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item layui-hide app-upload-view">
+            <label class="layui-form-label">安卓附件:</label>
+            <div class="layui-input-inline" style="margin-left: 20px;">
+                <input name="androidFileName" type="text"
+                       class="layui-input"/>
+            </div>
+            <div class="layui-inline">
+                <button type="button" style="margin-left: 20px;" class="layui-btn disabled" id="android-upload"><i
+                        class="layui-icon"></i>上传
+                </button>
+                <a class="layui-btn disabled" id="android-download">下载</a>
+            </div>
+        </div>
+        <div class="layui-form-item layui-hide app-upload-view">
+            <label class="layui-form-label">IOS附件:</label>
+            <div class="layui-input-inline" style="margin-left: 20px;">
+                <input name="iosFileName" type="text"
+                       class="layui-input"/>
+            </div>
+            <div class="layui-inline">
+                <button type="button" style="margin-left: 20px;" class="layui-btn disabled" id="ios-upload"><i
+                        class="layui-icon"></i>上传
+                </button>
+                <a class="layui-btn disabled" id="ios-download">下载</a>
+            </div>
+        </div>
+        <div class="layui-form-item layui-hide micro-upload-view">
+            <label class="layui-form-label">微应用附件:</label>
+            <div class="layui-input-inline" style="margin-left: 20px;">
+                <input name="microFileName" type="text"
+                       class="layui-input"/>
+            </div>
+            <div class="layui-inline">
+                <button type="button" style="margin-left: 20px;" class="layui-btn disabled" id="micro-upload"><i
+                        class="layui-icon"></i>上传
+                </button>
+                <a class="layui-btn disabled" id="micro-download">下载</a>
+            </div>
+        </div>
+        <div class="layui-form-item layui-hide" id="enable-range-table-id">
+            <label class="layui-form-label">启用范围:</label>
+            <div class="layui-input-block">
+                <!-- 启用范围 -->
+                <table class="layui-table" id="enable-range-table" lay-filter="enable-range-table"></table>
+            </div>
+        </div>
+
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="mobileVersion-update-form-submit" lay-submit>保存</button>
+    </div>
+
+</form>
+<script type="text/html" id="enable-range-tool-bar">
+    <div class="layui-btn-container">
+        <button class="layui-btn layui-btn-sm disabled" lay-event="GLOBAL" type="button"><i
+                class="layui-icon">&#xe654;</i>全局启用
+        </button>
+        <button class="layui-btn layui-btn-sm disabled" lay-event="COMPANY" type="button"><i
+                class="layui-icon">&#xe654;</i>单位
+        </button>
+        <button class="layui-btn layui-btn-sm disabled" lay-event="ROLE" type="button"><i
+                class="layui-icon">&#xe654;</i>角色
+        </button>
+        <button class="layui-btn layui-btn-sm disabled" lay-event="USER" type="button"><i
+                class="layui-icon">&#xe654;</i>用户
+        </button>
+        <button class="layui-btn layui-btn-sm disabled" lay-event="DEL" type="button"><i class="layui-icon">&#xe640;</i>删除
+        </button>
+    </div>
+</script>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'table', 'admin', 'config', 'form', 'laydate', 'upload'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var laydate = layui.laydate;
+        var upload = layui.upload;
+        var util = layui.util;
+        var signUtils = layui.signUtils;
+
+        form.render(null, 'app-type')
+
+
+        //日期时间选择器
+        var ins22 = laydate.render({
+            elem: '#releaseTime'
+            , type: 'datetime'
+            , min: util.toDateString(new Date())
+            // , ready: function () {
+            //     ins22.hint('日期可选值必须大于今天');
+            // }
+        });
+
+        var layerData = admin.getLayerData('#mobileVersion-update-form');
+
+        // 渲染表格
+        var renderTable = function (param) {
+            //展示已知数据
+            table.render({
+                elem: '#enable-range-table',
+                toolbar: '#enable-range-tool-bar',
+                defaultToolbar: [],
+                url: config.base_server + config.ms_admin_api + 'mobileauth/pageList',
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                where: param,
+                cols: [[ //标题栏
+                    {type: 'checkbox', fixed: 'left', width: '10%'}
+                    , {
+                        field: 'type', title: '启用类型', width: '40%',
+                        templet: function (d) {
+                            if (d.type == 'GLOBAL') {
+                                return '全局'
+                            } else if (d.type == 'COMPANY') {
+                                return '单位'
+                            } else if (d.type == 'ROLE') {
+                                return '角色'
+                            } else if (d.type == 'USER') {
+                                return '用户'
+                            }
+                        }
+                    }
+                    , {
+                        field: 'range', title: '启用范围', width: '50%',
+                        templet: function (d) {
+                            if (d.type == 'GLOBAL') {
+                                return '全局用户'
+                            } else if (d.type == 'COMPANY') {
+                                return d.companyName
+                            } else if (d.type == 'ROLE') {
+                                return d.roleName
+                            } else if (d.type == 'USER') {
+                                return d.userName
+                            }
+                        }
+                    }
+                ]]
+            });
+        };
+
+        function showTable() {
+            renderTable({bizId: layerData.id, bizType: 'MVERSION'});
+            $('#enable-range-table-id').removeClass('layui-hide');
+        }
+
+        if (layerData) {
+            //显示应用code
+            $('#clientIdDiv').removeClass('layui-hide')
+            //开关0、1 转true、fale
+            if (layerData.isForced == "1") {
+                layerData.isForced = true;
+            } else {
+                layerData.isForced = false;
+            }
+            form.val('mobileVersion-update-form', layerData);
+            if (layerData.type == 'APP') {
+                $('.app-upload-view').removeClass('layui-hide')
+                $('#android-download').removeClass("layui-hide")
+                $('#ios-download').removeClass("layui-hide")
+                loadAndroidUpload();
+                loadIosUpload();
+                if (layerData.files && layerData.files.length > 0) {
+                    // $('#android-download').attr("href", config.ms_mobile_api + 'mobileversion/download?id=' + layerData.id + "&appType=ANDROID" + "&access_token=" + config.getToken().access_token)
+                    // $('#ios-download').attr("href", config.ms_mobile_api + 'mobileversion/download?id=' + layerData.id + "&appType=IOS" + "&access_token=" + config.getToken().access_token)
+                    for (var i = 0; i < layerData.files.length; i++) {
+                        if (layerData.files[i].fileType == 'ANDROID') {
+                            $("#android-download").click(function () {
+                                doDownload({
+                                    "id": layerData.id,
+                                    "appType": "MICRO",
+                                    "newFileName": layerData.files[i].fileName
+                                });
+                            });
+                            $('input[name=androidFileName]').val(layerData.files[i].fileName);
+                        } else {
+                            $("#ios-download").click(function () {
+                                doDownload({
+                                    "id": layerData.id,
+                                    "appType": "MICRO",
+                                    "newFileName": layerData.files[i].fileName
+                                });
+                            });
+                            $('input[name=iosFileName]').val(layerData.files[i].fileName);
+                        }
+                    }
+                    showTable();
+                }
+
+            } else {
+                $('.micro-upload-view').removeClass('layui-hide')
+                $('#micro-download').removeClass("layui-hide")
+                loadMicroUpload();
+                if (layerData.files && layerData.files.length > 0) {
+                    // $('#micro-download').attr("href", config.ms_mobile_api + 'mobileversion/download?id=' + layerData.id + "&appType=MICRO" + "&access_token=" + config.getToken().access_token)
+                    $("#micro-download").click(function () {
+                        doDownload({
+                            "id": layerData.id,
+                            "appType": "MICRO",
+                            "newFileName": layerData.files[0].fileName
+                        });
+                    });
+                    // $("#android-download").bind("click",{"id":layerData.id,"newFileName":layerData.files[0].fileName},doDownload);
+                    $('input[name=microFileName]').val(layerData.files[0].fileName);
+                    showTable();
+                }
+            }
+            if (layerData.status == "2") {
+                //上线状态，不可改变输入框禁止
+                $('.disabled').attr("disabled", true);
+                $('#android-download').attr("href", "javascript:;")
+                $('#ios-download').attr("href", "javascript:;")
+                $('#micro-download').attr("href", "javascript:;")
+            }
+        }
+
+        function doDownload(obj) {
+            // 获取XMLHttpRequest
+            var xmlResquest = new XMLHttpRequest();
+            //  发起请求
+            xmlResquest.open("GET", "mobileversion/download?id=" + obj.id + "&appType=" + obj.appType, true);
+            // 设置请求头类型
+            var mydata = {
+                data:{
+                    id: layerData.id,
+                    appType: layerData.appType
+                }
+            }
+            var headers = signUtils.geSignHeadersByToken(config.getToken(), mydata);
+            for (var i = 0; i < headers.length; i++) {
+                xmlResquest.setRequestHeader(headers[i].name, headers[i].value);
+            }
+            xmlResquest.setRequestHeader("Authorization", 'Bearer ' + config.getToken().access_token);
+            xmlResquest.responseType = "blob";
+            //  返回
+            xmlResquest.onload = function (oEvent) {
+                if ((xmlResquest.status >= 200 && xmlResquest.status < 300) || xmlResquest.status === 304) {
+                    console.log(obj)
+                    saveAs(xmlResquest.response, obj.newFileName)
+                }
+            };
+            xmlResquest.send();
+        }
+
+        function saveAs(data, name) {
+            var urlObject = window.URL || window.webkitURL || window;
+            var export_blob = new Blob([data]);
+            var save_link = document.createElementNS('http://www.w3.org/1999/xhtml', 'a')
+            save_link.href = urlObject.createObjectURL(export_blob);
+            save_link.download = name;
+            save_link.click();
+        }
+
+        function loadAndroidUpload() {
+            upload.render({
+                elem: '#android-upload'
+                , url: config.base_server + config.ms_mobile_api + 'mobileversion/upload'
+                , accept: 'file' //普通文件
+                , data: {id: layerData.id, appType: 'ANDROID'}
+                , headers: config.getAjaxHeadersJo({
+                    'data': {id: layerData.id, appType: 'ANDROID'}
+                })
+                , done: function (res) {
+                    //如果上传失败
+                    if (res.code > 0) {
+                        return layer.msg('上传失败');
+                    }
+                    $('#android-download').removeClass("layui-hide")
+                    $('#android-download').attr("href", config.ms_mobile_api + 'mobileversion/download?id=' + layerData.id + "&appType=ANDROID" + "&access_token=" + config.getToken().access_token)
+                    $('input[name=androidFileName]').val(res.data.fileName);
+                    parent.layui.table.reload('mobileVersion-table', {where: parent.versionTools.getWhere(),done: admin.renderPerm});//刷新父级table
+                    showTable();
+                    layer.msg('上传成功');
+                }
+            });
+        }
+
+        function loadIosUpload() {
+            upload.render({
+                elem: '#ios-upload'
+                , url: config.base_server + config.ms_mobile_api + 'mobileversion/upload'
+                , accept: 'file' //普通文件
+                , data: {id: layerData.id, appType: 'IOS'}
+                , headers: config.getAjaxHeadersJo({
+                    'data': {id: layerData.id, appType: 'IOS'}
+                })
+                , done: function (res) {
+                    $('#ios-download').removeClass("layui-hide")
+                    $('#ios-download').attr("href", config.ms_mobile_api + 'mobileversion/download?id=' + layerData.id + "&appType=IOS" + "&access_token=" + config.getToken().access_token)
+                    $('input[name=iosFileName]').val(res.data.fileName);
+                    parent.layui.table.reload('mobileVersion-table', {where: parent.versionTools.getWhere(),done: admin.renderPerm});//刷新父级table
+                    showTable();
+                    layer.msg('上传成功');
+                }
+            });
+        }
+
+        function loadMicroUpload() {
+            upload.render({
+                elem: '#micro-upload'
+                , url: config.base_server + config.ms_mobile_api + 'mobileversion/upload'
+                , accept: 'file' //普通文件
+                , data: {id: layerData.id, appType: 'MICRO'}
+                , headers: config.getAjaxHeadersJo({
+                    'data': {id: layerData.id, appType: 'MICRO'}
+                })
+                , done: function (res) {
+                    $('#micro-download').removeClass("layui-hide")
+                    $('#micro-download').attr("href", config.ms_mobile_api + 'mobileversion/download?id=' + layerData.id + "&appType=MICRO" + "&access_token=" + config.getToken().access_token)
+                    $('input[name=microFileName]').val(res.data.fileName);
+                    parent.layui.table.reload('mobileVersion-table', {where: parent.versionTools.getWhere(),done: admin.renderPerm});//刷新父级table
+                    showTable();
+                    layer.msg('上传成功');
+                }
+            });
+        }
+
+        //下拉框选中的appType类型
+        var appType = null;
+        var clientId = null;
+        form.on('select(app-type)', function (data) {
+            //获取当前最新版本
+            appType = data.value;
+            $('#clientIdDiv').removeClass('layui-hide');
+            // getCurrentVersion(data.value);
+        });
+
+        //获取当前版本
+        function getCurrentVersion(appType, clientId) {
+            admin.req(config.ms_mobile_api + 'mobileversion/getCurrentVersion', {
+                type: appType,
+                clientId: clientId
+            }, function (res) {
+                layer.closeAll('loading');
+                if (res.code == 0) {
+                    if (res.data) {
+                        $('#currentVersion').html("最新版本：" + res.data.version)
+                    } else {
+                        $('#currentVersion').html("暂无发布版本")
+                    }
+                    form.render()
+                } else {
+                    admin.error(data.msg);
+                }
+            }, 'GET');
+        }
+
+
+        // 表单提交事件
+        form.on('submit(mobileVersion-update-form-submit)', function (data) {
+            //强制升级开关
+            if (data.field.isForced && data.field.isForced == 'on') {
+                data.field.isForced = "1"
+            } else {
+                data.field.isForced = "0"
+            }
+            layer.load(2);
+            admin.req(config.ms_mobile_api + 'mobileversion/saveOrUpdate', JSON.stringify(data.field), function (res) {
+                if (res.code === 0) {
+                    layer.closeAll('loading');
+                    if (layerData) {//修改
+                        parent.layui.table.reload('mobileVersion-table', {where: parent.versionTools.getWhere(),done: admin.renderPerm});//刷新父级table
+                        admin.success(res.msg);
+                        admin.finishPopupCenter();
+                    } else {//新增
+                        layerData = res.data;
+                        form.val('mobileVersion-update-form', layerData);
+                        form.render();
+                        parent.layui.table.reload('mobileVersion-table', {where: parent.versionTools.getWhere(),done: admin.renderPerm});//刷新父级table
+                        layer.msg("添加成功，请上传附件")
+                        if (data.field.type == "APP") {
+                            //显示安卓、ios 上传按钮
+                            $('.app-upload-view').removeClass("layui-hide")
+                            loadAndroidUpload();
+                            loadIosUpload();
+                        } else if (data.field.type == "MICRO_APP") {
+                            //显示微应用上传按钮
+                            $('.micro-upload-view').removeClass("layui-hide")
+                            loadMicroUpload();
+                        }
+                        // $('.disabled').attr("disabled", true);
+                    }
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST", "application/json");
+
+            return false;
+        });
+
+        $("#clientId").blur(function () {
+            clientId = $('#clientId').val();
+            getCurrentVersion(appType, clientId);
+        });
+
+        //头工具栏事件
+        table.on('toolbar(enable-range-table)', function (obj) {
+            var ids = [];
+            var data = {bizId: layerData.id, type: obj.event, ids: ids, bizType: 'MVERSION'};
+            var checkStatus = table.checkStatus(obj.config.id);
+            switch (obj.event) {
+                case 'GLOBAL':
+                    auth(data);
+                    break;
+                case 'COMPANY':
+                    admin.showOrgSelectDialog(true, {type: 1}, function (res) {
+                        data.ids.push(res.id);
+                        auth(data);
+                    }, '添加单位')
+                    break;
+                case 'ROLE':
+                    layer.msg(checkStatus.isAll ? '全选' : '未全选');
+                    break;
+                case 'USER':
+                    admin.showUserSelectDialog(true, {}, function (res) {
+                    }, '');
+                    break;
+                //自定义头工具栏右侧图标 - 提示
+                case 'DEL':
+                    if (checkStatus.data.length < 1) {
+                        admin.error("最少选中一条数据");
+                        return false;
+                    }
+                    var ids = [];
+                    for (var i = 0; i < checkStatus.data.length; i++) {
+                        ids.push(checkStatus.data[i].id);
+                    }
+                    del(layerData.id, 'MVERSION', ids);
+            }
+            ;
+            return false;
+        });
+
+        function del(bizId, bizType, ids) {
+            admin.req(config.ms_mobile_api + 'mobileauth/delete', JSON.stringify({
+                ids: ids,
+                bizId: bizId,
+                bizType: bizType
+            }), function (res) {
+                layer.closeAll('loading');
+                if (res.code === 0) {
+                    table.reload('enable-range-table', {where: {page: 1, limit: 10},done: admin.renderPerm});
+                } else {
+                    admin.error(res.msg);
+                }
+            }, "POST", "application/json");
+            return false;
+        }
+
+        //全局启用
+        function auth(obj) {
+            admin.req(config.ms_mobile_api + 'mobileauth/auth', JSON.stringify(obj), function (res) {
+                layer.closeAll('loading');
+                if (res.code === 0) {
+                    table.reload('enable-range-table', {where: {page: 1, limit: 10},done: admin.renderPerm});
+                } else {
+                    admin.error(res.msg);
+                }
+            }, "POST", "application/json");
+            return false;
+        }
+
+
+        form.render();
+    });
+
+</script>

@@ -1,0 +1,448 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    /* 文件列表item */
+    .file-choose-list-item {
+        position: relative;
+        display: inline-block;
+        vertical-align: top;
+        padding: 8px 8px;
+        margin: 5px 0;
+        cursor: pointer;
+    }
+
+    .file-choose-list-item:hover {
+        background-color: #F7F7F7;
+    }
+
+    /* 文件列表图片 */
+    .file-choose-list-item-img {
+        width: 90px;
+        height: 90px;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        border-radius: 3px;
+        overflow: hidden;
+        position: relative;
+        background-color: #eee;
+    }
+
+    .file-choose-list-item-img.img-icon {
+        background-size: inherit;
+        background-color: transparent;
+    }
+
+    .file-choose-list-item.active .file-choose-list-item-img:after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    /* 文件列表名称 */
+    .file-choose-list-item-name {
+        width: 90px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #333;
+        font-size: 12px;
+        text-align: center;
+        margin-top: 12px;
+    }
+
+    /* 文件列表复选框 */
+    .file-choose-list-item-ck {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+    }
+
+    .file-choose-list-item-ck .layui-form-checkbox {
+        padding: 0;
+    }
+
+    /* 文件列表操作菜单 */
+    .file-choose-oper-menu {
+        background-color: #fff;
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        border-radius: 2px;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, .15);
+        transition: all .3s;
+        overflow: hidden;
+        transform: scale(0);
+        transform-origin: left top;
+        visibility: hidden;
+    }
+
+    .file-choose-oper-menu.show {
+        transform: scale(1);
+        visibility: visible;
+    }
+
+    /* 文件列表操作菜单item */
+    .file-choose-oper-menu-item {
+        color: #555;
+        padding: 6px 5px;
+        font-size: 14px;
+        min-width: 70px;
+        text-align: center;
+        cursor: pointer;
+        display: block;
+    }
+
+    .file-choose-oper-menu-item:hover {
+        background-color: #eee;
+    }
+
+    /** 文件列表为空时样式 */
+    .file-choose-empty {
+        text-align: center;
+        color: #999;
+        padding: 50px 0;
+    }
+
+    .file-choose-empty .layui-icon {
+        font-size: 60px;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+</style>
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">当前位置：<span id="tv-current-position">/</span></div>
+        <div class="layui-card-body">
+            <div>
+                <button id="file-btn-back" class="layui-btn layui-btn-sm layui-btn-primary icon-btn">
+                    <i class="layui-icon">&#xe65c;</i>返回上级
+                </button>
+                <button id="file-btn-refresh" class="layui-btn layui-btn-sm layui-btn-primary icon-btn">
+                    <i class="layui-icon">&#xe669;</i>刷新
+                </button>
+                <button id="file-btn-createFolder" class="layui-btn layui-btn-sm layui-btn-primary icon-btn layui-btn-perm" perm-show="file-btn-add">
+                    <i class="layui-icon">&#xe681;</i>新建文件夹
+                </button>
+                <button id="file-btn-upload" class="layui-btn layui-btn-sm layui-btn-normal icon-btn layui-btn-perm" perm-show="file-btn-upload">
+                    <i class="layui-icon">&#xe681;</i>上传文件
+                </button>
+               <!-- <button id="file-btn-choose" class="layui-btn layui-btn-sm layui-btn-primary icon-btn"
+                        style="margin-left: 10px;">
+                    <i class="layui-icon">&#xe634;</i>弹窗选择
+                </button> -->
+            </div>
+            <div id="file-list-group"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelFolder">
+    <form id="folder-form" lay-filter="role-form" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">文件夹名称:</label>
+                <div class="layui-input-block">
+                    <input name="folderName" placeholder="请输入文件夹名称(1-30字符)" type="text" class="layui-input" minlength="1"  maxlength="30"
+                           lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="folder-form-submit" lay-submit>保存</button>
+        </div>
+        </div>
+    </form>
+</script>
+
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelFile">
+    <form id="file-form" lay-filter="file-form" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">名称:</label>
+                <div class="layui-input-block">
+                    <input name="name" placeholder="请输入名称(1-30字符)" type="text" class="layui-input" minlength="1"  maxlength="30"
+                           lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+            <div class="text-right model-form-footer">
+                <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+                <button class="layui-btn" lay-filter="file-form-submit" lay-submit>保存</button>
+            </div>
+        </div>
+    </form>
+</script>
+
+<script src="/assets/js/web.js"></script>
+<!-- js部分 -->
+<script>
+    layui.use(['jquery', 'layer','flow','form', 'config','element', 'upload', 'admin', 'util', 'fileChoose','sm'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var element = layui.element;
+        var upload = layui.upload;
+        var admin = layui.admin;
+        var util = layui.util;
+        var fileChoose = layui.fileChoose;
+        var dataList = [];
+        var config = layui.config;
+        var fileTypeLimit = null;
+        if (config.fileCenterFileTypeLimit){
+            fileTypeLimit = config.fileCenterFileTypeLimit;
+        }
+        var form = layui.form;
+        var SM = layui.sm;
+        var flow = layui.flow;
+
+        flow.lazyimg();
+
+        // 渲染列表
+        function renderList(dir) {
+            dir || (dir = $('#tv-current-position').text());
+            layer.load(2);
+            admin.req(config.ms_file_api + 'files/list', {"dir":dir}, function (res) {
+                layer.closeAll('loading');
+                dataList = res.data;
+                var token = config.getToken();
+                var publicKey = config.getPublicKey();
+                for (var i = 0; i < dataList.length; i++) {
+                    fileInfo = dataList[i];
+                    if(fileInfo.isDir == false && fileInfo.source=='disk'){
+                        if(fileInfo.hasSm){
+                            fileInfo.smUrl =  config.base_server + config.ms_file_api + fileInfo.smUrl+"?access_token="+token.access_token+"&Sign="+SM.SG_sm2Encrypt(new Date().getTime(),publicKey);
+                        }
+                        fileInfo.url = fileInfo.url+"?access_token="+token.access_token+"&Sign="+SM.SG_sm2Encrypt(new Date().getTime(),publicKey)
+                    }
+                }
+                var htmlStr = fileChoose.renderList({
+                    data: dataList,
+                    menu: [{
+                        name: '预览',
+                        event: 'preview'
+                    },{
+                        name: '重命名',
+                        event: 'rename'
+                    }, {
+                        name: '<span style="color: red;">删除</span>',
+                        event: 'del'
+                    }]
+                });
+                $('#file-list-group').html(htmlStr);
+            }, 'GET');
+        }
+
+        renderList();
+
+        // 列表(非文件夹)右键事件
+        $(document).off('contextmenu.fclipR').on('contextmenu.fclipR', '#file-list-group .file-choose-list-item', function (e) {
+            var item = dataList[$(this).data('index')];
+            e.preventDefault();
+            var $cMenu = $(this).find('.file-choose-oper-menu');
+            $('.file-choose-oper-menu').not($cMenu).removeClass('show');
+            $cMenu.toggleClass('show');
+            if (item.isDir) {
+                $('.file-choose-oper-menu-item').each(function(d,i){
+                    var opt = $(this).attr('data-event');
+                    if(opt=='preview'||opt=='copy')$(this).hide();
+                })
+            }else{
+                $('.file-choose-oper-menu-item').show();
+            }
+            e.stopPropagation();
+        });
+
+        // 列表(文件夹)单击事件
+        $(document).off('click.fclip').on('click.fclip', '#file-list-group .file-choose-list-item', function (e) {
+            var item = dataList[$(this).data('index')];
+            if (item.isDir) {
+                var cDir = $('#tv-current-position').text();
+                cDir += (cDir == '/' ? item.name : ('/' + item.name));
+                $('#tv-current-position').text(cDir);
+                renderList(cDir);
+            }
+
+        });
+        // 点击空白隐藏下拉框
+        $(document).off('click.fclomp').on('click.fclomp', function (e) {
+            $('.file-choose-oper-menu').removeClass('show');
+        });
+
+        // 菜单事件监听
+        //$(document).off('click.fclomip').on('click.fclomip', '#file-list-group .file-choose-oper-menu-item', function () {
+        $(document).off('click.fclomip').on('click.fclomip', '#file-list-group .file-choose-oper-menu-item', function () {
+            var event = $(this).data('event');
+            var dataIndex = $(this).parent().parent().data('index');
+            if (event == 'del') {  // 删除
+                layer.confirm('确定要删除此文件吗？', {shade: .1}, function () {
+                    admin.req( config.ms_file_api +'files/delete', {"id":dataList[dataIndex].id}, function (data) {
+                        layer.closeAll('loading');
+                        if (data.code === 0) {
+                            layer.msg('操作成功', {icon: 1});
+                            renderList();
+                        } else {
+                            admin.error(data.msg);
+                        }
+                    }, 'POST');
+
+                });
+
+            } else if (event == 'preview') {
+
+                window.open(dataList[dataIndex].url);
+            }else if(event == 'rename'){
+                var data =dataList[dataIndex];
+                admin.open({
+                    type: 1,
+                    title: '重命名',
+                    area: '450px',
+                    offset: '120px',
+                    content: $('#modelFile').html(),
+                    success: function (layero, dIndex) {
+                        $('#file-form')[0].reset();
+                        form.val('file-form', data);
+                        return false;
+                    }
+                });
+
+            } else {
+                // layer.msg('点击了' + event + '，索引' + dataIndex, {icon: 1});
+                layer.msg("成功");
+            }
+
+            e.preventDefault();
+        });
+
+        // 刷新
+        $('#file-btn-refresh').click(function () {
+            renderList();
+        });
+
+        // 返回上级
+        $('#file-btn-back').click(function () {
+            var cDir = $('#tv-current-position').text();
+            if (cDir != '/') {
+                cDir = cDir.substring(0, cDir.lastIndexOf('/'));
+                cDir || (cDir = '/');
+                $('#tv-current-position').text(cDir);
+                renderList(cDir);
+            }
+        });
+
+        // 上传
+        upload.render({
+            elem: '#file-btn-upload',
+            url: config.base_server + config.ms_file_api +'files/upload',
+            data:{
+                dir: function(){
+                    return $('#tv-current-position').text();
+                }
+            },
+            // headers:config.getAjaxHeadersJo(
+            // 	{
+            // 		"data" : {"dir":$('#tv-current-position').text()}
+            // 	}
+            // ),
+            accept: 'file',
+            exts: fileTypeLimit,
+            multiple: true,
+            done: function(res, index, upload){ //上传后的回调
+                var cDir = $('#tv-current-position').text();
+                renderList(cDir);
+                return false;
+            }
+        });
+
+        // 弹窗选择
+        $('#file-btn-choose').click(function () {
+            fileChoose.open({
+                fileUrl: '',
+                isDirChk: true,
+                headers:config.getAjaxHeadersJo(),
+                listUrl: config.base_server + config.ms_file_api + 'files/list',
+                num: 3,
+                response:{code:0},
+                dialog: {
+                    offset: '60px'
+                },
+                onChoose: function (urls) {
+                    layer.msg('你选择了：' + JSON.stringify(urls), {icon: 1});
+                }
+            });
+        });
+
+        // 新建文件夹
+        $('#file-btn-createFolder').click(function () {
+            showEditModel();
+        });
+
+        // 显示表单弹窗
+        function showEditModel(data) {
+            admin.open({
+                type: 1,
+                title: (data ? '修改' : '添加') + '文件夹',
+                area: '450px',
+                offset: '120px',
+                content: $('#modelFolder').html(),
+                success: function (layero, dIndex) {
+                    $('#folder-form')[0].reset();
+                    return false;
+                }
+            });
+        }
+
+
+        // 表单提交事件
+        form.on('submit(folder-form-submit)', function (data) {
+            layer.load(2);
+            var cDir = $('#tv-current-position').text();
+
+            admin.req(config.ms_file_api +'files/createFolder', {"dir":cDir,"folderName":data.field.folderName}, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    var cDir = $('#tv-current-position').text();
+                    renderList(cDir);
+                    layer.closeAll('page');
+                } else {
+                    admin.error(data.msg);
+                }
+            }, "POST");
+            return false;
+        });
+
+
+        form.on('submit(file-form-submit)', function (data) {
+            layer.load(2);
+            admin.req(config.ms_file_api + 'files/rename', {"id":data.field.id,"name":data.field.name}, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    var cDir = $('#tv-current-position').text();
+                    renderList(cDir);
+                    layer.closeAll('page');
+                } else {
+                    admin.error(data.msg);
+                }
+            }, "POST");
+            return false;
+        });
+
+
+    });
+</script>

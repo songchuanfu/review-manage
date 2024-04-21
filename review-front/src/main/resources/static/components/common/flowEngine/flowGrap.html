@@ -1,0 +1,247 @@
+
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<STYLE>
+
+    body {
+        margin: 0;
+        padding: 0;
+        text-align: left;
+        font-size: 12px;
+        line-height: 1.5;
+        color: black;
+
+    }
+    #myflowDelTR .btn-info{
+        border-radius:4px;
+        display:inline-block;
+        padding:4px 6px;
+        border:1px solid #dfdfdf;
+        background:#ddd;
+        color:#333;
+        font-size:12px;
+        outline:none;
+    }
+    #myflowDelTR .btn-info:hover{
+        background:#fff;
+    }
+    .node {
+        width: 70px;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid #fff;
+    }
+
+    .mover {
+        border: 1px solid #ddd;
+        background-color: #ddd;
+    }
+
+    .selected {
+        background-color: #ddd;
+    }
+
+
+
+    #myflow_props th {
+        letter-spacing: 2px;
+        text-align: left;
+        padding: 6px;
+        background: #ddd;
+    }
+
+    #myflow_props td {
+        background: #fff;
+        padding: 6px;
+    }
+
+    #pointer {
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+    #path {
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+    #task {
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+    #state {
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+    tspan{
+        width:100px;
+    }
+    text {
+        white-space:pre-wrap;
+    }
+</STYLE>
+<div align=center style="padding-top:20px;padding-bottom:20px;">
+    <font style="color:red;font-size:12px">注：蓝色代表未走过的流程节点，红色代表当前流程节点，绿色代表已走过的节点。</font>
+</div>
+<div id="flowGraphic" align="center" style="padding:50px;overflow: auto;">
+</div>
+
+<script type="text/javascript" src="/assets/libs/jquery/jquery-3.2.1.min.js"></script>
+<script type="text/javascript" src="/assets/libs/myflow/raphael-min.js"></script>
+<script type="text/javascript" src="/assets/libs/myflow/myflow.js"></script>
+<script type="text/javascript" src="/assets/libs/myflow/myflow.jpdl4.js"></script>
+<script type="text/javascript" src="/assets/libs/myflow/myflow.editors.js"></script>
+<!-- js部分 -->
+<script>
+    layui.use([ 'util' ,'admin','form','config'], function () {
+        var $ = layui.jquery;
+        var util = layui.util;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+
+        var data = admin.getLayerData('#flowGraphic');
+        var pt = data.pt;
+        var ptStr = pt.split("@");
+        var json={};
+        var paths={};
+        var count=0;
+        var type;
+        function tansforMath(string){
+            return parseInt(string.replace(/step/g,''))
+        }
+
+        /**
+         * 以下代码为已办模式下的流程跟踪图的实现
+         */
+        function engineFlowGraphic(){
+             var engineServletUrl =  admin.getFlowEngineMsApi() +"engine/engineQuery/queryProcessGraphicJson" ; //流程引擎访问的地址
+             admin.req(engineServletUrl, {'label':ptStr[0],'version':ptStr[1],'companyId':ptStr[2],'piid':ptStr[3],'pstatus':ptStr[4]},function(res){
+                 //转流程引擎数据格式
+                 if(res.code==0&&res.data.errorCode == 0){
+                     var result=strToJson(res.data.data_desc);
+                     render(result)
+                 }else{admin.error(res.msg)};
+
+             },'POST');
+        }
+        //文本换行
+        function subString(string){
+            if(string.length>6){
+                return string.substring(0,6)+'\n'+string.substring(6,string.length);
+            }else{
+                return string;
+            }
+        }
+        //字符串转json
+        function strToJson(str){
+            var json = (new Function("return " + str))();
+            return json;
+        }
+        function render(result){
+            var maxW = 0,maxH = 0;
+            for(var i=0;i<result.state.length;i++){
+                if(tansforMath(result.state[i].sid)==1){
+                    type="start"
+                }else if(tansforMath(result.state[i].sid)==0){
+                    type="end"
+                }else{
+                    type="ordinary"
+                };
+                var color='#7b98ff';
+                var fillColor='90-'+color+'-#fff';
+
+                if(result.state[i].status=="running"){
+                     var color='#fe7b5b';
+                     var fillColor='90-'+color+'-#fff';
+                    cycle(result.state[i],color);
+
+                }else if(result.state[i].status=="passed"){
+                     var color='#88ff66';
+                     var fillColor='90-'+color+'-#fff';
+                    cycle(result.state[i],color);
+                }else{
+                    var color='#7b98ff';
+                     var fillColor='90-'+color+'-#fff';
+                    cycle(result.state[i],color);
+
+                }
+                
+                json['rect'+tansforMath(result.state[i].sid)]={type:type,text:{text:subString(result.state[i].name)},attr:{x: parseInt(result.state[i].xlocation>0?result.state[i].xlocation:0),y: parseInt(result.state[i].ylocation>0?result.state[i].ylocation:0),fill:fillColor}};
+                maxW = parseInt(result.state[i].xlocation)>maxW?parseInt(result.state[i].xlocation):maxW;
+                maxH = parseInt(result.state[i].ylocation)>maxH?parseInt(result.state[i].ylocation):maxH;
+            }
+            createFlow(json,paths);
+            //重置画布大小
+            $('#flowGraphic').find('svg').width(maxW+150+'px');
+            $('#flowGraphic').find('svg').height(maxH+50+'px');
+        }
+
+        function cycle(data,color){
+            var attr={path:{stroke:color},arrow:{stroke:color,fill:color}};
+            if(data['transition-list']){
+                //判断是否为数组
+                if(data['transition-list'] instanceof Array){
+                    if(data['transition-list'].length>0){
+                        for(var j=0;j<data['transition-list'].length;j++){
+                            count++;
+                            if (data['transition-list'][j]['return']) {
+                                var textPos = { x: 0, y: -12 };
+
+                            } else if (data['transition-list'][j]['reject']) {
+                                var textPos = { x: 0, y: 12 };
+                            } else {
+                                var textPos = {};
+                            }
+                            var arr = data['transition-list'][j].to.split(',');
+                            //解决并发环节路径显示不全
+                            for(var i=0;i<arr.length;i++){
+                                paths['path'+count]={from:'rect'+tansforMath(data.sid),to:'rect'+tansforMath(arr[i]),dots:[],text:{text:'',fill:color},textPos:textPos,attr:attr};
+                                count ++;
+                            }
+                            // paths['path'+count]={from:'rect'+tansforMath(data.sid),to:'rect'+tansforMath(data['transition-list'][j].to),dots:[],text:{text:'',fill:color},textPos:textPos,attr:attr};
+                        }
+                    }
+                }else{
+                    var to = data['transition-list'].transition.to;
+                    var arr = to.split(',');
+                 
+                    for(var i=0;i<arr.length;i++){
+                        count++;
+                        paths['path'+count]={from:'rect'+tansforMath(data.sid),to:'rect'+tansforMath(arr[i]),dots:[],text:{text:'',fill:color},textPos:textPos,attr:attr};
+                    }
+                    //count++;
+                    //paths['path'+count]={from:'rect'+tansforMath(data.sid),to:'rect'+tansforMath(data['transition-list'].transition.to),dots:[],text:{text:'',fill:color},textPos:textPos,attr:attr};
+                }
+            }
+
+        }
+
+        function createFlow(rect,path){
+            $('#flowGraphic').myflow(
+                {
+                    basePath: "",
+                    restore: {"states":rect,'paths':paths},
+                    editable: false
+                });
+
+        }
+
+        init();
+
+        function init(){
+            setTimeout(function(){
+                var iH = $('#flowGraphic').parents('.layui-layer-content').height()-$('#flowGraphic').prev().height()-140;
+                $('#flowGraphic').height(iH+'px');
+            },500)
+            engineFlowGraphic();
+        }
+
+        
+    });
+</script>

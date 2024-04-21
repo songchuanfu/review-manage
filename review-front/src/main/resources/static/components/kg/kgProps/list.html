@@ -1,0 +1,297 @@
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <!-- 查询操作区 -->
+            <form id="kgProps-search-form" class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label w-auto">搜索:</label>
+                        <div class="layui-input-inline mr10">
+                            <select id="kgProps-search-field">
+                                <option value="">-请选择搜索字段-</option>
+<!--                                <option value="objectId">对象id</option>-->
+                                <option value="propEname">字段英文名</option>
+                                <option value="propCname">字段中文名</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-input-inline mr10">
+                            <input id="kgProps-search-value" class="layui-input" type="text" placeholder="输入关键字">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" id="kgProps-search-btn" lay-submit
+                                lay-filter="kgProps-search-btn">
+                            <i class="layui-icon">&#xe615;</i>查询
+                        </button>
+                        <button class="layui-btn icon-btn" id="kgProps-search-reset" type="reset">
+                            <i class="layui-icon">&#xe666;</i>重置
+                        </button>
+                    </div>
+                </div>
+            </form>
+            <!-- 操作按钮 -->
+            <div class="layui-toolbar">
+                <div class="layui-inline">
+                    <button type="button" class="layui-btn" id="kgProps-btn-add"><i
+                            class="layui-icon layui-icon-add-1"></i>新增
+                    </button>
+                    <button type="button" class="layui-btn" id="kgProps-btn-del"><i
+                            class="layui-icon layui-icon-delete"></i>删除
+                    </button>
+                </div>
+            </div>
+            <!-- 数据表格 -->
+            <table class="layui-table" id="kgProps-table" lay-filter="kgProps-table"></table>
+
+            <div id="kgPropsForm" style="display: none">
+                <fieldset class="layui-elem-field layui-field-title" style="margin: 15px  0px;border-style: none">
+                    <legend><i></i>属性明细</legend>
+                </fieldset>
+                <form id="kgProps-form" lay-filter="kgProps-form" class="layui-form model-form">
+                    <input name="id" type="hidden"/>
+                    <input name="objectId" type="hidden"/>
+                    <input name="objectType" type="hidden"/>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required">所属对象</label>
+                        <div class="layui-input-block">
+                            <input type="text" readonly="readonly" id="kgProps-objectIdShow" name="objectIdShow" class="layui-input" lay-verify="required"
+                                   maxlength="32">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required">对象类型</label>
+                        <div class="layui-input-block">
+                            <input type="text" readonly="readonly" id="kgProps-objectTypeShow" name="objectTypeShow" class="layui-input" lay-verify="required">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required">字段英文名</label>
+                        <div class="layui-input-block">
+                            <input type="text" id="kgProps-propEname" name="propEname" class="layui-input" lay-verify="required"
+                                   maxlength="255">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label ">字段中文名</label>
+                        <div class="layui-input-block">
+                            <input type="text" id="kgProps-propCname" name="propCname" class="layui-input" maxlength="255">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label ">是否默认值</label>
+                        <div class="layui-input-block">
+                            <select id="kgProps-defaultValue" name="defaultValue">
+                                <option value="0">否</option>
+                                <option value="1">是</option>
+                            </select>
+<!--                            <input type="text" id="kgProps-defaultValue" name="defaultValue" class="layui-input" maxlength="255">-->
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <div class="layui-input-block">
+                            <button type="button" class="layui-btn" lay-submit lay-filter="kgProps-save">保存</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="kgProps-tablebar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var layedit = layui.layedit;
+        var util = layui.util;
+        var $ = layui.jquery;
+
+        // 读取传递给弹出层的数据, 赋值到 form 中
+        var receiveData = admin.getLayerData('#kgProps-search-form');
+
+        // 页面初始化加载
+        $(function () {
+            form.render('select');
+            renderTable({objectId: receiveData.id});
+        });
+
+        // 渲染表格
+        function renderTable(params) {
+            table.render({
+                elem: '#kgProps-table',
+                skin: "line",
+                url: config.base_server + config.ms_kg_api + 'kgProps/page',
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    return {
+                        "code": res.code,
+                        "msg": res.msg,
+                        "count": (res.data||{}).total,
+                        "data": (res.data||{}).records
+                    };
+                },
+                request: {
+                    pageName: 'current',
+                    limitName: 'size'
+                },
+                where: params,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 120,
+                cols: [[
+                    // {type: 'numbers'},
+                    {type: 'checkbox'},
+                    // {sort: false, field: 'objectId', title: '对象id'},
+                    // {sort: false, field: 'objectType', title: '对象类型(0:节点,1:关系)'},
+                    {sort: false, field: 'propEname', title: '字段英文名' ,event: 'detail'},
+                    {sort: false, field: 'propCname', title: '字段中文名' ,event: 'detail'},
+                    {sort: false, field: 'defaultValue', title: '是否默认值' ,event: 'detail',templet: function(d) {
+                        if(1 == d.defaultValue){
+                            return '是';
+                        }
+                        return '否';
+                    }},
+                    {align: 'center', toolbar: '#kgProps-tablebar', title: '操作', width: 250, fixed: 'right'}
+                ]]
+            });
+        }
+
+        // 列表操作列按钮事件
+        table.on('tool(kgProps-table)', function (row) {
+            var data = row.data;
+            var layEvent = row.event;
+            if (layEvent === 'edit') {
+                showForm(data);
+            } else if (layEvent === 'del') {
+                del([data.id]);
+            } else if (layEvent === 'detail') {
+                $('#kgPropsForm').show();
+                data['objectTypeShow'] = 0 == receiveData.objectType?'节点':'关系';
+                data['objectIdShow'] = receiveData.cname;
+                form.val('kgProps-form', data);
+                form.render('select');
+            }
+        });
+
+        // 列表操作列按钮事件
+        // table.on('row(kgProps-table)', function (obj) {
+        //     $('#kgPropsForm').show();
+        //     var data = obj.data;
+        //     data['objectTypeShow'] = 0 == receiveData.objectType?'节点':'关系';
+        //     data['objectIdShow'] = receiveData.cname;
+        //     form.val('kgProps-form', data);
+        // });
+
+        // 查询按钮事件
+        form.on('submit(kgProps-search-btn)', function () {
+            table.reload('kgProps-table', searchCondition());
+            return false;
+        });
+
+        // 表单提交
+        form.on('submit(kgProps-save)', function (data) {
+            var url = config.ms_kg_api + 'kgProps/save';
+            var formData = data.field;
+
+            admin.req(url, formData, function (response) {
+                layer.closeAll('loading');
+                if (response.code === 0) {
+                    admin.success(response.msg);
+                    table.reload('kgProps-table');
+                } else {
+                    admin.error(response.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+
+        // 清除查询
+        $('#kgProps-search-reset').click(function () {
+            table.reload('kgProps-table', {where: null});
+        });
+
+        // 添加数据按钮事件
+        $('#kgProps-btn-add').click(function () {
+            $('#kgPropsForm').show();
+            var data = {
+                id: '',
+                objectId: receiveData.id,
+                objectType: receiveData.objectType,
+                objectTypeShow: 0 == receiveData.objectType?'节点':'关系',
+                objectIdShow: receiveData.cname
+            }
+            form.val('kgProps-form', data);
+        });
+
+        // 批量删除数据按钮事件
+        $('#kgProps-btn-del').click(function () {
+            var checkStatus = table.checkStatus('kgProps-table');
+            var data = checkStatus.data;
+            if (data.length > 0) {
+                var ids = data.map(function (item) {
+                    return item.id
+                });
+                del(ids);
+            } else {
+                admin.error('请选择要删除的数据行')
+            }
+        });
+
+        // 弹出表单Form
+        function showForm(data) {
+            var action = data ? '修改' : '新增';
+            admin.popupCenter({
+                title: action + '图谱对象属性表',
+                area: ['600px', '600px'],
+                data: data,
+                url: 'components/kg/kgProps/form.html'
+            });
+        }
+
+        // 构造查询条件
+        function searchCondition() {
+            var condition = {
+                objectId: null,
+                propEname: null,
+                propCname: null,
+            };
+            var field = $('#kgProps-search-field').val();
+            if (field) {
+                condition[field] = $('#kgProps-search-value').val();
+            }
+            return {where: condition};
+        }
+
+        // 根据传入的 id 列表删除数据
+        function del(ids) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_kg_api + 'kgProps/delete', {ids: ids.join(',')}, function (response) {
+                    layer.closeAll('loading');
+                    if (response.code === 0) {
+                        admin.success(response.msg);
+                        table.reload('kgProps-table');
+                    } else {
+                        admin.error(response.msg);
+                    }
+                }, 'POST');
+            });
+        }
+    });
+</script>

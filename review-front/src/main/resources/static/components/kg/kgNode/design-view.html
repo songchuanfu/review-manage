@@ -1,0 +1,277 @@
+<style>
+    #app{
+        width: 100%;
+        overflow-y: auto;
+    }
+    .my-icon-btn{
+        margin: 10px 10px;
+        font-size: 30px;
+        color: #1E9FFF;
+        cursor: pointer;
+    }
+    .layui-form-label{
+        width: 68px;
+    }
+    .layui-input-block{
+        margin-left: 80px;
+    }
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="">
+                <div class="layui-row-table layui-card-body">
+                    <div id="app">
+                        <d3-force
+                                ref="force"
+                                :width="width"
+                                :height="height"
+                                :nodes="nodes"
+                                :node-sizes="nodeSizes"
+                                :node-text-colors="nodeTextColors"
+                                :node-text-sizes="nodeTextSizes"
+                                :node-colors="nodeColors"
+                                :node-images="nodeImages"
+                                :links="links"
+                                :link-widths="linkWidths"
+                                :link-distances="linkDistances"
+                                :link-colors="linkColors"
+                                :link-text-colors="linkTextColors"
+                                :link-text-sizes="linkTextSizes"
+                                :link-marker-size="linkMarkerSize"
+                                :node-menus="nodeMenus"
+                                :export-svg-show="true"
+                                :add-node-show="true"
+                                :add-link-show="true"
+                                @add-node="addNode"
+                                @add-link="addLink"
+                                @node-click="nodeClick"
+                                @link-click="linkClick"
+                                @sector-shrink-click="sectorShrinkClick"
+                                @sector-center-click="sectorCenterClick"
+                                @sector-begin-click="sectorBeginClick"
+                                @sector-end-click="sectorEndClick"
+                                @sector-delete-click="sectorDeleteClick"
+                                @sector-update-click="sectorUpdateClick"
+                        ></d3-force>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="/assets/libs/vue/vue.min.js"></script>
+<script type="text/javascript" src="/assets/libs/d3js/d3-force.js"></script>
+
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit', 'laytpl', 'element'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var formSelects = layui.formSelects;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var laytpl = layui.laytpl;
+        var element = layui.element;
+        var curKgId = null;
+        // var kgData = {};
+        var d3Force;
+
+        element.init();
+
+        // 页面初始化加载
+        $(function () {
+            loadForce();
+        });
+
+        /**
+         * 加载图谱
+         */
+        function renderForce(kgData){
+            var height = $('.layui-fluid .layui-card').height();
+            d3Force = new Vue({
+                el: '#app',
+                data: function () {
+                    return {
+                        zoomResetShow: true,
+                        width: $('#app').width(),
+                        height: height-55,
+                        nodes: kgData.nodes,
+                        links: kgData.links,
+                        nodeMenus: ['delete', 'update', 'begin', 'end', 'center'],
+                        linkMarkerSize: 8,
+                        nodeColors: kgData.configs.nodeColors,
+                        nodeImages: kgData.configs.nodeImages,
+                        nodeTextColors: kgData.configs.nodeTextColors,
+                        nodeTextSizes: kgData.configs.nodeTextSizes,
+                        nodeSizes: kgData.configs.nodeSizes,
+                        linkColors: kgData.configs.linkColors,
+                        linkDistances: kgData.configs.linkDistances,
+                        linkWidths: kgData.configs.linkWidths,
+                        linkTextColors: kgData.configs.linkTextColors,
+                        linkTextSizes: kgData.configs.linkTextSizes,
+                    }
+                },
+                methods: {
+                    addNode(node) {
+                        showNodeForm({
+                            kgId: curKgId
+                        })
+                        // this.$refs.force.addNode(node)
+                    },
+                    addLink(link){
+                        showLinkForm({
+                            kgId: curKgId
+                        })
+                    },
+                    //append:true 追加数据
+                    reload: function(kgData, append, flag){
+                        this.$refs.force.reload(kgData, append, flag)
+                    },
+                    nodeClick: function(node){
+                        nodeClickDoing(node);
+                    },
+                    linkClick(link){
+                        linkClickDoing(link);
+                    },
+                    exportClick(){
+                        this.$refs.force.exportSvg()
+                    },
+                    resetClick(){
+                        this.$refs.force.zoomReset()
+                    },
+                    sectorShrinkClick(node){
+
+                    },
+                    sectorCenterClick(node){
+                    },
+                    sectorBeginClick(node){
+                        selectStartNode(node);
+                    },
+                    sectorEndClick(node){
+                        selectEndNode(node);
+                    },
+                    sectorDeleteClick(node){
+                        deleteNode(node);
+                    },
+                    sectorUpdateClick(node){
+                        showNodeForm(node);
+                    },
+                }
+            })
+        }
+
+        function loadForce(){
+            curKgId = admin.getTempData("design-view-kgId")
+            admin.req(config.ms_kg_api + 'kgInfo/kgDesignView', {kgId: curKgId}, function (res) {
+                var data = res.data;
+                var kgData = {}
+                kgData['nodes'] = data.nodes;
+                kgData['links'] = data.links;
+                kgData['configs'] = data.configs;
+                if(null != d3Force){
+                    d3Force.reload(kgData);
+                }else{
+                    renderForce(kgData)
+                }
+            }, 'POST');
+        }
+
+        //节点点击事件
+        function nodeClickDoing(node){
+            showNodeForm(node)
+        }
+
+        //关系点击事件
+        function linkClickDoing(link){
+            showLinkForm(link)
+        }
+
+        //选择开始节点
+        function selectStartNode(node){
+            showLinkForm({
+                kgId: curKgId,
+                source: {
+                    id: node.label
+                }
+            })
+        }
+
+        //选择结束节点
+        function selectEndNode(node){
+            showLinkForm({
+                kgId: curKgId,
+                target: {
+                    id: node.label
+                }
+            })
+        }
+
+        function showNodeForm(node){
+            admin.popupRight({
+                title: '节点信息',
+                area: '600px',
+                data: {
+                    id: node.uid,
+                    ename: node.label,
+                    cname: node.name,
+                    kgId: node.kgId,
+                    nodeDesc: node.nodeDesc,
+                },
+                url: 'components/kg/kgNode/form.html',
+                success: function(){
+                },
+                end: function () {
+                    var nodeData = admin.getTempData("nodeData");
+                    if(nodeData){
+                        admin.putTempData("nodeData", null);
+                        loadForce()
+                    }
+                }
+            });
+        }
+
+        function showLinkForm(link){
+            admin.popupRight({
+                title: '关系信息',
+                area: '600px',
+                data: {
+                    id: link.id,
+                    ename: link.label,
+                    cname: link.labelShow,
+                    kgId: link.kgId,
+                    linkDesc: link.linkDesc,
+                    fromNode: link.source?link.source.id:null,
+                    toNode: link.target?link.target.id:null
+                },
+                url: 'components/kg/kgLink/form.html',
+                success: function(){
+                },
+                end: function () {
+                    var linkData = admin.getTempData("linkData");
+                    if(linkData){
+                        admin.putTempData("linkData", null);
+                        loadForce()
+                    }
+                }
+            });
+        }
+
+        function deleteNode(node) {
+            admin.req(config.ms_kg_api + 'kgNode/delete', {ids: node.uid}, function(response) {
+                layer.closeAll('loading');
+                if (response.code === 0) {
+                    loadForce()
+                } else {
+                    admin.error(response.msg);
+                }
+            }, 'POST');
+        }
+    });
+</script>

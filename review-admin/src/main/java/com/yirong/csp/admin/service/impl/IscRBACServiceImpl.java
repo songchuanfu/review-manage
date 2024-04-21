@@ -1,3 +1,4 @@
+/*
 package com.yirong.csp.admin.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
@@ -31,6 +32,7 @@ import javax.annotation.PostConstruct;
 import java.util.*;
 import java.util.stream.Collectors;
 
+*/
 /**
  * @author liyueken
  * @title: CspRBACServiceImpl
@@ -38,7 +40,8 @@ import java.util.stream.Collectors;
  * 本地存在用户、组织、角色、相关表数据（资源数据不存在），但是不进行页面上的维护，只是存储在数据库中便于系统连表关联查询
  * 当resourceType=0时，资源是本地维护，当resourceType=1时，资源是isc维护，
  * @date 2021/9/1 16:51
- */
+ *//*
+
 @Slf4j
 @Service("iscRBACServiceImpl")
 @ConditionalOnExpression("'${csp.isc.isEnableIsc}'.equals('true') && '${csp.isc.implType}'.equals('1')")
@@ -373,3 +376,4 @@ public class IscRBACServiceImpl implements IRBACService {
         return user;
     }
 }
+*/

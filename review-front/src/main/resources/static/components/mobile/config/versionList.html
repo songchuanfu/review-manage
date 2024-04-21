@@ -1,0 +1,310 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <!-- 表单  -->
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">类型:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <select name="type" id="mobileVersion-search-type">
+                                            <option value="">请选择</option>
+                                            <option value="MICRO_APP">微应用</option>
+                                            <option value="APP">APP</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">应用表示ID:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <select name="type" id="mobileVersion-search-clientId">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">标题:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="mobileVersion-search-title" class="layui-input" type="text"
+                                            placeholder="请输入标题名称"
+                                            maxlength="32"/>
+                                    </div>
+
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="mobileVersion-btn-search"
+                                            lay-filter="mobileVersion-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="mobileVersion-btn-in"
+                                            lay-filter="mobileVersion-btn-in">
+                                        <i class="layui-icon">&#xe654;</i>新增
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="mobileVersion-table" lay-filter="mobileVersion-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="mobileVersion-table-bar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">编辑</a>
+    {{# if(d.status == 0 ){ }}
+    <a class="layui-btn-opt layui-btn-xs" lay-event="release">发布</a>
+    {{# } }}
+    {{# if(d.status != 9 && d.status != 2){ }}
+    <a class="layui-btn-opt layui-btn-xs" lay-event="onLine">立即上线</a>
+    {{# } }}
+    {{# if(d.status != 2 ){ }}
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {{# } }}
+    <!--    <a class="layui-btn-opt layui-btn-danger layui-btn-xs upload_btn" value='{{d.id}}' lay-event="upload">-->
+    <!--        {{# if(d.fileName == null){ }}-->
+    <!--        上传-->
+    <!--        {{# } else{ }}-->
+    <!--        重新上传-->
+    <!--        {{# } }}-->
+    <!--    </a>-->
+    <!--    {{# if(d.fileName != null){ }}-->
+    <!--    <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="download">下载</a>-->
+    <!--    {{# } }}-->
+
+</script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'upload'], function () {
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var $ = layui.jquery;
+        var upload = layui.upload;
+
+        function initSearchForm() {
+            admin.req(config.ms_mobile_api + 'mobileversion/clientIds', {}, function (res) {
+                layer.closeAll('loading');
+                if (res.code == 0) {
+                    $("#mobileVersion-search-clientId").empty();
+                    $("#mobileVersion-search-clientId").append(new Option("请选择", ""));
+                    for (var i = 0; i < res.data.length; i++) {
+                        $('#mobileVersion-search-clientId').append(new Option(res.data[i], res.data[i]));
+                    }
+                    form.render('select'); //刷新select选择框渲染
+                } else {
+                    admin.error(res.msg);
+                }
+            }, 'GET');
+        }
+
+        initSearchForm();
+
+        // 渲染表格 TODO:url微服务模式下需要改动
+        var renderTable = function (param) {
+            ins = table.render({
+                elem: '#mobileVersion-table',
+                url: config.base_server + config.ms_mobile_api + 'mobileversion/pageList',
+                where: {page: 1, limit: 10},
+                skin: "line",
+                height: admin.calTableHeight('mobileVersion-table'),
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm
+                ,
+                // done: admin.renderPerm,
+                cols: [[
+                    {type: 'numbers', width: '5%',},
+                    {field: 'clientId', sort: true, title: '应用标识ID', width: '10%'},
+                    {
+                        field: 'type', sort: true, title: '类型', width: '10%',
+                        templet: function (d) {
+                            if (d.type == 'MICRO_APP') {
+                                return '微应用'
+                            } else {
+                                return "App"
+                            }
+                        }
+                    },
+                    {field: 'version', sort: true, title: '版本', width: '10%'},
+                    {
+                        field: 'updateType', sort: true, title: '更新模式', width: '10%',
+                        templet: function (d) {
+                            if (d.updateType == "0") {
+                                return '热更新'
+                            }
+                            if (d.updateType == "1") {
+                                return '整包更新'
+                            }
+                        }
+                    }
+                    // ,{
+                    //     field: 'fileSize', sort: true, title: '文件大小', width: '10%',
+                    //     templet: function (d) {
+                    //         if (d.fileSize) {
+                    //             return (d.fileSize / 1024).toFixed(2) + "kb"
+                    //         } else {
+                    //             return "-"
+                    //         }
+                    //     }
+                    // }
+                    , {
+                        field: 'status', sort: true, title: '状态', width: '10%',
+                        templet: function (d) {
+                            //状态，0-未发布 1-待发布 2-正式发布 9-已下线
+                            if (d.status == '0') {
+                                return "未发布";
+                            } else if (d.status == '1') {
+                                return "已发布待上线";
+                            } else if (d.status == '2') {
+                                return "已上线";
+                            } else if (d.status == '9') {
+                                return "已下线";
+                            }
+                        }
+                    },
+                    // {field: 'updateInfo', sort: true, title: '更新信息', width: '15%'},
+                    {
+                        field: 'releaseTime', sort: true, title: '发布时间', width: '20%',
+                        templet: function (d) {
+                            return util.toDateString(d.releaseTime);
+                        }
+                    },
+                    {align: 'center', toolbar: '#mobileVersion-table-bar', title: '操作', width: '25%'}
+                ]]
+            });
+        };
+        renderTable();
+
+        table.on('sort(mobileVersion-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('mobileVersion-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                }
+            });
+        });
+
+        var _tools = {
+            getWhere: function(){
+                var title = $('#mobileVersion-search-title').val();
+                var type = $('#mobileVersion-search-type').val();
+                var clientId = $('#mobileVersion-search-clientId').val();
+                var where = {};
+                where = {title: title, type: type,clientId:clientId};
+                return where;
+            }
+        }
+        window.versionTools = _tools;
+
+        // 查询按钮事件
+        $('#mobileVersion-btn-search').click(function () {
+            table.reload('mobileVersion-table', {where: _tools.getWhere()});
+            return false;
+        })
+
+        // 新增/入库
+        $('#mobileVersion-btn-in').click(function () {
+            showEditModel();
+            return false;
+        });
+
+        // 工具条点击事件
+        table.on('tool(mobileVersion-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'edit') { // 修改
+                showEditModel(data);
+            } else if (layEvent === 'del') {//删除
+                doDelete(obj);
+            } else if (layEvent === 'release') {//发布
+                doRelease(obj);
+            } else if (layEvent === 'onLine') {//立即上线
+                doOnLine(obj);
+            }
+        });
+
+        function doRelease(obj) {
+            admin.req(config.ms_mobile_api + 'mobileversion/release', {"id": obj.data.id}, function (data) {
+                layer.closeAll('loading');
+                if (data.code == 0) {
+                    admin.success(data.msg);
+                    renderTable();
+                } else {
+                    admin.error(data.msg);
+                }
+            }, 'POST');
+        }
+
+        function doOnLine(obj) {
+            admin.req(config.ms_mobile_api + 'mobileversion/onLine', {"id": obj.data.id}, function (data) {
+                layer.closeAll('loading');
+                if (data.code == 0) {
+                    admin.success(data.msg);
+                    renderTable();
+                } else {
+                    admin.error(data.msg);
+                }
+            }, 'POST');
+        }
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            var title = '新建';
+            if (data) title = '修改';
+            admin.popupCenter({
+                title: title,
+                data: data,
+                area: '800px',
+                url: 'components/mobile/config/versionForm.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+
+        function doDelete(obj) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_mobile_api + 'mobileversion/delete', {"id": obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        form.render();
+    });
+</script>

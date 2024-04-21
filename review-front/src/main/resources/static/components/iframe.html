@@ -1,0 +1,83 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    /** 错误提示 */
+    .error-tip-div {
+        background: #fff;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, .1);
+        padding: 12px 15px;
+        color: #555;
+        border-radius: 5px;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 50px;
+        font-size: 16px;
+    }
+
+    .error-tip-div .layui-icon {
+        color: #f56c6c;
+        font-size: 25px;
+        display: inline-block;
+        vertical-align: middle;
+        height: 25px;
+        overflow: hidden;
+    }
+</style>
+
+<div class="admin-iframe" style="height: auto;-webkit-overflow-scrolling: touch;background: #fff;">
+    <iframe id="adminIframe" class="admin-iframe" frameborder="0"></iframe>
+    <!-- 错误提示 -->
+    <div id="iframeErrorTip" class="error-tip-div layui-hide">
+        <i class="layui-icon layui-icon-close-fill"></i> 加载失败，请刷新重试
+    </div>
+</div>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['index','config'], function () {
+        var $ = layui.jquery;
+        var index = layui.index;
+        var config = layui.config;
+
+        var href = layui.router().href,res = config.getResource(), curRes ,isNotFound = true,bResize=layui.router().search.bResize,target=layui.router().search.target;
+        getCurrentRes(res,href);
+
+        if(bResize){
+            var layMain = $('#adminIframe').parent().parent();
+            var pdHeight = parseInt(layMain.css('padding-top'))+parseInt(layMain.css('padding-bottom'));
+            layMain.height($(document).height()-$('.layui-header').height()-pdHeight);
+        }
+
+        if(target=='blank'){
+            window.open(curRes.path);
+        }else{
+            $('#adminIframe').attr('src', curRes.path);
+            isNotFound = false;
+            $('#iframeErrorTip').addClass('layui-hide');
+            if (isNotFound) {
+                index.setTabTitle('无标题', '/iframe');
+                $('#iframeErrorTip').removeClass('layui-hide');
+            }
+        }
+
+        
+
+        function getCurrentRes(menus,url){
+            $.each(menus, function (i, data) {
+                if (data.url  == '#'+url) {
+                    curRes = data;
+                    return;
+                }else if(data.subRes&&data.subRes.length>0) {
+                    getCurrentRes(data.subRes,url);
+                }
+            });
+        }
+
+    });
+</script>

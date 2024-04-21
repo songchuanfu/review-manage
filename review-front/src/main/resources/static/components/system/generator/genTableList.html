@@ -1,0 +1,415 @@
+<!-- add noscript start-->
+<noscript>
+    <meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">表名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="tableName" class="layui-input" type="text" placeholder="请输入表名称" maxlength="50"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">表描述:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="tableComment" class="layui-input" type="text" placeholder="请输入表描述"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn"  id="gen-btn-search"  lay-submit lay-filter="gen-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset" id="gen-btn-reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="layui-toolbar">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn layui-btn-perm" id="add-gen" perm-show="gen-btn-add">
+                                <i class="layui-icon">&#xe642;</i>导入
+                            </button>
+                            <button class="layui-btn icon-btn layui-btn-perm" id="batch-gen" perm-show="gen-btn-batch">
+                                <i class="layui-icon">&#xe654;</i>批量生成
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="sysGenTable-table" lay-filter="sysGenTable-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="sysGenTable-table-bar">
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="edit-gen">修改</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="del" perm-show="del-gen">删除</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="gen" perm-show="gen-btn-batch">生成代码</a>
+</script>
+
+<!-- 导入表 -->
+<script type="text/html" id="modelTable">
+    <div  style="padding: 10px;">
+
+        <form class="layui-form" action="">
+            <div class="layui-form layui-form-collapse">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label w-auto">表名称：</label>
+                        <div class="layui-input-inline mr10">
+                            <input  name="tableName" class="layui-input" type="text" placeholder="输入表名称" maxlength="50"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label w-auto">表描述：</label>
+                        <div class="layui-input-inline mr10">
+                            <input  name="tableComment" class="layui-input" type="text" placeholder="输入表描述" maxlength="500"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="generator-btn-search" id="generator-btn-search" lay-submit>
+                            <i class="layui-icon">&#xe615;</i>查询
+                        </button>
+                        <button class="layui-btn icon-btn" type="reset" id="generator-btn-reset">
+                            <i class="layui-icon">&#xe666;</i>重置
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <table id="generator-table" lay-filter="generator-table"></table>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="modelSubmitGenerator" lay-submit>确定</button>
+        </div>
+    </div>
+</script>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin'], function () {
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var $ = layui.jquery;
+        var signUtils = layui.signUtils;
+
+        // 渲染表格
+        var renderTable = function (){
+            table.render({
+                elem: '#sysGenTable-table',
+                skin: "line",
+                height: admin.calTableHeight('sysGenTable-table'),
+                url: config.base_server + config.ms_generator_api + 'sysgentable/list',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                autoSort:false,
+                cols: [[
+                    {type: 'checkbox'},
+                    // {field: 'id', align: 'center', sort: true, title: '主键id'},
+                    {field: 'tableName', align: 'center', sort: true, title: '表名称'},
+                    {field: 'tableComment', align: 'center', sort: true, title: '表描述'},
+                    {field: 'className', align: 'center', sort: true, title: '实体类名称'},
+                    {field: 'createTime', align: 'center', sort: true, title: '创建时间',
+                        templet: function (d) {
+                            return util.toDateString(d.createTime);
+                        }
+                    },
+                    {field: 'updateTime', align: 'center', sort: true, title: '更新时间',
+                        templet: function (d) {
+                            return util.toDateString(d.updateTime);
+                        }
+                    },
+                    {align: 'center', toolbar: '#sysGenTable-table-bar', title: '操作', width: 220, fixed: 'right'}
+                ]]
+            });
+        };
+
+        renderTable();
+
+        table.on('sort(sysGenTable-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('sysGenTable-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                }
+            });
+        });
+
+        // 工具条点击事件
+        table.on('tool(sysGenTable-table)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if (layEvent === 'edit') { // 编辑
+                showEditModel(data);
+            } else if (layEvent === 'del') { // 删除
+                doDelete(data);
+            }else if (layEvent === 'gen') {
+                var param = {
+                    tableIds: data.id
+                }
+                genCode(param);
+            }
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(gen-btn-search)', function (data) {
+            var tableName = $("#tableName").val();
+            var tableComment = $("#tableComment").val();
+            table.reload('sysGenTable-table', {where: {tableName: tableName, tableComment: tableComment}});
+            return false;
+        });
+
+        // 重置按钮点击事件
+        $('#gen-btn-reset').click(function () {
+
+            var where = {tableName: '', tableComment: ''};
+            table.reload('sysGenTable-table', {page: {curr: 1},where: where});
+        });
+
+        $('#add-gen').click(function () {
+            var generatorTable = layui.table;
+            admin.popupCenter({
+                type: 1,
+                title: '代码生成',
+                area: ['900px','700px'],
+                content: $('#modelTable').html(),
+                success: function() {
+                    var GeneratorInsTb = generatorTable.render({
+                        elem: '#generator-table',
+                        skin: "line",
+                        where : {},
+                        url: config.ms_generator_api  + 'generator/list',
+                        page: {
+                            layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                        },
+                        cellMinWidth: 100,
+                        height: 500,
+                        headers:config.getAjaxHeadersJo(),
+                        parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                        cols: [[
+                            {type: 'checkbox'},
+                            {field: 'tableName', align: 'center', sort: true, title: '表名称'},
+                            {field: 'tableComment', align: 'center', sort: true, title: '表描述'},
+                            {field: 'createTime', align: 'center', sort: true, title: '创建时间',
+                                templet: function (d) {
+                                    return util.toDateString(d.createTime);
+                                }
+                            },
+                            {field: 'updateTime', align: 'center', sort: true, title: '更新时间',
+                                templet: function (d) {
+                                    return util.toDateString(d.updateTime);
+                                }
+                            }
+                        ]]
+                    });
+
+                    // 搜索按钮点击事件
+                    form.on('submit(generator-btn-search)', function (data) {
+                        GeneratorInsTb.reload({where: data.field});
+                        return false;
+                    });
+
+                    // 重置按钮点击事件
+                    $('#generator-btn-reset').click(function () {
+                        var where = {tableName: '', tableComment: ''};
+                        GeneratorInsTb.reload({page: {curr: 1},where: where});
+                    });
+
+                    // 表单提交事件
+                    form.on('submit(modelSubmitGenerator)', function (data) {
+                        layer.load(2);
+                        var checkStatus = generatorTable.checkStatus('generator-table'); //idTest 即为基础参数 id 对应的值
+                        if (checkStatus.data.length == 0 ){
+                            layer.msg('请选择至少一条记录', {icon: 5});
+                            return false;
+                        }
+                        var tableNameList = [];
+                        for (var i = 0; i < checkStatus.data.length; i++) {
+                            tableNameList.push(checkStatus.data[i].tableName);
+                        }
+                        var tableNames = tableNameList.join(',');
+                        var url = config.ms_generator_api  + 'generator/saveGenTable';
+                        admin.req(url, {tables: tableNames}, function (data) {
+                            layer.closeAll('loading');
+                            if (data.code === 0) {
+                                admin.success(data.msg);
+                                renderTable();
+                                layer.closeAll('page');
+                            } else {
+                                admin.error(data.msg);
+                            }
+                        }, 'POST');
+                        return false;
+                    });
+                }
+            });
+        });
+
+        $('#batch-gen').click(function () {
+            var checkStatus = table.checkStatus('sysGenTable-table'); //idTest 即为基础参数 id 对应的值
+            if (checkStatus.data.length == 0 ){
+                layer.msg('请选择至少一条记录', {icon: 5});
+                return false;
+            }
+            var tableIdList = [];
+            for (var i = 0; i < checkStatus.data.length; i++) {
+                tableIdList.push(checkStatus.data[i].id);
+            }
+            var tables = tableIdList.join(',');
+            var obj = {
+                tableIds: tables
+            }
+            genCode(obj);
+            // admin.doDownload
+            return false;
+        });
+
+        // 生成
+        var genCode = function (obj) {
+            var url = admin.util.addURLParam(config.ms_generator_api  + 'sysgentable/genCode','t',(new Date()).getTime().toString());
+            url += '&tableIds=' + obj.tableIds;
+            // 设置请求头类型
+            var headers = signUtils.geSignHeadersByToken(config.getToken(), {url: url});
+            headers.Authorization = 'Bearer ' + config.getToken().access_token;
+            // 获取XMLHttpRequest
+            var xmlResquest = new XMLHttpRequest();
+            //  发起请求
+            xmlResquest.open("GET", url, true);
+            for (var i = 0; i < headers.length; i++) {
+                xmlResquest.setRequestHeader(headers[i].name, headers[i].value);
+            }
+            xmlResquest.responseType = "blob";
+            //  返回
+            xmlResquest.onload = function (oEvent) {
+                if ((xmlResquest.status >= 200 && xmlResquest.status < 300) || xmlResquest.status === 304) {
+                    saveAs(xmlResquest.response, "code.zip");
+                }
+            };
+            xmlResquest.send();
+            // $.ajax({
+            //     url: url,
+            //     type: 'GET',
+            //     data: obj,
+            //     dataType: 'JSON',
+            //     xhrFields: {responseType: "blob"},
+            //     headers: headers,
+            //     success: function (res, status, xhr) {
+            //         layer.closeAll('loading');
+            //         var blob = new Blob([res]);//接收的是blob，若接收的是文件流，需要转化一下
+            //         var urlObject = window.URL || window.webkitURL || window;
+            //         var save_link = document.createElementNS('http://www.w3.org/1999/xhtml', 'a')
+            //         save_link.href = urlObject.createObjectURL(blob);
+            //         save_link.download = 'code.zip';
+            //         save_link.click();
+            //     },
+            //     error: function (xhr) {
+            //         layer.closeAll('loading');
+            //         //暂未区分错误状态码
+            //         if (xhr.status == 401||xhr.status == 404||xhr.status == 403||xhr.status == 500) {
+            //             var msg = xhr.statusText;
+            //             if(xhr.responseJSON)msg = xhr.responseJSON.msg;
+            //             layer.msg(msg,{icon: 5});
+            //         }else{
+            //             layer.msg('系统异常，请稍候...', {icon: 5});
+            //         }
+            //     }
+            // });
+            return false;
+        };
+
+        function saveAs(data, name) {
+            var urlObject = window.URL || window.webkitURL || window;
+            var export_blob = new Blob([data]);
+            var save_link = document.createElementNS('http://www.w3.org/1999/xhtml', 'a')
+            save_link.href = urlObject.createObjectURL(export_blob);
+            save_link.download = name;
+            save_link.click();
+        }
+
+        //显示表单弹窗
+        var showEditModel = function (data) {
+            admin.popupCenter({
+                type: 1,
+                title: '修改生成配置',
+                area: ['1100px','700px'],
+                data: data,
+                url: 'components/system/generator/genTableForm.html',
+                finish: function () {
+                    layer.closeAll('loading');
+                    renderTable();
+                }
+            });
+        };
+
+        var doDelete = function (data) {
+            layer.confirm('确定要删除吗？', function () {
+                layer.load(2);
+                admin.req(config.ms_generator_api + 'sysgentable/delete/' + data.id, {}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code === 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        };
+
+        $('#batchGenerator').click(function () {
+            var checkStatus = table.checkStatus('generator-table'); //idTest 即为基础参数 id 对应的值
+            if (checkStatus.data.length == 0 ){
+                layer.msg('请选择至少一条记录', {icon: 5});
+                return false;
+            }
+            var tableNameList = [];
+            for (var i = 0; i < checkStatus.data.length; i++) {
+                tableNameList.push(checkStatus.data[i].tableName);
+            }
+            var tableName = tableNameList.join(',');
+            var obj = {
+                data:{
+                    tableName:tableName
+                }
+            }
+            generator(obj);
+            return false;
+        })
+    });
+</script>

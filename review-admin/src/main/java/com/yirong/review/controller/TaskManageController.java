@@ -4,7 +4,7 @@ package com.yirong.review.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.annotation.LoginUser;
-import com.yirong.csp.common.entity.*;
+import com.yirong.csp.common.entity.User;
 import com.yirong.csp.common.enumeration.CodeEnum;
 import com.yirong.csp.common.enumeration.EventTypeEnum;
 import com.yirong.csp.common.enumeration.OperEventEnum;
@@ -16,7 +16,6 @@ import com.yirong.csp.common.vo.Result;
 import com.yirong.review.entity.TaskExecute;
 import com.yirong.review.entity.TaskFile;
 import com.yirong.review.entity.TaskManage;
-import com.yirong.review.entity.vo.ReviewOrgVo;
 import com.yirong.review.service.IKafkaService;
 import com.yirong.review.service.ITaskExecuteService;
 import com.yirong.review.service.ITaskFileService;
@@ -27,12 +26,10 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author hmq
@@ -82,23 +79,56 @@ public class TaskManageController {
     @ApiOperation(value = "新增或修改任务发布", notes = "参数参照实体models rm_task_manage")
     @PostMapping("/saveOrUpdateTaskManage")
     @CspOperLog(description = "新增或修改任务发布", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.ADD)
+    @Transactional
     public Result<TaskManage> saveOrUpdateTaskManage(@LoginUser(isFull = true) User user, @RequestBody TaskManage taskManage) {
         //查询当前用户信息
         user = adminService.findByUserName(user.getUserName());
 
-        TaskManage entity=taskManageService.saveOrUpdateTaskManage(taskManage,user,taskFileService);
-//        List<SocialBussinessFile> list = socialBussinessFileService.findListByBusinessId(entity.getId());
-//        if(list!=null&&list.size()>0){
-//            entity.setList(list);
-//        }
-        if (entity.getPublishStatus().equals("1")) {//任务发布需要生成任务反馈表，用于统计用户是否执行反馈
-            Map map = new HashMap();
+        // 发布id
+        String publishId = taskManage.getPublishId();
+        TaskManage entity;
+        TaskManage entityPraise;
+        if (StringUtil.isNotNullOrEmpty(publishId)) {
+            // 根据发布id查询 发布内容，列表页面操作发布按钮
+            entity = taskManageService.getById(publishId);
+            QueryWrapper<TaskFile> fileQueryWrapper = new QueryWrapper<>();
+            fileQueryWrapper.eq("task_id",entity.getId());
+            List<TaskFile> list = taskFileService.list(fileQueryWrapper);
+            if(list!=null&&list.size()>0){
+                entity.setTaskFiles(list);
+
+                List<String> uploadType = new ArrayList<>();
+                for (TaskFile taskFile : list) {
+                    uploadType.add(taskFile.getGroupType());
+                }
+                entity.setUploadType(uploadType);
+            }
+
+            QueryWrapper<TaskExecute> executeQueryWrapper = new QueryWrapper<>();
+            executeQueryWrapper.eq("task_id",entity.getId());
+            List<TaskExecute> taskExecuteList = taskExecuteService.list(executeQueryWrapper);
+            if(taskExecuteList!=null&&taskExecuteList.size()>0){
+                entity.setTaskExecutes(taskExecuteList);
+            }
+
+            // 列表页操作发布按钮时
+            entityPraise=entity;
+            entityPraise.setPublishStatus("1");
+        }else {
+            // 编辑或者新增页面，点击发布
+            entityPraise=taskManage;
+        }
+
+        entity=taskManageService.saveOrUpdateTaskManage(entityPraise,user,taskFileService);
+
+        //任务发布需要生成任务反馈表，用于统计用户是否执行反馈
+        if (entity.getPublishStatus().equals("1")) {
+            Map map = new HashMap(16);
             map.put("type","addTaskBack");
-//            map.put("taskExecuteList",taskManage.getTaskExecutes());
             map.put("taskManage",entity);
             kafkaService.sendMsg(null,map);
         }
-        return Result.succeedWith(entity, CodeEnum.SUCCESS.getCode(), "修改成功");
+        return Result.succeedWith(entity, CodeEnum.SUCCESS.getCode(), "发布成功");
     }
     @ApiOperation("根据id查询任务发布")
     @GetMapping("/selectById")

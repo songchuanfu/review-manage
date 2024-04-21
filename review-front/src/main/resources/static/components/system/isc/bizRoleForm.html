@@ -1,0 +1,98 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    #iscBizRoleForm .layui-inline{
+        width: 49%;
+    }
+</style>
+<form id="iscBizRoleForm" lay-filter="iscBizRoleForm" class="layui-form model-form">
+    <div class="model-form-body-noscroll">
+        <input name="id" type="hidden"/>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">业务角色ID:</label>
+                <div class="layui-input-block">
+                    <input name="bizroleId" placeholder="请输入组织角色编码" type="text" class="layui-input" maxlength="100" lay-verType="tips" lay-verify="required" disabled/>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">业务角色:</label>
+                <div class="layui-input-block">
+                    <input name="bizroleName" placeholder="请输入组织角色名称" type="text" class="layui-input" maxlength="100" lay-verType="tips" lay-verify="required" disabled/>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">角色类型:</label>
+                <div class="layui-input-block">
+                    <select name="roleType" lay-verType="tips" lay-verify="required">
+                        <option value="ROLE_BUSINESS_OPT">业务操作员</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">是否内置:</label>
+                <div class="layui-input-block">
+                    <select name="isSys" lay-verType="tips" lay-verify="required">
+                        <option value="0">否</option>
+                        <option value="1">是</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label">数据接收时间:</label>
+                <div class="layui-input-block">
+                    <input name="updateDate" placeholder="请输入数据接收时间" type="text" class="layui-input" maxlength="100" disabled/>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+        <button class="layui-btn" lay-filter="iscBizRoleFormSubmit" lay-submit>保存</button>
+    </div>
+</form>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table','treetable', 'util', 'dtree','admin'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var dtree = layui.dtree;
+        var treetable = layui.treetable;
+        var config = layui.config;
+        var admin = layui.admin;
+
+        form.render();
+        var  data = admin.getTempData("data");
+        form.val('iscBizRoleForm', data);
+        form.on('submit(iscBizRoleFormSubmit)', function (data) {
+            layer.load(2);
+            var url = config.ms_admin_api+'iscBizRole/iscBizRoleDealProcess';
+            admin.req(url, data.field, function (res) {
+                layer.closeAll('loading');
+                if (res.code == 0) {
+                    admin.success(res.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(res.msg);
+                }
+            }, "POST");
+            return false;
+        });
+    })
+</script>

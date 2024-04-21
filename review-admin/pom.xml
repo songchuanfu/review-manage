@@ -55,10 +55,10 @@
 			<artifactId>spring-boot-starter-thymeleaf</artifactId>
 		</dependency>
 		<!--数据库驱动包 -->
-		<dependency>
+		<!--<dependency>
 			<groupId>com.kingbase8</groupId>
 			<artifactId>kingbase8</artifactId>
-		</dependency>
+		</dependency>-->
 		<!--图片处理开源库 -->
 		<dependency>
 			<groupId>net.coobird</groupId>
@@ -81,6 +81,12 @@
 		<dependency>
 			<groupId>com.yirong.commons</groupId>
 			<artifactId>yr-commons-es</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.lucene</groupId>
+			<artifactId>lucene-core</artifactId>
+			<version>7.6.0</version>
 		</dependency>
 
 		<!--  kafka消息队列-->
@@ -189,9 +195,8 @@
 
 			</build>
 
-
-
 		</profile>
 	</profiles>
+
 
 </project>

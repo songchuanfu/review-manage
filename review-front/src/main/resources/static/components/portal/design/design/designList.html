@@ -1,0 +1,263 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <form class="layui-form">
+                <div class="layui-form layui-form-collapse">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn layui-btn-perm" id="portal-btn-add" lay-submit
+                                    lay-filter="portal-btn-add" perm-show="portal-btn-add">
+                                <i class="layui-icon"></i>新增
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <!-- 数据表格 -->
+            <table class="layui-table" id="design-table" lay-filter="design-table"></table>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="/assets/js/web.js"></script>
+<!-- 表格操作列 按钮绑定权限-->
+<script type="text/html" id="design-table-table-bar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit" >编辑</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="editTemplate">编辑模板</a>
+    <!--<a class="layui-btn-opt layui-btn-xs" lay-event="enable">激活</a>-->
+    <a class="layui-btn-opt layui-btn-xs" lay-event="release">发布</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="permission">权限</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="confirmPasswordDesignModel">
+    <form id="confirm-password-form" class="layui-form model-form">
+        <input name="typeId" id = "typeId" type="hidden"/>
+        <input name="layEvent" id = "layEvent" type="hidden"/>
+        <input name="dataId" id = "dataId" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div id="confirmPasswordFrom" class="layui-form-item ">
+                <label class="layui-form-label form-item-required">验证密码</label>
+                <div class="layui-input-block">
+                    <input type="password" name="password" lay-verify="required" placeholder="请输入验证密码" class="layui-input">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="confirm-password-submit" lay-submit>确认</button>
+        </div>
+    </form>
+</script>
+
+<script>
+    var rowCord = {};//编辑模板，选中的记录
+    var selectData = {};//选中数据，输入密码，回调用
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects','md5'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var md5 = layui.md5;
+        var $ = layui.jquery;
+        var columnType = {};
+        // 渲染表格
+        var renderTable = function (param) {
+            ins = table.render({
+                elem: '#design-table',
+                skin: "line",
+                url: config.base_server + config.ms_admin_api + 'portalDesign/pageList',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm,
+                cols: [[
+                    {type: 'checkbox'},
+                    {field: 'name', minWidth: 80, title: '门户名称'},
+                    {field: 'key', minWidth: 80, title: 'Key'},
+                    // {field: 'isEnable', minWidth: 80, title: '是否激活',
+                    //     templet: function (d) {
+                    //         return d.isEnable == 0 ? '<span style="color: red;">未激活</span>' : '<span style="color: green;">已激活</span>';
+                    //     }},
+                    {align: 'center', toolbar: '#design-table-table-bar', title: '操作', width: 300,fixed: 'right'}
+                ]]
+            });
+        };
+        renderTable();
+
+        //新增
+        $('#portal-btn-add').click(function () {
+            showEditDesignModel();
+            return false;
+        });
+
+        // 显示编辑弹窗
+        var showEditDesignModel = function (data) {
+            var title = '新建';
+            if(data)title = '修改';
+            admin.popupCenter({
+                title: title,
+                data: data,
+                area: '600px',
+                url: 'components/portal/design/design/designForm.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+        function doDelete(dataId) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api + 'portalDesign/delete', {"id": dataId}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        function enable(obj) {
+            layer.confirm('确定要激活吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api + 'portalDesign/enable', {"id": obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        //编辑模板
+        function showEditTemplateModel(data) {
+            var layerIndex = admin.popupCenter({
+                type:1,
+                title: '模板编辑',
+                url:'components/portal/design/design/template.html',
+                data:data,
+                area: ['100%','100%'],
+                move:false,
+                finish:function(layero,dIndex){
+                    renderTable();
+                }
+            });
+            layer.full(layerIndex);
+        }
+
+        // 显示编辑弹窗
+        var showReleaseModel = function (data) {
+            var title = '发布至';
+            if (data){
+            } else {
+                data = {};
+            }
+            admin.popupCenter({
+                title: title,
+                area: '600px',
+                data:data,
+                url: 'components/portal/design/design/releaseForm.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+        // 显示编辑弹窗
+        var showPermissionModel = function (data) {
+            var title = '权限分配';
+            if (data){
+            } else {
+                data = {};
+            }
+            admin.popupCenter({
+                title: title,
+                area: '600px',
+                data:data,
+                url: 'components/portal/design/design/permission.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+        //发布
+        function release(obj) {
+            showReleaseModel(obj);
+        }
+
+        //权限
+        function permission(obj) {
+            if (obj.data.resourceId == '' || obj.data.resourceId == null){
+                layer.msg("请先发布模板",{icon:4})
+                return false;
+            }
+            showPermissionModel(obj);
+        }
+
+        // 工具条点击事件
+        table.on('tool(design-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            var dataId = obj.data.id;
+
+            if (layEvent === 'edit') { // 修改
+                showEditDesignModel(data);
+            }else if(layEvent === 'editTemplate'){//编辑模板
+                rowCord = data;
+                // showConfirmPasswordModel(layEvent,dataId);
+                admin.showPwdConfirm('注意！修改模板将会影响到已发布的页面，输入密码验证通过后确认修改！',function(bSuccess){
+                    if(bSuccess)showEditTemplateModel(rowCord);
+                })
+            }
+            // else if(layEvent === 'enable'){//激活
+            //     enable(obj);
+            // }
+            else if (layEvent === 'release'){//发布
+                release(obj);
+            }else if (layEvent === 'permission'){//权限
+                permission(obj);
+            }else if(layEvent === 'del'){//删除
+                if (obj.data.resourceId == null || obj.data.resourceId == ''){
+                    doDelete (dataId);//直接删除
+                    return;
+                }
+                admin.showPwdConfirm('注意！删除模板将会影响到已发布的页面，输入密码验证通过后确认删除！',function(bSuccess){
+                    if(bSuccess)doDelete(dataId);
+                })
+            }
+        });
+
+       
+    });
+
+</script>

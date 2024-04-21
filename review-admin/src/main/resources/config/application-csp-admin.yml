@@ -1,4 +1,11 @@
 csp:
+  kkFileServer: http://127.0.0.1:18012
+  heartBeat: false #心跳配置从前端迁移到后端；心跳job迁移到quartz_job中；
+  resource:
+    cache: false #业务客制化配置；解决隔离网闸环境登录慢问题；详见门户业务客制化文档模块；
+  param:
+    visEnable: false #可视化配置，配合vue前端使用；layui暂无实现；
+
   job:
     #是否启动定时器
     enabled: true
@@ -39,6 +46,31 @@ csp:
     #短信内容模板
     verifyCodeTp: 【XX公司】验证码为：{code},有效时间：{invalidTime}分钟,请尽快填写。
     messageTp: 【XX公司】{msgcontent}，短信发送时间：{sendTime}。
+  pwdCheck:
+    #校验包含用户信息(默认关闭)
+    checkUserInfo:
+      enable: true
+    #校验包含系统英文单词、系统默认口令及其变种、行业、组织或者地域特定名词的缩写、业务系统相关信息(默认关闭)
+    checkSensitiveKey:
+      enable: true
+      #英文单词:"password|guest|girl|oracle|php"
+      commonKeys: ""
+      #系统默认口令及其变种:"admin|password|root|weblogic|guest"
+      systemKeys: ""
+      #行业、组织或者地域特定名词的缩写:"sg|bjdl|xtgs|dky|jsdl"
+      industryKeys: ""
+      #业务系统的相关信息: "I6000|pms|caiwuguankong|ycpxxt|10.122.22.71"
+      appKeys: ""
+    #校验存在重复的子字符串(默认关闭)
+    checkRepeated:
+      enable: true
+    #校验英文短句或汉语短句的拼音(默认关闭)
+    checkSentenceOrSpell:
+      enable: true
+      #英文短句:"I-love-u|i-love-u"
+      sentences: ""
+      #短语拼音:"woaini|woaiwojia"
+      spell: ""
   #单体微服务通用；解决当大量文件并发上传时，导致的内存溢出问题；当文件并发上传时，如果系统可用内存阈值达到事先设定的值时，系统直接返回以下内容：{“data”:null,”code”:3,”msg”:”文件上传资源不足，请稍后再试”}
   uploadMemory:
     enable: true #是否开启校验，默认关闭

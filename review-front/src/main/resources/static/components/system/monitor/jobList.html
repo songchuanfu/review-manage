@@ -1,0 +1,386 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form">
+                    <div class="layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">任务名称：</label>
+                                <div class="layui-input-inline mr10">
+                                    <input name="jobName" class="layui-input" type="text"
+                                            onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入名称" maxlength="200"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">任务状态：</label>
+                                <div class="layui-input-inline mr10">
+                                    <select name="status">
+                                        <option value="">-请选择任务状态-</option>
+                                        <option value="">全部</option>
+                                        <option value="0">已启动</option>
+                                        <option value="-1">已暂停</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn" lay-filter="formSubSearchTbBas" lay-submit>
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-perm" id="job-btn-add" perm-show="job-btn-add">
+                            <i class="layui-icon">&#xe654;</i>新增
+                        </button>
+                    <!--  <button class="layui-btn icon-btn" id="job-btn-import">
+                            <i class="layui-icon">&#xe681;</i>导入
+                        </button>
+                        <button class="layui-btn icon-btn" id="job-btn-export">
+                            <i class="layui-icon">&#xe601;</i>导出
+                        </button>-->
+                    </div>
+                </div>
+
+                <table class="layui-table" id="job-table" lay-filter="job-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="job-table-bar">
+    {{# if(d.status==-1){ }}
+         <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="resume" perm-show="job-btn-opt">启动</a>
+    {{# }}}
+    {{# if(d.status==0){ }}
+        <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="pause" perm-show="job-btn-opt">暂停</a>
+    {{# }}}
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="job-btn-add">修改</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="del" perm-show="job-btn-del">删除</a>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelJob">
+    <form id="job-form" lay-filter="job-form" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">任务名称:</label>
+                <div class="layui-input-block">
+                    <input name="jobName" placeholder="请输入任务名称" type="text" class="layui-input" maxlength="255"
+                        lay-verType="tips" lay-verify="required|jobName"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">任务类名:</label>
+                <div class="layui-input-block">
+                    <input name="jobClassName" placeholder="请输入任务名称" type="text" class="layui-input" maxlength="255"
+                        lay-verType="tips" lay-verify="required|jobClassName"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">corn表达式:</label>
+                <div class="layui-input-block">
+                    <input id="input-corn" name="cronExpression" placeholder="请输入cron表达式" type="text" class="layui-input"
+                        lay-verType="tips" lay-verify="required" value="* * * * * ? *" required/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">参数:</label>
+                <div class="layui-input-block">
+                    <input name="parameter" placeholder="请输入参数" type="text" class="layui-input" maxlength="255"
+                        lay-verType="tips" lay-verify="parameter" required/>
+                </div>
+            </div>
+
+			<div class="layui-form-item">
+                <label class="layui-form-label">服务器IP:</label>
+                <div class="layui-input-block">
+                     <textarea name="serverIps" placeholder="请输入服务器IP列表,多个以逗号分隔,为空则不限制"  class="layui-textarea"  maxlength="1000"
+                        lay-verType="tips"></textarea>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">状态:</label>
+                <div class="layui-input-block">
+                    <input name="status" checked="checked" value="0" lay-filter="switchStatus" type="checkbox" lay-skin="switch" lay-text="正常|停止">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="job-form-submit" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table', 'util', 'admin'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var config = layui.config;
+        var admin = layui.admin;
+        form.render('select');
+        // 渲染表格
+        var insTb = table.render({
+            elem: '#job-table',
+            skin: "line",
+            height: admin.calTableHeight('job-table'),
+            url: config.base_server + config.ms_admin_api+'quartzJob/list',
+            page: {
+                layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+            },
+            cellMinWidth: 100,
+            headers:config.getAjaxHeadersJo(),
+            parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+            done: admin.renderPerm,
+            page: {
+                layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+            },
+            cols: [[
+                {type: 'checkbox'},
+                {field: 'jobName', align: 'center',width:200, sort: true, title: '任务名称'},
+                {field: 'jobClassName', align: 'center',width:200, sort: true, title: '任务类名'},
+                {field: 'cronExpression', align: 'center', width:150,sort: true, title: 'cron表达式'},
+                {field: 'parameter', align: 'center', sort: true, title: '参数'},
+                {field: 'serverIps', align: 'center', width:150, title: '服务器IP列表'},
+               /* {field: 'description', align: 'center', sort: true, title: '描述'},*/
+                { title: '状态',align: 'center',width:120,templet:function (d) {
+                        return d.status==0?"已启动":"已暂停"
+                    }},
+                {align: 'center', toolbar: '#job-table-bar', title: '操作', width: 140,fixed: 'right'}
+            ]]
+        });
+
+        form.verify({
+            jobName: function(value){
+                if(admin.util.regularMatching(value,18,true)){
+                    return '名称不能包含脚本！';
+                }
+            },
+            jobClassName: function(value){
+                if(admin.util.regularMatching(value,18,true)){
+                    return '类名不能包含脚本！';
+                }
+            },
+            parameter: function(value){
+                if(admin.util.regularMatching(value,18,true)){
+                    return '参数不能包含脚本！';
+                }
+            }
+        });
+
+        table.on('sort(job-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('job-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                },
+                done: admin.renderPerm
+            });
+        });
+
+        //监听工具条
+        table.on('tool(job-table)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if (layEvent === 'edit') { // 查看
+                showEditModel(data);
+            } else if (layEvent === 'del') { // 删除
+                doDelete(obj);
+            } else if (obj.event === 'resume') {  // 启动
+                resumeJob(obj);
+            } else if (obj.event === 'pause') {  // 停止
+                pauseJob(obj);
+            }
+
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(formSubSearchTbBas)', function (data) {
+            insTb.reload({where: data.field,done: admin.renderPerm}, 'data');
+            return false;
+        });
+        
+        $('#resetId').click(function () {
+        	var where = {jobName: '', status: ''};
+        	table.reload('job-table', {page: {curr: 1},where: where,done: admin.renderPerm});
+        });
+
+       // 添加
+       $('#job-btn-add').click(function () {
+            showEditModel();
+        });
+
+       
+
+        // 删除
+        var doDelete = function (obj) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req( config.ms_admin_api+'quartzJob/delete', {"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code === 0) {
+                        admin.success(data.msg);
+                        obj.del();
+                        insTb.reload({where: data.field,done: admin.renderPerm}, 'data');
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        };
+
+        //启动
+        var resumeJob = function (obj) {
+            layer.confirm('确定要启动吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req( config.ms_admin_api+'quartzJob/resume', {"jobClassName":obj.data.jobClassName}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code === 0) {
+                        admin.success(data.msg);
+                        obj.del();
+                        insTb.reload({where: data.field,done: admin.renderPerm}, 'data');
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'GET');
+            });
+        };
+
+        //暂停
+        var pauseJob = function (obj) {
+            layer.confirm('确定要暂停吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req( config.ms_admin_api+'quartzJob/pause', {"jobClassName":obj.data.jobClassName}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code === 0) {
+                        admin.success(data.msg);
+                        obj.del();
+                        insTb.reload({where: data.field,done: admin.renderPerm}, 'data');
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'GET');
+            });
+        };
+
+        // 表单提交事件
+        form.on('submit(job-form-submit)', function (data) {
+            layer.load(2);
+            var url = config.ms_admin_api+'quartzJob/saveOrUpdate';
+            data.field.status = data.field.status ? 0 : -1;
+            admin.req(url, data.field, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    table.reload('job-table',{done: admin.renderPerm});
+                    layer.closeAll('page');
+                } else {
+                    admin.error(data.msg);
+                }
+            }, $('#job-form').attr('method'));
+            return false;
+        });
+
+
+        // 显示表单弹窗
+        function showEditModel(data) {
+            admin.open({
+                type: 1,
+                title: (data ? '修改' : '添加') + '任务',
+                area: '450px',
+                offset: '120px',
+                content: $('#modelJob').html(),
+                success: function (layero, dIndex) {
+                    $('#job-form')[0].reset();
+                    $('#job-form').attr('method', 'POST');
+                    if (data) {
+                        form.val('job-form', data);
+                           // $('input[name="status"]').removeAttr('checked');
+                           $('input[name="status"]').prop('checked',data.status==0)
+                            form.render('checkbox');
+                        $('input[name="jobClassName"]').attr('readOnly','true');
+                    }
+                    
+                    // 打开corn表单编辑
+                    $('#input-corn').click(function () {
+                        showCornModel(data);
+                    });
+                }
+            });
+        };
+
+        form.on('switch(switchStatus)', function(data){
+            this.value = this.checked ? 0 : -1;
+
+        });
+        
+        //显示corn表达式弹窗
+        function showCornModel(data){
+            admin.open({
+                type: 1,
+                title: '编辑corn表达式',
+                area: '650px',
+                data:data,
+                url: 'components/system/monitor/cornForm.html',
+                success: function (layero, dIndex) {
+                    // $('#job-form')[0].reset();
+                    // $('#job-form').attr('method', 'POST');
+                    // if (data) {
+                    //     $("input[name='jobCode']").attr('disabled',true);
+                    //     $("input[name='jobCode']").attr('class',"layui-input layui-disabled");
+                    //     form.val('job-form', data);
+                    //     $('#job-form').attr('method', 'POST');
+                    // }
+                }
+            });
+        };
+
+        //导入
+        $('#job-btn-import').click(function () {
+            
+        });
+    
+        // 导出excel
+        $('#job-btn-export').click(function () {
+            var checkRows = table.checkStatus('job-table');
+            if (checkRows.data.length == 0) {
+                admin.error('请选择要导出的数据');
+            } else {
+                table.exportFile(insTb.config.id, checkRows.data, 'xls');
+            }
+        });
+
+    });
+</script>

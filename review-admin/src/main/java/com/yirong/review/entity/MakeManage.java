@@ -147,4 +147,8 @@ public class MakeManage extends BaseEntity {
 
     @TableField(exist = false)
     private String backId;
+
+    @TableField(exist = false)
+    @ApiModelProperty(value = "发布id")
+    private String publishId;
 }

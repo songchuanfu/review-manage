@@ -1,0 +1,205 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form" action="">
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">服务器IP:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="monitorLog-search-serverIp" class="layui-input" lay-verify="ip" type="text" placeholder="请输入服务器IP" maxlength="128"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn"  id="monitorLog-btn-search"  lay-submit lay-filter="monitorLog-btn-search">
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="monitorLog-btn-resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+            <!--  <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" id="monitorLog-btn-bakcup"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>备份</button>
+                        <button class="layui-btn icon-btn" id="monitorLog-btn-recovery"><i class=" layui-icon  iconfont layui-extend-chehuisekuai"></i>恢复</button>
+                        <button class="layui-btn icon-btn" id="monitorLog-btn-statics"><i class=" layui-icon  iconfont layui-extend-tubiao-bingtu"></i>统计图表</button>
+                    </div>
+                </div>-->
+
+                <!-- 数据表格 -->
+                <table class="layui-table" id="monitorLog-table" lay-filter="monitorLog-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列
+<script type="text/html" id="operationLogListBar">
+    <a class="layui-btn-opt  layui-btn-xs" lay-event="showOperParam">日志参数</a>
+</script>-->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin','laydate', 'formSelects'],function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var statusOptions = [{label:'成功',value:'0'},{label:'失败',value:'1'}]
+        var loginEventOptions = [{label:'用户登录',value:'0'},{label:'用户退出',value:'1'}]
+        var eventTypeOptions = [{label:'系统事件',value:'0'}]
+        var levelOptions = [{label:'info',value:'0'},{label:'warn',value:'1'}]
+
+        // 初始化加载
+        $(function () {
+            init();
+            table.on('sort(monitorLog-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                table.reload('monitorLog-table', {
+                    initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                    ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                        orderField: obj.field //排序字段
+                        ,orderType: obj.type //排序方式
+                    },done: admin.renderPerm
+                });
+            });
+        });
+        // 初始化
+        function init() {
+            form.render('select');
+            // 渲染表格
+            // 渲染表格
+            var renderTable = function (param) {
+                table.render({
+                    elem: '#monitorLog-table',
+                    skin: "line",
+                    height: admin.calTableHeight('monitorLog-table'),
+                    url: config.base_server + config.ms_admin_api+ 'log/monitorLog/list',
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    autoSort:false,
+                    cellMinWidth: 100,
+                    headers:config.getAjaxHeadersJo(),
+                    parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                    cols: [[
+                        {type: 'numbers'},
+                        {field: 'serverIp', minWidth: 150, title: '服务器IP'},
+                        {field: 'totalMemory', minWidth: 120, title: '内存总量(G)'},
+                        {field: 'useMemory', minWidth: 150, title: '使用内存(G)'},
+                        {field: 'useCpu',  minWidth: 120,align: 'center', title: 'cpu使用率(%)'},
+                        {field: 'freeCpu',  minWidth: 120,align: 'center', title: 'cpu空闲率(%)'},
+                        {field: 'totalDisk',  minWidth: 110,align: 'center', title: '磁盘总量'},
+                        {field: 'freeDisk',  minWidth: 110,align: 'center', title: '空闲磁盘'},
+                        {field: 'useDisk',  minWidth: 110,align: 'center', title: '使用磁盘'},
+                        {field: 'osArch',  minWidth: 110,align: 'center', title: '操作系统'},
+                        {field: 'osDesc',  minWidth: 120,align: 'center', title: '操作系统描述'}
+                        /*,
+                        {title: '操作', width: 100, templet: '#operationLogListBar', fixed: "right", align: "center"}*/
+                    ]]
+                });
+            };
+            renderTable();
+        }
+
+        function getWhere() {
+            var serverIP = $('#monitorLog-search-serverIp').val();
+
+            var where =  {serverIp:serverIP};
+            return where;
+
+        }
+
+        //表单自定义验证
+        form.verify({
+            ip: function(value, item){
+                if(admin.util.bXSS(value.replace(/\./g,""))){
+                    return "不能包含特殊字符！";
+                }
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                    return "ip格式不正确";
+                    return false;
+                }
+            }
+        });
+
+        // 工具条点击事件
+        table.on('tool(monitorLog-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+
+            if (layEvent === 'showOperParam') { // 修改
+                if (data.operParam != null && data.operParam != '') {
+                    layer.alert(data.operParam);
+                } else {
+                    layer.alert('无参数信息');
+                }
+            }
+        });
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(monitorLog-btn-search)', function (data) {
+            table.reload('monitorLog-table', {page: {curr: 1},where:getWhere(),done: admin.renderPerm });
+            return false;
+        });
+
+        $('#monitorLog-btn-resetId').click(function () {
+        	 var where =  {serverIp: ''};
+         	 table.reload('monitorLog-table', {page: {curr: 1},where: where,done: admin.renderPerm});
+         });
+
+        // 备份
+        $('#monitorLog-btn-bakcup').click(function () {
+            admin.req(  config.ms_admin_api+'log/monitorLog/backup', {}, function (data) {
+                if (data.code == 0) {
+                    var msg = "备份成功，备份" + data.data.copyCount + "条记录到备份表，从原表删除" + data.data.deleteCount + "条记录。";
+                    admin.success(msg);
+                    table.reload('monitorLog-table',{done: admin.renderPerm});
+                }
+
+            }, 'POST');
+            return false;
+        });
+
+        // 恢复
+        $('#monitorLog-btn-recovery').click(function () {
+            admin.req(  config.ms_admin_api+'log/monitorLog/recovery', {}, function (data) {
+                if (data.code == 0) {
+                    var msg =  "恢复成功，恢复" + data.data.recoveryCount + "条记录。";
+                    admin.success(msg);
+                    table.reload('monitorLog-table',{done: admin.renderPerm});
+                }
+
+            }, 'POST');
+
+            return false;
+        });
+
+        $('#monitorLog-btn-statics').click(function () {
+            admin.putTempData('t_log_where', getWhere());
+            admin.popupCenter({
+                title: "日志统计",
+                area: ['800px','500px'],
+                url: 'components/system/audit/logStatics.html'
+            });
+        });
+    });
+
+</script>

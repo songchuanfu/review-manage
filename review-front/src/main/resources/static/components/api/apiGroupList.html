@@ -1,0 +1,190 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <!-- 表单  -->
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <!--                        <div class="layui-inline">-->
+                                <!--                            <label class="layui-form-label w-auto">类型:</label>-->
+                                <!--                            <div class="layui-input-inline mr10">-->
+                                <!--                                <select name="type" id="apiGroup-search-type">-->
+                                <!--                                    <option value="">请选择</option>-->
+                                <!--                                    <option value="微应用">微应用</option>-->
+                                <!--                                    <option value="App">App</option>-->
+                                <!--                                </select>-->
+                                <!--                            </div>-->
+
+                                <!--                        </div>-->
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">标题:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="apiGroup-search-title" class="layui-input" type="text"
+                                            placeholder="请输入标题名称"
+                                            maxlength="50"/>
+                                    </div>
+
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="apiGroup-btn-search"
+                                            lay-filter="apiGroup-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn layui-btn-perm" id="apiGroup-btn-in"
+                                            lay-filter="apiGroup-btn-in" perm-show="apiGroup-btn-add">
+                                        <i class="layui-icon">&#xe654;</i>新增
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="apiGroup-table" lay-filter="apiGroup-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="apiGroup-table-bar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">编辑</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+
+</script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'upload'], function () {
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var $ = layui.jquery;
+        var upload = layui.upload;
+
+        // 渲染表格
+        var renderTable = function (param) {
+            ins = table.render({
+                elem: '#apiGroup-table',
+                url: config.base_server + config.ms_Interface_api + 'apiGroup/pageList',
+                where: {page: 1, limit: 10},
+                skin: "line",
+                height: admin.calTableHeight('apiGroup-table'),
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm
+                ,
+                cols: [[
+
+                    {field: 'name', sort: true, title: '分组名称', width: 250},
+                    {
+                        field: 'createTime', sort: true, title: '创建时间', width: 200, templet: function (d) {
+                            return util.toDateString(d.createTime);
+                        }
+                    },
+                    {field: 'remark', sort: true, title: '备注'},
+                    /*{field: 'appId', sort: true, title: '应用ID', width: '10%'},
+                    {field: 'appSecret', sort: true, title: '应用密钥', width: '25%'},*/
+
+                    {align: 'center', toolbar: '#apiGroup-table-bar', title: '操作', width: 150}
+                ]]
+            });
+        };
+        renderTable();
+
+        table.on('sort(apiGroup-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('apiGroup-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                },done: admin.renderPerm
+            });
+        });
+
+        function getWhere() {
+            var name = $('#apiGroup-search-title').val();
+            var where = {};
+            where = {name: name};
+            return where;
+        }
+
+        // 查询按钮事件
+        $('#apiGroup-btn-search').click(function () {
+            table.reload('apiGroup-table', {where: getWhere(),done: admin.renderPerm});
+            return false;
+        })
+
+        // 新增/入库
+        $('#apiGroup-btn-in').click(function () {
+            showEditModel();
+            return false;
+        });
+
+        // 工具条点击事件
+        table.on('tool(apiGroup-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'edit') { // 修改
+                showEditModel(data);
+            } else if (layEvent === 'del') {//删除
+                doDelete(obj);
+            }
+        });
+
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            var title = '新建';
+            if (data) title = '修改';
+            admin.popupCenter({
+                title: title,
+                data: data,
+                area: '400px',
+                url: 'components/api/apiGroupForm.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+
+        function doDelete(obj) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_Interface_api + 'apiGroup/delete', {"id": obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        form.render();
+    });
+</script>

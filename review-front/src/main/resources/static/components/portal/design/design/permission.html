@@ -1,0 +1,110 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<form class="layui-form model-form" lay-filter="permission-update-form" id="permission-update-form">
+    <div class="model-form-body-noscroll">
+        <input name="id" type="hidden">
+        <input name="resourceId" type="hidden">
+        <div class="layui-form-item">
+            <div id="permission-transfer" class="demo-transfer" style="text-align:center"></div>
+        </div>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="permission-form-submit" lay-submit>保存</button>
+    </div>
+</form>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects','transfer'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var transfer = layui.transfer;
+
+        var layerData = admin.getLayerData('#permission-update-form');
+        if (layerData) {
+            form.val('permission-update-form', layerData.data);
+        }
+        var resourceId = layerData.data.resourceId;
+        var roleData = [];
+        var roleSelect = [];
+        initRoleData();
+
+        function initRoleData() {
+            admin.ajax({
+                url: config.base_server + config.ms_admin_api + 'role/list',
+                data: {},
+                type: 'GET',
+                async: false,
+                dataType: 'json',
+                contentType: "application/x-www-form-urlencoded",
+                success: function (res) {
+                    for (var i = 0; i < res.data.length; i++) {
+                        var obj = new Object();
+                        obj.value = res.data[i].id;
+                        obj.title = res.data[i].roleName;
+                        roleData.push(obj);
+                    }
+                }
+            });
+
+            admin.ajax({
+                url: config.base_server + config.ms_admin_api + 'res/getRolesByResourcesId',
+                data: {resourceId: resourceId},
+                type: 'GET',
+                async: false,
+                dataType: 'json',
+                contentType: "application/x-www-form-urlencoded",
+                success: function (res) {
+                    for (var i = 0; i < res.data.length; i++) {
+                        roleSelect.push(res.data[i].id);
+                    }
+                }
+            });
+        }
+
+        //显示右侧数据
+        transfer.render({
+            elem: '#permission-transfer'
+            ,data: roleData
+            ,title: ['未绑定', '已绑定']
+            ,showSearch: true
+            ,id: 'roleTransfer'
+            ,value: roleSelect
+        });
+
+        var getPermissionData = function(){
+            var data = transfer.getData('roleTransfer');
+            var ids = [];
+            for (var i = 0; i < data.length; i++) {
+                ids.push(data[i].value);
+            }
+            return ids;
+        };
+
+        // 表单提交事件
+        form.on('submit(permission-form-submit)', function (data) {
+            data.field.roleIds = getPermissionData();
+            layer.load(2);
+            admin.req(config.ms_admin_api + 'portalDesign/permissionAssignment',JSON.stringify(data.field), function (data) {
+                if (data.code === 0) {
+                    layer.closeAll('loading');
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST","application/json");
+            return false;
+        });
+    });
+</script>

@@ -1,0 +1,187 @@
+<!-- add noscript start-->
+<noscript>
+    <meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    #modelMailForm .layui-form-label{width: 120px;}
+    #modelMailForm .layui-input-block{margin-left: 130px;}
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">邮箱设置</div>
+        <div class="layui-card-body" pad15>
+            <div class="layui-form" lay-filter="">
+                <form id="modelMailForm" lay-filter="modelMailForm" class="layui-form">
+                    <input name="id" type="hidden"/>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required">邮箱地址:</label>
+                        <div class="layui-input-inline">
+                            <input name="address" placeholder="请输入邮箱地址" type="text" class="layui-input" autocomplete="off" maxlength="255"
+                                   lay-verType="tips" lay-verify="email" required/>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required">邮箱密码:</label>
+                        <div class="layui-input-inline">
+                            <input name="password" placeholder="请输入邮箱密码" type="password" class="layui-input"
+                                   lay-verType="tips" lay-verify="required|password" onKeyup="this.value=this.value.replace(/\s+/g,'')" required/>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label form-item-required">服务端类型:</label>
+                        <div class="layui-input-inline">
+                            <select name="serverType" lay-verify="required" lay-filter="serverType1">
+                                <option value="">请选择服务端类型</option>
+                                <option value="1">IP格式</option>
+                                <option value="2">域名格式</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id = "server-host" class="layui-form-item" style="display:none;">
+                        <label class="layui-form-label form-item-required">服务端主机:</label>
+                        <div class="layui-input-inline">
+                            <input name="serverHost" placeholder="请输入服务端主机" type="text" class="layui-input" maxlength="32"
+                                   lay-verType="tips" lay-verify="required|serverHost" required/>
+                        </div>
+                    </div>
+                    <div id = "server-port" class="layui-form-item" style="display:none;">
+                        <label class="layui-form-label form-item-required">服务端端口:</label>
+                        <div class="layui-input-inline">
+                            <input name="serverPort" placeholder="请输入服务端端口" type="number" class="layui-input"  oninput= "value=value.replace(/[^\d]/g,'')"
+                                   lay-verType="tips" lay-verify="required|serverPort" required/>
+                        </div>
+                    </div>
+                    <div class="layui-form-item text-left">
+                        <div class="layui-input-block">
+                            <button class="layui-btn" lay-filter="formSubmitBas" lay-submit>保存</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['config','element','layer', 'form','admin','sm'], function(){
+        var element = layui.element;
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var admin = layui.admin;
+        var config = layui.config;
+        var SM = layui.sm;
+        var pwdRule='';
+        var pwdRuleMsg='';
+        //一些事件监听
+        element.on('tab(sysConfigBrief)', function(data){
+            if(data.index == 0){
+            } else if(data.index == 1){
+            }
+        });
+
+        init();
+        function init(){
+            var url = config.ms_admin_api+'admin/mail/findMail';
+            admin.req(url, {}, function (data) {
+                if(data.password){
+                    var npwd = SM.SG_sm2Decrypt(data.password,config.getPrivateKey());
+                    var addpwd = SM.SG_sm2Decrypt(data.address,config.getPrivateKey());
+                    data.password = npwd;
+                    data.address = addpwd;
+                }
+                if(admin.util.isNotNullOrEmpty(data.serverHost)){
+                    if(admin.util.isNotNullOrEmpty(data.serverPort)){
+                        data.serverType = 1;
+                        $('#server-host').show();
+                        $('#server-port').show();
+                    }else {
+                        data.serverType = 2;
+                        $('#server-host').show();
+                    }
+                }
+                form.val('modelMailForm', data);
+            }, 'GET');
+        }
+
+        // 表单提交事件
+        form.on('submit(formSubmitBas)', function (data) {
+            layer.load(2);
+            var url = config.ms_admin_api+'admin/mail/saveOrUpdateMail';
+            var emailPassword = SM.SG_sm2Encrypt(data.field.password,config.getPublicKey());
+            var addressPassword = SM.SG_sm2Encrypt(data.field.address,config.getPublicKey());
+            data.field.password = emailPassword;
+            data.field.address = addressPassword;
+            admin.req(url, data.field, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                } else {
+                    admin.error(data.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+
+        admin.req(config.ms_admin_api + 'users/getPwdRuleMap', {}, function (data) {
+            pwdRule = data.regex;
+            pwdRuleMsg = data.regexMsg;
+        }, 'GET');
+
+        form.verify({
+            //address: [/^[a-z0-9._%-]+@([a-z0-9-]+\.)+[a-z]{2,4}$|^1[3|4|5|7|8]\d{9}$/, '邮箱格式不对'],
+            password:function(value,item){
+                var reg =new RegExp(pwdRule);
+                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                    return pwdRuleMsg;
+                    return false;
+                }
+            },
+
+            serverHost: function(value, item){
+                //ip正则
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                //域名正则
+                var urlReg = /^(?=^.{3,255}$)[a-zA-Z0-9][-a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+$/;
+                if (null == value || undefined == value || value.length == 0) {
+                    return "服务端主机格式不正确";
+                    return false;
+                }
+                if (!urlReg.test(value) && !reg.test(value)){
+                    return "服务端主机格式不正确";
+                    return false;
+                }
+            },
+            serverPort:function(value) {
+                if(value>65535 || value < 1){
+                    return "端口号超出范围";
+                    return false;
+                }
+            },
+            email: [/^[a-z0-9._%-]+@([a-z0-9-]+\.)+[a-z]{2,4}$|^1[3|4|5|7|8]\d{9}$/, '邮箱格式不对']
+        });
+
+        form.on('select(serverType1)', function(data){
+            if(data.value == '1'){
+                $('#server-host').show();
+                $('#server-port').show();
+                $("input[name=serverPort]").attr("required",true);
+                $("input[name=serverPort]").attr("lay-verify","required|serverPort");
+            }else if(data.value == '2'){
+                $('#server-host').show();
+                $('#server-port').hide();
+                $("input[name=serverPort]").val("");
+                $("input[name=serverPort]").attr("required",false);
+                $("input[name=serverPort]").removeAttr("lay-verify");
+            }else {
+                $('#server-host').hide();
+                $('#server-port').hide();
+                $("input[name=serverHost]").val("");
+                $("input[name=serverPort]").val("");
+            }
+        });
+    });
+
+</script>

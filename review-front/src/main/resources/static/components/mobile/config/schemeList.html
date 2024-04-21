@@ -1,0 +1,173 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <!-- 表单  -->
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="mobileScheme-search-title" class="layui-input" type="text"
+                                            placeholder="请输入名称"
+                                            maxlength="20"/>
+                                    </div>
+
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="mobileScheme-btn-search"
+                                            lay-filter="mobileScheme-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="mobileScheme-btn-in"
+                                            lay-filter="mobileScheme-btn-in">
+                                        <i class="layui-icon">&#xe654;</i>新增
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="mobileScheme-table" lay-filter="mobileScheme-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="mobileScheme-table-bar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">编辑</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+
+</script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'upload'], function () {
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var $ = layui.jquery;
+        var upload = layui.upload;
+
+        // 渲染表格
+        var renderTable = function (param) {
+            ins = table.render({
+                elem: '#mobileScheme-table',
+                url: config.base_server + config.ms_mobile_api + 'mobileScheme/pageList',
+                where: {page: 1, limit: 10},
+                skin: "line",
+                height: admin.calTableHeight('mobileScheme-table'),
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm
+                ,
+                cols: [[
+                    {type: 'numbers', width: '5%',},
+                    {field: 'name', sort: true, title: '方案名称', width: '15%'},
+                    {field: 'code', sort: true, title: '编码', width: '15%'},
+                    {field: 'remark', sort: true, title: '备注', width: '30%'},
+                    {field: 'sort', sort: true, title: '排序', width: '10%'},
+                    {align: 'center', toolbar: '#mobileScheme-table-bar', title: '操作', width: '25%'}
+                ]]
+            });
+        };
+        renderTable();
+
+        table.on('sort(mobileScheme-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('mobileScheme-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                },done: admin.renderPerm
+            });
+        });
+
+        function getWhere() {
+            var name = $('#mobileScheme-search-title').val();
+            var where = {};
+            where = {name: name};
+            return where;
+        }
+
+        // 查询按钮事件
+        $('#mobileScheme-btn-search').click(function () {
+            table.reload('mobileScheme-table', {where: getWhere()});
+            return false;
+        })
+
+        // 新增/入库
+        $('#mobileScheme-btn-in').click(function () {
+            showEditModel();
+            return false;
+        });
+
+        // 工具条点击事件
+        table.on('tool(mobileScheme-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'edit') { // 修改
+                showEditModel(data);
+            } else if (layEvent === 'del') {//删除
+                doDelete(obj);
+            }
+        });
+
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            var title = '新建';
+            if (data) title = '修改';
+            admin.popupCenter({
+                title: title,
+                data: data,
+                area: ['1050px','600px'],
+                url: 'components/mobile/config/schemeForm.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+
+        function doDelete(obj) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_mobile_api + 'mobileScheme/delete', {"id": obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        form.render();
+    });
+</script>

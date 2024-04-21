@@ -1,0 +1,243 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    #flowTplSelectForm .flow-tpl{height:32px;line-height: 32px;color: #555;padding:0 10px;cursor: pointer;}
+    #flowTplSelectForm .active,#flowTplSelectForm ul li:hover{background-color: #57A3F2;color: #fff;}
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <form class="layui-form">
+                <div class="layui-form layui-form-collapse">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">标题:</label>
+                            <div class="layui-input-inline mr10">
+                                <input id="workSheet-search-title" class="layui-input" type="text" placeholder="请输入标题名称" maxlength="50"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn"  id="workSheet-btn-search"  lay-submit lay-filter="workSheet-btn-search">
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                            <button class="layui-btn icon-btn" type="reset">
+                                <i class="layui-icon">&#xe666;</i>重置
+                            </button>
+                            <!--<button class="layui-btn icon-btn" id="workSheet-btn-add" class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>工单申请</button>-->
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <!-- 数据表格 -->
+            <table class="layui-table" id="handle-workSheet-table" lay-filter="handle-workSheet-table"></table>
+        </div>
+    </div>
+</div>
+
+<div id="flowTplSelectDialog" style="display: none;"></div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="handle-workSheet-table-bar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit" >编辑</a>
+    <!-- <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del" >删除</a> -->
+</script>
+
+
+
+<script type="text/html" id="flowTplSelectTpl">
+    <form id="flowTplSelectForm" class="layui-form model-form">
+        <ul>
+            {{#  layui.each(d, function(index, item){ }}
+            <li class="flow-tpl" idx={{index}}>{{item.NAME}}</li>
+            {{# }) }}
+        </ul>
+    </form>
+</script>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table',  'config', 'admin','layer','laytpl'],function () {
+        var $ = layui.jquery;
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laytpl = layui.laytpl;
+        
+
+        var flowTplList = [];//流程模板列表
+        var curFlowTpl = '';//当前流程模板
+
+        form.render('select');
+
+        // 渲染表格
+        var renderTable = function (param) {
+            table.render({
+                elem: '#handle-workSheet-table',
+                skin: "line",
+                height: admin.calTableHeight('handle-workSheet-table'),
+                where:{viewType:"workitem",type:"pass"},
+                method: 'post',
+                url: config.base_server + admin.getFlowEngineMsApi() + 'engine/engineQuery/queryEngineDataByIndexPage',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                height: admin.calTableHeight('handle-workSheet-table'),//也可通过如 full-200 方式设置
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                    return {
+                        "code": res.data.errorCode, 
+                        "msg": res.data.errorInfo, 
+                        "count": res.data.totalCount,
+                        "data": res.data.data
+                    }
+                },
+                done: admin.renderPerm,
+                cols: [[
+                    {field: 'DRAFTER_DEPT_NAME', minWidth: 50, title: '拟稿部门'},
+                    {field: 'DRAFTER_NAME', minWidth: 50, title: '拟稿人'},
+                    {field: 'DRAFT_TIME', minWidth: 180, title: '拟稿时间'},
+                    {field: 'END_TIME', minWidth: 180, title: '发送时间'},
+                    {field: 'USERNAME', minWidth: 50, title: '当前办理人',templet: function (d) {if(d.USERNAME)return d.USERNAME.replace(/,/g,' ')}},
+                    {field: 'DOC_BUSINESS_NAME', minWidth: 100, title: '所属业务'},
+                    {field: 'STATENAME', minWidth: 100, title: '当前环节',templet: function (d) {if(d.STATENAME)return d.STATENAME.replace(/,/g,' ')}},
+                    {align: 'center', toolbar: '#handle-workSheet-table-bar', title: '操作', width: 100,fixed: 'right'}
+                ]]
+            });
+        };
+        renderTable();
+
+        function getWhere() {
+            var title = $('#workSheet-search-title').val();
+            var where =  {};
+            where =  {customerName:title};
+            return where;
+        }
+
+
+        // 工具条点击事件
+        table.on('tool(handle-workSheet-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'edit') { // 修改
+                showEditModel(data);
+            }else if(layEvent === 'release'){//发布
+                doRelease(obj);
+            }else if(layEvent === 'revoke'){//撤回
+                doRevoke(obj);
+            }else if(layEvent === 'del'){//删除
+                doDelete (obj);
+            }
+        });
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(workSheet-btn-search)', function (data) {
+            table.reload('handle-workSheet-table', {where:getWhere() });
+            return false;
+        });
+
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            var title = data ? '修改' : '添加';
+            if (data){
+                openWorkForm(data);
+            } else {
+                data = {};
+                admin.req(admin.getFlowEngineMsApi() + 'engine/outterservice', {"method":"getTemplateByForm","businessId":"worksheet_01"}, function (res) {
+                    layer.closeAll('loading');
+                    var resp = res.data;
+                    if (resp.errorCode === 0) {
+                        data.flow = resp.data;
+                        // resp.data.push({"CATEGORY":null,"VERSION":"1.0.0","LABEL":"GDWTLC","COMPANYID":"yr000","NAME":"工单问题流程111"});
+                        if(resp.data.length==1){
+                            curFlowTpl = resp.data[0];
+                            openWorkForm();
+                        }else{
+                            flowTplList = resp.data;
+                            laytpl(flowTplSelectTpl.innerHTML).render(resp.data, function (html) {
+                                $('#flowTplSelectDialog').html(html);
+                            });
+                            admin.open({
+                                type: 1,
+                                title: '双击选择模板',
+                                area: ['300px','300px'],
+                                offset: '200px',
+                                content: $('#flowTplSelectDialog').html(),
+                                success: function (layero, dIndex) {
+                                    // 流程模板选择
+                                    $('.flow-tpl').dblclick(function () {
+                                        curFlowTpl = flowTplList[$(this).attr('idx')];
+                                        layer.close(dIndex);
+                                        openWorkForm();
+                                        return false;
+                                    }); 
+                                    $('.flow-tpl').click(function(){
+                                        $('.flow-tpl').removeClass('active');
+                                        $(this).addClass('active');
+                                    })
+                                }
+                            });
+                        }
+                    } else {
+                        admin.error(resp.msg);
+                    }
+                }, 'GET');
+            }
+
+            return false;
+        };
+
+        //打开
+        function openWorkForm(data){
+            var sURL = 'components/worksheet/isForm.html';
+            if(data){
+                if(data.DOC_MODULE_ID)sURL += ((sURL.indexOf('?')==-1)?'?':'&') + 'moduleId=' +data.DOC_MODULE_ID;
+                if(data.DOC_BUSINESS_ID)sURL += ((sURL.indexOf('?')==-1)?'?':'&') + 'bizId=' + data.DOC_BUSINESS_ID;
+                if(data.DOC_ID)sURL += ((sURL.indexOf('?')==-1)?'?':'&') + 'FID=' + data.DOC_ID;
+            }else{
+                if(curFlowTpl&&curFlowTpl.CATEGORY)sURL += ((sURL.indexOf('?')==-1)?'?':'&') + 'CATEGORY=' + curFlowTpl.CATEGORY;
+                if(curFlowTpl&&curFlowTpl.COMPANYID)sURL += ((sURL.indexOf('?')==-1)?'?':'&') + 'COMPANYID=' + curFlowTpl.COMPANYID;
+                if(curFlowTpl&&curFlowTpl.LABEL)sURL += ((sURL.indexOf('?')==-1)?'?':'&') + 'LABEL=' + curFlowTpl.LABEL;
+                if(curFlowTpl&&curFlowTpl.NAME)sURL += ((sURL.indexOf('?')==-1)?'?':'&') + 'NAME=' + curFlowTpl.NAME;
+                if(curFlowTpl&&curFlowTpl.VERSION)sURL += ((sURL.indexOf('?')==-1)?'?':'&') + 'VERSION=' + curFlowTpl.VERSION;
+            }
+
+            window.open(sURL);
+        }
+
+
+        function doDelete (obj){
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(admin.getFlowEngineMsApi()+'worksheet/delete',{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        //刷新表格方法,供外层使用
+        window.reloadMainTable = function(){
+            table.reload('handle-workSheet-table', {where:getWhere() });
+        }
+
+    });
+</script>

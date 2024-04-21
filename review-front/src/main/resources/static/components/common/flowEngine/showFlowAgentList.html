@@ -1,0 +1,90 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+div.layui-form-radio{height: 28px !important;line-height: 28px !important;}
+</style>
+<form class="layui-form model-form flow-send-form" id="flow-send-form" >
+    <div class="model-form-body-noscroll">
+        <table class="layui-table" id="agent-table" lay-filter="agent-table"></table>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" type="button" id="flow-agent-form-submit" >确定</button>
+    </div>
+</form>
+
+
+
+<script>
+    layui.use(['config', 'admin','form','table','laytpl','flowBiz','flowForm','element'],function () {
+        var $ = layui.jquery;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var table = layui.table;
+        var laytpl = layui.laytpl;
+        var flowBiz = layui.flowBiz;
+        var flowForm = layui.flowForm;
+        var element = layui.element;
+
+        var agentWin = [];
+        
+        init();
+
+        function init(){
+            //拿到父端的代理信息
+            agentWin  = frameEngine.agentWinArray();
+            var data = new Array();
+            for(var i=0,j=agentWin.length;i<j;i++){
+                var agentMap = agentWin[i];
+                var obj = {};
+                obj.originalUserId = agentMap.agent.originalUserId;
+                obj.originalUserName  = agentMap.agent.originalUserName;
+                obj.agentUserId  = agentMap.agent.agentUserId;
+                obj.agentUserName = agentMap.agent.agentUserName;
+                obj.agentReason = agentMap.agent.agentReason;
+                obj.agentTime = agentMap.agent.agentStartTime+'至'+agentMap.agent.agentEndTime;
+                obj.key = agentMap.key.replace(/\//g,'');//layui radio组件中name不能含/
+                data.push(obj);
+            }
+
+
+            table.render({
+                elem: '#agent-table',
+                skin: "line",
+                height: 200,
+                data:data,
+                page: false,
+                done: function(){form.render()},
+                cols: [[
+                    {field: 'originalUserName', align: 'center', width: 80,  title: '办理人'},
+                    {
+                        title: '请选择办理方式', align: 'center', width: 170, templet: function (d) {
+                            return '<input type="radio" name="'+d.key+'" value="agent" title="发代理人" checked><input type="radio" name="'+d.key+'" value="self" title="发本人" >'
+                        }
+                    },
+                    {field: 'agentUserName', align: 'center', width: 80,  title: '代理人'},
+                    {field: 'agentTime', align: 'center', width: 310,  title: '代理时间'},
+                    {field: 'agentReason',  title: '代理原因'}
+                ]]
+            });
+        }
+
+        $('#flow-agent-form-submit').click(function(){
+            var rsJson = {};
+            for(var i=0,j=agentWin.length;i<j;i++){
+                var agentMap = agentWin[i];
+                var key = agentMap.key.replace(/\//g,'');
+                var value = $('input[name="'+key+'"]:checked').val();
+                rsJson[agentMap.key] = value;
+            }
+            frameEngine.engineSubmitForAgentWin(rsJson);
+            
+        })
+
+    })
+</script>

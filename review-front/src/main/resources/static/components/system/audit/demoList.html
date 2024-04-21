@@ -1,0 +1,258 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form" action="">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">条件1：</label>
+                                    <div class="layui-input-inline mr0">
+                                        <input name="keyword" class="layui-input" type="text" placeholder="输入关键字"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">条件2：</label>
+                                    <div class="layui-input-inline mr0">
+                                        <input name="keyword" class="layui-input" type="text" placeholder="输入关键字"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline search-item-more">
+                                    <label class="layui-form-label w-auto">条件3：</label>
+                                    <div class="layui-input-inline mr0">
+                                        <input name="keyword" class="layui-input" type="text" placeholder="输入关键字"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline search-item-more">
+                                    <label class="layui-form-label w-auto">条件4：</label>
+                                    <div class="layui-input-inline mr0">
+                                        <input name="keyword" class="layui-input" type="text" placeholder="输入关键字"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline search-item-more">
+                                    <label class="layui-form-label w-auto">条件5：</label>
+                                    <div class="layui-input-inline mr0">
+                                        <input name="keyword" class="layui-input" type="text" placeholder="输入关键字"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" lay-filter="formSubSearchTbBas" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+
+                                    <a class="ico-collapse" id="btnCollapse">展开<i class="layui-icon">&#xe61a;</i></a>
+
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="layui-toolbar">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn" id="btnAddParam">
+                                <i class="layui-icon">&#xe654;</i>新增
+                            </button>
+                            <button class="layui-btn icon-btn">
+                                <i class="layui-icon">&#xe640;</i>删除
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="layui-table" id="tableTbBas" lay-filter="tableTbBas"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="tableBarTbBas">
+    <a class="layui-btn layui-btn-primary layui-btn-xs" lay-event="edit">修改</a>
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    <a class="layui-btn layui-btn-xs" data-dropdown="#dropUser{{d.LAY_INDEX}}" no-shade="true">
+        更多<i class="layui-icon layui-icon-drop" style="font-size: 12px;margin-right: 0;"></i></a>
+    <!-- 下拉菜单 -->
+    <ul class="dropdown-menu-nav dropdown-bottom-right layui-hide" id="dropUser{{d.LAY_INDEX}}">
+        <div class="dropdown-anchor"></div>
+        <li><a lay-event="edit2"><i class="layui-icon layui-icon-edit"></i>修改用户</a></li>
+        <li><a lay-event="del2"><i class="layui-icon layui-icon-delete"></i>删除用户</a></li>
+        <li><a lay-event="print2"><i class="layui-icon layui-icon-print"></i>打印用户</a></li>
+    </ul>
+</script>
+
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelUser">
+    <form id="modelUserForm" lay-filter="modelUserForm" class="layui-form model-form">
+        <input name="userId" type="hidden"/>
+        <div class="layui-form-item">
+            <label class="layui-form-label">账号</label>
+            <div class="layui-input-block">
+                <input name="username" placeholder="请输入账号" type="text" class="layui-input" maxlength="20"
+                       lay-verType="tips" lay-verify="required" required/>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">用户名</label>
+            <div class="layui-input-block">
+                <input name="nickName" placeholder="请输入用户名" type="text" class="layui-input" maxlength="20"
+                       lay-verType="tips" lay-verify="required" required/>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">性别</label>
+            <div class="layui-input-block">
+                <input type="radio" name="sex" value="男" title="男" checked/>
+                <input type="radio" name="sex" value="女" title="女"/>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色</label>
+            <div class="layui-input-block">
+                <select name="roleId" lay-verType="tips" lay-verify="required">
+                    <option value="">请选择角色</option>
+                    <option value="1">管理员</option>
+                    <option value="2">普通用户</option>
+                    <option value="3">游客</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item text-right">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="modelSubmitUser" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table', 'util', 'dropdown','admin'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var dropdown = layui.dropdown;
+        var config = layui.config;
+        var admin = layui.admin;
+
+        // 渲染表格
+        var insTb = table.render({
+            elem: '#tableTbBas',
+            url: config.base_server + 'user.json',
+            page: true,
+            height: admin.calTableHeight('tableTbBas'),
+            cellMinWidth: 100,
+            cols: [[
+                {type: 'checkbox'},
+                {field: 'username', align: 'center', sort: true, title: '账号'},
+                {field: 'nickName', align: 'center', sort: true, title: '用户名'},
+                {field: 'phone', align: 'center', sort: true, title: '手机号'},
+                {field: 'sex', align: 'center', sort: true, title: '性别'},
+                {
+                    field: 'createTime', sort: true, align: 'center', templet: function (d) {
+                        return util.toDateString(d.createTime);
+                    }, title: '创建时间'
+                },
+                {
+                    field: 'state', align: 'center', sort: true, templet: function (d) {
+                        var strs = [
+                            '<span class="text-success">正常</span>',
+                            '<span class="text-danger">锁定</span>'
+                        ];
+                        return strs[d.state];
+                    }, title: '状态'
+                },
+                {align: 'center', toolbar: '#tableBarTbBas', title: '操作', minWidth: 200}
+            ]]
+        });
+
+        //监听工具条
+        table.on('tool(tableTbBas)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+
+            if (layEvent === 'edit') { // 查看
+                admin.msg('点击了修改');
+            } else if (layEvent === 'del') { // 删除
+                admin.msg('点击了删除');
+            } else if (layEvent === 'edit2') { // 修改2
+                admin.msg('点击了下拉菜单修改');
+                dropdown.hideAll();
+            } else if (layEvent === 'del2') { // 删除2
+                admin.msg('点击了下拉菜单删除');
+                dropdown.hideAll();
+            } else if (layEvent === 'print2') { // 打印2
+                admin.msg('点击了下拉菜单打印');
+                dropdown.hideAll();
+            }
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(formSubSearchTbBas)', function (data) {
+            insTb.reload({where: data.field}, 'data');
+        });
+
+        //搜索条件展开收起
+        $('#btnCollapse').click(function () {
+            if(!$('.search-item-more').is(':hidden')){
+                $('.search-item-more').css('display','none');
+                $(this).html('展开<i class="layui-icon">&#xe61a;</i>');
+            }else{
+                $('.search-item-more').css('display','inline-block');
+                $(this).html('收起<i class="layui-icon">&#xe619;</i>');
+            }
+        })
+
+       // 添加
+       $('#btnAddParam').click(function () {
+            showEditModel();
+        }); 
+
+        // 显示表单弹窗
+        function showEditModel(mUser) {
+            admin.open({
+                type: 1,
+                title: (mUser ? '修改' : '添加') + '用户',
+                content: $('#modelUser').html(),
+                success: function (layero, dIndex) {
+                    $(layero).children('.layui-layer-content').css('overflow', 'visible');
+                    var url = mUser ? 'ok.json' : 'ok.json';
+                    // 回显数据
+                    form.val('modelUserForm', mUser);
+                    // 表单提交事件
+                    form.on('submit(modelSubmitUser)', function (data) {
+                        layer.load(2);
+                        admin.req(url, data.field, function (res) {
+                            layer.closeAll('loading');
+                            if (res.code == 200) {
+                                layer.close(dIndex);
+                                admin.success(res.msg);
+                                insTb.reload({}, 'data');
+                            } else {
+                                admin.error(res.msg);
+                            }
+                        }, 'get');
+                        return false;
+                    });
+                }
+            });
+        }
+
+    });
+</script>

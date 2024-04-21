@@ -331,6 +331,11 @@
 
 <script src="/assets/libs/layui/layui.js" type="text/javascript"></script>
 <script src="/assets/js/main.js?v=1.0.0.0" type="text/javascript"></script>
+
+<script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
+<script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
+
+
 <script type="text/javascript">
     layui.config({
         version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
@@ -339,10 +344,10 @@
         var $ = layui.jquery,
             layer = layui.layer,
             form = layui.form,
-            config = layui.config,
             admin = layui.admin,
             signUtils = layui.signUtils,
             laydate = layui.laydate,
+            config = layui.config,
             laytpl = layui.laytpl;
         form.render();
         // var user = config.getUser();

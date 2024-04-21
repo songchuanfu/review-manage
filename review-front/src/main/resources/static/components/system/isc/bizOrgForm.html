@@ -1,0 +1,132 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+   #iscBizOrgForm .layui-inline{
+        width: 49%;
+    }
+</style>
+<form id="iscBizOrgForm" lay-filter="iscBizOrgForm" class="layui-form model-form">
+    <input name="id" type="hidden"/>
+    <input id="editFlag" name="editFlag" type="hidden"/>
+    <div class="model-form-body-noscroll">
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label">组织编码:</label>
+                <div class="layui-input-block">
+                    <input name="bizorgId" placeholder="请输入组织编码" type="text" class="layui-input" maxlength="100" lay-verType="tips" autocomplete="off" disabled/>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">组织名称:</label>
+                <div class="layui-input-block ">
+                    <input name="bizorgName" type="text" class="layui-input" maxlength="100" lay-verType="tips" disabled/>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label">映射编码:</label>
+                <div class="layui-input-block">
+                    <input type="text" id="mapOrgId" name="mapOrgId"  class="layui-input" lay-verType="tips" disabled>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">上级编码:</label>
+                <div class="layui-input-block">
+                    <input name="parentBizorgId" placeholder="请输入上级编码" type="text" class="layui-input" maxlength="100" lay-verType="tips" lay-verify="required" disabled/>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label">组织简称:</label>
+                <div class="layui-input-block">
+                    <input name="shortName" placeholder="请输入组织简称" type="text" class="layui-input" maxlength="100" disabled/>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">组织类型:</label>
+                <div class="layui-input-block">
+                    <select name="bizorgCatlog" lay-verType="tips" lay-verify="required" disabled>
+                        <option value="">请选择组织类型</option>
+                        <option value="1">单位</option>
+                        <option value="2">部门</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label">排 序 号:</label>
+                <div class="layui-input-block">
+                    <input name="sortNo" placeholder="请输入数据类型" type="text" class="layui-input" maxlength="100" disabled/>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">接收时间:</label>
+                <div class="layui-input-block">
+                    <input name="updateDate" placeholder="请输入数据类型" type="text" class="layui-input" maxlength="100" disabled/>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+        <button class="layui-btn" id="add" lay-filter="bizorg-form-submit" lay-submit>保存</button>
+        <button class="layui-btn" id="update" lay-filter="bizorg-form-submit" lay-submit>更新</button>
+    </div>
+</form>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table','treetable', 'util', 'dtree','admin'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var dtree = layui.dtree;
+        var treetable = layui.treetable;
+        var config = layui.config;
+        var admin = layui.admin;
+
+        form.render();
+        var data = admin.getTempData('bizOrg');
+        var editFlag = admin.getTempData('editFlag');
+        if(editFlag!=null&&editFlag!=undefined){
+            if(editFlag=="add"){
+                $('#update').css("display","none");
+            }else if(editFlag=="edit"){
+                $('#add').css("display","none");
+            }
+        }
+        $('#iscBizOrgForm').attr('method', 'POST');
+        if (data) {
+            form.val('iscBizOrgForm', data);
+            $('#iscBizOrgForm').attr('method', 'POST');
+        }
+
+        form.on('submit(bizorg-form-submit)', function (data) {
+            layer.load(2);
+            //console.info(editFlag);
+            var url = config.ms_admin_api+'iscOrg/iscorgDealProcess';
+            admin.req(url, data.field, function (res) {
+                layer.closeAll('loading');
+                if (res.code == 0) {
+                    admin.success(res.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(res.msg);
+                }
+            }, "POST");
+            return false;
+        });
+    })
+
+</script>

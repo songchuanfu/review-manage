@@ -1,0 +1,780 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- <script type="text/javascript" src="../../assets/libs/jquery/jquery-3.2.1.min.js"></script> -->
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/exhide.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/fuzzysearch.js"></script>
+<style>
+    .myClear:hover {
+        border-color: #8996A8;
+    }
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-content">
+            <div class="layui-row">
+                <!-- 左树 -->
+                <div class="layui-row-tree layui-col-sm12 layui-col-md4 layui-col-lg2">
+                    <div id="roleListLeftTree" style="height:100%;overflow: auto">
+                        <div class=" ">
+                            <ul id="roleOrgTree-mobile" class="ztree"></ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg10 layui-card-body">
+                    <form class="layui-form" action="">
+                        <div class="layui-form layui-form-collapse">
+                            <input type="hidden" id="searchKey" value="roleName">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <!--<select id="role-search-key">
+                                            <option value="">-请选择-</option>
+                                            <option value="roleName">角色名称</option>
+                                        </select>&emsp;-->
+                                    <label class="layui-form-label w-auto">角色名称：</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="role-edit-value-mobile" class="layui-input" type="text" placeholder="输入关键字"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="50"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" lay-filter="formSubSearchTbBas-mobile" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset" id="role-resetId-mobile">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="layui-toolbar">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn layui-btn-perm" id="role-btn-add-mobile" perm-show="role-btn-add-mobile">
+                                <i class="layui-icon">&#xe654;</i>新增
+                            </button>
+                            <!--<button class="layui-btn icon-btn">
+                                <i class="layui-icon">&#xe640;</i>删除
+                            </button>-->
+                        </div>
+                    </div>
+
+                    <table class="layui-table" id="role-table-mobile" lay-filter="role-table-mobile"></table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="role-table-bar">
+    {{#  if(d.isSys != 1 || layui.config.isEnableInternalRoleOperation){ }}
+    	<a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="role-btn-add-mobile">修改</a>
+    	<a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="del" perm-show="role-btn-del-mobile">删除</a>
+    	<a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="auth" perm-show="role-btn-grant-mobile">权限分配</a>
+    {{#  } }}
+
+</script>
+
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelRole-mobile">
+    <form id="role-form" lay-filter="role-form" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <input name="companyId" id="companyId" type="hidden"/>
+        <input name="companyCode" id="companyCode" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">角色名称:</label>
+                <div class="layui-input-block">
+                    <input name="roleName" placeholder="请输入角色名称(1-30字符)" type="text" class="layui-input" minlength="1"
+                           maxlength="30"
+                           lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">角色编码:</label>
+                <div class="layui-input-block">
+                    <input name="roleCode" placeholder="请输入角色编码(1-20字符)" type="text" class="layui-input" minlength="1"
+                           maxlength="20"
+                           lay-verType="tips" lay-verify="required|roleCode"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label ">所属单位:</label>
+                <div class="layui-input-block">
+                    <input type="text" id="role-org-select-tree" name="companyName" readonly placeholder="请选择所属单位"
+                           lay-filter="role-org-select-tree" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">是否内置:</label>
+                <div class="layui-input-block" id="select-isSys-value">
+                </div>
+            </div>
+            <div class="layui-form-item" id="roleTypeDiv" style="display:none;">
+                <label class="layui-form-label form-item-required">角色类型:</label>
+                <div class="layui-input-block" id="select-roleType-value">
+
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注:</label>
+                <div class="layui-input-block">
+                    <textarea name="remark" placeholder="请输入备注信息(0-256字符)" type="text" class="layui-textarea"
+                              maxlength="256"
+                              lay-verType="tips"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="role-form-submit-mobile" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+<style>
+    .wrapper-container {
+        width: 100%;
+        height: 355px;
+        overflow-y: auto;
+        position: relative;
+        float: left;
+    }
+
+    .bind-res-header {
+        position: fixed;
+        height: 52px;
+        background-color: white;
+        z-index: 9999;
+    }
+
+    .bind-res-body {
+
+    }
+</style>
+<script type="text/html" id="permisionDialog">
+    <div class="bind-res-header">
+        <div style="padding: 10px 10px 0px 10px;">
+            <input class="layui-input" type="text" value="" id="keywordUser"
+                   style="width: 200px; float: left;border-right: none" placeholder="搜索">
+            <button type="button" class="layui-btn layui-btn-primary myClear" id="myClearId"
+                    style="margin-left: -5px;">
+                x
+            </button>
+            <button type="button" id="menusExpand" class="layui-btn layui-btn-primary" style="margin-left: 15px">
+                全部展开
+            </button>
+            <button type="button" id="menusFold" class="layui-btn layui-btn-primary">全部折叠</button>
+            <button type="button" id="continuous" class="layui-btn layui-btn-warm layui-hide">级联分配</button>
+        </div>
+    </div>
+    <div style="padding-top: 55px;">
+        <div class="wrapper-container" id="ResMenuId">
+            <ul id="treeMenu" class="ztree"></ul>
+        </div>
+        <div class="wrapper-container layui-hide" style="width: 50%" id="orgRoleMenuId">
+            <ul id="treeOrgRole" class="ztree"></ul>
+        </div>
+    </div>
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    var selectData = {};
+    layui.use(['layer', 'form', 'table', 'util', 'sm', 'dropdown', 'admin', 'md5'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var dropdown = layui.dropdown;
+        var config = layui.config;
+        var admin = layui.admin;
+        var md5 = layui.md5;
+        var SM = layui.sm;
+        var roleType = 'roleType';
+        var roleResult = '';
+        var treeObj = null;
+        var zTree = null;
+        var jiLianTreeObj = null;//级联treeObj
+        var isUpdate = false;
+        var currentOrgId = '';
+        var showOrgRoleMenuId = false;
+      //取html router的参数
+        var isMobile = 1;
+        var insmobTb = null;
+
+        //roleResult数据初始化
+        admin.ajax({
+            url: config.base_server + config.ms_admin_api + 'admin/dictItem/getItemsByDictKey/' + roleType,
+            data: {},
+            type: 'GET',
+            async: false,
+            dataType: 'json',
+            contentType: "application/x-www-form-urlencoded",
+            success: function (result) {
+            var result = res.data;
+                if (result.length > 0) {
+                    roleResult = result;
+                } else {
+                    admin.error('获取角色类型出错');
+                }
+            }
+        });
+
+        // 渲染表格
+        var renderTable = function (param) {
+            // 渲染表格
+            insmobTb = table.render({
+                elem: '#role-table-mobile',
+                skin: "line",
+                height: admin.calTableHeight('role-table-mobile'),
+                url: config.base_server + config.ms_admin_api + 'role/mobileList',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                where: param,
+                cols: [[
+                    {type: 'checkbox'},
+                    {field: 'roleName', align: 'center', width: 200, sort: true, title: '角色名称'},
+                    {field: 'roleCode', align: 'center', width: 150, sort: true, title: '角色编码'},
+                    {
+                        title: '角色类型', align: 'center', width: 120, templet: function (d) {
+                            for (var i = 0; i < roleResult.length; i++) {
+                                if (d.roleType == roleResult[i].itemKey) {
+                                    return roleResult[i].itemValue;
+                                }
+                            }
+                            return "";
+                        }
+                    },
+                    {
+                        title: '是否内置角色', align: 'center', width: 120, templet: function (d) {
+                            return d.isSys == 1 ? "是" : "否"
+                        }
+                    },
+                    {field: 'remark', align: 'center', sort: true, title: '备注'},
+                    {align: 'center', toolbar: '#role-table-bar', title: '操作', width: 200, fixed: 'right'}
+                ]]
+            });
+        };
+
+        function getUrl() {
+        }
+
+        function filter(treeId, parentNode, childNodes) {
+        }
+
+        var setting = {
+            async: {
+                headers: config.getAjaxHeadersJo(),
+                autoParam: ["pid"],
+                enable: true,
+                type: "get",
+                url: getUrl,
+                dataFilter: filter,
+            },
+            check: {enable: false},
+            data: {
+                simpleData: {
+                    enable: true,
+                    idKey: "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                    pIdKey: "pid",
+                },
+                key: {
+                    name: "name"
+                }
+            },
+            callback: {
+                onAsyncSuccess: ztreeOnAsyncSuccess,
+                onClick: zTreeOnClick
+            }
+        };
+
+        init();
+
+        function init() {
+            zTree = $.fn.zTree.init($('#roleOrgTree-mobile'), setting);
+            treeObj = $.fn.zTree.getZTreeObj("roleOrgTree-mobile");
+        }
+
+        function ztreeOnAsyncSuccess(event, treeId, treeNode) {
+            var sURL = config.ms_admin_api + 'org/treeDataByNode';
+            //if(treeNode != undefined)sURL += '?pid='+treeNode.id;
+            var param = {};
+            // @cc 2021/6/30 添加virtual = true表示需要虚节点挂载无company_id角色
+            param.virtual = true;
+            if (treeNode != undefined) {
+                param.pid = treeNode.id
+            }
+            admin.req(sURL, param, function (data) {
+                if (data.data != null && data.data.length != 0) {
+                    if (treeNode == undefined) {
+                        treeObj.addNodes(null, data.data, true);// 如果是根节点，那么就在null后面加载数据
+                    } else {
+                        treeObj.addNodes(treeNode, data.data, true);//如果是加载子节点，那么就是父节点下面加载
+                    }
+                }
+                var node = treeNode ? treeNode : zTree.getNodeByParam('level', 0);
+                if (node && !node.open) {
+                    //treeObj.expandAll(true);    //默认展开
+                    zTree.expandNode(node, true);
+                    treeObj.selectNode(node); // 选择点
+                    renderTable({companyId: node.id, rootNode: true, isMobile: isMobile});// 调用事件方法,默认调用顶级下的，且无公司的默认挂在顶级目录下
+                    currentOrgId = node.id;
+                }
+                layer.closeAll('loading');
+            })
+        }
+
+        // 单击事件
+        function zTreeOnClick(event, treeId, treeNode) {
+            var rootNode = '';
+            if (treeNode.tId == "roleOrgTree_1") {
+                rootNode = true;
+            }
+            table.reload('role-table-mobile', {
+                page: {curr: 1}, // @cc 2021/6/27 权限管理分页bug，点击机构时参数page回归1
+                where: {companyId: treeNode.id, rootNode: rootNode},
+                done: admin.renderPerm
+            });
+            currentOrgId = treeNode.id;
+        }
+
+        table.on('sort(role-table-mobile)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('role-table-mobile', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                },done: admin.renderPerm
+            });
+        });
+
+
+        //监听工具条
+        table.on('tool(role-table-mobile)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+
+            var dataId = data.id;
+            selectData.dataId = dataId;
+            selectData.data = data;
+            //显示操作密码弹窗
+            var typeId = "monitor-on-id";
+            if (layEvent === 'edit') { // 查看
+                if (data.isSys != 1 || layui.config.isEnableInternalRoleOperation) {
+                    showConfirmPasswordModel(typeId, layEvent, dataId);
+                } else {
+                    layer.alert("内置角色无法编辑");
+                }
+            } else if (layEvent === 'del') { // 删除
+                if (data.isSys != 1 || layui.config.isEnableInternalRoleOperation) {
+                    showConfirmPasswordModel(typeId, layEvent, dataId);
+                } else {
+                    layer.alert("内置角色无法删除");
+                }
+            } else {
+                // if(data.isSys == 1){
+                // layer.alert("内置角色无法修改权限");
+                // }else {
+                showConfirmPasswordModel(typeId, layEvent, dataId);
+                // }
+            }
+
+
+        });
+
+        function listenRoleTableOnCall(layEvent, dataId) {
+            if (layEvent === 'edit') { // 查看
+                if (selectData.dataId == dataId) {
+                    showRoleEditModel(selectData.data);
+                }
+
+            } else if (layEvent === 'del') { // 删除
+                doDelete(dataId);
+            } else if (layEvent === 'auth') {  // 权限分配
+                showMenuDialog(dataId);
+            }
+        }
+
+        // 搜索按钮点击事件
+        form.on('submit(formSubSearchTbBas-mobile)', function (data) {
+            var key = "roleName";//$('#role-search-key').val();
+            var value = $('#role-edit-value-mobile').val();
+
+            table.reload('role-table-mobile', {where: {searchKey: key, searchValue: value},done: admin.renderPerm});
+            //insTb.reload({where: data.field}, 'data');
+            return false;
+        });
+        
+        $('#role-resetId-mobile').click(function () {
+        	var where = {searchKey: '', searchValue: ''};
+        	table.reload('role-table-mobile', {page: {curr: 1},where: where,done: admin.renderPerm});
+        });
+
+        //搜索条件展开收起
+        $('#btnCollapse').click(function () {
+            if (!$('.search-item-more').is(':hidden')) {
+                $('.search-item-more').css('display', 'none');
+                $(this).html('展开<i class="layui-icon">&#xe61a;</i>');
+            } else {
+                $('.search-item-more').css('display', 'inline-block');
+                $(this).html('收起<i class="layui-icon">&#xe619;</i>');
+            }
+        })
+        
+        // 添加
+        $('#role-btn-add-mobile').click(function () {
+            showRoleEditModel();
+        });
+
+        // 删除
+        var doDelete = function (dataId) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api + 'role/deleteOpr', {"id": dataId}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code === 0) {
+                        admin.success(data.msg);
+                        var delCnt = 1;
+                        var page = {};
+                        page.limit = insmobTb.config.page.limit;
+                        admin.util.countPageSize(delCnt, "#role-table-mobile", page);
+                        table.reload('role-table-mobile', {done: admin.renderPerm});
+                        //obj.del();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        };
+
+        // 菜单管理
+        var showMenuDialog = function (roleId) {
+            //layer.open({
+            admin.popupCenter({
+                type: 1,
+                title: '权限分配',
+                area: ['60%', '520px'],
+                offset: '120px',
+                content: $('#permisionDialog').html(),
+                btn: ['保存', '关闭'],
+                btnAlign: 'r',
+                success: function (layero, index) {
+                    // $(layero).children('.layui-layer-content').css('overflow-y', 'auto');
+                    layer.load(2);
+                    if (config.isEnablePermissionJiLian){
+                        $('#continuous').removeClass('layui-hide');
+                    }
+                    //菜单的树
+                    var menuSetting = {
+                        check: {enable: true},
+                        data: {
+                            simpleData: {
+                                enable: true,
+                                idKey: "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                                pIdKey: "pid",
+
+                            },
+                            key: {
+                                name: "resName"
+                            }
+                        }
+                    };
+                    function InitialMenuZtree() {
+                        admin.req(config.ms_admin_api + 'res/' + roleId + '/mobileMenus', {}, function (data) {
+                           var result = $.fn.zTree.init($('#treeMenu'), menuSetting, data);
+                           if(result){
+	                            fuzzySearch('treeMenu', '#keywordUser', true, true); //初始化模糊搜索方法
+	                            var zTree = $.fn.zTree.getZTreeObj("treeMenu");
+	                            $("#menusExpand").bind("click", function () {
+	                                zTree.expandAll(true);
+	                            });
+	                            $("#menusFold").bind("click", function () {
+	                                zTree.expandAll(false);
+	                            });
+	                            $('#myClearId').bind('click', function () {
+	                                $('#keywordUser').val('');
+	                                var result2 = $.fn.zTree.init($('#treeMenu'), menuSetting, data);
+	                                if(result2){
+	                                	fuzzySearch('treeMenu', '#keywordUser', true, true); //初始化模糊搜索方法
+	                                }
+	                            });
+                           }
+                            layer.closeAll('loading');
+                        }, 'GET');
+                    }
+
+                    if (config.isEnablePermissionJiLian){
+                        //练级分配按钮
+                        $('#continuous').click(function(){
+                            if (!showOrgRoleMenuId){
+                                $('#ResMenuId').css('width','50%');
+                                $('#orgRoleMenuId').removeClass('layui-hide');
+                                showOrgRoleMenuId = true;
+                                $('#continuous').html('取消联级分配');
+                            }else {
+                                $('#ResMenuId').css('width','100%');
+                                $('#orgRoleMenuId').addClass('layui-hide');
+                                showOrgRoleMenuId = false;
+                                $('#continuous').html('联级分配');
+                            }
+                        });
+                        // //组织角色的树
+                        var orgRoleSetting = {
+                            async: {
+                                headers: config.getAjaxHeadersJo(),
+                                autoParam: ["id"],
+                                enable: true,
+                                type: "get",
+                                url: getUrl,
+                                dataFilter: filter
+                            },
+                            check: {enable: true},
+                            data: {
+                                simpleData: {
+                                    enable: true,
+                                    idKey: "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                                    pIdKey: "pid",
+
+                                },
+                                key: {
+                                    name: "name"
+                                }
+                            },
+                            callback: {
+                                onAsyncSuccess: orgRoleZtreeOnAsyncSuccess,
+                            }
+                        };
+
+                        function orgRoleZtreeOnAsyncSuccess(event, treeId, treeNode) {
+                            var sURL = config.ms_admin_api + 'role/selectMobileOrgRoleTreeByOrgId';
+                            //if(treeNode != undefined)sURL += '?pid='+treeNode.id;
+                            var param = {};
+                            if (treeNode != undefined) {
+                                param.id = treeNode.id
+                                //说明是点击树生成
+                                param.self = true;
+                            }else {
+                                param.id = currentOrgId;
+                                param.self = false;
+                            }
+                            param.roleId = roleId;
+                            admin.req(sURL, param, function (data) {
+                                if (data.data != null && data.data.length != 0) {
+                                    if (treeNode == undefined) {
+                                        jiLianTreeObj.addNodes(null, data.data, true);// 如果是根节点，那么就在null后面加载数据
+                                    } else {
+                                        jiLianTreeObj.addNodes(treeNode, data.data, true);//如果是加载子节点，那么就是父节点下面加载
+                                    }
+                                }
+                                layer.closeAll('loading');
+                            })
+                        }
+
+                        function InitialOrgRoleZtree() {
+                            zTree = $.fn.zTree.init($('#treeOrgRole'), orgRoleSetting);
+                            jiLianTreeObj = $.fn.zTree.getZTreeObj("treeOrgRole");
+                        }
+
+                        InitialOrgRoleZtree();
+                    }
+                    InitialMenuZtree();
+
+                },
+                yes: function (index) {
+                	var jiLianRoleIds = '';
+                    if (showOrgRoleMenuId){
+                        //级联数据-------start--------
+                        var jiLianTree = $.fn.zTree.getZTreeObj('treeOrgRole');
+                        var jiLianRoleArr = jiLianTree.getCheckedNodes(true);
+                        var jiLianRoleIdArr = [];
+                        for (var i = 0; i < jiLianRoleArr.length; i++) {
+                            jiLianRoleIdArr.push(jiLianRoleArr[i].id)
+                        }
+                        var jiLianRoleIds = jiLianRoleIdArr.join(',');
+                        //级联数据-------end--------
+                    }
+
+                    var search = $('#keywordUser').val();
+                    if (admin.util.isNotNullOrEmpty(search)) {
+                        admin.error("请先清空搜索栏")
+                        return;
+                    }
+                    layer.load(1);
+                    var treeObj = $.fn.zTree.getZTreeObj('treeMenu');
+                    var nodes = treeObj.getCheckedNodes(true);
+                    var ids = new Array();
+                    for (var i = 0; i < nodes.length; i++) {
+                        ids[i] = nodes[i].id;
+                    }
+                    var data = new Object();
+                    data.roleId = roleId;
+                    data.resIds = ids;
+                    data.jiLianRoleIds = jiLianRoleIds;
+                    data.id = roleId;
+                    //JSON.stringify(data)
+                    admin.req(config.ms_admin_api + 'res/mobileGranted', JSON.stringify(data), function (data) {
+                        if (0 == data.code) {
+                            admin.success(data.msg);
+                            //layer.close(index);
+                            admin.finishPopupCenter();
+                            layer.closeAll('loading');
+                        } else {
+                            admin.error(data.msg);
+                            layer.closeAll('loading');
+                        }
+                    }, 'POST', 'application/json');
+                }
+            });
+        }
+
+        // 显示操作密码弹窗
+        function showConfirmPasswordModel(typeId, layEvent, dataId) {
+        	if(config.isEnableIsc){
+        		listenRoleTableOnCall(layEvent, dataId);
+        	}else{
+	            admin.showPwdConfirm('', function (bSuccess) {
+	                if (bSuccess) {
+	                    listenRoleTableOnCall(layEvent, dataId);
+	                }
+	            })
+        	}
+
+        }
+
+
+        // 表单提交事件
+        form.on('submit(role-form-submit-mobile)', function (data) {
+            layer.load(2);
+            var url = config.ms_admin_api + 'role/mobileSaveOrUpdate';
+            //日志要求区分新增和修改，将后端请求进行区分。
+            data.field.isUpdate = isUpdate;
+            data.field.isMobile = isMobile;
+            admin.req(url, data.field, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    table.reload('role-table-mobile',{done: admin.renderPerm});
+                    layer.closeAll('page');
+                } else {
+                    admin.error(data.msg);
+                }
+            }, $('#role-form').attr('method'));
+            return false;
+        });
+
+
+        // 显示表单弹窗
+        function showRoleEditModel(data) {
+            if (data) {
+                isUpdate = true;
+            }
+            admin.open({
+                type: 1,
+                title: (data ? '修改' : '添加') + '角色',
+                area: '450px',
+                offset: '120px',
+                content: $('#modelRole-mobile').html(),
+                success: function (layero, dIndex) {
+                    $('#role-form')[0].reset();
+                    $('#role-form').attr('method', 'POST');
+                    //获取当前用户的角色信息
+                    var user = config.getUser();
+                    $("#select-roleType-value").empty();
+                    $("#select-isSys-value").empty();
+                    var html = '<select name="roleType" lay-verType="tips" id="roleType" lay-verify="roleTypeVerify">';
+                    var sysHtml = '<select name="isSys" lay-verType="tips"  lay-filter="isSysOnchange">';
+                    $('#role-org-select-tree').click(function () {
+                        admin.showOrgSelectDialog(false, {}, function (res) {
+                            $("#companyId").val(res.id);
+                            $("#companyCode").val(res.code);
+                            $("#role-org-select-tree").val(res.name);
+                        })
+                    });
+
+                    if (roleResult.length > 0) {
+                        for (var i = 0; i < roleResult.length; i++) {
+                            if ("ROLE_BUSINESS_OPT" == roleResult[i].itemKey) {
+                                html += '<option value="' + roleResult[i].itemKey + '">' + roleResult[i].itemValue + '</option>';
+                                break;
+                            }
+                        }
+                        html += '</select>';
+                        sysHtml += '<option value="0" selected>否</option>' +
+                            '<option value="1">是</option>' +
+                            '</select>';
+                        $("#select-roleType-value").append(html);
+                        $("#select-isSys-value").append(sysHtml);
+                        if(data && data.isSys == '1'){
+                            $("#roleTypeDiv").removeAttr('style');
+                        }else{
+                            $("#roleType").val('');
+                        }
+                        form.render();
+                        if (data) {
+                            $("input[name='roleCode']").attr('disabled', true);
+                            $("input[name='roleCode']").attr('class', "layui-input layui-disabled");
+
+                            form.val('role-form', data);
+                            $('#role-form').attr('method', 'POST');
+                        }
+                    } else {
+                        admin.error('获取角色类型出错');
+                    }
+
+                }
+            });
+        };
+
+        form.on('select(isSysOnchange)', function(data){
+            $("#roleType").val('');
+            if(data.value == '1'){
+                $("#roleTypeDiv").removeAttr('style');
+            }else{
+                $("#roleTypeDiv").attr('style','display: none');
+            }
+            form.render('select');
+        });
+        form.verify({
+            roleCode: function (value) {
+                if (!/^[A-Za-z0-9]+$/.test(value)) {
+                    return '编码只能由字母、数字组成！';
+                }
+            },
+            roleTypeVerify: function (value) {
+                var isSysVal = $("select[name='isSys'] option:checked").val();
+                if(isSysVal == 1 && admin.util.isNullOrEmpty(value)){
+                    return '请选择角色类型！';
+                }
+            }
+        });
+
+        // $('#roleListLeftTree').css('overflow','hidden');
+
+    });
+</script>

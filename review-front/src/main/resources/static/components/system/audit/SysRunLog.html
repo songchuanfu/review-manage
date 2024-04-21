@@ -1,0 +1,175 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form">
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">系统名称:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="systemName" class="layui-input" type="text" placeholder="请输入名称" maxlength="255" lay-verify="systemNameVerify"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">系统版本:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="systemVersion" class="layui-input" type="text" placeholder="请输入版本" maxlength="255" lay-verify="systemVersionVerify"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">运行状态:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="runLog-search-status">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">部署时间:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input  id="runLog-search-dateRange"  type="text" class="layui-input dateRange"readonly="readonly" name="systemDeploymentTime" lay-verify="dateRanges" placeholder="请选系统部署时间范围"
+                                        >
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn" lay-filter="sysRunLog-search" lay-submit>
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="runLog-btn-resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <table class="layui-table" id="sysRunLog-table" lay-filter="sysRunLog-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table', 'util', 'admin','laydate'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var config = layui.config;
+        var admin = layui.admin;
+        var laydate = layui.laydate;
+        var statusOptions = [{label:'正常',value:'0'},{label:'停止',value:'1'}];
+     // 初始化
+        function init() {
+	        var statusSel = $('#runLog-search-status').html('');
+	        var statusOp = $("<option value=''>请选择运行状态</option>").appendTo(statusSel);
+	        for (var i = 0; i < statusOptions.length; i++) {
+	            var statusOp = $("<option value='" + statusOptions[i].value + "'>" + statusOptions[i].label + "</option>").appendTo(statusSel);
+	        }
+	        form.render('select');
+	        laydate.render({
+	            elem: '#runLog-search-dateRange',
+	            range: '~',
+	            type: 'datetime',
+	            done: function(value, date){
+	            	$("#runLog-search-dateRange").attr('title',value);
+	            }
+	        });
+
+	        // 渲染表格
+	        var renderTable = function (){
+	            table.render({
+	                elem: '#sysRunLog-table',
+	                skin: "line",
+	                height: admin.calTableHeight('sysRunLog-table'),
+	                url: config.base_server + config.ms_admin_api + 'log/sysrunlog/list',
+	                page: {
+	                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+	                },
+                    autoSort:false,
+	                cellMinWidth: 100,
+	                headers: config.getAjaxHeadersJo(),
+	                parseData: function (res) {
+	                    config.layuiAjaxSuccessBefore(res)
+	                },
+	                done: admin.renderPerm,
+	                page: {
+	                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+	                },
+	                cols: [[
+	                    {type: 'numbers'},
+	             /*        {field: 'id', align: 'center', sort: true, title: '主键id'}, */
+	                    {field: 'systemName', align: 'center', sort: true, title: '系统名称'},
+	                    {field: 'systemVersion', align: 'center', sort: true, title: '系统版本'},
+	                    {field: 'systemDeploymentTime', align: 'center', sort: true, title: '部署时间'},
+	                    {field: 'systemStartupTime', align: 'center', sort: true, title: '系统启动时间'},
+	                    {field: 'runTimes', align: 'center', sort: true, title: '运行时长（天）'},
+	                    {field: 'status', align: 'center', sort: true, title: '运行状态',
+	                    	templet: function (d) {
+	                            for (i in statusOptions) if (statusOptions[i].value == d.status) return statusOptions[i].label;
+	                            return '';
+	                        }
+	                    },
+	/*                     {field: 'lastStartTime', align: 'center', sort: true, title: '最近一次启动时间'}, */
+	                    {field: 'logDesc', align: 'center', sort: true, title: '日志信息'}
+	                ]]
+	            });
+	        };
+
+	        renderTable();
+
+	        table.on('sort(sysRunLog-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+	            table.reload('sysRunLog-table', {
+	                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+	                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+	                    orderField: obj.field //排序字段
+	                    ,orderType: obj.type //排序方式
+	                },done: admin.renderPerm
+	            });
+	        });
+     	}
+        init();
+        // 搜索按钮点击事件
+        form.on('submit(sysRunLog-search)', function (data) {
+        	var status = $('#runLog-search-status').val();
+        	 var systemName = $('#systemName').val();
+             var systemVersion = $('#systemVersion').val();
+             var dateRange = $('#runLog-search-dateRange').val();
+
+             var startTime ="";
+             var endTime = "";
+             if(dateRange!=null&& dateRange!=''){
+            	 startTime =  dateRange.substring(0, dateRange.indexOf('~')).trim();
+            	 endTime = dateRange.substring(dateRange.indexOf('~') + 1).trim();
+             }
+        	var where =  {status: status, systemName: systemName, systemVersion: systemVersion,startTime: startTime, endTime: endTime};
+            table.reload('sysRunLog-table',{page: {curr: 1},where: where,done: admin.renderPerm });
+            return false;
+        });
+        $('#runLog-btn-resetId').click(function () {
+        	var where =  {status: '', systemName: '', systemVersion: '',startTime: '',endTime: ''};
+        	table.reload('sysRunLog-table', {page: {curr: 1},where: where,done: admin.renderPerm});
+        });
+        form.verify({
+            systemNameVerify: function (value, item){
+                if(admin.util.bXSS(value)){
+                    return "不能包含特殊字符！";
+                }
+            },
+            systemVersionVerify: function (value, item){
+                if(admin.util.bXSS(value.replace(/\./g,""))){
+                    return "不能包含特殊字符！";
+                }
+            },
+        });
+    });
+</script>

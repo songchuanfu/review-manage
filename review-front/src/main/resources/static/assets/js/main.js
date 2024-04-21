@@ -36,6 +36,10 @@ var $ = layui.jquery;
     var index = layui.index;
     var admin = layui.admin;
     var laytpl = layui.laytpl;
+    //解决点击按钮后，继续按回车键会重复执行问题
+    $('body').off('click').on('click','button',function () {
+        $(this).blur();
+    });
 
     var homeItem = {},defOpenItem = {};
 
@@ -158,16 +162,16 @@ var $ = layui.jquery;
             var token = config.getToken();
             if(token){
                 admin.req(config.ms_auth_api+'heartBeat/keep', {}, function (res) {
-                    //获取第三方系统从后台发送的活跃请求，存在则更新请求的为当前时间 
+                    //获取第三方系统从后台发送的活跃请求，存在则更新请求的为当前时间
                     if(res && res.code == 0 && res.data){
                         config.putLastReqTime(new Date().getTime());
                     }
                     else{
-                        var isActive = false;
-                        isActive = (new Date().getTime() - config.getLastReqTime())/1000 < token.expires_in;
-                        if(!isActive || res.code == 401){
+                        // var isActive = false;
+                        // isActive = (new Date().getTime() - config.getLastReqTime())/1000 < token.expires_in;
+                        if(res.code == 401){
                             admin.error(res.data||'登录过期！');
-                            config.jumpToLoginPage(null,true);
+                            config.jumpToLoginPage(true);
                         }
                     }
                 }, 'post');
@@ -179,154 +183,262 @@ var $ = layui.jquery;
         }
     }
 
-     // 加载缓存的主题
-     if (config.getTheme()) {
-         (config.getTheme() == admin.getThemeAdmin()) || layui.link(admin.getThemeDir() + config.getTheme() + admin.getCssSuffix(), config.getTheme());
-     } else if (admin.getThemeAdmin() != config.defaultTheme) {
-         layui.link(admin.getThemeDir() + config.defaultTheme + admin.getCssSuffix(), config.defaultTheme);
-     }
 
-    //加载系统名称等
-    $('#appName').html(config.appName);
-	$('#appBootDiv').html(config.appBootName + '<span class="pull-right">'+ config.appVersion+'</span>') ;
+    init();
 
-    // 检查是否登录
-    if (!config.getToken()) {
-        try {
-            var token = config.getToken();
-            if(token&&token.access_token){
-                var removeTokenUrl = config.base_server+config.ms_auth_api+ "oauth/remove/token?access_token="+token.access_token;
-                if(config.isEnableIsc){
-                    removeTokenUrl = config.base_server+"iscLoginOut?access_token="+token.access_token;//+ config.getTempData('ticket')
-                }
-                admin.ajax({
-                    url: removeTokenUrl,
-                    xhrFields: {
-                        withCredentials: true
-                    },
-                    type: 'GET',
-                    async:false,
-                    dataType: 'JSON'
+    function init(){
+        //动态加载ajaxHook，保证执行顺序
+        admin.util.loadJS('/assets/js/ajaxHook.js')
+    }
 
-                });
+    //ajaxHook.js初始化完成后执行
+    window.funAfterAjaxHookInit = function(){
+        initFun();
+    };
+
+    function initFun() {
+        //加载私钥
+        loadPrivateKey();
+
+        //加载主题布局
+        loadTheme();
+
+        //加载用户登录状态
+        loadLogin();
+
+        //越权消息提醒
+        innerFun.initMsgTips();
+
+        setInterval(function(){
+            innerFun.initMsgTips();
+        },60000);
+
+        //心跳监控，循环请求
+        if(config.isEnableHeartBeat){
+            var chromeVersion = /Chrome\/([0-9.]+)/
+                .exec(window?.navigator?.userAgent)?.[1]
+                ?.split('.')[0];
+
+            if (chromeVersion && parseInt(chromeVersion, 10) >= 88 ) {
+                var videoDom = document.createElement('video');
+                var hiddenCanvas = document.createElement('canvas');
+
+                videoDom.setAttribute('style', 'display:none');
+                videoDom.setAttribute('muted', '');
+                videoDom.muted = true;
+                videoDom.setAttribute('autoplay', '');
+                videoDom.autoplay = true;
+                videoDom.setAttribute('playsinline', '');
+                hiddenCanvas.setAttribute('style', 'display:none');
+                hiddenCanvas.setAttribute('width', '1');
+                hiddenCanvas.setAttribute('height', '1');
+                hiddenCanvas.getContext('2d')?.fillRect(0, 0, 1, 1);
+                videoDom.srcObject = hiddenCanvas?.captureStream();
             }
-            config.jumpToLoginPage();
-        } catch (error) {
-            config.jumpToLoginPage();
+            //心跳监控，循环请求
+            setInterval(function() {
+                innerFun.heartBeat();
+            },3000);
+        }
+    }
+
+    function loadPrivateKey() {
+        //获取国密2私钥(B)
+        var privateKey = config.getPrivateKey();
+        if (null == privateKey) {
+            var uri;
+            if (config.isEnableBlur) uri = "users/getSm2PrivateKey?isBlur=true";
+            else uri = "users/getSm2PrivateKey";
+            admin.req(config.ms_admin_api + uri, {}, function (res) {
+
+                if (0 == res.code) {
+                    if (config.isEnableBlur) {
+                        privateKey = config.processKey(config.priKi) + config.processKey(res.data);
+                    } else {
+                        privateKey = config.priKi + res.data;
+                    }
+                    config.putPrivateKey(privateKey);
+                } else {
+                    admin.error('获取解密信息出错');
+                }
+            })
+        }
+    }
+
+    function loadTheme(){
+        // 加载缓存的主题
+        if (config.getTheme()) {
+            (config.getTheme() == admin.getThemeAdmin()) || layui.link(admin.getThemeDir() + config.getTheme() + admin.getCssSuffix(), config.getTheme());
+        } else if (admin.getThemeAdmin() != config.defaultTheme) {
+            layui.link(admin.getThemeDir() + config.defaultTheme + admin.getCssSuffix(), config.defaultTheme);
         }
 
-    }else{
-	//防止重置密码页面点击返回按钮进入系统
-		if(config.getLocalStorage('isChangePwd') && config.getToken().access_token == config.getLocalStorage('isChangePwd')){
-			location.replace('./index-pwd.html');
-		}
-        var user = config.getUser();
-        $('#huName').text(user.fullName);
+        //加载系统名称等
+        $('#appName').html(config.appName);
+        $('#appBootDiv').html(config.appBootName + '<span class="pull-right">'+ config.appVersion+'</span>') ;
+    }
 
-        //页面重载
-        config.putChangeMode(1);
-        // 加载导航
-        admin.req(config.ms_user_api+'res/current', {}, function (res) {
-            //1.路由注册
-            index.regRouter(res);
-            //2.保存资源
-            config.putResource(res);
-            //3.过滤隐藏路由
-            innerFun.filterTreeData(res);
-            //4.获取默认主页、默认展开的页面
-            innerFun.getDefItem(res);
-            innerFun.getHomeItem(res);
-            //5.处理厂字型顶部菜单、菜单过多伸缩问题
-            var arr_top = [],arr_side = res||[];
-            if($('#topNav').html()){
-                arr_side = res[0].subRes;
-                //厂字型布局,一级菜单顶部横向放置，对应的二级菜单左边垂直放置
-                for(var i=0;i<res.length;i++){
-                    if(!$.isEmptyObject(defOpenItem)&&res[i].id==(admin.util.getParent(res,defOpenItem.id,'','','subRes')[0]||{}).id)arr_side = res[i].subRes;
-                    var jo = {};
-                    jo.resName = res[i].resName;
-                    jo.url = res[i].url;
-                    jo.icon = res[i].icon;
-                    jo.id = res[i].id;
-                    jo.hidden = res[i].hidden;
-                    arr_top.push(jo);
-                    //侧边导航数据增加对应顶部导航id，便于选项卡切换时，顶部导航菜单的切换
-                    if (res[i].subRes&&res[i].subRes.length>0) {innerFun.dealSideMenusData(res[i].subRes,res[i].id)}
+    function loadLogin(){
+        // 检查是否登录
+        if (!config.getToken()) {
+            try {
+                var token = config.getToken();
+                if(token&&token.access_token){
+                    var removeTokenUrl = config.base_server + config.ms_auth_api + "oauth/remove/token";
+                    if(config.isEnableIsc){
+                        removeTokenUrl = config.base_server+"iscLoginOut";//+ config.getTempData('ticket')
+                    }
+                    admin.ajax({
+                        url: removeTokenUrl,
+                        xhrFields: {
+                            withCredentials: true
+                        },
+                        data: {"access_token":token.access_token},
+                        type: 'POST',
+                        async:false,
+                        dataType: 'JSON'
+
+                    });
                 }
+                config.jumpToLoginPage();
+            } catch (error) {
+                config.jumpToLoginPage();
+            }
 
+        }else{
+            //防止重置密码页面点击返回按钮进入系统
+            if(config.getLocalStorage('isChangePwd') && config.getToken().access_token == config.getLocalStorage('isChangePwd')){
+                location.replace('./index-pwd.html');
+            }
+            var user = config.getUser();
+            $('#huName').text(user.fullName);
 
-                var arr_top_fact = [];
-                $(window).resize(function() {
-                    arr_top_fact = innerFun.delTopNavData(arr_top);
-                    innerFun.initNav(topNav.innerHTML,$('.layui-header .layui-layout-left'),arr_top_fact);
+            //页面重载
+            config.putChangeMode(1);
+            // 加载导航
+            admin.req(config.ms_user_api+'res/current', {}, function (res) {
+                //这两个资源菜单写死内置；如果菜单管理中没有配置该资源，左侧没有菜单列表，但是以然可以通过header进入；所涉及的接口后端统一不做权限校验；
+                var objList = config.constantRoutes;
+                $.each(objList,function (i,obj) {
+                    res.push(obj);
                 });
+                //1.路由注册
+                index.regRouter(res);
+                //2.保存资源
+                config.putResource(res);
+                //3.获取默认主页、默认展开的页面
+                innerFun.getDefItem(res);
+                innerFun.getHomeItem(res);
+                //4.过滤隐藏路由
+                // innerFun.filterTreeData(res);
+                //5.处理厂字型顶部菜单、菜单过多伸缩问题
+                var arr_top = [],arr_side = res||[];
+                if($('#topNav').html()){
+                    arr_side = res[0].subRes;
+                    //厂字型布局,一级菜单顶部横向放置，对应的二级菜单左边垂直放置
+                    for(var i=0;i<res.length;i++){
+                        if(res[i].hidden)continue;
+                        if(!$.isEmptyObject(defOpenItem)&&res[i].id==(admin.util.getParent(res,defOpenItem.id,'','','subRes')[0]||{}).id)arr_side = res[i].subRes;
+                        var jo = {};
+                        jo.resName = res[i].resName;
+                        jo.url = res[i].url;
+                        jo.icon = res[i].icon;
+                        jo.id = res[i].id;
+                        jo.hidden = res[i].hidden;
+                        arr_top.push(jo);
+                        //侧边导航数据增加对应顶部导航id，便于选项卡切换时，顶部导航菜单的切换
+                        if (res[i].subRes&&res[i].subRes.length>0) {innerFun.dealSideMenusData(res[i].subRes,res[i].id)}
+                    }
 
-                arr_top_fact = innerFun.delTopNavData(arr_top);
-                innerFun.optSideMenu(arr_side);
-                innerFun.initNav(topNav.innerHTML,$('.layui-header .layui-layout-left'),arr_top_fact);
+                    var arr_top_fact = [];
+                    $(window).resize(function() {
+                        arr_top_fact = innerFun.delTopNavData(arr_top);
+                        innerFun.initNav(topNav.innerHTML,$('.layui-header .layui-layout-left'),arr_top_fact);
+                    });
 
-                element.on('nav(admin-top-nav)', function (elem) {
-                    for(var j=0;j<res.length;j++){
-                        if(res[j].resName == elem.attr('sName')){
-                            var sideMenus = [];
-                            if(res[j].subRes&&res[j].subRes.length>0){
-                                sideMenus = res[j].subRes;
-                            }
-                            innerFun.optSideMenu(sideMenus);
-                            //当侧边栏为空或者所选顶部菜单与当前菜单不一致时触发重新加载侧边栏
-                            if((!$('.layui-layout-admin .layui-side .layui-nav li').length)||res[j].id!=$('.layui-layout-admin .layui-side .layui-nav li').attr('pid'))innerFun.initNav(sideNav.innerHTML,$('.layui-layout-admin .layui-side .layui-nav'),sideMenus);
-                            innerFun.getHomeItem(sideMenus.length?sideMenus:res);
-                            var defItem = homeItem;
-                            var mTabList = config.getTempData('indexTabs');
-                            if(mTabList&&mTabList.length>0&&config.getChangeMode()){
-                                for(var k=0;k<mTabList.length;k++){
-                                    if(!mTabList[k].noChange){
-                                        defItem = {url:'#'+mTabList[k].menuId,resName:mTabList[k].menuName}
-                                        break;
+                    arr_top_fact = innerFun.delTopNavData(arr_top);
+                    innerFun.optSideMenu(arr_side);
+                    innerFun.initNav(topNav.innerHTML,$('.layui-header .layui-layout-left'),arr_top_fact);
+
+                    element.on('nav(admin-top-nav)', function (elem) {
+                        for(var j=0;j<res.length;j++){
+                            if(res[j].resName == elem.attr('sName')){
+                                var sideMenus = [];
+                                if(res[j].subRes&&res[j].subRes.length>0){
+                                    sideMenus = res[j].subRes;
+                                }
+                                innerFun.filterTreeData(sideMenus);
+                                innerFun.optSideMenu(sideMenus);
+                                //当侧边栏为空或者所选顶部菜单与当前菜单不一致时触发重新加载侧边栏
+                                if((!$('.layui-layout-admin .layui-side .layui-nav li').length)||res[j].id!=$('.layui-layout-admin .layui-side .layui-nav li').attr('pid'))innerFun.initNav(sideNav.innerHTML,$('.layui-layout-admin .layui-side .layui-nav'),sideMenus);
+                                innerFun.getHomeItem(sideMenus.length?sideMenus:res);
+                                var defItem = homeItem;
+                                var mTabList = config.getTempData('indexTabs');
+                                if(mTabList&&mTabList.length>0&&config.getChangeMode()){
+                                    for(var k=0;k<mTabList.length;k++){
+                                        if(!mTabList[k].noChange){
+                                            defItem = {url:'#'+mTabList[k].menuId,resName:mTabList[k].menuName}
+                                            break;
+                                        }
                                     }
                                 }
+                                defItem.topMenuId = res[j].id;
+                                index.go(defItem.url.substring(1));
+                                defOpenItem = {};
+                                break;
                             }
-                            defItem.topMenuId = res[j].id;
-                            index.go(defItem.url.substring(1));
-                            defOpenItem = {};
-                            break;
                         }
+                    })
+
+                }else{
+                    for(var i=0;i<arr_side.length;i++){
+                        if(arr_side[i].subRes)innerFun.dealSideMenusData(arr_side[i].subRes,arr_side[i].id);
                     }
-                })
-
-            }else{
-                for(var i=0;i<arr_side.length;i++){
-                    if(arr_side[i].subRes)innerFun.dealSideMenusData(arr_side[i].subRes,arr_side[i].id);
                 }
-            }
 
-            //6.渲染侧边菜单
-            if(arr_side.length>0){
-                innerFun.initNav(sideNav.innerHTML,$('.layui-layout-admin .layui-side .layui-nav'),arr_side);
-            }
-
-
-            var param  = {
-                url: homeItem.url,//'#/console/console',
-                topMenuId:(admin.util.getParent(res,homeItem.id,'','','subRes')[0]||{}).id,
-                resName:homeItem.resName,
-                name: '<i class="layui-icon layui-icon-home"></i>'
-            }
-
-            var defOpenParam  = {
-                url: defOpenItem.url,
-                topMenuId:(admin.util.getParent(res,defOpenItem.id,'','','subRes')[0]||{}).id,
-                resName:defOpenItem.resName,
-                name: defOpenItem.resName
-            }
-
-            //加载主页
-            index.loadHome(config.pageTabs?param:$.extend(true,param,defOpenParam));
-            //多标签页
-            if(config.pageTabs&&defOpenItem.url&&defOpenItem.url!=homeItem.url)index.openNewTab(defOpenParam);
+                //6.渲染侧边菜单
+                if(arr_side.length>0){
+                    innerFun.filterTreeData(arr_side);
+                    innerFun.initNav(sideNav.innerHTML,$('.layui-layout-admin .layui-side .layui-nav'),arr_side);
+                }
 
 
-        }, 'get');
+                var param  = {
+                    url: homeItem.url,//'#/console/console',
+                    topMenuId:(admin.util.getParent(res,homeItem.id,'','','subRes')[0]||{}).id,
+                    resName:homeItem.resName,
+                    name: '<i class="layui-icon layui-icon-home"></i>'
+                }
+
+                var defOpenParam  = {
+                    url: defOpenItem.url,
+                    topMenuId:(admin.util.getParent(res,defOpenItem.id,'','','subRes')[0]||{}).id,
+                    resName:defOpenItem.resName,
+                    name: defOpenItem.resName
+                }
+
+                //加载主页
+                index.loadHome(config.pageTabs?param:$.extend(true,param,defOpenParam));
+                //多标签页
+                if(config.pageTabs&&defOpenItem.url&&defOpenItem.url!=homeItem.url)index.openNewTab(defOpenParam);
+
+
+            }, 'get');
+        }
+    }
+    //页面大小变化时重置表格尺寸
+    window.onresize = function(){
+        var curTabId;
+        if(config.pageTabs){
+            var bodyDOM = '.layui-layout-admin>.layui-body';
+            var tabDOM = bodyDOM + '>.layui-tab';
+            $(tabDOM + '>.layui-tab-title>li').each(function (i) {
+                var str = location.hash.substring(1);
+                if(str.indexOf($(this).attr('lay-id'))!=-1)curTabId = $(this).attr('lay-id');
+            });
+        }
+        admin.resizeContentDom(curTabId);
+        admin.resizeTable(360);
     }
 
 
@@ -335,21 +447,20 @@ var $ = layui.jquery;
         admin.removeLoading();
     }, 300);
 
-     //心跳监控，循环请求
-     setInterval(function() {
-    	 if(config.isEnableHeartBeat){
-    		 innerFun.heartBeat();
-    	 }
-     },3000);
 
-    //越权消息提醒
-    innerFun.initMsgTips();
 
-    //注释定时越权消息提醒，后期有需要在开启
-    // setInterval(function(){
-    //     innerFun.initMsgTips();
-    // },60000);
-
+    // window._beforeUnload_time=0,window._gap_time=0;
+    // window.onbeforeunload = function(e) {
+    //     _beforeUnload_time=new Date().getTime();
+    // }
+    // window.onunload = function(){
+    //     _gap_time = new Date().getTime() - _beforeUnload_time;
+    //     //判断是窗口关闭还是刷新
+    //     if(this._gap_time<=5){
+    //         debugger
+    //     //   config.jumpToLoginPage()
+    //     }
+    // }
 
 
     // 提示

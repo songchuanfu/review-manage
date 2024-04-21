@@ -1,0 +1,282 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form">
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">标题:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="userMsg-search-title" class="layui-input" type="text" placeholder="请输入标题名称"
+                                           onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="50"/>
+                                </div>
+                            </div>
+<!--                             <div class="layui-inline">
+                                <label class="layui-form-label w-auto">发布人:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="userMsg-search-sender" class="layui-input" type="text" placeholder="请输入用户名"
+                                           onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="20"/>
+                                </div>
+                            </div> -->
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn"  id="userMsg-btn-search"  lay-submit lay-filter="userMsg-btn-search">
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" id="userMsg-btn-readAll"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>全部标注已读</button>
+                    </div>
+                </div>
+                <!-- 数据表格 -->
+                <table class="layui-table" id="userMsg-table" lay-filter="userMsg-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="userMsg-table-bar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">查看</a>
+   <!-- <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del">删除</a>-->
+</script>
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelUserMsg">
+    <form id="modelUserMsgForm" lay-filter="modelUserMsgForm" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label">标题:</label>
+                <div class="layui-input-block">
+                    <input disabled name="title" placeholder="请输入标题名称" type="text" class="layui-input" maxlength="50"
+                           lay-verify="required" required/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">通告类型:</label>
+                <div class="layui-input-block">
+                    <select disabled name="msgType" id="msgType" >
+                        <option value="ALL">全体用户</option>
+                        <option value="USER">指定用户</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label">消息类型:</label>
+                    <div class="layui-input-block">
+                        <select disabled name="msgCategory" id="msgCategory" >
+                            <option value="1">通知公告</option>
+                            <option value="2">系统消息</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">优先级:</label>
+                    <div class="layui-input-block">
+                        <select disabled name="priority" id="priority" >
+                            <option value="L">低</option>
+                            <option value="M">中</option>
+                            <option value="H">高</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">内容：</label>
+                <div class="layui-input-block">
+                    <textarea name="msgContent" id="msgContent"></textarea>
+                </div>
+            </div>
+        </div>
+    </form>
+</script>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin','laydate', 'formSelects','layedit'],function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var layedit = layui.layedit;
+        var $ = layui.jquery;
+        var userMsgTable;
+        // 初始化加载
+        $(function () {
+            init()/*;
+            table.on('sort(userMsg-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                table.reload('userMsg-table', {
+                    initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                    ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                        orderField: obj.field //排序字段
+                        ,orderType: obj.type //排序方式
+                    }
+                });
+            });*/
+        });
+
+
+        // 初始化
+        function init() {
+            form.render('select');
+            // 渲染表格
+            var renderTable = function (param) {
+            	userMsgTable =  table.render({
+                    elem: '#userMsg-table',
+                    skin: "line",
+                    url: config.base_server + config.ms_admin_api+ 'announcementSend/getMyAnnouncementSend',
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    height: admin.calTableHeight('userMsg-table'),
+                    cellMinWidth: 100,
+                    headers:config.getAjaxHeadersJo(),
+                    parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                    cols: [[
+                       /* {type: 'numbers'},*/
+                        {field: 'title', title: '标题'},
+                        { minWidth: 100, title: '消息类型',templet:function (d) {
+                                return d.msgCategory=='1'?"通知公告":"系统消息";
+                            }},
+                       /*  {field: 'sender', minWidth: 100, title: '发布人'}, */
+                        {field: 'sendTime', minWidth: 180, title: '发布时间'},
+                        { minWidth: 80, align:'center',title: '优先级',templet:function (d) {
+                                return d.priority=='L'?"低":(d.priority=='M'?"中":"高");
+                            }},
+                        { minWidth: 100, title: '阅读状态',templet:function (d) {
+                                return d.readFlag=='0'?"未阅读":"已阅读";
+                            }},
+                        {align: 'center', toolbar: '#userMsg-table-bar', title: '操作', width: 150,fixed: 'right'}
+                    ]]
+                });
+            };
+            renderTable();
+        }
+
+        function getWhere() {
+            var title = $('#userMsg-search-title').val();
+            var sender = $('#userMsg-search-sender').val();
+            var where =  {title:title,sender:sender};
+            return where;
+
+        }
+
+        //表单自定义验证
+        form.verify({
+            ip: function(value, item){
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                    return "ip格式不正确";
+                    return false;
+                }
+            }
+        });
+
+        // 工具条点击事件
+        table.on('tool(userMsg-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'edit') { // 修改
+                showEditModel(data);
+            }else if(layEvent === 'del'){
+                doDelete (obj);
+            }
+        });
+
+        // 显示表单弹窗
+        function showEditModel(mUserMsg) {
+            admin.open({
+                type: 1,
+                title:   '查看信息',
+                area: ['750px','550px'],
+                content: $('#modelUserMsg').html(),
+                success: function (layero, dIndex) {
+                    $(layero).children('.layui-layer-content').css('overflow', 'visible');
+                    // 回显数据
+                    form.val('modelUserMsgForm', mUserMsg);
+                    var editIndex = layedit.build('msgContent',{height:180}); // 建立编辑器
+                    $("#msgContent").next().find('iframe').contents().find('body').prop("contenteditable",false);
+                    // 表单提交事件
+                    var desc = mUserMsg.readFlag == 0 ? "查看用户未阅读系统消息" : "查看用户已阅读系统消息";
+                    admin.req(config.ms_admin_api+ 'announcementSend/editByAnntIdAndUserId',
+                        JSON.stringify({anntId:mUserMsg.anntId, desc: desc}), function (data) {
+                        if (data.code === 0) {
+                            table.reload('userMsg-table');
+                        } else {
+
+                        }}, "POST","application/json");
+                }
+            });
+        }
+        function doDelete (obj){
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api+'announcementSend/delete',{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(userMsg-btn-search)', function (data) {
+            table.reload('userMsg-table', {
+                page: {curr: 1},
+                where:getWhere()
+            });
+            return false;
+        });
+
+        $('#resetId').click(function () {
+        	table.reload('userMsg-table', {page: {curr: 1},where: {title: '', sender: ''}});
+        });
+
+
+        // 一键全部已读
+        $('#userMsg-btn-readAll').click(function () {
+        	var page = userMsgTable.config.page.pages;
+        	if(page == undefined || page == 0){
+        		alert('暂无新信息，请刷新');  return;
+        	}
+            admin.req(config.ms_admin_api+'announcementSend/readAll', {"msgCategory":""}, function (data) {
+                if (data.code == 0) {
+                    var msg = data.msg;
+                    admin.success(msg);
+                    table.reload('userMsg-table');
+                }
+
+            }, 'GET');
+            return false;
+        });
+
+    });
+</script>

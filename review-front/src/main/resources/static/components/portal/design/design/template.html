@@ -1,0 +1,403 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<link rel="stylesheet" type="text/css" href="/assets/libs/gridster/jquery.gridster.min.css">
+<style>
+/* #gridster-container .grid-header-oper {position: relative;height: 42px;line-height: 42px;margin: 0 15px;border-bottom: 1px solid #e6e6e6;color: #333;font-size: 16px;cursor: move;} */
+.layui-layer-content-template{overflow: auto;background: #F5F7F9;}
+/* #gridster-container .gridster .gs-w{background: #fff;}
+#gridster-container .grid-content-icon{position: absolute;top: 50%;right: 50%;margin-right: -40px;margin-top: -11px;}
+#gridster-container .grid-content-icon .layui-icon{color: #d3dcde;font-size: 60px;font-weight: bold;} */
+
+#gridster-container .grid-header-oper {position: relative;height: 42px;line-height: 42px;padding: 0 15px;border-bottom: 1px solid #e6e6e6;color: #515A6E;font-size: 15px;background: #fff;}
+#gridster-container .gridster .gs-w{background: transparent;cursor: move;}
+#gridster-container .widget-content{background: #fff;padding:10px;overflow: auto;}
+#gridster-container .btn-remove-column{cursor: pointer;right: 10px;top:15px;z-index: 999;}
+
+/******表格********/
+#gridster-container .layui-table{margin: 0;}
+
+/******列表********/
+#gridster-container .widget-list li.widget-list-item{height: 36px;line-height: 36px;border-bottom: 1px dashed #ddd;position: relative;padding-left: 24px;}
+#gridster-container .widget-list li:before{content: "■";display: inline-block; position: absolute;left: 7px;top: 16px;font-size: 8px;width: 8px;height: 8px;line-height: 8px;color: #ccc;}
+#gridster-container .widget-list li.widget-list-item a{color: #555; display: inline-block;max-width: 70%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;font-size: 14px;vertical-align: middle;}
+#gridster-container .widget-list li.widget-list-item .date{float:right;color: #999; max-width: 20%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;font-size: 12px;vertical-align: middle;}
+#gridster-container .widget-list li.widget-list-item a:hover{color:#3581ff;cursor: pointer;}
+
+/********消息盒子********/
+#gridster-container .widget-msg{height:100%;margin-top:0px;margin-bottom: 0px;}
+#gridster-container .widget-msg>div{height: 100%;}
+#gridster-container .widget-msg .msg-box-item{height:100%;border-radius: 5px;box-shadow: 0 1px 3px rgba(0, 0, 0, .15);position: relative;cursor: pointer;}
+#gridster-container .widget-msg .msg-box-item .msg-box-item-icon{width: 80px;height: 100%;}
+#gridster-container .widget-msg .msg-box-item .msg-box-item-icon i{font-size: 50px;position: absolute;top: 50%;left:10px;margin-top: -25px;}
+#gridster-container .widget-msg .msg-box-item .msg-box-item-cnt{position: absolute;height: 100%;left: 80px;top: 0px;}
+#gridster-container .widget-msg .msg-box-item .msg-box-item-cnt h2{line-height: 30px;margin-top:20px;color: #555;font-weight: bold;}
+#gridster-container .widget-msg .msg-box-item .msg-box-item-cnt p{color: #888;}
+
+/***********选项卡**********/
+#gridster-container .layui-tab{margin:0px;}
+#gridster-container .layui-tab-title{height: 42px;}
+#gridster-container .layui-tab-title li{font-size: 15px;line-height: 42px;}
+#gridster-container .layui-tab-title .layui-this:after{height: 43px;}
+
+/***********自定义**********/
+#gridster-container .custom-text{font-size: 14px;line-height: 24px;color: #555;}
+
+</style>
+
+<div class="layui-layout layui-layout-admin" style="overflow: auto;">
+    <div id="gridster-container"></div>
+</div>
+
+<script type="text/html" id="columnSelectTpl">
+    <form class="layui-form model-form">
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label w-auto">栏目名称:</label>
+                    <div class="layui-input-inline mr10">
+                        <input name="name" class="layui-input" type="text" placeholder="请输入栏目名称" maxlength="50"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button class="layui-btn icon-btn" id="search"  lay-submit lay-filter="search">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <!-- 数据表格 -->
+            <table class="layui-table" id="template-column-table" lay-filter="template-column-table"></table>
+        </div>
+    </form>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="template-column-submit" lay-submit>保存</button>
+    </div>
+</script>
+
+<script type="text/javascript" src="/assets/libs/gridster/jquery-2.0.0.min.js"></script>
+<script type="text/javascript" src="/assets/libs/gridster/jquery.gridster.min.js"></script>
+<script>
+
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'laytpl'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var laytpl = layui.laytpl;
+        var $ = layui.jquery;
+        var portalTpl = null;//portalTpl实例定义
+        var columnLayer = null;
+        var allColumn = {};//所有的栏目
+        var portalIds = [];//绑定的栏目ids，英文逗号隔开
+        var rowCord = admin.getLayerData('#gridster-container');//父页面table所选择的row数据元
+
+
+        init();
+
+        function init(){
+            loadBtns();
+            //gridster html初始化
+			if (rowCord.template === '' || rowCord.template == null) {
+                rowCord.template = '<div class="gridster"><ul></ul></div>';
+			}
+            $('#gridster-container').html(rowCord.template);
+
+            //获取所有栏目,并初始化模板
+            admin.req(config.ms_admin_api + 'portalColumn/findAll',{},function (res) {
+                if (res.code == 0) {
+                    allColumn = res.data;
+                    //portalIds初始化
+                    if (rowCord.columnList != null && rowCord.columnList != ''){
+                        var arr = rowCord.columnList.split(',');
+                        for (var i = 0; i < arr.length; i++) {
+                            if(arr[i])portalIds.push(arr[i]);
+                        }
+                    }
+
+                    initPortalTpl();
+
+                }else {
+                    admin.error(res.msg);
+                }
+            });
+        }
+
+        //初始化模板
+        function initPortalTpl(){
+            portalTpl = $("#gridster-container .gridster ul").gridster({
+                widget_base_dimensions: ['auto', 120],
+                autogenerate_stylesheet: true,
+                namespace:'#gridster-container',
+                min_cols: 1,
+                max_cols: 6,
+                avoid_overlapped_widgets:true,
+                widget_margins: [10, 10],
+                resize: {
+                    enabled: true,
+                    stop: function(e, ui, obj) {
+                        obj.children('div.widget-content').height(obj.height()-parseInt(obj.children('div.widget-content').css('padding-top'))*2-obj.children('div.grid-header-oper').height());
+                    }
+                },
+                draggable:{
+                    // handle:'.grid-header-oper'
+                },
+                shift_widgets_up: false,
+                shift_larger_widgets_down: false,
+                collision: {
+                    wait_for_mouseup: true
+                }
+            }).data('gridster');
+
+            //1、遍历获取所有id；
+            //2、发起请求，获取各id的详情数据信息；
+            //3、根据响应信息，获取每个模块的数据源；
+            $('#gridster-container .gridster ul li.gs-w').each(function (i,d) {
+                var key = $(this).children("div").attr("id");
+                var column = getColumn('key',key);
+                if (!column) {
+                    portalTpl.remove_widget($(this));
+                }else{
+                    //处理头部按钮、内容高度等
+                    dealWidgetStruct(column);
+
+                    //渲染模板
+                    renderWidget(column);
+
+                }
+            });
+        }
+
+        //处理头部按钮、内容高度等
+        function dealWidgetStruct(column){
+            var obj = $("#gridster-container").find('#'+column.key).parent();
+            var html = '';
+            var setting = admin.util.parseJSON(column.setting);
+            if(parseInt(setting.head.show))html +='<div class="grid-header-oper">'+column.name +'</div>';
+
+            //删除按钮
+            html +='<i class="layui-icon layui-icon-close layui-layout-right btn-remove-column" style="cursor: pointer"></i>';
+
+            obj.children('div.widget-content').before(html);
+
+            //tab栏目去除内边距
+            if(column.columnType == 'tab')obj.children('div.widget-content').css('padding','0px');
+
+            //设置内容高度
+            obj.children('div.widget-content').height(obj.height()-parseInt(obj.children('div.widget-content').css('padding-top'))*2-obj.children('div.grid-header-oper').height());
+
+            bindWidgetRemove();
+        }
+
+        //渲染模块模板
+        function renderWidget(column){
+            var view = $("#gridster-container").find('#'+column.key);
+            if(!view)return;
+            if(column.columnType == 'tab' && admin.util.isNotNullOrEmpty(column.tabTagId)){
+                //tab类型需要根据tabTagId分别取数据
+                var arr = column.tabTagId.split(',');
+                var dataArr = [];
+                var bShowMore = false;
+                for(var i=0;i<arr.length;i++){
+                    //根据id取回栏目
+                    var curColumn = getColumn('id',arr[i]);
+                    if(curColumn.moreUrl)bShowMore = true;
+                    admin.ajax({
+                        url:config.base_server + (curColumn.dataSourceModel!='alone'?curColumn.dataSourceMicroName+'/':'') + curColumn.dataOriginExe,
+                        async:false,
+                        success: function (res) {
+                            if (res.code === 0) {
+                                //组装栏目信息
+                                res.tabId = curColumn.id;//标签页id
+                                res.name = curColumn.name;//标签页name
+                                res.template = curColumn.template;//标签页模板
+                                dataArr.push(res)
+                            } else {
+                                admin.error(res.msg);
+                            }
+                        }
+                    });
+                }
+                //渲染栏目模板
+                laytpl(column.template).render(dataArr, function(html){
+                    view.html(html);
+                    //tab模板渲染完成后对每个tab页内容进行渲染
+                    for(var i=0;i<dataArr.length;i++){
+                        var tabItem = view.find('div.layui-tab-item').get(i);
+                        laytpl(dataArr[i].template).render(dataArr[i], function(html){
+                            tabItem.innerHTML = html;
+                        })
+                    }
+
+                });
+
+            }else{
+                if(admin.util.isNullOrEmpty(column.dataOriginExe)&&column.columnType != 'box'){
+                    view.html(column.template);
+                }else{
+                    var sURL = (config.bMs?(column.preMicroserver?column.preMicroserver:config.ms_admin_api):'') + column.dataOriginExe;
+                    if(column.columnType == 'box')sURL = config.ms_admin_api + 'portalMsgBox/findChildBoxsDataByKey?key='+column.boxTagKey+'&bMs='+config.bMs;
+                    admin.req(sURL , null, function (res2) {
+                        if (res2.code === 0) {
+                            //渲染栏目模板
+                            laytpl(column.template).render(res2, function(html){
+                                view.html(html);
+                            });
+                        } else {
+                            admin.error(res2.msg);
+                        }
+                    });
+                }
+            }
+        }
+
+        //绑定栏目删除事件
+        function bindWidgetRemove(){
+            $('.btn-remove-column').unbind('click').click(function(){
+                portalTpl.remove_widget($(this).parent());//删除某个
+                delValInArr($(this).next().attr('colid'),portalIds);//删除portalid
+            })
+        }
+
+        //在弹出框头部渲染按钮
+        function loadBtns(){
+            var customBtns = '<button class="layui-btn" id="btn-save">保存</button>';
+            customBtns +='<button class="layui-btn" id="btn-clear">清空</button>';
+            customBtns +='<button class="layui-btn" id="btn-add">添加栏目</button>';
+
+            $('#gridster-container').parents('.layui-layer-content').prev().html(customBtns);
+            $('#gridster-container').parents('.layui-layer-content').addClass('layui-layer-content-template');
+
+             //保存
+            $("#btn-save").click(function () {
+                rowCord.template = '';
+                rowCord.template += '<div class="gridster"><ul>';
+                //模板编辑
+                $('#gridster-container .gridster li.gs-w').each(function () {
+                    rowCord.template += '<li class="'+$(this).attr("class")+'" data-col="'+$(this).attr("data-col")+'" data-row="'+$(this).attr("data-row")+'" data-sizex="'+$(this).attr("data-sizex")+'" data-sizey="'+$(this).attr("data-sizey")+'">' +
+                        '<div id="'+$(this).children("div.widget-content").attr("id")+'" class="'+$(this).children("div.widget-content").attr("class")+'" colId="'+$(this).children("div.widget-content").attr("colId")+'">' +
+                        '</div></li>';
+                });
+                rowCord.template += '</ul></div>';
+                saveTemplate(rowCord);
+            });
+
+            //清空
+            $("#btn-clear").click(function (data) {
+                portalTpl.remove_all_widgets(function () {
+                    //回调函数
+                    portalIds = [];
+                });
+            });
+
+            //添加栏目
+            $("#btn-add").click(function (data) {
+                showTemplateColumn();
+            })
+
+        }
+
+        //删除数组指定的元素
+        function delValInArr(value, array) {
+            var pos = $.inArray(value, array);
+            array.splice(pos, 1);
+        }
+
+        // 查询按钮事件
+        form.on('submit(search)', function (data) {
+            table.reload('template-column-table', {where:{"name": data.field.name}});
+            return false;
+        });
+
+        // 确定添加栏目
+        form.on('submit(template-column-submit)', function (data) {
+            var checkStatus = table.checkStatus('template-column-table');
+            var checkData = checkStatus.data;
+            if (checkData.length == 0) {
+                layer.msg("至少选择一条记录", {icon: 4});
+                return;
+            }
+            for (var i = 0; i < checkData.length; i++) {
+                portalIds.push(checkData[i].id);
+                var sHTML = '';
+                sHTML += '<li>';
+                sHTML += '<div id="'+checkData[i].key+'" class="widget-content '+"colId_"+checkData[i].id+'" colId="'+checkData[i].id+'">';
+                sHTML += '</div>';
+                sHTML += '</li>';
+                portalTpl.add_widget(sHTML,3,2);
+                var column = getColumn('key',checkData[i].key);
+                //处理头部按钮、内容高度等
+                dealWidgetStruct(column);
+                //渲染模板
+                renderWidget(column);
+            }
+            layer.close(columnLayer);
+            return false;
+        });
+
+
+        // 显示编辑弹窗
+        var showTemplateColumn = function (data) {
+			columnLayer = admin.open({
+                title:'栏目列表',
+                type: 1,
+                area: '550px',
+                content: columnSelectTpl.innerHTML, //这里content是一个普通的String
+                success: function (layero, dIndex) {
+                    // 渲染表格
+                    var renderTable = function (param) {
+                        ins = table.render({
+                            elem: '#template-column-table',
+                            skin: "line",
+                            height:'400px',
+                            url: config.base_server + config.ms_admin_api + 'portalColumn/pageList?ids=' + portalIds,
+                            page: {
+                                layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                            },
+                            cellMinWidth: 100,
+                            headers: config.getAjaxHeadersJo(),
+                            parseData: function (res) {
+                                config.stripScript = false;
+                                config.layuiAjaxSuccessBefore(res)
+                            },
+                            done: admin.renderPerm,
+                            cols: [[
+                                {type: 'checkbox'},
+                                {field: 'name', minWidth: 80, title: '类型名称'},
+                                {field: 'key', minWidth: 80, title: 'Key'},
+                                {field: 'sort', minWidth: 80, title: '排序'},
+                            ]]
+                        });
+                    };
+                    renderTable();
+                }
+            });
+        };
+
+        function saveTemplate(data) {
+            admin.req(config.ms_admin_api + 'portalDesign/updateTemplate/'+data.id, JSON.stringify({"template": data.template,"portalIds": portalIds}), function (res) {
+                if (res.code === 0) {
+                    admin.success(res.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(res.msg);
+                }
+            }, "POST","application/json");
+        }
+
+        function getColumn(key,value) {
+            for (var i = 0; i < allColumn.length; i++) {
+                if (allColumn[i][key] == value){
+                    return allColumn[i];
+                }
+            }
+        }
+
+	})
+
+</script>

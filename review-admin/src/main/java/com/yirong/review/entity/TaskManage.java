@@ -126,5 +126,7 @@ public class TaskManage extends BaseEntity {
     @TableField(exist = false)
     private List<TaskExecute> taskExecutes;
 
-
+    @TableField(exist = false)
+    @ApiModelProperty(value = "发布id")
+    private String publishId;
 }

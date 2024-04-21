@@ -20,4 +20,14 @@
       <module name="yirong-build" target="1.5" />
     </bytecodeTargetLevel>
   </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="review-admin" options="-parameters" />
+      <module name="review-douyin-sdk" options="-parameters" />
+      <module name="review-front" options="-parameters" />
+      <module name="review-tbschedule-sdk" options="-parameters" />
+      <module name="review-weibo-sdk" options="-parameters" />
+      <module name="review-wx-sdk" options="-parameters" />
+    </option>
+  </component>
 </project>

@@ -1,0 +1,375 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+#corn-form .layui-tab-title li span{padding: 0 10px;}
+#corn-form .layui-tab{margin-right: 30px;min-height: 300px;}
+#corn-form .layui-form-label{width: 50px;text-align: center;}
+#corn-form .layui-form-radio{margin-left: 20px;}
+#corn-form .layui-input-block{height: 50px;line-height: 50px;margin-left: 60px;}
+#corn-form .layui-input-block>.layui-input{display: inline;width: 50px;margin: 0 10px;}
+#corn-form .layui-form-item{margin-bottom: 0;}
+#corn-form .corn-form-day .layui-form-label{padding: 0;height: 34px;line-height: 34px;}
+#corn-form .corn-form-day .layui-input-block{height: 34px;line-height: 34px;}
+#corn-form .corn-form-day .layui-form-label .layui-form-radio{margin: 0 20px;}
+#corn-form .select-wrap{width: 100px; display: inline-block; vertical-align: top;margin: 0 5px;}
+</style>
+<!-- corn表单弹窗 -->
+<div id="corn-form" lay-filter="corn-form" class="layui-form model-form">
+    <div class="model-form-body">
+        <div class="layui-tab layui-tab-card" lay-filter="cornFormTab">
+            <ul class="layui-tab-title">
+                <li class="layui-this"><i class="layui-icon">&#xe637;</i><span>秒</span></li>
+                <li><i class="layui-icon">&#xe637;</i><span>分</span></li>
+                <li><i class="layui-icon">&#xe637;</i><span>时</span></li>
+                <li><i class="layui-icon">&#xe637;</i><span>天</span></li>
+                <li><i class="layui-icon">&#xe637;</i><span>月</span></li>
+                <li style="display: none;"><i class="layui-icon">&#xe637;</i><span>周</span></li>
+                <li><i class="layui-icon">&#xe637;</i><span>年</span></li>
+            </ul>
+            <div class="layui-tab-content">
+                <div class="layui-tab-item corn-form-seconds layui-show">
+                </div>
+                <div class="layui-tab-item  corn-form-minutes">
+                </div>
+                <div class="layui-tab-item  corn-form-hours">
+                </div>
+                <div class="layui-tab-item  corn-form-day">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="*" lay-filter="day"  checked="true" cornType="*"></label>
+                        <div class="layui-input-block">每一天</div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="" lay-filter="day"  cornType="/" effectField="week"></label>
+                        <div class="layui-input-block">
+                            每隔<input class="layui-input" lay-verify="number" maxlength="2" value="1">周执行   
+                            从
+                            <div class="select-wrap">
+                                <select name="city">
+                                    <option value="1" selected="selected">星期天</option>
+                                    <option value="2">星期一</option>
+                                    <option value="3">星期二</option>
+                                    <option value="4">星期三</option>
+                                    <option value="5">星期四</option>
+                                    <option value="6">星期五</option>
+                                    <option value="7">星期六</option>
+                                </select>
+                            </div>
+                            开始
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="" lay-filter="day"  cornType="/"></label>
+                        <div class="layui-input-block">
+                            每隔<input class="layui-input" lay-verify="number" maxlength="2" value="1">天执行   
+                            从<input class="layui-input" lay-verify="number" maxlength="2" value="1">天开始
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="" lay-filter="day" cornType="," effectField="week"></label>
+                        <div class="layui-input-block" style="min-height: 70px;">
+                            具体星期几(可多选)
+                            <div >
+                                <select xm-select="select-day" id="select-day">
+                                    <option value="1">星期天</option>
+                                    <option value="2">星期一</option>
+                                    <option value="3">星期二</option>
+                                    <option value="4">星期三</option>
+                                    <option value="5">星期四</option>
+                                    <option value="6">星期五</option>
+                                    <option value="7">星期六</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="" lay-filter="day" cornType=","></label>
+                        <div class="layui-input-block">
+                            具体天数(可多选,以逗号隔开)
+                            <input class="layui-input" lay-verify="number" maxlength="60" style="width:200px">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="*" lay-filter="day"  cornType="L"></label>
+                        <div class="layui-input-block">在这个月的最后一天</div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="*" lay-filter="day"  cornType="LW"></label>
+                        <div class="layui-input-block">在这个月的最后一个工作日</div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="*" lay-filter="day"  cornType="XL"></label>
+                        <div class="layui-input-block">
+                            在这个月的最后一个
+                            <div class="select-wrap">
+                                <select>
+                                    <option value="1" selected="selected">星期天</option>
+                                    <option value="2">星期一</option>
+                                    <option value="3">星期二</option>
+                                    <option value="4">星期三</option>
+                                    <option value="5">星期四</option>
+                                    <option value="6">星期五</option>
+                                    <option value="7">星期六</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="" lay-filter="day"  cornType="L-X"></label>
+                        <div class="layui-input-block">
+                            在本月底前<input class="layui-input" lay-verify="number" maxlength="2" value="1">天
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="" lay-filter="day"  cornType="XW"></label>
+                        <div class="layui-input-block">
+                            最近的工作日（周一至周五）至本月<input class="layui-input" lay-verify="number" maxlength="2" value="1">日
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><input type="radio" name="day" value="*" lay-filter="day"  cornType="#W"></label>
+                        <div class="layui-input-block">
+                            在这个月的第<input class="layui-input" lay-verify="number" maxlength="2" value="1">个
+                            <div class="select-wrap">
+                                <select>
+                                    <option value="1" selected="selected">星期天</option>
+                                    <option value="2">星期一</option>
+                                    <option value="3">星期二</option>
+                                    <option value="4">星期三</option>
+                                    <option value="5">星期四</option>
+                                    <option value="6">星期五</option>
+                                    <option value="7">星期六</option>
+                                </select>
+                            </div>
+                            
+                        </div>
+                    </div>
+                        
+                </div>
+                <div class="layui-tab-item  corn-form-month">
+                </div>
+                <div class="layui-tab-item  corn-form-week" style="display:none">
+                </div>
+                <div class="layui-tab-item  corn-form-year">
+                </div>
+            </div>
+        </div>
+        <div id="divCornRes" style="text-align: center;margin-right: 30px;">* * * * * ? *</div>
+    </div>
+           
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-warm" id="corn-get-runtime">解析Cron运行时间</button>
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="corn-form-submit" id="corn-form-submit" >确定</button>
+    </div>
+    
+</div>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'admin','config', 'form','element','formSelects'], function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var element = layui.element;
+        var formSelects = layui.formSelects;
+
+
+        var cornFormArr = [
+            {id:'seconds',text:'秒钟'},
+            {id:'minutes',text:'分钟'},
+            {id:'hours',text:'小时'},
+            {id:'day',text:'天'},
+            {id:'month',text:'月'},
+            {id:'week',text:'周'},
+            {id:'year',text:'年'}
+        ];
+
+        initCornForm();
+
+        function initCornForm(){
+            for(var i=0;i<cornFormArr.length;i++){
+                if(cornFormArr[i].id == 'day'||cornFormArr[i].id == 'week')continue;
+                var sHTML = '';
+                sHTML +='<div class="layui-form-item">';
+                sHTML +='   <label class="layui-form-label"><input type="radio" name="'+cornFormArr[i].id+'" value="*" lay-filter="'+cornFormArr[i].id+'"  checked="true" cornType="*"></label>';
+                sHTML +='   <div class="layui-input-block">每一'+cornFormArr[i].text+'</div>';
+                sHTML +='</div>';
+                sHTML +='<div class="layui-form-item">';
+                sHTML +='   <label class="layui-form-label"><input type="radio" name="'+cornFormArr[i].id+'" value="" lay-filter="'+cornFormArr[i].id+'"  cornType="/"></label>';
+                sHTML +='   <div class="layui-input-block">';
+                sHTML +='        每隔<input class="layui-input" lay-verify="number" maxlength="2" value="5">'+cornFormArr[i].text+'执行  '; 
+                sHTML +='        从<input class="layui-input" lay-verify="number" maxlength="2" value="3">'+cornFormArr[i].text+'开始';
+                sHTML +='   </div>';
+                sHTML +='</div>';
+                sHTML +='<div class="layui-form-item">';
+                sHTML +='   <label class="layui-form-label"><input type="radio" name="'+cornFormArr[i].id+'" value="" lay-filter="'+cornFormArr[i].id+'" cornType=","></label>';
+                sHTML +='   <div class="layui-input-block">';
+                sHTML +='       具体'+cornFormArr[i].text+'数(可多选,以逗号隔开)';
+                sHTML +='       <input class="layui-input" lay-verify="number" maxlength="60" style="width:200px">';
+                sHTML +='   </div>';
+                sHTML +='</div>';
+                sHTML +='<div class="layui-form-item">';
+                sHTML +='   <label class="layui-form-label"><input type="radio" name="'+cornFormArr[i].id+'" value="" lay-filter="'+cornFormArr[i].id+'" cornType="-"></label>';
+                sHTML +='   <div class="layui-input-block">';
+                sHTML +='       周期从<input class="layui-input" lay-verify="number" maxlength="2" value="1">到<input class="layui-input" onkeyup="" lay-verify="number" maxlength="2" value="0">'+cornFormArr[i].text+'';
+                sHTML +='   </div>';
+                sHTML +='</div>';
+                $('.corn-form-'+cornFormArr[i].id).html(sHTML);
+            }
+            form.render('select');
+            form.render('radio');
+        }
+
+      
+        
+        var tabType = 'seconds';
+        reInitRadio();
+
+        element.on('tab(cornFormTab)', function(data){
+            tabType = cornFormArr[data.index].id;
+            reInitRadio();
+        })
+
+        //重新初始化radio监听
+        function reInitRadio(){
+            form.on("radio("+tabType+")",function(data){
+                //‘天’字段有可能出现跟‘周’互斥，effectField="week"代表此值在‘周’字段生效
+                var sVal = '*';
+                var cornType = data.othis.prev().attr('cornType');
+                var effectField = data.othis.prev().attr('effectField')?data.othis.prev().attr('effectField'):tabType;
+                if(cornType=='*'){
+                    //表示匹配该域的任意值
+                    sVal = '*';
+                }else if(cornType=='/'){
+                    //表示起始时间开始触发，然后每隔固定时间触发一次
+                    if(data.othis.parent().next().find('select').length){
+                        sVal = data.othis.parent().next().find('select').val()+'/'+data.othis.parent().next().children("input[class='layui-input']").val();
+                    }else{
+                        var arr = data.othis.parent().next().children("input[class='layui-input']");
+                        if(arr.length==2){
+                            sVal = arr[1].value+'/'+arr[0].value;
+                        }
+                    }
+                }else if(cornType=='-'){
+                    //表示范围
+                    var arr = data.othis.parent().next().children("input[class='layui-input']");
+                    if(arr.length==2){
+                        sVal = arr[0].value+'-'+arr[1].value;
+                    }
+                }else if(cornType==','){
+                    //表示列出枚举值
+                    if(data.othis.parent().next().find('select').length){
+                        sVal = formSelects.value('select-day', 'val').join(',');
+                    }else{
+                        sVal = data.othis.parent().next().children("input[class='layui-input']").val();
+                        if(sVal.indexOf("-") > -1){
+                        	 admin.error('不能输入负数');
+                        	 data.othis.parent().next().children("input[class='layui-input']").val('');
+                        	 return;
+                        }
+                    }
+                }else if(cornType=='L'||cornType=='LW'){
+                    //表示在这个月的最后一天||在这个月的最后一个工作日
+                    sVal = cornType;
+                }else if(cornType=='XL'){
+                    //表示在这个月的最后一个星期几
+                    sVal = data.othis.parent().next().find('select').val()+'L';
+                }else if(cornType=='L-X'){
+                    //表示在本月底前几天
+                    sVal = 'L-'+data.othis.parent().next().children("input[class='layui-input']").val();
+                }else if(cornType=='XW'){
+                    //表示最近的工作日（周一至周五）至本月
+                    sVal = data.othis.parent().next().children("input[class='layui-input']").val()+'W';
+                }else if(cornType=='#W'){
+                    //表示在这个月的第几个星期几
+                    sVal = data.othis.parent().next().find('select').val()+'#'+data.othis.parent().next().children("input[class='layui-input']").val();
+                }
+
+                sVal = sVal?sVal:'*';//空值容错
+
+                data.othis.val(sVal);
+    
+                //week跟day互斥处理
+                if(effectField!=tabType&&sVal!='*'){
+                    dealCornRes('?',getIdx(cornFormArr,tabType))
+                }else{
+                    dealCornRes('?',getIdx(cornFormArr,'week'))
+                }
+
+                var sIdx = getIdx(cornFormArr,effectField);
+                dealCornRes(sVal,sIdx);
+               
+            })
+        }
+        
+
+        //输入框聚焦时自动选择该行
+        $("input[class='layui-input']").click(function(){
+            $(this).parent().prev().children("input[type='radio']").next().click();
+        })
+
+        //实时更新表达式
+        $("input[class='layui-input']").keyup(function(){
+            $(this).parent().prev().children("input[type='radio']").next().click();
+        })
+
+        //select触发选中
+        form.on('select', function(data){ 
+            data.othis.parent().parent().prev().children("input[type='radio']").next().click();
+        })
+
+        //formSelects触发选中
+        formSelects.closed('select-day',function(){
+            $('#select-day').parent().parent().prev().children("input[type='radio']").next().click();
+        })
+
+        //corn表达式结果
+        function dealCornRes(sVal,sIdx){
+            var sRes = $('#divCornRes').html().split(/\s+/);//['*','*','*','*','*','?','*'];
+            if(sIdx<sRes.length&&sVal){
+                sRes[sIdx]=sVal;
+            }
+            $('#divCornRes').html(sRes.join(' '));
+        }
+
+        //返回数组索引
+        function getIdx(arr,str){
+            if(!str||!arr||!arr.length)return -1;
+            for(var i=0;i<arr.length;i++){
+                if(arr[i].id == str)return i;
+            }
+        }
+
+        //提交
+        $('#corn-form-submit').click(function(){
+            $('#input-corn').val($('#divCornRes').html());
+            admin.closeDialog(this);
+            return false;
+        })
+
+        //解析Cron
+        $('#corn-get-runtime').click(function(){
+            layer.load(2);
+            var cron =  $('#divCornRes').text();
+            admin.req(config.ms_admin_api + 'quartzJob/getCronRunTime', {cron:cron}, function (data) {
+                layer.closeAll('loading');
+                if (0 === data.code) {
+                    var title =  "最近"+data.data.length+"次运行时间";
+                    var html =  data.data.join('<br>')
+                    layer.open({
+                        title: title,
+                        content: html
+                    });
+                } else {
+                    admin.error(data.msg);
+                }
+            }, 'GET');
+        })
+
+    });
+</script>

@@ -241,6 +241,10 @@
     </style>
 
 </head>
+
+<script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
+<script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
+
 <body>
 <div class="layui-layout layui-layout-admin">
     <!-- 头部 -->
@@ -723,7 +727,7 @@
 
         function loadData(resources){
             //加载最新任务5条数据
-            admin.req('statis/getHomepageNewData', {'page':1,'limit':5,'status':'0'}, function (res) {
+            admin.req('statis/getHomepageNewData', {'page':"1",'limit':"5",'status':'0'}, function (res) {
                 if (res.code === 0) {
                     let data = res.data;
                     if (data && data.length>0){

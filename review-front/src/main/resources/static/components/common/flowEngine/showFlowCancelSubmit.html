@@ -1,0 +1,139 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+ 
+</style>
+<form class="layui-form model-form flow-cancel-form">
+    <div class="model-form-body-noscroll">
+        <font color="#FF0000">选择撤回，将结束选中的办理人办理状态，同时回到本人办理状态。</font>
+        <table class="layui-table" id="flow-cancel-table" lay-filter="flow-cancel-table" ></table>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" type="button" id="flow-cancel-form-submit" >确定</button>
+    </div>
+</form>
+
+
+
+<script>
+    layui.use(['form','table','admin','flowBiz','flowForm'],function () {
+        var $ = layui.jquery;
+        var form = layui.form;
+        var table = layui.table;
+        var admin = layui.admin;
+        var flowBiz = layui.flowBiz;
+        var flowForm = layui.flowForm;
+        
+        var dataArray = parent.frameEngine.xmlCancelSubmitObj;
+        var tableData = [];
+
+        init();
+
+        function init(){
+            initParam();
+            renderTable();
+        }
+
+        //初始数据 拼接表格
+        function initParam(){
+            if (!admin.util.isArray(dataArray)) { dataArray = admin.util.parseJSON(dataArray); }
+            var arrData = [];
+            $(dataArray).each(function(idx0,item0){
+                $(item0.activities).each(function(idx1,item1){
+                    $(item1.workitems).each(function(idx2,item2){
+                        var obj = {};
+                        obj.formeraiid = item0.aiid;
+                        obj.formerstatename = item0.statename;
+                        obj.formersid = item0.sid;
+                        obj.userid = item0.userid;
+                        obj.userorgid = item0.userorgid;
+
+                        obj.aiid = item1.aiid;
+                        obj.statename  = item1.statename;
+                        obj.sid  = item1.sid;
+                        obj.wiid  = item2.wiid;
+                        obj.value = item2.user.value;
+                        obj.text = item2.user.text;
+                        tableData.push(obj);
+                    });
+                });
+            });
+        }
+
+        // 渲染表格
+        function renderTable() {
+            table.render({
+                elem: '#flow-cancel-table',
+                skin: "line",
+                height: 200,//也可通过如 full-200 方式设置
+                data: tableData,
+                done:function(){
+                    $(".layui-table-view[lay-id='flow-cancel'] .layui-table-body tr[data-index=0] .layui-form-radio").click();
+                },
+                cols: [[
+                    {type:'checkbox',LAY_CHECKED:true},
+                    {field: 'formerstatename', title: '提交环节名称'},
+                    {field: 'statename',width: 160, title: '撤办环节名称'},
+                    {field: 'text',width: 80, title: '办理人'}
+                ]]
+            });
+            
+        };
+
+        
+
+        $('#flow-cancel-form-submit').click(function(){
+            var inputs = $('input[lay-type="layTableRadio"]');
+            var checkStatus = table.checkStatus('flow-cancel-table');
+            var arr = [];
+            $(checkStatus.data).each(function(i,d){
+                var sVal = '';
+                //按顺序拼接参数已适应flowEngine
+                sVal += d.formeraiid;
+                sVal += '@'+d.formerstatename;
+                sVal += '@'+d.formersid;
+                sVal += '@'+d.userid;
+                sVal += '@'+d.userorgid;
+                sVal += '@'+d.aiid;
+                sVal += '@'+d.statename;
+                sVal += '@'+d.sid;
+                sVal += '@'+d.wiid;
+                sVal += '@'+d.value;
+                sVal += '@'+d.text;
+                arr.push(sVal);
+            })
+            parent.frameEngine.engineCancelSubmitRequest(arr);
+            return false;
+        })
+
+
+        //发送成功回调
+        window.flow_Action_After = function(json){
+            if(json.errorCode==0 &&json.engineWithBamBean){
+                admin.req(flowForm.URL_UpdateBusinessData, json.engineWithBamBean, function (resp) {
+                    if(resp.code == 0){
+                        admin.success('撤办成功');
+                        setTimeout(function(){
+                            admin.closeDialog($('#flow-cancel-table'));
+                            try {
+                                flowBiz.reloadDocMainGrid();
+                                flowBiz.FORM_BUTTON_ACTION.closeSelf();
+                            } catch (e) {}
+                        },1000)
+                    }else{
+                        admin.error("流程引擎业务数据回写失败");
+                    }
+
+                },'post')
+            }else{
+                admin.error(json.errorInfo);
+            }
+        }
+
+    })
+</script>

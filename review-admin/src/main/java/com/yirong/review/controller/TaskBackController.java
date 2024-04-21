@@ -1,7 +1,6 @@
 package com.yirong.review.controller;
 
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.annotation.LoginUser;
@@ -10,10 +9,11 @@ import com.yirong.csp.common.enumeration.CodeEnum;
 import com.yirong.csp.common.enumeration.EventTypeEnum;
 import com.yirong.csp.common.enumeration.OperEventEnum;
 import com.yirong.csp.common.service.AbstractAdminService;
-import com.yirong.csp.common.utils.DateUtils;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
-import com.yirong.review.entity.*;
+import com.yirong.review.entity.TaskBack;
+import com.yirong.review.entity.TaskBackFile;
+import com.yirong.review.entity.TaskManage;
 import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.*;
 import com.yirong.review.es.service.IEsService;
@@ -28,15 +28,13 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.elasticsearch.action.update.UpdateResponse;
 import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.search.sort.FieldSortBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -208,6 +206,7 @@ public class TaskBackController {
     @ApiOperation("新增或修改任务反馈表")
     @PostMapping("/saveOrUpdateBack")
     @CspOperLog(description = "新增或修改任务反馈表", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.ADD)
+    @Transactional
     public Result<TaskBack> saveOrUpdateBack(@LoginUser(isFull = true) User user, @RequestBody TaskBack taskExecuteBack) {
         TaskManage taskManage = taskManageService.getById(taskExecuteBack.getTaskId());
         taskExecuteBack.setExcuteBackTable(taskManage.getExcuteBackTable());

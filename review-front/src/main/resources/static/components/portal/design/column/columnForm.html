@@ -1,0 +1,639 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<link rel="stylesheet" href="/assets/libs/codemirror/lib/codemirror.css">
+<link rel="stylesheet" href="/assets/libs/codemirror/addon/hint/show-hint.css">
+<style>
+    #column-edit-form .layui-inline {
+        width: 268px;
+    }
+
+    #column-edit-form .layui-input-block {
+        margin-left: 100px;
+    }
+
+    #column-edit-form div.tagsinput {
+        height: 32px;
+        cursor: pointer;
+    }
+
+    #column-edit-form div.tagsinput span.tag {
+        background: #57A3F2;
+    }
+
+    .CodeMirror {
+        border: 1px solid #e6e6e6;
+        border-radius: 3px;
+        height: 200px;
+        line-height: 20px;
+        font-size: 14px;
+    }
+</style>
+<form class="layui-form model-form" lay-filter="column-edit-form" id="column-edit-form">
+    <div class="model-form-body-noscroll">
+        <input type="hidden" name="id"/>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">名称:</label>
+                <div class="layui-input-block">
+                    <input name="name" lay-verify="required" type="text" class="layui-input"/>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">Key:</label>
+                <div class="layui-input-block">
+                    <input name="key" lay-verify="required" type="text" class="layui-input"/>
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">head显示:</label>
+                <div class="layui-input-block">
+                    <input type="radio" name="showHead" value="0" title="隐藏" checked="">
+                    <input type="radio" name="showHead" value="1" title="显示">
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">栏目类型:</label>
+                <div class="layui-input-block">
+                    <select name="columnType" lay-verify="required" lay-filter="columnTypeKey" id="columnTypeKey">
+                    </select>
+                </div>
+            </div>
+            <!-- 栏目类型id -->
+            <input class="layui-hide" id="columnTypeId" name="columnTypeId"/>
+        </div>
+        <div class="layui-form-item view-type">
+            <label class="layui-form-label">详情查看:</label>
+            <div class="layui-inline" style="width:203px;margin-left:10px;">
+                <input type="radio" name="viewDetail" value="tabs" title="新选项卡" lay-filter="viewDetail" checked="">
+                <input type="radio" name="viewDetail" value="dialog" title="弹出框" lay-filter="viewDetail">
+            </div>
+            <div class="layui-inline" id="detail-dialog-setting" style="width:232px;display: none;">
+                <label class="layui-form-label" style="width:20px;">宽</label>
+                <div class="layui-input-inline" style="width: 40px;">
+                    <input type="text" name="detailW" lay-verify="number" class="layui-input" value="0">
+                </div>
+                <label class="layui-form-label" style="width:20px;">高</label>
+                <div class="layui-input-inline" style="width: 40px;">
+                    <input type="text" name="detailH" lay-verify="number" class="layui-input" value="0">
+                </div>
+                <label class="layui-form-label" style="width:60px;">(0为全屏)</label>
+            </div>
+        </div>
+
+        <div class="layui-form-item  view-type">
+            <label class="layui-form-label">更多url:</label>
+            <div class="layui-input-block">
+                <input name="moreUrl" type="text" class="layui-input"/>
+            </div>
+        </div>
+        <div class="layui-form-item  view-type">
+            <label class="layui-form-label">更多查看:</label>
+            <div class="layui-inline" style="width:203px;margin-left:10px;">
+                <input type="radio" name="viewMore" value="tabs" title="新选项卡" lay-filter="viewMore" checked="">
+                <input type="radio" name="viewMore" value="dialog" title="弹出框" lay-filter="viewMore">
+            </div>
+            <div class="layui-inline" id="more-dialog-setting" style="width:232px;display: none;">
+                <label class="layui-form-label" style="width:20px;">宽</label>
+                <div class="layui-input-inline" style="width: 40px;">
+                    <input type="text" name="moreW" lay-verify="number" class="layui-input" value="0">
+                </div>
+                <label class="layui-form-label" style="width:20px;">高</label>
+                <div class="layui-input-inline" style="width: 40px;">
+                    <input type="text" name="moreH" lay-verify="number" class="layui-input" value="0">
+                </div>
+                <label class="layui-form-label" style="width:60px;">(0为全屏)</label>
+            </div>
+        </div>
+        <div class="layui-form-item" id="select-data-source-id">
+            <label class="layui-form-label ">数据来源:</label>
+            <div class="layui-input-block">
+                <input id="select-data-btn" placeholder="数据来源" type="text" class="layui-input"/>
+                <input name="dataSourceMicroName" type="hidden"/>
+                <input name="dataSourceModel" type="hidden"/>
+                <input name="dataOriginExe" type="hidden"/>
+                <input name="dataSourceId" type="hidden"/>
+                <span id="getDataFormat" class="layui-btn layui-btn-sm layui-layout-right">查看数据格式</span>
+            </div>
+        </div>
+        <div class="layui-form-item" id="data-format" style="display: none;">
+            <pre class="layui-code" id="data-format-code"></pre>
+        </div>
+
+        <div class="layui-form-item box-radio-view layui-hide">
+            <label class="layui-form-label ">消息盒子:</label>
+            <div class="layui-input-block" id="box-radio-id">
+
+            </div>
+        </div>
+
+        <div class="layui-form-item layui-hide" id="select-tab-id">
+            <label class="layui-form-label ">TAB标签组:</label>
+            <div class="layui-input-block">
+                <input id="select-tab-btn" placeholder="请选择标签组" type="text" class="layui-input"/>
+                <input name="tabTagId" type="hidden"/>
+            </div>
+        </div>
+
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">html模板</label>
+            <div class="layui-input-block">
+                <textarea id="template" name="template" placeholder="请输入内容" class="layui-textarea"
+                          style="height: 200px;"></textarea>
+            </div>
+        </div>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="column-edit-form-submit" lay-submit>保存</button>
+    </div>
+</form>
+
+<!-- 数据来源选择弹框 -->
+<script type="text/html" id="dataSourceSelectDialog">
+    <form class="layui-form model-form">
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label w-auto">方法名称:</label>
+                    <div class="layui-input-inline mr10">
+                        <input name="name" class="layui-input" type="text" placeholder="请输入方法名称" maxlength="50"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button class="layui-btn icon-btn" id="search" lay-submit lay-filter="search">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-table" id="data-source-table" lay-filter="data-source-table"></table>
+        </div>
+    </form>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="data-source-submit" lay-submit>确定</button>
+    </div>
+</script>
+
+<!-- tab数据来源添加弹框 -->
+<script type="text/html" id="tabGroupDialog">
+    <form class="layui-form model-form">
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label w-auto">栏目名称:</label>
+                    <div class="layui-input-inline mr10">
+                        <input name="name" class="layui-input" type="text" placeholder="请输入栏目名称" maxlength="50"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button class="layui-btn icon-btn" id="tab-group-search" lay-submit lay-filter="tab-group-search">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <!-- 数据表格 -->
+            <table class="layui-table" id="tab-group-table" lay-filter="tab-group-table"></table>
+        </div>
+    </form>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="tab-group-submit" lay-submit>保存</button>
+    </div>
+</script>
+<script src="/assets/js/web.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/lib/codemirror.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/addon/hint/show-hint.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/addon/hint/xml-hint.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/addon/hint/html-hint.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/mode/xml/xml.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/mode/javascript/javascript.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script type="text/javascript" src="/assets/libs/codemirror/mode/css/css.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'tagsInput', 'code'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var code = layui.code;
+
+        var tagsInput;
+        var dataSourceLayer = null;
+        var tabGroupLayer = null;
+        var columnTypeArr = [];
+        var selectColumnType = null;
+        var tabids = [];//已选标签组的id集合
+        var tabCheckData = [];//已选标签组的数据集合
+        var setting = {
+            head: {"show": 0},
+            viewDetail: {type: 'tabs', iW: 0, iH: 0},
+            viewMore: {type: 'tabs', iW: 0, iH: 0}
+        }//扩展设置项，head默认不显示
+
+        var msgBox = [];
+
+        //表单数据初始化
+        var layerData = admin.getLayerData('#column-edit-form');
+
+        //初始化代码编辑器
+        var editor = CodeMirror.fromTextArea(document.getElementById("template"), {
+            mode: "text/html"
+        });
+
+        if (layerData) {
+            //showHead单选框渲染
+            setting = $.extend(true, setting, JSON.parse(layerData.setting));
+            layerData.showHead = setting.head.show;
+            layerData.viewDetail = setting.viewDetail.type;
+            layerData.viewMore = setting.viewMore.type;
+            //详情打开方式渲染
+            if (layerData.viewDetail == 'dialog') {
+                $('#detail-dialog-setting').show();
+                layerData.detailW = setting.viewType.iW;
+                layerData.detailH = setting.viewType.iH;
+            }
+            //更多打开方式渲染
+            if (layerData.viewMore == 'dialog') {
+                $('#more-dialog-setting').show();
+                layerData.moreW = setting.viewType.iW;
+                layerData.moreH = setting.viewType.iH;
+            }
+            setTimeout(function () {
+                editor.setValue(layerData.template);
+            }, 100)
+        }
+
+
+        //初始化标签组控件
+        function initTagsInput() {
+            tagsInput = $('#select-tab-btn').tagsInput({
+                interactive: false,
+                onAddTag: function (tag) {
+                    // console.log('增加了' + tag)
+                },
+                onRemoveTag: function (tag) {
+                    $(tabCheckData).each(function (i, d) {
+                        if (d.name == tag) {
+                            tabids.splice(i, 1);
+                            tabCheckData.splice(i, 1);
+                        }
+                    })
+                    $('input[name="tabTagId"]').val(tabids.toString());
+                }
+            });
+
+            $('.tagsinput').click(function () {
+                showTabGroupDialog();
+            })
+        }
+
+        //获取消息盒子列表
+        getAllMsgBox();
+
+        function initColumnType() {
+            admin.req(config.ms_admin_api + 'portalColumnType/findAll', {}, function (res) {
+                if (res.code == 0) {
+                    $("#columnTypeKey").empty();
+                    $("#columnTypeKey").append(new Option("请选择", ""));
+                    $.each(res.data, function (index, item) {
+                        $('#columnTypeKey').append(new Option(item.name, item.key));
+                        columnTypeArr.push(item);//将类型存起来，提交需要 columnTypeKey
+                    });
+                    if (layerData) {//编辑回显
+                        if (layerData.columnType == 'tab') {
+                            $('#select-tab-id').removeClass('layui-hide')
+                            $('#select-data-source-id').addClass('layui-hide');
+                            //回显标签组
+                            tabids = layerData.tabTagId.split(',');
+                            if (layerData.tabTagName) {
+                                initTagsInput();
+                                var arr = layerData.tabTagName.split(',');
+                                if (arr.length == tabids.length) {
+                                    $(arr).each(function (i, d) {
+                                        tagsInput.addTag(d);
+                                        tabCheckData.push({name: d, id: tabids[i]});
+                                    })
+                                }
+                            }
+                            $('.view-type').hide();
+                        }else if(layerData.columnType == 'box'){
+                            $('#box-radio-id').empty();
+                            $('.view-type').show();
+                            $('.box-radio-view').removeClass('layui-hide')
+                            $('#select-data-source-id').addClass('layui-hide');
+                            for (var i=0;i<msgBox.length;i++){
+                                $('#box-radio-id').append('<input type="radio" '+(layerData.key==msgBox[i].key?"checked":"")+' name="boxTagKey" value="'+msgBox[i].key+'" title="'+msgBox[i].name+'"/>');
+                            }
+                            form.render();
+                        } else {
+                            $('#select-data-btn').val(layerData.dataOriginExe);
+                        }
+                        form.val('column-edit-form', layerData);
+                    }
+                    form.render();
+                } else {
+                    admin.error(res.msg);
+                }
+            });
+        }
+
+        $('#select-data-btn').click(function () {
+            shwoSelectDataSourceDialog();
+            return false;
+        });
+
+        $('#getDataFormat').click(function () {
+            showDataFormat();
+            return false;
+        });
+
+        //获取所有盒子列表
+        function getAllMsgBox(){
+            admin.req(config.ms_admin_api + 'portalMsgBox/findAll', {}, function (res) {
+                if (res.code == 0) {
+                    msgBox = res.data;
+                    initColumnType();
+                } else {
+                    admin.error(res.msg);
+                }
+            });
+        }
+
+        //查看数据格式
+        function showDataFormat() {
+            var url = $('#select-data-btn').val();
+            if (url) {
+                //请求接口，获取数据格式
+                url = ($("input[name='dataSourceModel']").val()=='alone'?'':$("input[name='dataSourceMicroName']")+'/') + url;
+                admin.req( url, null, function (res) {
+                    if (res.code === 0) {
+                        // $('#showDataFormat').removeClass("layui-hide");
+                        if (admin.util.isArray(res.data) && res.data.length > 0) res.data.length = 1;
+                        $('#data-format').show();
+                        $('#data-format-code').html(admin.util.Obj2Str(res));
+                        code({height: '100px'});
+                    } else {
+                        layer.closeAll('loading');
+                        admin.error(data.msg);
+                    }
+                }, "GET");
+            } else {
+                alert('请选择数据来源');
+            }
+        }
+
+        // 表单提交事件
+        form.on('submit(column-edit-form-submit)', function (data) {
+            var url = config.ms_admin_api + 'portalColumn/saveOrUpdate';
+            setting.head.show = data.field.showHead;
+            setting.viewDetail = {};
+            setting.viewDetail.type = $('input[name="viewDetail"]:checked').val();
+            if (setting.viewDetail.type == 'dialog') {
+                setting.viewDetail.iW = $('input[name="detailW"]').val();
+                setting.viewDetail.iH = $('input[name="detailH"]').val();
+            }
+            setting.viewMore = {};
+            setting.viewMore.type = $('input[name="viewMore"]:checked').val();
+            if (setting.viewMore.type == 'dialog') {
+                setting.viewMore.iW = $('input[name="moreW"]').val();
+                setting.viewMore.iH = $('input[name="moreH"]').val();
+            }
+            data.field.setting = JSON.stringify(setting);//转字符串
+            // data.field.columnTypeId = $('#columnTypeId').val;
+            data.field.template = editor.getValue();
+            layer.load(2);
+            admin.req(url, data.field, function (data) {
+                if (data.code === 0) {
+                    layer.closeAll('loading');
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST");
+            return false;
+        });
+
+        //详情查看方式
+        form.on("radio(viewDetail)", function (data) {
+            if (data.value == 'dialog') {
+                $('#detail-dialog-setting').show();
+            } else {
+                $('#detail-dialog-setting').hide();
+            }
+        })
+
+        //更多查看方式
+        form.on("radio(viewMore)", function (data) {
+            if (data.value == 'dialog') {
+                $('#more-dialog-setting').show();
+            } else {
+                $('#more-dialog-setting').hide();
+            }
+        })
+
+        form.on('select(columnTypeKey)', function (data) {
+            selectColumnType = data.value;//选中的栏目类型，选中tab，后续有用到
+            if (data.value == 'tab') {
+                $('#select-tab-id').removeClass('layui-hide')
+                $('#select-data-source-id').addClass('layui-hide');
+                $('.box-radio-view').addClass('layui-hide')
+                $('.view-type').hide();
+                initTagsInput();
+                form.val('column-edit-form', {
+                    "dataOriginExe": ''
+                });
+            } else if (data.value == 'box'){
+                $('#box-radio-id').empty();
+                $('.view-type').show();
+                $('.box-radio-view').removeClass('layui-hide')
+                $('#select-data-source-id').addClass('layui-hide');
+              
+                for (var i=0;i<msgBox.length;i++){
+                    $('#box-radio-id').append('<input type="radio" '+(i?"":"checked")+' name="boxTagKey" value="'+msgBox[i].key+'" title="'+msgBox[i].name+'"/>');
+                }
+                form.render();
+
+            }else {
+                $('.view-type').show();
+                $('#select-data-source-id').removeClass('layui-hide')
+                $('#select-tab-id').addClass('layui-hide');
+                $('.box-radio-view').addClass('layui-hide')
+                form.val('column-edit-form', {
+                    "tabTagId": ''
+                });
+            }
+            admin.req(config.ms_admin_api + 'portalColumnType/findByKey?key=' + data.value, null, function (res) {
+                if (res.code === 0) {
+                    editor.setValue(res.data.template);
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(res.msg);
+                }
+            });
+            var columnType = getColumnType(data.value);
+            $('#columnTypeId').val(columnType.id);
+
+            form.render();
+            return false;
+        });
+
+        function getColumnType(key) {
+            for (var i = 0; i < columnTypeArr.length; i++) {
+                if (columnTypeArr[i].key == key) {
+                    return columnTypeArr[i];
+                }
+            }
+        }
+
+        // 查询按钮事件
+        form.on('submit(search)', function (data) {
+            table.reload('data-source-table', {where: {"name": data.field.name}});
+            return false;
+        });
+
+        // 数据来源添加按钮
+        form.on('submit(data-source-submit)', function (data) {
+            var checkStatus = table.checkStatus('data-source-table');
+            var checkData = checkStatus.data;
+            if (checkData.length == 0) {
+                layer.msg("至少选择一条记录", {icon: 4});
+                return;
+            }
+            var dataOriginExe = '';
+            if (checkData[0].model == 'alone'){//单体
+                dataOriginExe = checkData[0].url;
+            }else if (checkData[0].model == 'microserver'){
+                dataOriginExe = (checkData[0].microserverName + "/"+checkData[0].url).replace("//","/");
+            }
+            form.val('column-edit-form', {
+                "dataOriginExe": dataOriginExe,
+                "dataSourceId": checkData[0].id
+            });
+            $('#select-data-btn').val(dataOriginExe);
+            form.render();
+            layer.close(dataSourceLayer);
+            return false;
+        });
+
+
+        //弹框显示数据来源（本地） data-source-select-btn
+        var shwoSelectDataSourceDialog = function (data) {
+            dataSourceLayer = admin.open({
+                title: '数据来源',
+                type: 1,
+                area: '650px',
+                content: dataSourceSelectDialog.innerHTML, //这里content是一个普通的String
+                success: function (layero, dIndex) {
+                    // 渲染表格
+                    var renderTable = function (param) {
+                        ins = table.render({
+                            elem: '#data-source-table',
+                            skin: "line",
+                            height: '400px',
+                            url: config.base_server + config.ms_admin_api + 'portalDataSource/pageList',
+                            cellMinWidth: 100,
+                            headers: config.getAjaxHeadersJo(),
+                            parseData: function (res) {
+                                config.layuiAjaxSuccessBefore(res)
+                            },
+                            done: admin.renderPerm,
+                            cols: [[
+                                {type: 'checkbox'},
+                                {field: 'name', minWidth: 80, title: '方法名称'},
+                                {
+                                    field: 'microserverName', minWidth: 80, title: '微服务名称',
+                                    templet: function (d) {
+                                        if (d.microserverName == null || d.microserverName == '') {
+                                            return '-';
+                                        }
+                                        return d.microserverName;
+                                    }
+                                },
+                                {field: 'url', minWidth: 80, title: '接口资源地址'}
+                            ]]
+                        });
+                    };
+                    renderTable();
+                }
+            });
+        };
+
+        //Tab弹框显示数据来源
+        var showTabGroupDialog = function (data) {
+            tabGroupLayer = admin.open({
+                title: '绑定Tab',
+                type: 1,
+                area: '650px',
+                content: tabGroupDialog.innerHTML, //这里content是一个普通的String
+                success: function (layero, dIndex) {
+                    // 渲染表格
+                    var renderTable = function (param) {
+                        ins = table.render({
+                            elem: '#tab-group-table',
+                            skin: "line",
+                            height: '400px',
+                            url: config.base_server + config.ms_admin_api + 'portalColumn/findByExcludeTypeAndIds',
+                            page: {
+                                layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                            },
+                            where: {"type": selectColumnType, "excludeIds": tabids.toString()},
+                            cellMinWidth: 100,
+                            headers: config.getAjaxHeadersJo(),
+                            parseData: function (res) {
+                                config.layuiAjaxSuccessBefore(res)
+                            },
+                            done: admin.renderPerm,
+                            cols: [[
+                                {type: 'checkbox'},
+                                {field: 'name', minWidth: 80, title: '类型名称'},
+                                {field: 'key', minWidth: 80, title: 'Key值'}
+                            ]]
+                        });
+                    };
+                    renderTable();
+                }
+            });
+        };
+
+        // tab组查询按钮事件
+        form.on('submit(tab-group-search)', function (data) {
+            table.reload('tab-group-table', {where: {"name": data.field.name}});
+            return false;
+        });
+
+
+        // tab组添加按钮
+        form.on('submit(tab-group-submit)', function (data) {
+            var checkStatus = table.checkStatus('tab-group-table');
+            var checkData = checkStatus.data;
+            if (checkData.length == 0) {
+                layer.msg("至少选择一条记录", {icon: 4});
+                return;
+            }
+            for (var i = 0; i < checkData.length; i++) {
+                tabids.push(checkData[i].id)
+                tabCheckData.push(checkData[i]);
+                $('#select-tab-btn').addTag(checkData[i].name);
+            }
+            form.val('column-edit-form', {
+                "tabTagId": tabids.toString()
+            });
+            form.render();
+            layer.close(tabGroupLayer);
+            return false;
+        });
+
+    });
+</script>

@@ -1,0 +1,389 @@
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <!-- 查询操作区 -->
+            <form id="kgInfo-search-form" class="layui-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label w-auto">搜索:</label>
+                        <div class="layui-input-inline mr10">
+                            <select id="kgInfo-search-field">
+                                <option value="">-请选择搜索字段-</option>
+                                <option value="kgName" selected>图谱名称</option>
+                                <option value="kgCode">图谱编码</option>
+                                <option value="kgDesc">图谱描述</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <div class="layui-input-inline mr10">
+                            <input id="kgInfo-search-value" class="layui-input" type="text" placeholder="输入关键字">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" id="kgInfo-search-btn" lay-submit lay-filter="kgInfo-search-btn">
+                            <i class="layui-icon">&#xe615;</i>查询
+                        </button>
+                        <button class="layui-btn icon-btn" id="kgInfo-search-reset" type="reset">
+                            <i class="layui-icon">&#xe666;</i>重置
+                        </button>
+                    </div>
+                </div>
+            </form>
+            <table style="width: 100%;" id="kgInfo-cardList"></table>
+            <!-- 操作按钮 -->
+<!--            <div class="layui-toolbar">-->
+<!--                <div class="layui-inline">-->
+<!--                    <button type="button" class="layui-btn" id="kgInfo-btn-add"><i class="layui-icon layui-icon-add-1" ></i>新增</button>-->
+<!--                    <button type="button" class="layui-btn" id="kgInfo-btn-del"><i class="layui-icon layui-icon-delete"></i>删除</button>-->
+<!--                </div>-->
+<!--            </div>-->
+            <!-- 数据表格 -->
+<!--            <table class="layui-table" id="kgInfo-table" lay-filter="kgInfo-table"></table>-->
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="kgInfo-tablebar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">修改</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="del">删除</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="design">设计</a>
+    <a class="layui-btn-opt layui-btn-xs importData" data-id="{{d.id}}">导入节点</a>
+    <a class="layui-btn-opt layui-btn-xs importLinkData" data-id="{{d.id}}">导入关系</a>
+</script>
+
+<script>
+    layui.extend({
+        cardTable: 'kgCardTable/cardTable'
+    }).use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit', 'upload', 'cardTable'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var layedit = layui.layedit;
+        var cardTable = layui.cardTable;
+        var util = layui.util;
+        var $ = layui.jquery;
+        var upload = layui.upload;
+
+        // 页面初始化加载
+        $(function () {
+            form.render('select');
+            // renderTable();
+            renderCarTable();
+        });
+
+        function renderCarTable(){
+            cardTable.render({
+                elem: "#kgInfo-cardList",// 构建的模型
+                url: config.base_server + config.ms_kg_api + "kgInfo/page",// 数据 url 连接
+                loading: true,//是否加载
+                limit: 0, //每页数量默认是每行数量的双倍-1
+                linenum: 4, //每行数量 2,3,4,6
+                currentPage: 1,//当前页
+                limits:[],     //页码
+                page: true, //是否分页
+                layout: ['count', 'prev', 'page', 'next','limit', 'skip'],//分页控件
+                request: {
+                    pageName: 'current' //页码的参数名称，默认：page
+                    , limitName: 'size' //每页数据量的参数名，默认：limit
+                    , idName: 'id'       //主键名称，默认：id
+                    , titleName: 'kgName' //标题名称，默认：title
+                    , remarkName: 'kgDesc' //备注名称，默认：remark
+                    , timeName: 'createTime' //时间名称，默认：time
+                    , codeName: 'kgCode' //时间名称，默认：time
+                },
+                response: {
+                    statusName: 'code' //规定数据状态的字段名称，默认：code
+                    , statusCode: 0 //规定成功的状态码，默认：0
+                    , msgName: 'msg' //规定状态信息的字段名称，默认：msg
+                    , countName: 'data.total' //规定数据总数的字段名称，默认：count
+                    , dataName: 'data.records' //规定数据列表的字段名称，默认：data
+                },
+                clickItem: function(row){
+                    console.log(row)
+                    admin.putTempData('design-view-kgId', row.id);
+                    window.location.href = "#/kg/kgNode/list";
+                },
+                // 完 成 函 数
+                done: function (obj, option) {
+                    upload.render({
+                        elem: '.importData'
+                        , url: config.base_server + config.ms_kg_api + 'kgInfo/importNodeData' //上传接口
+                        , accept: 'file'
+                        , data: {}
+                        , acceptMime: '.csv'
+                        , exts: 'csv' //只允许上传csv文件
+                        // , headers: config.getAjaxHeadersJo({
+                        //     'data': {id: $(this.item[0]).attr('data-id')}
+                        // })
+                        // , headers: {'Authorization': 'bearer ' + config.getToken().access_token}
+                        , before: function (obj) { //obj参数包含的信息，跟 choose回调完全一致，可参见上文。
+                            var id = $(this.item[0]).attr('data-id');
+                            this.data = {
+                                id: id
+                            }
+                            this.headers = config.getAjaxHeadersJo({
+                                'data': {id: id}
+                            })
+                        }
+                        , done: function (res) {
+                            if (res.code === 0) {
+                                layer.alert("导入成功");
+                            }
+                        }
+                        , error: function () {
+                            console.log('导入失败');
+                        }
+                    })
+                    upload.render({
+                        elem: '.importLinkData'
+                        , url: config.base_server + config.ms_kg_api + 'kgInfo/importLinkData' //上传接口
+                        , accept: 'file'
+                        , data: {}
+                        , acceptMime: '.csv'
+                        , exts: 'csv' //只允许上传csv文件
+                        // , headers: config.getAjaxHeadersJo({
+                        //     'data': {id: $(this.item[0]).attr('data-id')}
+                        // })
+                        // , headers: {'Authorization': 'bearer ' + config.getToken().access_token}
+                        , before: function (obj) { //obj参数包含的信息，跟 choose回调完全一致，可参见上文。
+                            var id = $(this.item[0]).attr('data-id');
+                            this.data = {
+                                id: id
+                            }
+                            this.headers = config.getAjaxHeadersJo({
+                                'data': {id: id}
+                            })
+                        }
+                        , done: function (res) {
+                            if (res.code === 0) {
+                                layer.alert("导入成功");
+                            }
+                        }
+                        , error: function () {
+                            console.log('导入失败');
+                        }
+                    })
+                    // 删除数据
+                    $('.card-del').click(function () {
+                        var id = $(this).attr('data-id');
+                        del([id])
+                    });
+                    // 编辑数据
+                    $('.card-edit').click(function () {
+                        var id = $(this).attr('data-id');
+                        admin.req(config.ms_kg_api + 'kgInfo/' + id, null, function (response) {
+                            layer.closeAll('loading');
+                            if (response.code === 0) {
+                                showForm(response.data);
+                            } else {
+                                admin.error(response.msg);
+                            }
+                        }, 'GET');
+
+                    });
+                    // 添加数据按钮事件
+                    $('#kgInfo-btn-add').click(function () {
+                        showForm();
+                    });
+                }
+            })
+        }
+
+        // 渲染表格
+        function renderTable(params) {
+            table.render({
+                elem: '#kgInfo-table',
+                skin: "line",
+                url: config.base_server + config.ms_kg_api + 'kgInfo/page',
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    return {
+                        "code": res.code,
+                        "msg": res.msg,
+                        "count": (res.data||{}).total,
+                        "data": (res.data||{}).records
+                    };
+                },
+                request: {
+                    pageName: 'current',
+                    limitName: 'size'
+                },
+                where: {},
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 120,
+                limit: 5,
+                cols: [[
+                    // {type: 'numbers'},
+                    {type: 'checkbox'},
+                    {sort: false, field: 'kgName', title: '图谱名称'},
+                    {sort: false, field: 'kgCode', title: '图谱编码'},
+                    {sort: false, field: 'kgDesc', title: '图谱描述'},
+                    {sort: false, field: 'createTime', title: '创建时间'},
+                    {align: 'center', toolbar: '#kgInfo-tablebar', title: '操作', width: 300, fixed: 'right'}
+                ]],
+                done: function (res, curr, count) {
+                    upload.render({
+                        elem: '.importData'
+                        , url: config.base_server + config.ms_kg_api + 'kgInfo/importNodeData' //上传接口
+                        , accept: 'file'
+                        , data: {}
+                        // , headers: config.getAjaxHeadersJo({
+                        //     'data': {id: $(this.item[0]).attr('data-id')}
+                        // })
+                        // , headers: {'Authorization': 'bearer ' + config.getToken().access_token}
+                        , before: function (obj) { //obj参数包含的信息，跟 choose回调完全一致，可参见上文。
+                            var id = $(this.item[0]).attr('data-id');
+                            this.data = {
+                                id: id
+                            }
+                            this.headers = config.getAjaxHeadersJo({
+                                'data': {id: id}
+                            })
+                        }
+                        , done: function (res) {
+                            if (res.code === 0) {
+                                layer.alert("导入成功");
+                            }
+                        }
+                        , error: function () {
+                            console.log('导入失败');
+                        }
+                    })
+                    upload.render({
+                        elem: '.importLinkData'
+                        , url: config.base_server + config.ms_kg_api + 'kgInfo/importLinkData' //上传接口
+                        , accept: 'file'
+                        , data: {}
+                        // , headers: {}
+                        // , headers: {'Authorization': 'bearer ' + config.getToken().access_token}
+                        , before: function (obj) { //obj参数包含的信息，跟 choose回调完全一致，可参见上文。
+                            var id = $(this.item[0]).attr('data-id');
+                            this.data = {
+                                id: id
+                            }
+                            this.headers = config.getAjaxHeadersJo({
+                                'data': {id: id}
+                            })
+                        }
+                        , done: function (res) {
+                            if (res.code === 0) {
+                                layer.alert("导入成功");
+                            }
+                        }
+                        , error: function () {
+                            console.log('导入失败');
+                        }
+                    })
+                }
+            });
+        }
+
+        // 列表操作列按钮事件
+        table.on('tool(kgInfo-table)', function (row) {
+            var data = row.data;
+            var layEvent = row.event;
+            if (layEvent === 'edit') {
+                showForm(data);
+            } else if (layEvent === 'del') {
+                del([data.id]);
+            } else if (layEvent === 'design') {
+                admin.putTempData('design-view-kgId', data.id);
+                window.location.href = "#/kg/kgNode/list";
+            }
+        });
+
+        // 查询按钮事件
+        form.on('submit(kgInfo-search-btn)', function () {
+            // table.reload('kgInfo-table', searchCondition());
+            cardTable.reload("kgInfo-cardList", searchCondition());
+            return false;
+        });
+
+        // 清除查询
+        $('#kgInfo-search-reset').click(function () {
+            table.reload('kgInfo-table', {where: null});
+        });
+
+        // // 添加数据按钮事件
+        // $('#kgInfo-btn-add').click(function () {
+        //     showForm();
+        // });
+
+        // 批量删除数据按钮事件
+        $('#kgInfo-btn-del').click(function () {
+            var checkStatus = table.checkStatus('kgInfo-table');
+            var data = checkStatus.data;
+            if (data.length > 0) {
+                var ids = data.map(function (item) {
+                    return item.id
+                })
+                del(ids);
+            } else {
+                admin.error('请选择要删除的数据行')
+            }
+        });
+
+        // 弹出表单Form
+        function showForm(data) {
+            var action = data ? '修改' : '新增';
+            admin.popupCenter({
+                title: action + '知识图谱信息表',
+                area: ['600px', '350px'],
+                data: data,
+                url: 'components/kg/kgInfo/form.html',
+                end: function () {
+                    var kgInfoData = admin.getTempData('kgInfoData');
+                    admin.putTempData("kgInfoData", null);
+                    if(kgInfoData){
+                        cardTable.reload("kgInfo-cardList");
+                    }
+                }
+            });
+        }
+
+        // 构造查询条件
+        function searchCondition() {
+            var condition = {
+                kgName: null,
+                kgCode: null,
+                kgDesc: null
+            }
+            var field = $('#kgInfo-search-field').val();
+            if(null == field || '' == field){
+                admin.error('请选择查询字段')
+                return false;
+            }else {
+                condition[field] = $('#kgInfo-search-value').val();
+            }
+            return {where: condition};
+        }
+
+        // 根据传入的 id 列表删除数据
+        function del(ids) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_kg_api + 'kgInfo/delete', {ids: ids.join(',')}, function (response) {
+                    layer.closeAll('loading');
+                    if (response.code === 0) {
+                        admin.success(response.msg);
+                        // table.reload('kgInfo-table');
+                        cardTable.reload("kgInfo-cardList");
+                    } else {
+                        admin.error(response.msg);
+                    }
+                }, 'POST');
+            });
+        }
+    });
+</script>

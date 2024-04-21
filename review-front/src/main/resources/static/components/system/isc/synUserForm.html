@@ -1,0 +1,304 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- <script type="text/javascript" src="../../assets/libs/jquery/jquery-3.2.1.min.js"></script> -->
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/exhide.js"></script>
+<script type="text/javascript" src="./assets/module/zTree/fuzzysearch.js"></script>
+<style>
+    #isc-syn-user-form .layui-inline {
+        width: 268px;
+    }
+    .select-role-body{
+        overflow: scroll;
+        height: 400px;
+    }
+</style>
+<!-- user表单弹窗 -->
+<form id="isc-syn-user-form" lay-filter="isc-syn-user-form" class="layui-form model-form">
+    <input name="id" type="hidden"/>
+    <input name="orgId" id="orgId" type="hidden"/>
+    <div class="model-form-body-noscroll">
+        <div class="layui-form-item" id="synUserNameDivId">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">账号</label>
+                <div class="layui-input-block">
+                    <input disabled id="userName" name="userName" type="text" class="layui-input" />
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">所属机构</label>
+            <div class="layui-input-block">
+                <input type="text" id="isc-syn-user-org-select-tree" name="orgName" lay-verify="required" readonly placeholder="请选择所属组织"
+                       lay-filter="isc-syn-user-org-select-tree" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label  form-item-required">角色</label>
+            <div class="layui-input-block">
+                <input type="text" id="isc-syn-user-role-select-tree" name="roleId" readonly placeholder="请选择" lay-verify="required"
+                       class="layui-input">
+            </div>
+        </div>
+
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="isc-syn-user-form-submit" lay-submit>保存</button>
+    </div>
+</form>
+<script src="/assets/js/web.js"></script>
+<!--角色列表弹框-->
+<script type="text/html" id="iscSynRoleListDialog">
+    <div style="margin: 10px">
+        <div class="layui-inline">
+            <input class="layui-input" type="text" value="" id="keywordRole" style="width: 200px;float: left" placeholder="搜索">
+			<button type="button" class="layui-btn layui-btn-primary myClear" id="myClearId"
+                    style="margin-left: -5px;">
+                重置
+            </button>
+			<button type="button" id="menusExpand" class="layui-btn layui-btn-primary" style="margin-left: 20px">全部展开
+            </button>
+            <button type="button" id="menusFold" class="layui-btn layui-btn-primary">全部折叠</button>
+        </div>
+        <div class="layui-row">
+            <div id="menuContent" class="menuContent layui-col-xs6 select-role-body">
+                <ul id="roleTreeMenu" class="ztree"></ul>
+            </div>
+            <div id="selected-isc-syn-role" class="layui-col-xs6 select-role-body" style="background-color: #F1F3F4;width:265px;padding: 5px 0px 0px 5px;margin: 5px 0px 0px 35px">
+            </div>
+        </div>
+    </div>
+
+</script>
+
+<script>
+    layui.use(['layer', 'admin', 'config', 'sm', 'form', 'formSelects'], function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        // var formSelects = layui.formSelects;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var SM = layui.sm;
+        var illegalUserName = '';
+        form.render('radio');
+        //是否修改标识
+        var selectRoleData = [];
+        var selectRoleInitData = [];
+
+        // 获取所有角色
+        layer.load(2);
+        var userIds = [];
+        // 回显user数据
+        var user = admin.getLayerData('#isc-syn-user-form');
+        if (user.batch){
+            userIds = user.ids;
+            $('#synUserNameDivId').hide();
+        }else {
+            userIds.push(user.id);
+        }
+        $('#isc-syn-user-form').attr('method', 'POST');
+        form.val('isc-syn-user-form', user);
+
+        /**
+         * 显示选中的角色选项
+         */
+        function addSelectedRoleItem(sourceObj,nodeData){
+            // $('<div id="'+nodeData.id+'"><span>'+nodeData.resName+'</span></div>').appendTo(sourceObj);
+            $('<div style="margin-bottom: 5px" id="'+nodeData.id+'"><button type="button" class="layui-btn layui-btn-primary layui-btn-radius">'+nodeData.resName+'</button></div>').appendTo(sourceObj);
+            selectRoleData.push(nodeData.id);
+        }
+
+        function removeSelectedRoleItem(nodeData){
+            selectRoleData.splice(selectRoleData.indexOf(nodeData.id), 1);
+            var box=document.getElementById(nodeData.id);
+            box.remove();
+        }
+
+        function removeAllSelectedRoleItem(){
+            $('#selected-isc-syn-role').empty();
+            selectRoleData = [];
+        }
+
+        function resetSelectedData(){
+            $('#selected-isc-syn-role').empty();
+            selectRoleData = [];
+            var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+            var nodes = zTree.getCheckedNodes(true);
+            if (nodes){
+                for (var i = 0; i < nodes.length; i++) {
+                    addSelectedRoleItem($('#selected-isc-syn-role'),nodes[i]);
+                    // $('<div id="'+nodes[i].id+'"><span>'+nodes[i].resName+'</span></div>').appendTo($('#selected-isc-syn-role'));
+                    // $('<div id="'+nodes[i].id+'"><button type="button" class="layui-btn layui-btn-primary layui-btn-radius">'+nodes[i].resName+'</button></div>').appendTo($('#selected-isc-syn-role'));
+                    // selectRoleData.push(nodes[i].id);
+                }
+            }
+        }
+
+        $('#isc-syn-user-org-select-tree').click(function () {
+
+            admin.showOrgSelectDialog(false, {}, function (res) {
+                if (res) {
+                    $("#orgId").val(res.id);
+                    $("#orgIdent").val(res.orgIdent);
+                    $("#isc-syn-user-org-select-tree").val(res.name);
+                }
+            })
+        });
+        function InitialZtree(isMobile) {
+            var param = {userId:user?user.id:''};
+            if (config.isEnableDev) param.isEnableDev = true;
+            param.isMobile = isMobile;
+            admin.req(config.ms_admin_api + 'role/selectOrgRoleTree', param, function (data) {
+               	var result1 = $.fn.zTree.init($('#roleTreeMenu'), setting, data);
+               	console.log(result1);
+                if(result1){
+	                fuzzySearch('roleTreeMenu', '#keywordRole', true, true); //初始化模糊搜索方法
+	                var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+	                resetSelectedData();
+	                $("#menusExpand").bind("click", function () {
+	                    zTree.expandAll(true);
+	                });
+	                $("#menusFold").bind("click", function () {
+	                    zTree.expandAll(false);
+	                });
+	                $('#myClearId').bind('click', function () {
+                        $('#keywordRole').val('');
+                        var result2 = $.fn.zTree.init($('#roleTreeMenu'), setting, data);
+                        if(result2){
+                        	fuzzySearch('roleTreeMenu', '#keywordRole', true, true); //初始化模糊搜索方法
+                        }
+                    });
+                }
+                layer.closeAll('loading');
+
+            }, 'GET');
+        }
+        var setting = {
+                check: {enable: true},
+                data: {
+                    simpleData: {
+                        enable: true,
+                        idKey: "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                        pIdKey: "pid",
+                    },
+                    key: {
+                        name: "resName"
+                    }
+                },
+                callback: {
+                    onCheck: onCheck
+                }
+            };
+        function onCheck(e, treeId, treeNode) {
+            //树对象
+            var zTree = $.fn.zTree.getZTreeObj("roleTreeMenu");
+            if(treeNode.checked){    //注意，这里的树节点的checked状态表示勾选之后的状态
+                if(config.isEnableUserSelectRoleRadio){
+                    removeAllSelectedRoleItem();
+                    zTree.checkAllNodes(false);//取消所有节点的选中状态
+                    zTree.checkNode(treeNode,true,false,false);//重新选中被勾选的节点
+                }
+            }
+            if (selectRoleData.indexOf(treeNode.id) > -1) {
+                removeSelectedRoleItem(treeNode);
+            }else {
+      			addSelectedRoleItem($('#selected-isc-syn-role'),treeNode);
+            }
+        }
+
+        function roleTreeClick(obj, isMobile){
+            admin.open({
+                type: 1,
+                title: '角色绑定',
+                area: ['700px', '550px'],
+                content: $('#iscSynRoleListDialog').html(),
+                btn: ['确定', '关闭'],
+                //窗口弹出回调
+                success: function (layero, index) {
+                    layer.closeAll('loading');
+                    // $(layero).children('.layui-layer-content').css('overflow-y', 'auto');
+                    layer.load(2);
+
+
+                    var selectRole = $('#selected-isc-syn-role').html('');
+                    form.render('select')
+                    InitialZtree(isMobile);
+
+                },
+                //确定回调
+                yes: function (index,layero) {
+                    var search = $('#keywordRole').val();
+                    if (admin.util.isNotNullOrEmpty(search)) {
+                        admin.error("请先清空搜索栏")
+                        return;
+                    }
+                    var treeObj = $.fn.zTree.getZTreeObj('roleTreeMenu');
+                    var nodes = treeObj.getCheckedNodes(true);
+                    var names = new Array();
+                    for (var i = 0; i < nodes.length; i++) {
+                        names[i] = nodes[i].resName;
+                    }
+                    obj.val(names.join(','));
+                    layer.close(index);
+                },
+                //关闭按钮回调
+                btn2: function(index, layero){
+                    //按钮【按钮二，关闭】的回调
+                    resetSelectedData();
+                    layer.close(index);
+                },
+                //右上角关闭按钮回调
+                cancel: function(){
+                    //右上角关闭回调
+                    resetSelectedData();
+                }
+            });
+        }
+        $('#isc-syn-user-role-select-tree').click(function () {
+        	roleTreeClick($('#isc-syn-user-role-select-tree'), $("#isMobile").val());
+
+        });
+
+        // 表单提交事件
+        form.on('submit(isc-syn-user-form-submit)', function (data) {
+            var obj = {};
+            var roleIdList = selectRoleData.concat(selectRoleInitData);
+            obj.roleIds = roleIdList;
+            obj.orgId = data.field.orgId;
+            obj.ids = userIds;
+            layer.load(2);
+            admin.req(config.ms_admin_api + 'iscSynUser/settingRole', JSON.stringify(obj), function (data) {
+                layer.closeAll('loading');
+                if (data.code == 0) {
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(data.msg);
+                }
+            }, "POST", 'application/json');
+            return false;
+        });
+        //表单自定义验证
+        form.verify({
+            userName: function (value, item) {
+                var userName = illegalUserName.split(",")
+                for (var i = 0; i < userName.length; i++) {
+                    if (!(null == value || undefined == value || value.length == 0) && (value == userName[i])) {
+                        return "不能创建默认账号的用户";
+                        return false;
+                    }
+                }
+            }
+        });
+        form.render('select')
+        layer.closeAll('loading');
+    });
+
+</script>

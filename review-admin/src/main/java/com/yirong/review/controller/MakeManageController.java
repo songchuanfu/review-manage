@@ -14,17 +14,19 @@ import com.yirong.csp.common.utils.StringUtils;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
 import com.yirong.review.entity.MakeExecute;
-import com.yirong.review.entity.TaskFile;
 import com.yirong.review.entity.MakeManage;
+import com.yirong.review.entity.TaskFile;
 import com.yirong.review.service.IMakeExecuteService;
-import com.yirong.review.service.ITaskFileService;
 import com.yirong.review.service.IMakeManageService;
+import com.yirong.review.service.ITaskFileService;
+import com.yirong.review.util.StringUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -76,12 +78,41 @@ public class MakeManageController {
         //查询当前用户信息
         user = adminService.findByUserName(user.getUserName());
 
-        MakeManage entity=makeManageService.saveOrUpdateMakeManage(makeManage,user,taskFileService);
-//        List<SocialBussinessFile> list = socialBussinessFileService.findListByBusinessId(entity.getId());
-//        if(list!=null&&list.size()>0){
-//            entity.setList(list);
-//        }
-        return Result.succeedWith(entity, CodeEnum.SUCCESS.getCode(), "修改成功");
+        // 发布id
+        String publishId = makeManage.getPublishId();
+        MakeManage entity;
+        MakeManage entityPraise;
+        if (StringUtil.isNotNullOrEmpty(publishId)) {
+            entity = makeManageService.getById(publishId);
+            QueryWrapper<TaskFile> fileQueryWrapper = new QueryWrapper<>();
+            fileQueryWrapper.eq("task_id",entity.getId());
+            List<TaskFile> list = taskFileService.list(fileQueryWrapper);
+            if(list!=null&&list.size()>0){
+                entity.setTaskFiles(list);
+                List<String> uploadType = new ArrayList<>();
+                for (TaskFile taskFile : list) {
+                    uploadType.add(taskFile.getGroupType());
+                }
+                entity.setUploadType(uploadType);
+            }
+
+            QueryWrapper<MakeExecute> executeQueryWrapper = new QueryWrapper<>();
+            executeQueryWrapper.eq("make_id",entity.getId());
+            List<MakeExecute> makeExecuteList = makeExecuteService.list(executeQueryWrapper);
+            if(makeExecuteList!=null&&makeExecuteList.size()>0){
+                entity.setMakeExecutes(makeExecuteList);
+            }
+            // 列表页操作发布按钮时
+            entityPraise=entity;
+            entityPraise.setPublishStatus("1");
+        }else {
+            // 编辑或者新增页面，点击发布
+            entityPraise=makeManage;
+        }
+
+        entity=makeManageService.saveOrUpdateMakeManage(entityPraise,user,taskFileService);
+
+        return Result.succeedWith(entity, CodeEnum.SUCCESS.getCode(), "发布成功");
     }
     @ApiOperation("根据id查询任务发布")
     @GetMapping("/selectById")

@@ -1,0 +1,316 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    .row-input{
+        width: 100%;
+    }
+    .width-input{
+        width: 365px;
+    }
+</style>
+<form class="layui-form model-form" lay-filter="gen-form" id="gen-form">
+    <div class="model-form-body-noscroll">
+        <div class="layui-tab layui-tab-card" lay-filter="genFormTab">
+            <ul class="layui-tab-title">
+                <li class="layui-this">表信息</li>
+                <li>字段信息</li>
+            </ul>
+            <div class="layui-tab-content">
+                <div class="layui-tab-item layui-show">
+                    <input name="id" form="sysGenTable-form" type="hidden"/>
+                    <div class="model-form-body-noscroll">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label form-item-required">表名称:</label>
+                                <div class="layui-input-block width-input">
+                                    <input form="sysGenTable-form" name="tableName" placeholder="" type="text" class="layui-input" maxlength="200" lay-verType="tips"  lay-verify="required" disabled/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label form-item-required">表描述:</label>
+                                <div class="layui-input-block width-input">
+                                    <input form="sysGenTable-form" name="tableComment" placeholder="" type="text" class="layui-input" maxlength="500" lay-verType="tips"  lay-verify="required" disabled/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label form-item-required">实体类名称:</label>
+                                <div class="layui-input-block width-input">
+                                    <input form="sysGenTable-form" name="className" placeholder="" type="text" class="layui-input" maxlength="100" lay-verType="tips"  lay-verify="classNameVerify|required" />
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label form-item-required">生成包路径:</label>
+                                <div class="layui-input-block width-input">
+                                    <input form="sysGenTable-form" name="packageName" placeholder="" type="text" class="layui-input" maxlength="100" lay-verType="tips"  lay-verify="required" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label form-item-required">生成模块名:</label>
+                                <div class="layui-input-block width-input">
+                                    <input form="sysGenTable-form" name="moduleName" placeholder="" type="text" class="layui-input" maxlength="30" lay-verType="tips"  lay-verify="required" />
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label form-item-required">生成业务名:</label>
+                                <div class="layui-input-block width-input">
+                                    <input form="sysGenTable-form" name="businessName" placeholder="" type="text" class="layui-input" maxlength="30" lay-verType="tips"  lay-verify="required" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label form-item-required">生成功能名:</label>
+                                <div class="layui-input-block width-input">
+                                    <input form="sysGenTable-form" name="functionName" placeholder="" type="text" class="layui-input" maxlength="50" lay-verType="tips"  lay-verify="required" />
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label">作者:</label>
+                                <div class="layui-input-block width-input">
+                                    <input form="sysGenTable-form" name="functionAuthor" placeholder="" type="text" class="layui-input" maxlength="50" lay-verType="tips"  lay-verify="required" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">备注:</label>
+                            <div class="layui-input-block">
+                                <textarea form="sysGenTable-form" name="remark" placeholder="" type="text" class="layui-input" maxlength="500" lay-verType="tips" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-tab-item">
+                    <table form="sysGenTableColumn-form" class="layui-table" id="sysGenTableColumn-table" lay-filter="sysGenTableColumn-table"></table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="gen-form-submit" lay-submit>确定 </button>
+    </div>
+
+</form>
+<form id="sysGenTable-form" lay-filter="sysGenTable-form">
+</form>
+<form id="sysGenTableColumn-form" lay-filter="sysGenTableColumn-form" >
+</form>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'table', 'admin', 'config', 'form'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var signUtils = layui.signUtils;
+
+        var data = admin.getLayerData('#gen-form');
+        // if (layerData) {
+            form.val('gen-form', data);
+        // }
+        form.render();
+
+        // 渲染表格
+        var renderTable = function (data){
+            table.render({
+                elem: '#sysGenTableColumn-table',
+                skin: "line",
+                height: admin.calTableHeight('sysGenTableColumn-table'),
+                url: config.base_server + config.ms_generator_api + 'sysgentable/getSysGenTableCloumnByGenTableId',
+                where: {genTableId: data.id},
+                page: false,
+                cellMinWidth: 100,
+                height: 395,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: function (res, curr, count) {
+                    admin.renderPerm();
+                    $(".layui-table-body,.layui-table-box").css('overflow', 'scroll');
+                    $(".layui-table-cell").css('overflow', 'visible');
+                },
+                cols: [[
+                    {type: 'numbers', title: '序号'},
+                    {field: 'columnName', align: 'center', title: '列名称', width: 150},
+                    {field: 'columnComment', align: 'center', title: '列描述', edit: 'text',width: 180},
+                    {field: 'columnType', align: 'center', title: '列类型', width: 120},
+                    {field: 'required', align: 'center', title: '是否必填', templet: function (d) {
+                            return '<input type="checkbox" name="required" value="'+d.required+'" lay-skin="switch" lay-filter="switchRequired" lay-text="开|关" '+(d.required?'checked="checked"':'')+'/>'
+                        }
+                    },
+                    {field: 'edit', align: 'center', title: '是否可编辑', templet: function (d) {
+                            return '<input type="checkbox" name="edit" value="'+d.edit+'" lay-skin="switch" lay-filter="switchEdit" lay-text="开|关" '+(d.edit?'checked="checked"':'')+'/>'
+                        }
+                    },
+                    {field: 'list', align: 'center', title: '表格显示', templet: function (d) {
+                            return '<input type="checkbox" name="list" value="'+d.list+'" lay-skin="switch" lay-filter="switchList" lay-text="开|关" '+(d.list?'checked="checked"':'')+'/>'
+                        }
+                    },
+                    {field: 'query', align: 'center', title: '可搜索', templet: function (d) {
+                            return '<input type="checkbox" name="query" value="'+d.query+'" lay-skin="switch" lay-filter="switchQuery" lay-text="开|关" '+(d.query?'checked="checked"':'')+'/>'
+                        }
+                    },
+                    {field: 'formType', align: 'center', width: 150, title: '表单类型', templet: function (d) {
+                            return [
+                                '<select name="formType" id="formType_'+d.LAY_TABLE_INDEX+'" lay-filter="formType" lay-search="true" lay-verify="formType|required" value="'+d.formType+'" '+(d.edit?'':'disabled="disabled"')+' '+(d.edit?'lay-verify="required"': '')+'>',
+                                '<option value="">-请选择-</option>',
+                                '<option value="input" '+(d.formType == "input"?'selected="selected"':'')+'>文本框</option>',
+                                '<option value="textarea" '+(d.formType == "textarea"?'selected="selected"':'')+'>文本域</option>',
+                                '<option value="selects" '+(d.formType == "select"?'selected="selected"':'')+'>下拉框</option>',
+                                '<option value="radio" '+(d.formType == "radio"?'selected="selected"':'')+'>单选框</option>',
+                                '<option value="checkbox" '+(d.formType == "checkbox"?'selected="selected"':'')+'>复选框</option>',
+                                '<option value="datetime" '+(d.formType == "datetime"?'selected="selected"':'')+'>日期控件</option>',
+                                '</select>'
+                                ].join('')
+
+                        }
+                    },
+                    {field: 'seachType', align: 'center', width: 150, title: '搜索框类型', templet: function (d) {
+                        return [
+
+                                '<select name="seachType" id="seachType_'+d.LAY_TABLE_INDEX+'" lay-filter="seachType" lay-search="true" value="'+d.seachType+'" '+(d.query?'':'disabled="disabled"')+' '+(d.query?'lay-verify="required"': '')+'>',
+                                '<option value="">-请选择-</option>',
+                                '<option value="input" '+(d.seachType == "input"?'selected="selected"':'')+'>文本框</option>',
+                                '<option value="textarea" '+(d.seachType == "textarea"?'selected="selected"':'')+'>文本域</option>',
+                                '<option value="selects" '+(d.seachType == "select"?'selected="selected"':'')+'>下拉框</option>',
+                                '<option value="radio" '+(d.seachType == "radio"?'selected="selected"':'')+'>单选框</option>',
+                                '<option value="checkbox" '+(d.seachType == "checkbox"?'selected="selected"':'')+'>复选框</option>',
+                                '<option value="datetime" '+(d.seachType == "datetime"?'selected="selected"':'')+'>日期控件</option>',
+                                '</select>'
+                            ].join('')
+                        }
+                    },
+                    {field: 'sort', align: 'center', title: '可排序', templet: function (d) {
+                            return '<input type="checkbox" name="sort" value="'+d.sort+'" lay-skin="switch" lay-filter="switchSort" lay-text="开|关" '+(d.sort?'checked="checked"':'')+'/>'
+                        }
+                    }
+                ]]
+            });
+        };
+
+        renderTable(data);
+
+        table.on('edit(sysGenTableColumn-table)', function(data){
+            var selector  = data.tr.selector + ' td[data-field="'+data.field+'"] ',
+                oldText = $(selector + ' div').text();
+            if(admin.util.isNullOrEmpty(data.value)){
+                // layer.msg()
+                admin.error(data.title + '不能为空');
+                //还原
+                $(selector + ' input').val(oldText);
+            }
+        });
+
+        form.on('select(formType)', function(data){
+            formVaild(data, "请选择表单类型");
+            tableOnFn(data, data.value);
+        });
+
+        form.on('select(seachType)', function(data){
+            if(!data.elem.disabled){
+                formVaild(data, "请选择搜索框类型");
+            }
+            tableOnFn(data, data.value);
+        });
+
+        form.on('switch(switchRequired)', function(data){
+            var value = this.checked ? true : false;
+            tableOnFn(data, value);
+        });
+        form.on('switch(switchEdit)', function(data){
+            var value = this.checked ? true : false;
+            var elem = $(data.elem),
+                trIndex = elem.closest('td').closest('tr').data('index');
+            var id ="#formType_"+ trIndex;
+            if(value){
+                $(id).removeAttr("disabled");
+                $(id).attr("lay-verify", "required");
+            }else{
+                $(id).attr("disabled", true);
+                $(id).removeAttr("lay-verify");
+            }
+            form.render('select');
+            tableOnFn(data, value);
+        });
+        form.on('switch(switchList)', function(data){
+            var value = this.checked ? true : false;
+            tableOnFn(data, value);
+        });
+        form.on('switch(switchQuery)', function(data){
+            var value = this.checked ? true : false;
+            var elem = $(data.elem),
+                trIndex = elem.closest('td').closest('tr').data('index');
+            var id ="#seachType_"+ trIndex;
+            if(value){
+                $(id).removeAttr("disabled");
+                $(id).attr("lay-verify", "required");
+            }else{
+                $(id).attr("disabled", true);
+                $(id).removeAttr("lay-verify");
+            }
+            form.render('select');
+            tableOnFn(data, value);
+        });
+        form.on('switch(switchSort)', function(data){
+            var value = this.checked ? true : false;
+            tableOnFn(data, value);
+        });
+
+        var formVaild = function(data, msg) {
+            if(admin.util.isNullOrEmpty(data.value)){
+                admin.error(msg);
+                return false;
+            }
+        }
+        var tableOnFn = function(data, value){
+            var elem = $(data.elem),
+                tdElem = elem.closest('td'),
+                trElem = tdElem.closest('tr'),
+                tableData = table.cache['sysGenTableColumn-table'];
+            // 更新到表格的缓存数据中，才能在获得选中行等等其他的方法中得到更新之后的值
+            tableData[trElem.data('index')][tdElem.data('field')] = value;
+        }
+
+        //表单自定义验证 有生效但目前采用默认
+        // form.verify({
+        //     formType: function(value, item){
+        //     },
+        //     classNameVerify: function(value, item){
+        //     }
+        // });
+        // 表单提交事件
+        form.on('submit(gen-form-submit)', function (obj) {
+            layer.load(2);
+            var jPost = admin.util.Form2Json("sysGenTable-form");
+            var tableData = table.cache['sysGenTableColumn-table'];
+            var param = jPost;
+            param.columnList = JSON.stringify(tableData);
+            var url = config.ms_generator_api + 'sysgentable/updateGenTable';
+
+            admin.req(url, param, function (res) {
+                layer.closeAll('loading');
+                if (res.code === 0) {
+                    admin.success(res.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    admin.error(res.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+    });
+
+</script>

@@ -1,0 +1,90 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+#org-select-form .model-form-body{padding: 0;}
+</style>
+<!-- 正文开始 -->
+<div id="org-select-form" lay-filter="org-select-form" class="layui-form model-form">
+    <input type="hidden" id="currentNodeId"/>
+    <input type="hidden" id="currentNodeName"/>
+    <div class="model-form-body" style="min-height: 300px;">
+        <ul id="selectOrgTree" class="ztree"></ul>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" id="org-select-form-submit">确认</button>
+    </div>
+</div>
+
+<script src="/assets/js/web.js"></script>
+<script type="text/javascript" src="/assets/module/zTree/zTree.js"></script>
+<!-- js部分 -->
+<script>
+    layui.use(['layer', 'util' ,'admin','form','config'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+
+        var layerData = admin.getLayerData('#org-select-form');
+       
+
+        var setting = {
+            check: {enable: false},
+            data: {
+                simpleData: {
+                    enable: true,
+                    idKey : "id",//节点数据中保存唯一标识的属性名称。[setting.data.simpleData.enable = true 时生效]
+                    pIdKey : "pid",
+                },
+                key :{
+                    name:"name"
+                }
+            },
+            callback: {
+                onClick: zTreeOnClick,
+                onDblClick:zTreeOnDblClick
+            }
+        };
+        admin.req(  config.ms_admin_api+'org/treeData', {}, function (data) {
+            zTree =  $.fn.zTree.init($('#selectOrgTree'), setting, data.data);
+            var node =  zTree.getNodeByParam('level', 0);
+
+            var treeObj =  $.fn.zTree.getZTreeObj("selectOrgTree");
+            //treeObj.expandAll(true);    //默认展开
+            zTree.expandNode(node, true);
+            treeObj.selectNode(node); // 选择点
+            layer.closeAll('loading');
+        }, 'GET');
+
+        // 单击事件
+        function zTreeOnClick(event, treeId, treeNode) {
+            $('#currentNodeId').val(treeNode.id);
+            $('#currentNodeName').val(treeNode.name);
+        }
+
+        //节点双击
+        function zTreeOnDblClick(event, treeId, treeNode){
+            $('#currentNodeId').val(treeNode.id);
+            $('#currentNodeName').val(treeNode.name);
+            $('#org-select-form-submit').click();
+        }
+        
+
+        //保存
+        $('#org-select-form-submit').click(function(){
+            var idEle = typeof(layerData.orgNameEle)=='string'?$('#'+layerData.orgNameEle):$(layerData.orgNameEle);
+            var nameEle = typeof(layerData.orgDisplayNameEle)=='string'?$('#'+layerData.orgDisplayNameEle):$(layerData.orgDisplayNameEle);
+            idEle.val($('#currentNodeId').val());
+            nameEle.val($('#currentNodeName').val());
+            admin.closeDialog(this);
+            return false;
+        })
+    });
+</script>

@@ -1,0 +1,199 @@
+/** 登录页面样式 */
+
+body {
+    background-color: #ffffff;
+}
+
+
+
+.layui-layout-admin .layui-body {
+    left: 0px;
+    top: 0px;
+    bottom: 0px;
+    background-color: #fff;
+    /* background-image: url("../images/bg_login02.jpg");
+    background-repeat: no-repeat;
+    background-size: cover; */
+}
+
+.login-wrapper{
+    height: 420px;
+    width: 400px;
+    /* padding: 0 30px;
+    margin: 0 auto; */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -210px;
+    margin-left: -200px;
+}
+
+.layui-card-header{
+    height: 80px;
+    font-size: 36px;
+    color: #666;
+    line-height: 80px;
+    border-bottom: 0;
+    text-align: center;
+}
+
+.layui-card-header img{
+    width: 45px;
+    height: 45px;
+}
+
+.login-tit .layui-elem-field{
+    height: 150px;
+    line-height: 150px;
+    text-align: center;
+    color: #fff;
+    margin: 0;
+}
+
+.login-tit .layui-elem-field legend{
+    font-size: 36px;
+    font-weight: 500;
+}
+
+.login-subtit .layui-elem-field{
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    color: #7ECEF4;
+    border-color: #7ECEF4;
+    margin: 0;
+}
+
+.login-subtit .layui-elem-field legend{
+    font-size: 16px;
+}
+
+
+.layui-form-item {
+    margin-bottom: 30px;
+    position: relative;
+}
+
+
+.layadmin-user-login-icon {
+    position: absolute;
+    left: 1px;
+    top: 6px;
+    width: 38px;
+    line-height: 36px;
+    text-align: center;
+    color: #d2d2d2;
+    font-size: 24px;
+}
+
+.layui-form-item .layui-input {
+    padding-left: 38px;
+    height: 50px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+}
+
+.login-body .login-captcha {
+    width: 100%;
+    cursor: pointer;
+    height: 38px;
+    border: 1px solid #e6e6e6;
+    border-radius: 2px;
+    box-sizing: border-box;
+}
+
+.login-body .login-other > * {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 10px;
+    font-size: 14px;
+}
+
+.login-body .login-other .layui-icon {
+    position: relative;
+    top: 2px;
+    font-size: 26px;
+}
+
+.layui-form{
+    padding-top: 30px;
+}
+
+.layui-btn-fluid{
+    height: 50px;
+    background:rgba(0, 179, 138, 1);
+    font-size: 18px;
+    border-radius: 4px;
+}
+
+.layui-btn-login-type{
+    background: transparent;
+    border: 1px solid #7ECEF4;
+    color: #7ECEF4;
+    width: 100px;
+    margin: 20px;
+}
+
+.layui-carousel,.layui-carousel>[carousel-item]>*{
+    background: transparent;
+}
+
+.layui-carousel div{
+    vertical-align:middle;
+    text-align:center
+}
+
+.layui-carousel span{
+    height: 100%;vertical-align: middle;display: inline-block
+}
+
+.layui-carousel img{
+    /* width: 100%;
+    height: 100%; */
+    vertical-align: middle;
+    
+}
+
+.layui-layout-admin .layui-footer {
+    left: 0;
+    height: 70px;
+    line-height: 70px;
+    text-align: center;
+}
+
+.layui-form-checkbox[lay-skin=primary] span {
+    color: rgba(0, 179, 138, 1);
+}
+
+/** 移动设备样式 */
+@media screen and (min-height: 590px) {
+    .login-footer {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+    }
+}
+
+@media screen and (min-height: 670px) {
+    .login-body {
+        padding: 110px 10px 40px 10px;
+    }
+}
+
+/** 辅助样式 */
+.layui-link {
+    color: #029789 !important;
+}
+
+.layui-link:hover {
+    opacity: .8;
+}
+
+.pull-right {
+    float: right;
+}
+
+.inline-block {
+    display: inline-block;
+}
+

@@ -1,0 +1,142 @@
+<div class="layui-card-body" style="padding-top: 20px;">
+    <form id="kg-data-form" lay-filter="kg-data-form" class="layui-form model-form">
+        <input id="kg-data-kgId" name="kgId" type="hidden"/>
+        <input id="kg-data-nodeCname" name="nodeCname" type="hidden"/>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">实体名称</label>
+            <div class="layui-input-block">
+                <select name="nodeEname" id="kg-data-nodeEname" class="layui-input" lay-filter="nodeEname" lay-verify="required" lay-reqtext="请选择实体">
+                </select>
+            </div>
+        </div>
+        <!-- 数据表格 -->
+        <table class="layui-table" id="kg-data-props-table" lay-filter="kg-data-props-table"></table>
+    </form>
+    <div class="layui-form-item" style="margin-left:20%;margin-top:50px;">
+        <div class="layui-input-block">
+            <button type="button" class="layui-btn" lay-submit lay-filter="kg-data-submit">保存</button>
+            <button type="button" class="layui-btn layui-btn-primary" id="kg-data-cancel">取消</button>
+        </div>
+    </div>
+</div>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit'], function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var table = layui.table;
+        var $ = layui.jquery;
+
+        // 读取传递给弹出层的数据, 赋值到 form 中
+        var receiveData = admin.getLayerData('#kg-data-form');
+        form.val('kg-data-form', receiveData);
+
+        // 初始化加载
+        $(function () {
+            initSelect('kg-data-nodeEname', config.ms_kg_api + 'kgNode/list', {kgId: receiveData.kgId}, 'cname', 'ename');
+        });
+
+        // 表单提交
+        form.on('submit(kg-data-submit)', function (data) {
+            var label = $('#kg-data-nodeEname').val();
+            var kgId = $('#kg-data-kgId').val();
+            var props = {}
+            var propsTable = layui.table.cache["kg-data-props-table"];
+            for(var i=0;i<propsTable.length;i++){
+                if(null != propsTable[i].propValue){
+                    props[propsTable[i].propEname] = propsTable[i].propValue
+                }
+            }
+            props['kgId'] = kgId;
+            var node = {
+                label: label,
+                labelShow: $('#kg-data-nodeCname').val(),
+                props: props
+            }
+
+            admin.req(config.ms_kg_api + 'kgInfo/saveNodeData', JSON.stringify(node), function(response) {
+                layer.closeAll('loading');
+                if (response.code === 0) {
+                    var nodeData = response.data;
+                    nodeData['name'] = nodeData.props.object_value;
+                    admin.putTempData("nodeData", nodeData);
+                    admin.success(response.msg);
+                    layer.closeAll('page');
+                } else {
+                    admin.error(response.msg);
+                }
+            }, 'POST', 'application/json');
+
+            // layer.closeAll('page');
+        });
+
+        form.on('select(nodeEname)', function(data){
+            var objectId = $(data.elem).find("option:selected").attr('data-id');
+            $('#kg-data-nodeCname').val(this.innerText);
+            renderTable({objectId: objectId});
+        });
+
+        // 渲染表格
+        function renderTable(params) {
+            table.render({
+                elem: '#kg-data-props-table',
+                skin: "line",
+                url: config.base_server + config.ms_kg_api + 'kgProps/page',
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    return {
+                        "code": res.code,
+                        "msg": res.msg,
+                        "count": (res.data||{}).total,
+                        "data": (res.data||{}).records
+                    };
+                },
+                request: {
+                    pageName: 'current',
+                    limitName: 'size'
+                },
+                where: params,
+                // page: {
+                //     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                // },
+                limit: 9999,
+                cellMinWidth: 120,
+                cols: [[
+                    {type: 'numbers'},
+                    // {type: 'checkbox'},
+                    // {sort: false, field: 'propEname', title: '字段英文名'},
+                    {sort: false, field: 'propCname', title: '属性名'},
+                    {sort: false, field: 'propValue', title: '属性值' , edit: 'text'}
+                ]]
+            });
+        }
+
+        // 取消按钮
+        $('#kg-data-cancel').click(function () {
+            layer.closeAll('loading');
+            layer.closeAll('page');
+        });
+
+        //加载下拉选项
+        function initSelect(id, url, param, showField, valueField, defaultValue, notHavingEmpty){
+            admin.req(url, param, function (res) {
+                var html = "";
+                var data = res.data;
+                if(!notHavingEmpty){
+                    html += "<option value=''></option>"
+                }
+                for (var i = 0; i < data.length; i++) {
+                    if(undefined != defaultValue && defaultValue == data[i][valueField]){
+                        html += ("<option data-id='"+data[i].id+"' value='" + data[i][valueField] + "'selected>" + data[i][showField] + "</option>")
+                    }else{
+                        html += ("<option data-id='"+data[i].id+"' value='" + data[i][valueField] + "'>" + data[i][showField] + "</option>")
+                    }
+
+                }
+                $("#" + id).html(html);
+                form.render('select');
+            }, 'GET');
+        }
+    });
+</script>

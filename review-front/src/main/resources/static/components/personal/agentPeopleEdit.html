@@ -1,0 +1,289 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+<style>
+    #modelAgentForm .layui-form-label{width: 100px;}
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form" >
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">关键字：</label>
+                                <div class="layui-input-inline mr10">
+                                    <input name="searchKey" class="layui-input" type="text" placeholder="输入关键字" maxlength="30" onkeyup="layui.admin.util.dealInputSpace(this)"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn" lay-filter="agent-btn-formSubSearchTbBas" lay-submit>
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="agent-btn-resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+
+                                <!--<a class="ico-collapse" id="btnCollapse">展开<i class="layui-icon">&#xe61a;</i></a>-->
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" id="btnAddAgent">
+                            <i class="layui-icon">&#xe654;</i>新增
+                        </button>
+                    </div>
+                </div>
+
+                <table class="layui-table" id="tableTbBas_agent" lay-filter="tableTbBas_agent"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="tableBarTbBas_agent">
+	<a class="layui-btn-opt  layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelAgent">
+    <form id="modelAgentForm" lay-filter="modelAgentForm" class="layui-form model-form">
+        <div class="model-form-body-noscroll">
+            <input type="hidden" name="agentUserId"/>
+            <input type="hidden" name="createUserId"/>
+            <input type="hidden" name="createUserName"/>
+            <input type="hidden" name="originalUserId"/>
+            <input type="hidden" name="agentStartTime"/>
+            <input type="hidden" name="agentEndTime"/>
+            <input type="hidden" name="createTime"/>
+            <input type="hidden" name="agentType" value="2"/>
+            <input type="hidden" name="agentRange" value="1"/>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">被代理人:</label>
+                <div class="layui-input-block">
+                    <input name="originalUserName" type="text" class="layui-input" maxlength="30" disabled/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">代理人:</label>
+                <div class="layui-input-block">
+                    <input id="agentUserName" name="agentUserName" placeholder="请选择代理人" type="text" class="layui-input" readonly="readonly"
+                        lay-verType="tips"  lay-verify="required"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">代理时间:</label>
+                <div class="layui-input-block">
+                    <input  id="agent-dateRange"  type="text" class="layui-input dateRange" readonly="readonly"  placeholder="请选操作时间范围" lay-verify="required">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">代理原因:</label>
+                <div class="layui-input-block">
+                    <textarea name="agentReason" class="layui-textarea" maxlength="500"></textarea>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">发送办理方式:</label>
+                <div class="layui-input-block">
+                    <input type="radio" name="agentSendType" value="1" title="发送代理人" checked/>
+                    <input type="radio" name="agentSendType" value="2" title="对话框选择"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">代理环节类型:</label>
+                <div class="layui-input-block">
+                    <input type="radio" name="agentText" value="1" title="待办和待阅" checked/>
+                    <input type="radio" name="agentText" value="2" title="仅待办"/>
+                </div>
+            </div>
+        </div>
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="modelSubmitAgent" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table','util', 'admin','laydate'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var admin = layui.admin;
+        var util = layui.util;
+        var laydate = layui.laydate;
+
+
+        // 渲染表格
+        var insTb = table.render({
+            elem: '#tableTbBas_agent',
+            skin: "line",
+            height: admin.calTableHeight('tableTbBas_agent'),
+            url: config.base_server + config.ms_engine_api+ 'engine/engineOp',
+            page: true,
+            method:'post',
+            where: {method:'queryAgentPageIndex'},
+            cellMinWidth: 100,
+            // request: {
+            //     pageName: 'currentPage' //页码的参数名称，默认：page
+            //     ,limitName: 'pageSize' //每页数据量的参数名，默认：limit
+            // },
+            parseData:function(res){
+                config.layuiAjaxSuccessBefore(res);
+                return {
+                    "code": res.data.errorCode,
+                    "msg": res.data.errorInfo,
+                    "data": res.data.data,
+                    "count": res.data.totalCount,
+                }
+            },
+            done: admin.renderPerm,
+            cols: [[
+                {type: 'checkbox'},
+                {field: 'CREATE_USER_NAME', align: 'left',  title: '创建人',width: 100},
+                {field: 'ORIGINAL_USER_NAME', align: 'left',  title: '姓名',width: 100},
+                {field: 'AGENT_USER_NAME', align: 'left',  title: '代理人姓名'},
+                {field: 'AGENT_START_TIME', align: 'left',  title: '开始时间',width: 180},
+                {field: 'AGENT_END_TIME', align: 'left',  title: '结束时间',width: 180},
+                {align: 'center', toolbar: '#tableBarTbBas_agent', title: '操作', width: 80,fixed: 'right'}
+            ]]
+        });
+
+
+        //监听工具条
+        table.on('tool(tableTbBas_agent)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+
+            if (layEvent === 'edit') { // 查看
+                showEditModel(data);
+            } else if (layEvent === 'del') { // 删除
+                doDelete(obj);
+            }
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(agent-btn-formSubSearchTbBas)', function (data) {
+            var param = {method:'queryAgentPage',AGENT_TYPE:2,parameter:JSON.stringify({searchKey:data.field.searchKey})};
+            insTb.reload({
+            		where:param,
+            		page: {
+		                curr: 1 //重新从第 1 页开始
+		            },
+		            done: admin.renderPerm
+            	});
+            return false;
+        });
+
+       // 添加
+       $('#btnAddAgent').click(function () {
+            showEditModel();
+        });
+
+        $('#agent-btn-resetId').click(function () {
+        	var where = {method: 'queryAgentPageIndex'};
+        	table.reload('tableTbBas_agent', {page: {curr: 1},where: where});
+        });
+
+        var doDelete = function(obj){
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api+'engine/engineOp?method=deleteAgent',{"ids":obj.data.ID}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        table.reload('tableTbBas_agent', {});
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        // 显示表单弹窗
+        function showEditModel() {
+            admin.open({
+                type: 1,
+                title: '添加代理人',
+                area: '450px',
+                content: $('#modelAgent').html(),
+                success: function (layero, dIndex) {
+                    initEditForm();
+                }
+            });
+
+        }
+
+        //初始化表单
+        function initEditForm(){
+            form.render();
+            var user = config.getUser();
+            $('input[name="originalUserId"]').val(user.userName);
+            $('input[name="originalUserName"]').val(user.fullName);
+            $('input[name="createUserId"]').val(user.userName);
+            $('input[name="createUserName"]').val(user.fullName);
+            laydate.render({
+	            elem: '#agent-dateRange',
+	            range: '~',
+	            type: 'datetime',
+	            done: function(value, date){
+	            	$("#agent-dateRange").attr('title',value);
+                    var startTime = '';
+                    var endTime = '';
+                    if(value!=null&& value!=''){
+                        startTime =  value.substring(0, value.indexOf('~')).trim();
+                        endTime = value.substring(value.indexOf('~') + 1).trim();
+                    }
+                    $('input[name="agentStartTime"]').val(startTime);
+                    $('input[name="agentEndTime"]').val(endTime);
+	            }
+	        });
+
+            $('#agentUserName').click(function(){
+                admin.showUserSelectDialog(false,{},function(res){
+                    if(res&&res.length){
+                        $('input[name="agentUserId"]').val(res[0].userName+'/'+res[0].orgCode);
+                        $('#agentUserName').val(res[0].fullName);
+                    }
+
+                })
+            })
+
+            // 表单提交事件
+            form.on('submit(modelSubmitAgent)', function (data) {
+                layer.load(2);
+                data.field.createTime = admin.util.dateFormat('yyyy-MM-dd hh:mm:ss')
+                var url = config.ms_engine_api+ 'engine/engineOp?method=updateAgent';
+                admin.req(url, data.field, function (res) {
+                    layer.closeAll('loading');
+                    if (res.code === 0) {
+                        admin.success(res.msg);
+                        table.reload('tableTbBas_agent');
+                        layer.closeAll('page');
+                    } else {
+                        admin.error(res.msg);
+                    }
+                }, 'POST');
+                return false;
+            });
+        }
+
+    });
+</script>

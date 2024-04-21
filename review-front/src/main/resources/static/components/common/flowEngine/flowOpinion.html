@@ -1,0 +1,58 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div>
+    <!-- 数据表格 -->
+    <table class="layui-table" id="flow-opinion-table" lay-filter="flow-opinion-table"></table>
+</div>
+<!-- js部分 -->
+<script>
+    layui.use(['layer', 'util' ,'admin','form','config','table','flowForm'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var table = layui.table;
+        var flowForm = layui.flowForm;
+
+        var piid = jFormData?jFormData.flowPiid:flowForm.jFormData.flowPiid;
+        // 渲染表格
+        var renderTable = function (param) {
+            var iW = $('#flow-opinion-table').parents('.layui-tab-item').siblings('.layui-show').width();
+            table.render({
+                elem: '#flow-opinion-table',
+                skin: "line",
+                where:{method:"getOpinionByPiid",piid:piid},
+                method: 'get',
+                width:iW,
+                url:  config.base_server + admin.getFlowEngineMsApi() + 'engine/outterservice',
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){
+                    config.layuiAjaxSuccessBefore(res);
+                    return {
+                        "code": res.data.errorCode,
+                        "msg": res.data.errorInfo,
+                        "data": res.data.result
+                    }
+                },
+                done: admin.renderPerm,
+                cols: [[
+                    {field: 'odate', width: 180, title: '办理时间',templet:function (d) {
+                            return d.odate.replace(':SS', '');
+                        }},
+                    {field: 'osign', width: 120, title: '办理人'},
+                    {field: 'odept', width: 150, title: '部门'},
+                    {field: 'olabel', width: 150, title: '意见标签'},
+                    {field: 'ocontent', title: '意见内容'}
+                ]]
+            });
+        };
+        renderTable();
+    });
+</script>

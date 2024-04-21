@@ -1,3 +1,4 @@
+/*
 package com.yirong.csp.admin.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
@@ -126,23 +127,27 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
 
     @Autowired
     private IscApiService iscApiService;
-    /**
+    */
+/**
      * 新增
      *
      * @param user
      * @return
-     */
+     *//*
+
     @CspOperLog(description = "用户管理-新增用户信息", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.ADD)
     public Result saveUser(User user) {
         return this.saveOrUpdateUser(user);
     }
 
-    /**
+    */
+/**
      * 新增
      *
      * @param user
      * @return
-     */
+     *//*
+
     @CspOperLog(description = "用户管理-修改用户信息", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.EDITOR)
     public Result updateUser(User user) {
         return this.saveOrUpdateUser(user);
@@ -426,9 +431,11 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
         return user;
     }
 
-    /**
+    */
+/**
      * 给用户设置角色
-     */
+     *//*
+
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void setRoleToUser(String id, Set<String> roleIds) {
@@ -572,7 +579,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
         return historyPswData;
     }
 
-    /**
+    */
+/**
      * 重置密码
      * <p>Title: resetPassword</p>
      * <p>Description: </p>
@@ -580,7 +588,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
      * @param id
      * @return
      * @see IUserService resetPassword(java.lang.String, java.lang.String)
-     */
+     *//*
+
     @Override
     public Result resetPassword(String id) {
         User sysUser = baseMapper.selectById(id);
@@ -669,14 +678,16 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
         return PageResult.<User2Vo>builder().data(list).code(0).count(page.getTotal()).build();
     }
 
-    /**
+    */
+/**
      * 忘记密码
      *
      * @param mobile
      * @param userName
      * @param password
      * @return
-     */
+     *//*
+
     @Override
     public Result forgotPsw(String mobile, String userName, String password) {
         if (StringUtils.isBlank(mobile)) {
@@ -723,10 +734,12 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
         return Result.succeed("成功");
     }
 
-    /**
+    */
+/**
      * 获取当前用户信息
      * @return
-     */
+     *//*
+
     @Override
     public LoginAppUser getCurrentUser() {
         LoginAppUser result = securityService.getCurrentUser();
@@ -863,10 +876,12 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
                     String idCardNo = u.getIdcardNo();
                     String email = u.getEmail();
 
-                    /**
+                    */
+/**
                      * 默认电话号，身份证号和邮箱读取时进行国密4解密，再进行国密2(B)加密
                      * 如果失败，则邮箱直接国密2(B)加密，电话号和身份证号进行国密2解密，在进行国密2(B)加密
-                     */
+                     *//*
+
                     if (StringUtils.isNotBlank(mobile)) {
 //                        mobile = passwordEncoder.mobileDecrypt(mobile);
                         u.setMobile(passwordEncoder.mobileDecrypt(mobile, u));
@@ -1289,7 +1304,9 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
     }
 
 
-    /**************私有方法*******************/
+    */
+/**************私有方法*******************//*
+
     private void getAllOrgIdByParent(List<String> result, String orgId) {
         if (StrUtil.isNotBlank(orgId)) {
             List<Orgnization> list = orgnizationService.getListByPid(orgId);
@@ -1303,9 +1320,11 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
         }
     }
 
-    /**
+    */
+/**
      * 判断两个list 是否一致
-     */
+     *//*
+
     private static boolean checkDiffrent(List<String> list, List<String> list1) {
         if (list.size() != list1.size()) {
             return false;
@@ -1455,3 +1474,4 @@ public class UserServiceImpl extends BaseServiceImpl<UserDao, User> implements I
         }
     }
 }
+*/

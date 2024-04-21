@@ -1,0 +1,454 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form" >
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">参数名称：</label>
+                                <div class="layui-input-inline mr10">
+                                    <input name="paramName" class="layui-input" type="text" placeholder="输入关键字" maxlength="128" lay-verify="paramNameVerify" onkeyup="layui.admin.util.dealInputSpace(this)"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">参数键名：</label>
+                                <div class="layui-input-inline mr10">
+                                    <input name="paramKey" class="layui-input" type="text" placeholder="输入关键字" maxlength="300" lay-verify="paramKeyVerify" onkeyup="layui.admin.util.dealInputSpace(this)"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline w-auto">
+                                <label class="layui-form-label w-auto">是否系统内置：</label>
+                                <div class="layui-input-inline">
+                                    <select name="isSys">
+                                        <option value=""></option>
+                                        <option value="1">是</option>
+                                        <option value="0">否</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn" lay-filter="param-btn-formSubSearchTbBas" lay-submit>
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="param-btn-resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+
+                                <!--<a class="ico-collapse" id="btnCollapse">展开<i class="layui-icon">&#xe61a;</i></a>-->
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn layui-btn-perm" id="btnAddParam" perm-show="param-btn-add">
+                            <i class="layui-icon">&#xe654;</i>新增
+                        </button>
+                    </div>
+                </div>
+
+                <table class="layui-table" id="tableTbBas_parm" lay-filter="tableTbBas_parm"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="tableBarTbBas_param">
+    <a class="layui-btn-opt  layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="param-btn-add">修改</a>
+    {{#  if( d.isSys != 1){ }}
+		<a class="layui-btn-opt  layui-btn-xs layui-btn-perm" lay-event="del" perm-show="param-btn-del">删除</a>
+    {{#  } }}
+</script>
+
+
+<script type="text/html" id="dx">
+	{{#  if(d.paramKey == 'sys.login.is.sso' || d.paramKey == 'sys.is.enabled.security'
+		|| d.paramKey == 'sys.no.record.operation.log'
+		|| d.paramKey == 'sys.is.enabled.sign'){ }}
+		<select name="paramValue" lay-verify="required">
+          <option value="1">开启</option>
+          <option value="0">关闭</option>
+      </select>
+	{{# } else if(d.paramKey == 'sys.log.capacity' ) { }}
+		<input name="paramValue" placeholder="请输入参数值" type="number"  step="0.01" class="layui-input" maxlength="30"
+                        lay-verType="tips" lay-verify="required|capacity" onblur="if(value > 1024 || !/^\d+(\.\d{0,13})?$/.test(value)) value = Number(value.substring(0, value.length - 1));else value = Number(this.value);" required/>
+	 {{# } else if(d.paramKey == 'sys.login.try.time') { }}
+		<input name="paramValue" placeholder="请输入参数值" type="number" class="layui-input" maxlength="30"
+                        lay-verType="tips" lay-verify="required|integer|tryTime" required/>
+	{{# } else if(d.paramKey == 'sys.deployment.ip') { }}
+		<input name="paramValue" placeholder="请输入参数值" type="text" class="layui-input" maxlength="16"
+                        lay-verType="tips" lay-verify="required|tryIp" required/>
+    {{# } else if(d.paramKey == 'sys.user.csppass.expired.time' || d.paramKey =='sys.user.off.period' || d.paramKey =='sys.pwdpass.num'
+         || d.paramKey =='sys.user.wait.period' || d.paramKey =='sys.login.temp.lock.time' || d.paramKey =='sys.user.off.warnning.time'
+         || d.paramKey =='sys.max.num.concurrent' || d.paramKey == 'sys.login.failednumaftervalidcode' || d.paramKey == 'sys.user.activation.period'
+		) { }}
+		<input name="paramValue" placeholder="请输入参数值" type="number" class="layui-input" maxlength="30"
+                        lay-verType="tips" lay-verify="required|integer" required/>
+    {{# } else if(d.paramKey == 'sys.ip.lock.time') { }}
+    <input name="paramValue" placeholder="请输入参数值" type="number" class="layui-input" maxlength="30"
+           lay-verType="tips" lay-verify="required|integer|ipLockInteger" required/>
+    {{# } else if(d.paramKey == 'sys.user.historypwd.num') { }}
+    <input name="paramValue" placeholder="请输入参数值,必须大于等于2" type="number" class="layui-input" maxlength="30"
+           lay-verify="historypwdCount" oninput="value=value.replace(/[^\d]/g,'')" required/>
+    {{# } else { }}
+		<input name="paramValue" placeholder="请输入参数值" type="text" class="layui-input" maxlength="500"
+                        lay-verType="tips" lay-verify="required|paramValue" required/>
+	{{#  } }}
+
+</script>
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelParam">
+    <form id="modelParamForm" lay-filter="modelParamForm" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">参数名称:</label>
+                <div class="layui-input-block">
+                    <input name="paramName" placeholder="请输入参数名称" type="text" class="layui-input" maxlength="30"
+                        lay-verType="tips"  lay-verify="required|paramName" required/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">参数键名:</label>
+                <div class="layui-input-block">
+                    <input id="idParamKey" name="paramKey" placeholder="请输入参数键名" type="text" class="layui-input" maxlength="30"
+                        lay-verType="tips" lay-verify="required|paramKey" required/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required" id="label-param">参数值</label>
+                <div class="layui-input-block" id="value-box">
+
+                </div>
+            </div>
+<!--            <div class="layui-form-item">-->
+<!--                <label class="layui-form-label">系统内置:</label>-->
+<!--                <div class="layui-input-block" disabled="true">-->
+<!--                    <input type="radio" lay-filter="isSys" name="isSys" value="1" title="是" checked/>-->
+<!--                    <input type="radio" lay-filter="isSys" name="isSys" value="0" title="否"/>-->
+<!--                </div>-->
+<!--            </div>-->
+        <!-- <div class="layui-form-item">
+                <label class="layui-form-label">分组</label>
+                <div class="layui-input-block">
+                    <input type="text" class="layui-input" name="type"/>
+                </div>
+            </div>-->
+            <div style="display:none" class="layui-form-item">
+                <label class="layui-form-label">排序:</label>
+                <div class="layui-input-block">
+                    <!--<input type="number" class="layui-input" name="sort" value="999" oninput="if(value.length>9)value=value.slice(0,9)"/>-->
+                    <input type="number" class="layui-input" name="sort" value="999"/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注:</label>
+                <div class="layui-input-block">
+                    <textarea name="remark"  lay-verify="remarkVerify" class="layui-textarea" maxlength="500"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="modelSubmitParam" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table','util', 'admin','laytpl'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var admin = layui.admin;
+        var util = layui.util;
+        var laytpl = layui.laytpl;
+        form.render("select");
+        //是否更新标识
+        var isUpdate = null;
+
+        form.verify({
+            paramNameVerify: function(value){
+               return verifyMethod(value);
+            },
+            paramKeyVerify: function(value){
+                return verifyMethod(value.replace(/\./g,""));
+            },
+            integer: function(value) {
+                var reg = new RegExp('^[1-9]\\d*$');
+                if (!reg.test(value)){
+        	        return '只能输入正整数';
+                }
+                if(value.length > 9) {
+                    return "参数值长度超过限制长度9位！";
+                }
+/*                 if (value <= 1){
+                    return "必须大于1";
+                } */
+            },
+            ipLockInteger: function(value) {
+                if (value < 20){
+                    return "时间最少设置20分钟";
+                }
+            },
+            //sys.login.try.time
+            tryTime: function(value){
+            	if(value > 10){
+            		return '当日允许密码连续错误次数不能超过10';
+            	}
+            },
+            capacity: function(value){
+                if(value.length > 32){
+                    return '参数值的长度1-32位数字';
+                }
+                if(value < 0){
+                    return '容量上限不能为负数';
+                }
+                if(value > 1024){
+                    return '容量上限不能超过1T';
+                }
+            },
+            tryIp: function(value, item){
+                //ip正则
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!reg.test(value)){
+                    return "Ip格式不正确";
+                }
+            },
+            paramName: function(value){
+                return verifyMethod(value);
+                if(admin.util.regularMatching(value,18,true)){
+                    return '参数名称不能包含脚本！';
+                }
+            },
+            paramKey: function(value){
+                return verifyMethod(value.replace(/\./g,""));
+                if(admin.util.regularMatching(value,18,true)){
+                    return '参数键名不能包含脚本！';
+                }
+            },
+            paramValue: function(value){
+                return verifyMethod(value);
+                if(admin.util.regularMatching(value,18,true)){
+                    return '参数值不能包含脚本！';
+                }
+            },
+            historypwdCount:function (value) {
+                if(admin.util.regularMatching(value,18,true)){
+                    return '参数键名不能包含脚本！';
+                }
+                if (value < 2){
+                    return "参数值必须大于等于2";
+                }
+            },
+            remarkVerify: function(value){
+                return verifyMethod(value);
+            },
+        });
+
+        var verifyMethod = function (value) {
+            if(admin.util.bXSS(value)){
+                return "不能包含特殊字符！";
+            }
+        };
+        // 渲染表格
+        var insTb = table.render({
+            elem: '#tableTbBas_parm',
+            skin: "line",
+            height: admin.calTableHeight('tableTbBas_parm'),
+            url: config.base_server + config.ms_admin_api+ 'param/list',
+            page: true,
+            autoSort:false,
+            cellMinWidth: 100,
+            headers:config.getAjaxHeadersJo(),
+            parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+            done: admin.renderPerm,
+            cols: [[
+                {type: 'checkbox'},
+                {field: 'paramName', align: 'left',  title: '参数名称',minWidth: 200},
+                {field: 'paramKey', align: 'left',  title: '参数键名'},
+                {field: 'paramValue', align: 'left',  title: '参数值', templet: function(d){
+                	if(d.paramKey == 'sys.login.is.sso' || d.paramKey == 'sys.is.enabled.security'
+                		|| d.paramKey == 'sys.no.record.operation.log'
+                		|| d.paramKey == 'sys.is.enabled.sign'){
+                		return d.paramValue==1?"开启":"关闭"
+                	}else{
+                		return d.paramValue;
+                	}
+                }},
+                {align: 'center', title: '系统内置',width:120,templet:function (d) {
+                        return d.isSys==1?"是":"否"
+                    }
+                 },
+                {
+                    field: 'createTime', sort: true, align: 'center',width:180, templet: function (d) {
+                        return util.toDateString(d.createTime);
+                    }, title: '创建时间'
+                },
+                // {field: 'sort', align: 'center', title: '排序',width:80},
+                {align: 'center', toolbar: '#tableBarTbBas_param', title: '操作', width: 120,fixed: 'right'}
+            ]]
+        });
+
+        table.on('sort(tableTbBas_parm)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('tableTbBas_parm', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                },done: admin.renderPerm
+            });
+        });
+
+        //监听工具条
+        table.on('tool(tableTbBas_parm)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+
+            if (layEvent === 'edit') { // 查看
+                showEditModel(data);
+            } else if (layEvent === 'del') { // 删除
+                doDelete(obj);
+            }
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(param-btn-formSubSearchTbBas)', function (data) {
+            insTb.reload({
+            		where:data.field,
+            		page: {
+		                curr: 1 //重新从第 1 页开始
+		            },
+		            done: admin.renderPerm
+            	});
+            return false;
+        });
+
+        //是否内置事件
+        // form.on("radio(isSys)", function (data) {      //layui  添加事件的方式.
+        //     alert(1)
+        //     if(data.value === '1'){
+        //     	$('#idParamKey').attr('disabled', true);
+        //     }else{
+        //     	$('#idParamKey').attr('disabled', false);
+        //     }
+       	// 	form.render();
+       	// });
+
+        //搜索条件展开收起
+        $('#btnCollapse').click(function () {
+            if(!$('.search-item-more').is(':hidden')){
+                $('.search-item-more').css('display','none');
+                $(this).html('展开<i class="layui-icon">&#xe61a;</i>');
+            }else{
+                $('.search-item-more').css('display','inline-block');
+                $(this).html('收起<i class="layui-icon">&#xe619;</i>');
+            }
+        })
+
+       // 添加
+       $('#btnAddParam').click(function () {
+            showEditModel();
+        });
+
+        $('#param-btn-resetId').click(function () {
+        	var where = {paramName: '', paramKey: '', isSys: ''};
+        	table.reload('tableTbBas_parm', {page: {curr: 1},where: where,done: admin.renderPerm});
+        });
+
+        var doDelete = function(obj){
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api+'param/delete',{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        table.reload('tableTbBas_parm', {done: admin.renderPerm});
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        // 显示表单弹窗
+        function showEditModel(mParam) {
+        	isUpdate = mParam ?  true : false;
+            admin.open({
+                type: 1,
+                title: (mParam ? '修改' : '添加') + '参数',
+                area: '450px',
+                content: $('#modelParam').html(),
+                success: function (layero, dIndex) {
+                	laytpl(dx.innerHTML).render(mParam ? mParam : {}, function (html) {
+                		$('#value-box').html(html);
+                        //element.render('nav');
+                    });
+
+                    $(layero).children('.layui-layer-content').css('overflow', 'visible');
+                    var url = config.ms_admin_api+ 'param/saveOrUpdate';
+                    // 回显数据
+                    form.val('modelParamForm', mParam);
+                    if(null != mParam && mParam.isSys === 1){
+                    	$('#idParamKey').attr('disabled', true);
+                    }
+
+                    // 表单提交事件
+                    form.on('submit(modelSubmitParam)', function (data) {
+                    	//日志要求区分新增和修改，将后端请求进行区分。
+                        data.field.isUpdate = isUpdate;
+                        layer.load(2);
+                        admin.req(url, data.field, function (res) {
+                            debugger
+                            layer.closeAll('loading');
+                            if (res.code === 0) {
+                                admin.success(res.msg);
+                                table.reload('tableTbBas_parm',{done: admin.renderPerm});
+                                layer.closeAll('page');
+                            } else {
+                                admin.error(res.msg);
+                            }
+                        }, 'POST');
+                        return false;
+                    });
+
+                    $('#label-param').on('mouseover',function(o){
+                        var paramKey = $('#idParamKey').val();
+                        if(admin.util.isNotNullOrEmpty(paramKey)){
+
+                            if(paramKey === 'sys.log.capacity.threshold'){
+                                admin.tips('告警区间例如:0.90-0.95',this);
+                            }
+                            else if(paramKey === 'sys.user.pwd.rule'){
+                                admin.tips('1、A代表大写字母； 2、a代表小写字母； 3、D代表数字； 4、W代表特殊字符； 5、8-20代表至少8个字符，最多20个字符；6、各个规则以“,”（英文逗号）隔开 例如：A,a,D,W,8-20 表示：包含大小写字母、数字以及特殊字符,至少8个字符，最多20个字符',this);
+                            }
+                            else if( paramKey === 'sys.login.temp.lock.time'){
+                                admin.tips('单位分钟，至少锁定20分钟',this);
+                            }
+                        }
+                    })
+                }
+            });
+
+        }
+
+    });
+</script>

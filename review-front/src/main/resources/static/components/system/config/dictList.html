@@ -1,0 +1,512 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form" action="">
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">字典名称：</label>
+                                <div class="layui-input-inline mr10">
+                                    <input name="dictName" class="layui-input" type="text" placeholder="输入字典名称"
+                                           onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="64"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label w-auto">字典键名：</label>
+                                <div class="layui-input-inline mr10">
+                                    <input name="dictKey" class="layui-input" type="text" placeholder="输入字典键名"
+                                           onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="64"/>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn" lay-filter="dict-btn-formSubSearchTbBas" lay-submit>
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="dict-btn-resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+
+                            <!-- <a class="ico-collapse" id="btnCollapse">展开<i class="layui-icon">&#xe61a;</i></a>-->
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="layui-toolbar">
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" id="btnAddDict" perm-show="dict-btn-add">
+                            <i class="layui-icon">&#xe654;</i>新增
+                        </button>
+                    </div>
+                </div>
+
+                <table class="layui-table" id="tableTbBas_dict" lay-filter="tableTbBas_dict"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="tableBarTbBas">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit">修改</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="del">删除</a>
+    <a class="layui-btn-opt layui-btn-xs" lay-event="dictConfiguration">字典配置</a>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modelDict">
+    <form id="modelDictForm" lay-filter="modelDictForm" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">字典名称</label>
+                <div class="layui-input-block">
+                    <input name="dictName" placeholder="请输入字典名称" type="text" class="layui-input" maxlength="64"
+                        lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">字典键名</label>
+                <div class="layui-input-block">
+                    <input name="dictKey" placeholder="请输入字典键名" type="text" class="layui-input" maxlength="64"
+                        lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+            <!--<div class="layui-form-item">
+                <label class="layui-form-label">字典键值</label>
+                <div class="layui-input-block">
+                    <input name="dictValue" placeholder="请输入字典键值" type="text" class="layui-input" maxlength="20"
+                        lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>-->
+            <div style="display:block" class="layui-form-item">
+                <label class="layui-form-label">排序</label>
+                <div class="layui-input-block">
+
+                    <input type="number" class="layui-input" name="sort" value="1" oninput="if(value.length>8)value=value.slice(0,8);if(value.length == 1)value=value.replace(/[^1-9]/g,'1');value=value.replace(/[^\d]/g,'')"/>
+<!--                    <input type="number" class="layui-input" name="sort" value="999" oninput="if(value.length>9)value=value.slice(0,9)"/>-->
+                    <!--<input type="number" class="layui-input" name="sort" value="999"/>-->
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注</label>
+                <div class="layui-input-block">
+                    <textarea name="remark" class="layui-textarea" maxlength="256"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="modelSubmitDict" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+<!-- 字典子项 -->
+<script type="text/html" id="modelDictChildItem">
+    <div  style="padding: 10px;">
+
+        <form class="layui-form" action="">
+            <div class="layui-form layui-form-collapse">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label w-auto">字典键值：</label>
+                        <div class="layui-input-inline mr10">
+                            <input  name="itemKey" class="layui-input" type="text" placeholder="输入字典键值" maxlength="100"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="dictItemSearchTbBas" lay-submit>
+                            <i class="layui-icon">&#xe615;</i>查询
+                        </button>
+                        <button class="layui-btn icon-btn" type="reset" id="resetDictItemId">
+                            <i class="layui-icon">&#xe666;</i>重置
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="layui-toolbar">
+            <div class="layui-inline">
+                <button class="layui-btn icon-btn" id="dictItemAddBtn">
+                    <i class="layui-icon">&#xe654;</i>新增
+                </button>
+            </div>
+        </div>
+
+        <table id="tableTbBas_dictItem" lay-filter="tableTbBas_dictItem"></table>
+    </div>
+</script>
+
+<!-- 表单弹窗 -->
+<script type="text/html" id="modalDictItem">
+    <form id="modalDictItemForm" lay-filter="modalDictItemForm" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <input id="dictId" name="dictId" type="hidden">
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">字典键值</label>
+                <div class="layui-input-block">
+                    <input id="itemKey" name="itemKey" placeholder="请输入字典键值" type="text" class="layui-input" maxlength="100"
+                        lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">字典名称</label>
+                <div class="layui-input-block">
+                    <input name="itemValue" placeholder="请输入字典名称" type="text" class="layui-input" maxlength="100"
+                        lay-verType="tips" lay-verify="required" required/>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">排序</label>
+                <div class="layui-input-block">
+
+                    <input type="number" class="layui-input" name="sort" value="1" oninput="if(value.length>8)value=value.slice(0,8);if(value.length == 1)value=value.replace(/[^1-9]/g,'1');value=value.replace(/[^\d]/g,'')"/>
+<!--                    <input type="number" class="layui-input" name="sort" value="999" oninput="if(value.length>9)value=value.slice(0,9)"/>-->
+<!--                    <input type="number" class="layui-input" name="sort" value="999" lay-verify="sort"/>-->
+
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注</label>
+                <div class="layui-input-block">
+                    <textarea name="remark" class="layui-textarea" maxlength="256"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="modelSubmitDictItem" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+<script type="text/html" id="dictItemtableBarTbBas">
+    <a class="layui-btn-opt layui-btn-primary layui-btn-xs" lay-event="dictItemEdit" perm-show="dict-btn-add">修改</a>
+    <a class="layui-btn-opt  layui-btn-xs" lay-event="dictItemDel"><i class="layui-icon" perm-show="dict-btn-del"></i>删除</a>
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table', 'util', 'dropdown','admin'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var dropdown = layui.dropdown;
+        var config = layui.config;
+        var admin = layui.admin;
+
+        var dIndex;//弹框关闭
+
+        // 渲染表格
+        var insTb = table.render({
+            elem: '#tableTbBas_dict',
+            skin:'line',
+            height: admin.calTableHeight('tableTbBas_dict'),
+            url: config.base_server + config.ms_admin_api+ 'admin/dict/list',
+            page: {
+                layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+            },
+            autoSort:false,
+            limits:[5,10,20,30,40,50,60,70,80,90],
+            cellMinWidth: 100,
+            headers:config.getAjaxHeadersJo(),
+            parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+            done: admin.renderPerm,
+            cols: [[
+                {type: 'checkbox'},
+                {field: 'dictName', align: 'left',  title: '字典名称'},
+                {field: 'dictKey', align: 'left',  title: '字典键名'},
+                /*{field: 'dictValue', align: 'center', sort: true, title: '字典键值'},*/
+                {field: 'remark', align: 'left',title: '备注',width:200},
+                {field: 'sort', align: 'center', sort: true, title: '排序',width:80},
+                {align: 'center', toolbar: '#tableBarTbBas', title: '操作', width: 200,fixed:'right'}
+            ]]
+        });
+
+        table.on('sort(tableTbBas_dict)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('tableTbBas_dict', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                }
+            });
+        });
+
+        //监听工具条
+        table.on('tool(tableTbBas_dict)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+
+            if (layEvent === 'edit') { // 查看
+                showEditModel(data);
+            } else if (layEvent === 'del') { // 删除
+                doDelete(obj);
+            } else if (layEvent === 'dictConfiguration') { // //字典配置
+                showDictItem(data);
+            }
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(dict-btn-formSubSearchTbBas)', function (data) {
+            insTb.reload({page: {curr: 1},where:data.field});
+            return false;
+        });
+
+        $('#dict-btn-resetId').click(function () {
+        	var where = {dictName: '', dictKey: ''};
+        	table.reload('tableTbBas_dict', {page: {curr: 1},where: where});
+        });
+
+        //搜索条件展开收起
+        $('#btnCollapse').click(function () {
+            if(!$('.search-item-more').is(':hidden')){
+                $('.search-item-more').css('display','none');
+                $(this).html('展开<i class="layui-icon">&#xe61a;</i>');
+            }else{
+                $('.search-item-more').css('display','inline-block');
+                $(this).html('收起<i class="layui-icon">&#xe619;</i>');
+            }
+        })
+
+        // 添加
+        $('#btnAddDict').click(function () {
+            showEditModel();
+        });
+
+
+        // 表单提交事件
+        form.on('submit(modelSubmitDict)', function (data) {
+            layer.load(2);
+            var url = config.ms_admin_api+'admin/dict/saveOrUpdateDict';
+            var sort = data.field.sort;
+            if (null == sort || undefined == sort || sort.length == 0) {
+                data.field.sort = 1;
+            }
+            admin.req(url, data.field, function (data) {
+                layer.closeAll('loading');
+                if (data.code === 0) {
+                    admin.success(data.msg);
+                    table.reload('tableTbBas_dict');
+                    layer.closeAll('page');
+                } else {
+                    admin.error(data.msg);
+                }
+            }, $('#modelDictForm').attr('method'));
+            return false;
+        });
+
+        // 显示表单弹窗
+        function showEditModel(data) {
+            admin.open({
+                type: 1,
+                title: (data ? '修改' : '添加') + '字典',
+                area: '450px',
+                offset: '120px',
+                content: $('#modelDict').html(),
+                success: function (layero, dIndex) {
+                    $('#modelDictForm')[0].reset();
+                    $('#modelDictForm').attr('method', 'POST');
+                    if (data) {
+                        form.val('modelDictForm', data);
+                        $('#modelDictForm').attr('method', 'POST');
+                    }
+                }
+            });
+        }
+
+        var doDelete = function(obj){
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                var url=config.ms_admin_api+'admin/dict/deleteDict';
+                admin.req(url,{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        var delCnt = 1;
+                        var page = {};
+                        page.limit = insTb.config.page.limit;
+                        admin.util.countPageSize(delCnt, "#tableTbBas_dict", page);
+                        table.reload('tableTbBas_dict',{page} );
+
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        var dictItemTable;
+        function showDictItem(data){
+            var dictId = data.id;
+            dictItemTable = layui.table;
+                var form2 = layui.form;
+                admin.popupRight({
+                    type: 1,
+                    title: '字典列表',
+                    area: '500px', //宽高
+                    content: $('#modelDictChildItem').html(),
+                    success: function() {
+                        var dictItemInsTb = dictItemTable.render({
+                            elem: '#tableTbBas_dictItem',
+                            skin: "line",
+                            where : {"dictId" : data.id},
+                            url: config.base_server + config.ms_admin_api+ 'admin/dictItem/list',
+                            page: {
+                                layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                            },
+                            cellMinWidth: 100,
+                            headers:config.getAjaxHeadersJo(),
+                            parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                            cols: [[
+                                {type: 'checkbox'},
+                                {field: 'itemKey', align: 'left',  title: '字典键值'},
+                                {field: 'itemValue', align: 'left',title: '字典名称'},
+                                {field: 'sort', align: 'left', sort: true, title: '排序'},
+                                {align: 'center', toolbar: '#dictItemtableBarTbBas', title: '操作', width: 120,fixed:'right'}
+                            ]]
+                        });
+
+                        table.on('sort(tableTbBas_dictItem)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                            table.reload('tableTbBas_dictItem', {
+                                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                                    orderField: obj.field //排序字段
+                                    ,orderType: obj.type //排序方式
+                                }
+                            });
+                        });
+
+                        // 搜索按钮点击事件
+                        form2.on('submit(dictItemSearchTbBas)', function (data) {
+                            dictItemInsTb.reload({page: {curr: 1},where:data.field});
+                            return false;
+                        });
+
+                        $('#resetDictItemId').click(function () {
+                        	var where = {itemKey: ''};
+                        	table.reload('tableTbBas_dictItem', {page: {curr: 1},where: where});
+                        });
+
+                        // 添加
+                        $('#dictItemAddBtn').click(function () {
+                            showDictItemModel();
+                        });
+
+                        //监听工具条
+                        dictItemTable.on('tool(tableTbBas_dictItem)', function (obj) {
+                            var data = obj.data; //获得当前行数据
+                            var layEvent = obj.event; //获得 lay-event 对应的值
+
+                            if (layEvent === 'dictItemEdit') { // 查看
+                                showDictItemModel(data);
+                            } else if (layEvent === 'dictItemDel') { // 删除
+                                dictItemDelete(obj);
+                            }
+                        });
+
+                        // 显示表单弹窗
+                        function showDictItemModel(data) {
+                            admin.open({
+                                type: 1,
+                                title: (data ? '修改' : '添加') + '字典',
+                                area: '450px',
+                                offset: '120px',
+                                content: $('#modalDictItem').html(),
+                                success: function (layero, dIndex) {
+                                    $("#dictId").val(dictId);
+                                    $('#modalDictItemForm')[0].reset();
+                                    $('#modalDictItemForm').attr('method', 'POST');
+                                    if(data){
+                                    	$('#itemKey').attr('disabled', true);
+                                    }
+                                    if (data) {
+                                        form.val('modalDictItemForm', data);
+                                        $('#modalDictItemForm').attr('method', 'POST');
+                                    }
+                                    dIndex = dIndex;
+                                }
+                            });
+                        }
+
+                        // 表单提交事件
+                        form.on('submit(modelSubmitDictItem)', function (data) {
+                            layer.load(2);
+                            var url = config.ms_admin_api+'admin/dictItem/saveOrUpdateDictItem';
+                            // // @cc 2021/7/6 sort非必填，避免空值时后端报错，空值默认变为999
+                            var sort = data.field.sort;
+                            if (null == sort || undefined == sort || sort.length == 0) {
+                                data.field.sort = 1;
+                            }
+                            admin.req(url, data.field, function (data) {
+                                layer.closeAll('loading');
+                                if (data.code === 0) {
+                                    admin.success(data.msg);
+                                    dictItemTable.reload('tableTbBas_dictItem',{});
+                                    layer.close(dIndex);
+                                } else {
+                                    admin.error(data.msg);
+                                }
+                            }, $('#modalDictItemForm').attr('method'));
+                            return false;
+                        });
+
+                        var dictItemDelete = function(obj){
+                            layer.confirm('确定要删除吗？', function (i) {
+                                layer.close(i);
+                                layer.load(2);
+                                var url = config.ms_admin_api+'admin/dictItem/deleteDictItem';
+                                admin.req(url,{"id":obj.data.id}, function (data) {
+                                    layer.closeAll('loading');
+                                    if (data.code == 0) {
+                                        admin.success(data.msg);
+                                        var delCnt = 1;
+                                        var page = {};
+                                        page.limit = dictItemInsTb.config.page.limit;
+                                        admin.util.countPageSize(delCnt, "#tableTbBas_dictItem", page);
+                                        table.reload('tableTbBas_dictItem', {page});
+                                    } else {
+                                        admin.error(data.msg);
+                                    }
+                                }, 'POST');
+                            });
+                        }
+                    }
+                });
+        }
+
+        form.verify({
+            sort:function (value) {
+                //
+                if (!/^[1-9]\d*$|^0$|^$/.test(value)) {
+                    return "排序只能是非负整数";
+                }
+                if (!/^\d{0,8}$/.test(value)) {
+                    return "排序长度最大为8位";
+                }
+            },
+        })
+    });
+</script>

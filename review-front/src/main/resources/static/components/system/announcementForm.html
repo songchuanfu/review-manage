@@ -1,0 +1,154 @@
+﻿<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<form id="announcement-form" lay-filter="announcement-form" class="layui-form model-form">
+    <input name="id" type="hidden"/>
+    <div class="model-form-body">
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">标题:</label>
+            <div class="layui-input-block">
+                <input name="title" placeholder="请输入标题名称" type="text" class="layui-input" maxlength="100"
+                       lay-verify="required" required/>
+            </div>
+        </div>
+
+        <div class="layui-form-item" style="display: none">
+            <label class="layui-form-label form-item-required">通告类型:</label>
+            <div class="layui-input-block">
+                <select name="msgType" id="msgType" >
+                    <option value="ALL" selected>全体用户</option>
+                    <option value="USER">指定用户</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">时间范围:</label>
+                <div class="layui-input-block">
+                    <input  id="announcement-dateRange"  type="text" class="layui-input dateRange"readonly="readonly" name="announcementTime" placeholder="请选时间范围" lay-verify="required">
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">消息类型:</label>
+                <div class="layui-input-block">
+                    <select name="msgCategory" id="msgCategory" >
+                        <option value="1">通知公告</option>
+                        <!--<option value="2">系统消息</option>-->
+                    </select>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">优先级:</label>
+                <div class="layui-input-block">
+                    <select name="priority" id="priority" >
+                        <option value="L">低</option>
+                        <option value="M">中</option>
+                        <option value="H">高</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">内容：</label>
+            <div class="layui-input-block">
+                <textarea name="msgContent" id="msgContent" sytle="height:150px;" lay-verify="msgContent" maxlength="4000"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="announcement-form-submit" lay-submit>保存</button>
+    </div>
+</form>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'admin', 'form','layedit','laydate','config'],function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var layedit = layui.layedit;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var minTime = new Date().getTime();
+        var dateRange = '';
+
+        form.render('select', 'announcement-form');
+
+        var layerData = admin.getLayerData('#announcement-form');
+        if (layerData) {
+            form.val('announcement-form', layerData);
+            if(admin.util.isNotNullOrEmpty(layerData.startTime)&&admin.util.isNotNullOrEmpty(layerData.endTime))dateRange = layerData.startTime+' ~ '+layerData.endTime;
+        }
+
+        laydate.render({
+            elem: '#announcement-dateRange'
+            ,type: 'datetime'
+            ,range: '~'
+            ,min:minTime
+            ,value:dateRange
+        });
+
+        var editIndex = layedit.build('msgContent',{
+            uploadImage:{url: '/files/uploadLayeditFile?access_token='+config.getToken().access_token+"&dir=/", type: 'post'}// todo:富文本编辑器图片上传有bug
+            // uploadImage:{url: '/files/uploadLayeditFile?dir=/', type: 'post'}// todo:富文本编辑器图片上传有bug
+        }); // 建立编辑器
+
+        //获取富文本编辑器的核心代码就是  1.重新渲染一下表单   2.进行验证 同步一下
+        form.render(null, 'announcement-form-submit');
+        //自定义验证规则
+        form.verify({
+             msgContent: function(value){
+            	 if(admin.util.isNullOrEmpty(layedit.getContent(editIndex))){
+                     return "内容不能为空";
+                 }
+                layedit.sync(editIndex);
+         	 }
+         });
+        // 表单提交事件
+        form.on('submit(announcement-form-submit)', function (data) {
+            layer.load(2);
+            var dateRange = $('#announcement-dateRange').val();
+            var startTime ="";
+            var endTime = "";
+            if (admin.util.isNotNullOrEmpty(data.field.msgContent) && data.field.msgContent.indexOf("<img src=\"/files") != -1){
+                data.field.msgContent = data.field.msgContent.replaceAll('?access_token='+config.getToken().access_token+ ' ','');
+                data.field.msgContent = data.field.msgContent.replaceAll('?access_token='+config.getToken().access_token+ ' ','');
+            }
+            if(dateRange!=null&& dateRange!=''){
+                startTime =  dateRange.substring(0, dateRange.indexOf('~'));
+                endTime = dateRange.substring(dateRange.indexOf('~') + 1);
+                data.field.startTime = startTime;
+                data.field.endTime = endTime;
+            }
+
+            if(data.field!=undefined&&data.field!=null&&data.field.msgContent.length>4000){
+                layer.closeAll('loading');
+                admin.error("内容超出最大限制范围，最大范围为4000个字");
+                return false;
+            }
+
+            admin.req(config.ms_admin_api+ 'announcement/saveOrUpdate', JSON.stringify(data.field), function (data) {
+                if (data.code === 0) {
+                    layer.closeAll('loading');
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST", "application/json");
+            return false;
+        });
+    });
+</script>

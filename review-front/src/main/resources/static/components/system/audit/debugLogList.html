@@ -1,0 +1,290 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <form class="layui-form">
+                    <div class="layui-form layui-form-collapse">
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">用户名:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input id="debugLog-search-userName" class="layui-input" type="text" placeholder="请输入用户名" maxlength="32" lay-verify="debugLogUserNameVerify"/>
+                                </div>
+                            </div>
+<!--                            <div class="layui-inline">-->
+<!--                                <label class="layui-form-label layui-form-label-60 w-auto">登录IP:</label>-->
+<!--                                <div class="layui-input-inline mr10">-->
+<!--                                    <input id="debugLog-search-operIp" class="layui-input" lay-verify="ip" type="text" placeholder="请输入登录IP" maxlength="16"/>-->
+<!--                                </div>-->
+<!--                            </div>-->
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">操作状态:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="debugLog-search-status">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">日志级别:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="debugLog-search-level">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">操作类型:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="debugLog-search-operEvent">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">事件类型:</label>
+                                <div class="layui-input-inline mr10">
+                                    <select id="debugLog-search-eventType">
+                                    </select>
+                                </div>
+                            </div>
+<!--                                <div class="layui-inline">-->
+<!--                                    <label class="layui-form-label layui-form-label-60 w-auto">操作内容:</label>-->
+<!--                                    <div class="layui-input-inline mr10">-->
+<!--                                        <input id="debugLog-search-eventDesc" class="layui-input" type="text" placeholder="输入关键字" maxlength="50"/>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+                            <div class="layui-inline">
+                                <label class="layui-form-label layui-form-label-60 w-auto">操作时间:</label>
+                                <div class="layui-input-inline mr10">
+                                    <input  id="debugLog-search-dateRange"  type="text" class="layui-input dateRange"readonly="readonly" name="startTime" lay-verify="dateRanges" placeholder="请选操作时间范围"
+                                    >
+                                </div>
+                            </div>
+                            <div class="layui-inline">
+                                <button class="layui-btn icon-btn"  id="debugLog-btn-search"  lay-submit lay-filter="debugLog-btn-search">
+                                    <i class="layui-icon">&#xe615;</i>查询
+                                </button>
+                                <button class="layui-btn icon-btn" type="reset" id="debugLog-btn-resetId">
+                                    <i class="layui-icon">&#xe666;</i>重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- 数据表格 -->
+                <table class="layui-table" id="debugLog-table" lay-filter="debugLog-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin','laydate', 'formSelects'],function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var statusOptions = [{label:'成功',value:'0'},{label:'失败',value:'1'}]
+        var operEventOptions = [{label:'查看',value:'0'},{label:'新增',value:'1'},{label:'编辑',value:'2'},{label:'删除',value:'3'},{label:'恢复',value:'4'},{label:'备份',value:'5'},{label:'上传',value:'6'},{label:'下载',value:'7'},{label:'权限分配',value:'8'},{label:'异常事件',value:'9'},{label:'非法请求',value:'10'},{label:'其它',value:'99'}]
+        var eventTypeOptions = [{label:'系统事件',value:'0'},{label:'业务事件',value:'1'}]
+        var levelOptions = [{label:'info',value:'0'},{label:'warn',value:'1'}]
+        // 初始化加载
+        $(function () {
+            init();
+            table.on('sort(debugLog-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                table.reload('debugLog-table', {
+                    initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                    ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                        orderField: obj.field //排序字段
+                        ,orderType: obj.type //排序方式
+                    }
+                });
+            });
+        });
+
+
+        // 初始化
+        function init() {
+
+            laydate.render({
+                elem: '#debugLog-search-dateRange',
+                range: '~',
+                type: 'datetime',
+                done: function(value, date){
+                	$("#debugLog-search-dateRange").attr('title',value);
+                }
+            });
+
+            var statusSel = $('#debugLog-search-status').html('');
+            var statusOp = $("<option value=''>请选择操作状态</option>").appendTo(statusSel);
+            for (var i = 0; i < statusOptions.length; i++) {
+                var statusOp = $("<option value='" + statusOptions[i].value + "'>" + statusOptions[i].label + "</option>").appendTo(statusSel);
+            }
+
+            var levelSel = $('#debugLog-search-level').html('');
+            var levelOp = $("<option value=''>请选择日志级别</option>").appendTo(levelSel);
+            for (var i = 0; i < levelOptions.length; i++) {
+                var levelOp = $("<option value='" + levelOptions[i].value + "'>" + levelOptions[i].label + "</option>").appendTo(levelSel);
+            }
+
+            var operEventSel = $('#debugLog-search-operEvent').html('');
+            var operEventSelOp = $("<option value=''>请选择操作类型</option>").appendTo(operEventSel);
+            for (var i = 0; i < operEventOptions.length; i++) {
+                var operEventSelOp = $("<option value='" + operEventOptions[i].value + "'>" + operEventOptions[i].label + "</option>").appendTo(operEventSel);
+            }
+
+            var eventTypeSel = $('#debugLog-search-eventType').html('');
+            var eventTypeSelOp = $("<option value=''>请选择事件类型</option>").appendTo(eventTypeSel);
+            for (var i = 0; i < eventTypeOptions.length; i++) {
+                var eventTypeSelOp = $("<option value='" + eventTypeOptions[i].value + "'>" + eventTypeOptions[i].label + "</option>").appendTo(eventTypeSel);
+            }
+            form.render('select');
+            // 渲染表格
+            var renderTable = function (param) {
+                table.render({
+                    elem: '#debugLog-table',
+                    skin: "line",
+                    height: admin.calTableHeight('debugLog-table'),
+                    url: config.base_server + config.ms_admin_api+ 'log/debugLog/list',
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    autoSort:false,
+                    cellMinWidth: 100,
+                    headers:config.getAjaxHeadersJo(),
+                    parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                    cols: [[
+                        {type: 'numbers'},
+                        {field: 'userName', minWidth: 100, title: '用户名',sort:true},
+                        {field: 'fullName', minWidth: 100, title: '姓名',sort:true},
+                        {field: 'eventDesc', title: '操作内容', minWidth: 150, align: "center"},
+                        {
+                            field: 'status', title: '操作状态', align: 'center', minWidth: 110,sort:true, templet: function (d) {
+                                for (i in statusOptions) if (statusOptions[i].value === d.status) return statusOptions[i].label;
+                                return '';
+                            }
+                        },
+
+                        {
+                            field: 'logLevel', title: '日志级别', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in levelOptions) if (levelOptions[i].value === d.logLevel) return levelOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'operEvent', title: '操作类型', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in operEventOptions) if (operEventOptions[i].value === d.operEvent) return operEventOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'eventType', title: '事件类型', align: 'center',sort:true, minWidth: 110, templet: function (d) {
+                                for (i in eventTypeOptions) if (eventTypeOptions[i].value === d.eventType) return eventTypeOptions[i].label;
+                                return '';
+                            }
+                        },
+                        {
+                            field: 'operTime', title: '操作时间', align: 'center',sort:true, minWidth: 180, templet: function (d) {
+                                return d.operTime;
+                            }
+                        }/*,
+                        {title: '操作', width: 100, templet: '#operationLogListBar', fixed: "right", align: "center"}*/
+                    ]]
+                });
+            };
+            renderTable();
+        }
+
+        function getWhere() {
+            var userName = $('#debugLog-search-userName').val();
+            var operIp = $('#debugLog-search-operIp').val();
+            var status = $('#debugLog-search-status').val();
+            var level = $('#debugLog-search-level').val();
+            var operEvent = $('#debugLog-search-operEvent').val();
+            var eventType = $('#debugLog-search-eventType').val();
+            var eventDesc = $('#debugLog-search-eventDesc').val();
+            var dateRange = $('#debugLog-search-dateRange').val();
+
+            var startTime ="";
+            var endTime = "";
+            if(dateRange!=null&& dateRange!=''){
+                startTime =  dateRange.substring(0, dateRange.indexOf('~')).trim();
+                endTime = dateRange.substring(dateRange.indexOf('~') + 1).trim();
+            }
+
+            var where =  {userName:userName,operIp:operIp,status:status,level:level,operEvent:operEvent,eventType:eventType,eventDesc:eventDesc,startTime:startTime,endTime:endTime};
+            return where;
+
+        }
+
+        //表单自定义验证
+        form.verify({
+            debugLogUserNameVerify: function (value, item){
+                if(admin.util.bXSS(value)){
+                    return "不能包含特殊字符！";
+                }
+            },
+            ip: function(value, item){
+                if(admin.util.bXSS(value.replace(/\./g,""))){
+                    return "不能包含特殊字符！";
+                }
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                    return "ip格式不正确";
+                    return false;
+                }
+            },
+            dateRanges: function(value, item){
+                var startTime ="";
+                var endTime = "";
+                if(value!=null&& value!=''){
+                    startTime =  value.substring(0, value.indexOf('~')).trim();
+                    endTime = value.substring(value.indexOf('~') + 1).trim();
+                    if(startTime > endTime){
+                    	return "开始时间晚于结束时间，请重新选择";
+                    	return false;
+                    }
+                }
+            }
+        });
+
+        // 工具条点击事件
+        table.on('tool(debugLog-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+
+            if (layEvent === 'showOperParam') { // 修改
+                if (data.operParam != null && data.operParam != '') {
+                    layer.alert(data.operParam);
+                } else {
+                    layer.alert('无参数信息');
+                }
+            }
+        });
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(debugLog-btn-search)', function (data) {
+            table.reload('debugLog-table', {page: {curr: 1},where:getWhere() });
+            return false;
+        });
+
+        $('#debugLog-btn-resetId').click(function () {
+        	 var where =  {userName: '',operIp: '',status: '',level: '',operEvent: '',eventType: '',eventDesc: '',startTime: '',endTime: ''};
+        	table.reload('debugLog-table', {page: {curr: 1},where: where});
+        });
+
+    });
+</script>

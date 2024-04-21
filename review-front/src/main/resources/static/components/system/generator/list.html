@@ -1,0 +1,167 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">标题:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="generator-search-title" class="layui-input" type="text" placeholder="请输入标题名称"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">表前缀:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="generator-search-prefix" class="layui-input" type="text" placeholder="请输入表前缀"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn"  id="generator-btn-search"  lay-submit lay-filter="generator-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                    <button class="layui-btn icon-btn layui-btn-perm" id="batchGenerator" perm-show="generator-btn-batch">
+                                        <i class="layui-icon">&#xe666;</i>批量生成
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+<!--                    <div class="layui-toolbar">-->
+<!--                        <div class="layui-inline">-->
+<!--                            <button class="layui-btn icon-btn" id="announcement-btn-add" perm-show="announcement-btn-add"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>新增</button>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="generator-table" lay-filter="generator-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<
+
+<!-- 表格操作列 -->
+<script type="text/html" id="generator-table-bar">
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="generator">生成</a>
+</script>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin'], function () {
+        var form = layui.form;
+        var table = layui.table;
+        var config = layui.config;
+        var layer = layui.layer;
+        var util = layui.util;
+        var admin = layui.admin;
+        var $ = layui.jquery;
+        var signUtils = layui.signUtils;
+
+        // 渲染表格
+        table.render({
+            elem: '#generator-table',
+            url: config.ms_generator_api  + 'generator/list',
+            method: 'GET',
+            headers:{'Authorization': 'Bearer ' + config.getToken().access_token},
+            page: true,
+            autoSort:false,
+            height: admin.calTableHeight('generator-table'),
+            cols: [[
+                {type:'checkbox'},
+                {field: 'engine', sort: true, title: '数据库引擎'},
+                {field: 'tableName', sort: true, title: '表名'},
+                {
+                    field: 'createTime', sort: true, title: '创建时间', templet: function (d) {
+                        return util.toDateString(d.createTime);
+                    }
+                },
+                {align: 'center', width: 80, toolbar: '#generator-table-bar', title: '操作'}
+            ]]
+        });
+
+        table.on('sort(generator-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('generator-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                }
+            });
+        });
+
+        // 工具条点击事件
+        table.on('tool(generator-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'generator') { // 删除
+                generator(obj);
+            }
+        });
+
+        // 搜索按钮点击事件
+        $('#generator-btn-search').click(function () {
+            var key = $('#generator-search-title').val();
+            var prefix = $('#generator-search-prefix').val();
+            table.reload('generator-table', {where: {tableName: key,prefix:prefix}});
+            return false;
+        });
+
+        // 生成
+        var generator = function (obj) {
+            showEditModel(obj);
+        };
+
+        //显示表单弹窗
+        var showEditModel = function (data) {
+            admin.popupCenter({
+                type: 1,
+                title: '代码生成',
+                area: ['500px','400px'],
+                data: data,
+                url: 'components/system/generator/generatorForm.html',
+                finish: function () {
+                    layer.closeAll('loading');
+                    // table.reload('generator-table', {});
+                }
+            });
+        };
+
+        $('#batchGenerator').click(function () {
+            var checkStatus = table.checkStatus('generator-table'); //idTest 即为基础参数 id 对应的值
+            if (checkStatus.data.length == 0 ){
+                layer.msg('请选择至少一条记录', {icon: 5});
+                return false;
+            }
+            var tableNameList = [];
+            for (var i = 0; i < checkStatus.data.length; i++) {
+                tableNameList.push(checkStatus.data[i].tableName);
+            }
+            var tableName = tableNameList.join(',');
+            var obj = {
+                data:{
+                    tableName:tableName
+                }
+            }
+            generator(obj);
+            return false;
+        })
+    });
+</script>

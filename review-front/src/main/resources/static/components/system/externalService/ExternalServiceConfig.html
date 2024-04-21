@@ -1,0 +1,273 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+        
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 查询栏 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form">
+                        <div class="layui-form-collapse">
+                            <div class="layui-form-item">
+	                            <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">服务调用地址：</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input name="serverAddr" class="layui-input" type="text" placeholder="请输入服务调用地址" maxlength="50"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">服务路径：</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input name="serverPath" class="layui-input" type="text" placeholder="请输入服务路径" maxlength="50"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" lay-filter="externalServiceConfig-search" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="layui-toolbar">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn layui-btn-perm" id="externalServiceConfig-btn-add"
+                                    perm-show="externalServiceConfig-btn-add">
+                                <i class="layui-icon">&#xe654;</i>新增
+                            </button>
+                        </div>
+                    </div>
+                    <table class="layui-table" id="externalServiceConfig-table" lay-filter="externalServiceConfig-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- 表格操作列 -->
+<script type="text/html" id="externalServiceConfig-table-bar">
+
+{{# if (d.isEnabled){}}
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit" perm-show="">修改</a>
+	<a id="btnEdit" class="layui-btn-opt layui-btn-xs" lay-event="instance" perm-show="">编辑实例</a>
+    <a id="btnDel" disabled = "true" class="layui-btn-xs layui-btn-disabled" lay-event="del" perm-show="">删除</a>
+{{# } else if(!d.isEnabled){ }}
+	<a class="layui-btn-opt layui-btn-xs" lay-event="edit" perm-show="">修改</a>
+	<a id="btnEdit" class="layui-btn-xs  layui-btn-disabled" lay-event="instance" perm-show="">编辑实例</a>
+    <a id="btnDel" class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del" perm-show="">删除</a>
+{{# } }}
+</script>
+
+<!-- 弹窗 -->
+<script type="text/html" id="externalServiceConfig-model">
+    <form id="externalServiceConfig-form" lay-filter="externalServiceConfig-form" class="layui-form model-form">
+        <input name="id" type="hidden"/>
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">服务调用地址:</label>
+                <div class="layui-input-block">
+                    <input name="serverAddr" placeholder="请输入服务调用地址" type="text" class="layui-input" maxlength="1000" lay-verType="tips" lay-verify="verifyServerAddr" />
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label form-item-required">服务路径:</label>
+                <div class="layui-input-block">
+                    <input name="serverPath" placeholder="请输入服务路径" type="text" class="layui-input" maxlength="1000" lay-verType="tips" lay-verify="verifyServerPath" />
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">上线状态:</label>
+                <div class="layui-input-block">
+                    <input type="checkbox" name="isEnabled" lay-skin="switch" lay-text="开|关" lay-filter="isEnabled-checkbox">
+                </div>
+            </div>
+		</div>
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+            <button class="layui-btn" lay-filter="externalServiceConfig-form-submit" lay-submit>保存</button>
+        </div>
+    </form>
+</script>
+
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table', 'util', 'admin','laydate'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var config = layui.config;
+        var admin = layui.admin;
+        var laydate = layui.laydate;
+        // 渲染表格
+        var renderTable = function (){
+            table.render({
+                elem: '#externalServiceConfig-table',
+                skin: "line",
+                height: admin.calTableHeight('externalServiceConfig-table'),
+                url: config.base_server + config.ms_external_api + 'externalserviceconfig/list',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers: config.getAjaxHeadersJo(),
+                parseData: function (res) {
+                    config.layuiAjaxSuccessBefore(res)
+                },
+                done: admin.renderPerm,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cols: [[
+                    {type: 'numbers', title: "序号"},
+                    {field: 'id', align: 'center', sort: true, hide: true, title: '主键ID'},
+                    {field: 'serverAddr', align: 'center', sort: true, title: '服务调用地址'},
+                    {field: 'serverPath', align: 'center', sort: true, title: '服务路径'},
+                    {field: 'isEnabled', align: 'center', sort: true, title: '上线状态',templet: function(d){
+                    	return d.isEnabled ? "上线" : "下线"
+                    }},
+                    {field: 'createTime', width: 180, align: 'center', title: '创建时间',templet: "<div>{{layui.util.toDateString(d.createtime, 'yyyy-MM-dd HH:mm:ss')}}</div>"},
+                    {field: 'updateTime', width: 180, align: 'center', title: '更新时间',templet: "<div>{{layui.util.toDateString(d.updatetime, 'yyyy-MM-dd HH:mm:ss')}}</div>"},
+                    {align: 'center', toolbar: '#externalServiceConfig-table-bar', title: '操作', width: 200, fixed: 'right'}
+                ]]
+            });
+        };
+        
+        form.verify({
+        	verifyServerAddr: function(value, item){
+        		if(admin.util.isNullOrEmpty(value)){
+        			return "服务调用地址不能为空";
+        		}
+        	},
+        	verifyServerPath: function(value, item){
+	    		if(admin.util.isNullOrEmpty(value)){
+	    			return "服务路径不能为空";
+	    		}
+	    	}, 
+
+        });
+        renderTable();
+
+        table.on('sort(externalServiceConfig-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('externalServiceConfig-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                }
+            });
+        });
+
+        //监听工具条
+        table.on('tool(externalServiceConfig-table)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if (layEvent === 'edit') { // 查看
+                showEditModel(data);
+            } else if(layEvent == 'instance') {
+            	showInstanceModel(data);
+            } else if (layEvent === 'del') { // 删除
+                doDelete(obj);
+            }
+        });
+
+        // 搜索按钮点击事件
+        form.on('submit(externalServiceConfig-search)', function (data) {
+            table.reload('externalServiceConfig-table',{where: data.field},);
+            return false;
+        });
+
+        // 添加
+        $('#externalServiceConfig-btn-add').click(function () {
+            showEditModel();
+        });
+        
+/*         form.on('switch(isEnabled-checkbox)', function (data) {
+        debugger;
+        	this.value = this.checked ? 1 : 0;
+        });  */
+
+        // 删除
+        var doDelete = function (obj) {
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_external_api + 'externalserviceconfig/deleteExternalServiceConfig/' + obj.data.id, {}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code === 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        };
+
+        // 显示表单弹窗
+        function showEditModel(data) {
+            admin.open({
+                type: 1,
+                title: (data ? '修改' : '添加'),
+                area: '450px',
+                offset: '120px',
+                content: $('#externalServiceConfig-model').html(),
+                success: function (layero, dIndex) {
+                  	if (data) {
+                        form.val('externalServiceConfig-form', data);
+                    }
+                  	form.render();
+                },
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+        // 表单提交事件
+        form.on('submit(externalServiceConfig-form-submit)', function (data) {
+            layer.load(2);
+            var field = data.field;
+            field.isEnabled = field.isEnabled ? 1 : 0;
+            var url = config.ms_external_api + 'externalserviceconfig/saveOrUpdate';
+            admin.req(url, field, function (res) {
+                layer.closeAll('loading');
+                if (res.code === 0) {
+                    admin.success(res.msg);
+                    table.reload('externalServiceConfig-table');
+                    layer.closeAll('page');
+                } else {
+                    admin.error(res.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+        
+        var showInstanceModel =  function (data){
+        	admin.putTempData('externalServiceConfig', data);
+        	admin.popupCenter({
+        		type: 1,
+                title: '编辑实例',
+                area: '800px',
+                url: 'components/system/externalService/externalServiceConfigInstanceForm.html',
+                finish: function () {
+                	table.reload('externalServiceConfig-table', {});
+                }
+        	});
+        }
+    });
+</script>

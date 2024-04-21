@@ -1,0 +1,103 @@
+<div class="layui-card-body" style="padding-top: 20px;">
+    <form id="kg-search-form" lay-filter="kg-search-form" class="layui-form model-form">
+        <input id="kg-search-kgId" name="kgId" type="hidden"/>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">展开实体</label>
+            <div class="layui-input-block">
+                <select name="nodeEname" id="kg-search-nodeEname" class="layui-input" lay-filter="nodeEname" lay-verify="required" lay-reqtext="请选择实体">
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">独立节点</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="single" lay-skin="switch" lay-text="是|否">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">查询深度</label>
+            <div class="layui-input-block">
+                <select name="deep" id="kg-search-deep" class="layui-input" lay-verify="required" lay-reqtext="查询深度">
+                    <option value="1">查询深度:1</option>
+                    <option value="2">查询深度:2</option>
+                    <option value="3">查询深度:3</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">实体属性</label>
+            <div class="layui-input-block">
+                <select name="nodeProp" id="kg-search-nodeProp" class="layui-input" lay-verify="required" lay-reqtext="请选择实体属性">
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">属性值</label>
+            <div class="layui-input-block">
+                <input type="text" id="kg-search-nodePropVal" name="nodePropVal" class="layui-input" lay-reqtext="请输入属性值">
+            </div>
+        </div>
+        <div class="layui-form-item" style="margin-left:20%;margin-top:50px;">
+            <div class="layui-input-block">
+                <button type="button" class="layui-btn" lay-submit lay-filter="kg-search-submit">保存</button>
+                <button type="button" class="layui-btn layui-btn-primary" id="kg-search-cancel">取消</button>
+            </div>
+        </div>
+    </form>
+</div>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit'], function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var $ = layui.jquery;
+
+        // 读取传递给弹出层的数据, 赋值到 form 中
+        var receiveData = admin.getLayerData('#kg-search-form');
+        form.val('kg-search-form', receiveData);
+
+        // 初始化加载
+        $(function () {
+            initSelect('kg-search-nodeEname', config.ms_kg_api + 'kgNode/list', {kgId: receiveData.kgId}, 'cname', 'ename');
+        });
+
+        // 表单提交
+        form.on('submit(kg-search-submit)', function (data) {
+            admin.putTempData("searchParam", data.field);
+            layer.closeAll('page');
+        });
+
+        form.on('select(nodeEname)', function(data){
+            var objectId = $(data.elem).find("option:selected").attr('data-id');
+            initSelect('kg-search-nodeProp', config.ms_kg_api + 'kgProps/list', {objectId: objectId, objectType: 0}, 'propCname', 'propEname', 'object_value');
+        });
+
+        // 取消按钮
+        $('#kg-search-cancel').click(function () {
+            layer.closeAll('loading');
+            layer.closeAll('page');
+        });
+
+        //加载下拉选项
+        function initSelect(id, url, param, showField, valueField, defaultValue, notHavingEmpty){
+            admin.req(url, param, function (res) {
+                var html = "";
+                var data = res.data;
+                if(!notHavingEmpty){
+                    html += "<option value=''></option>"
+                }
+                for (var i = 0; i < data.length; i++) {
+                    if(undefined != defaultValue && defaultValue == data[i][valueField]){
+                        html += ("<option data-id='"+data[i].id+"' value='" + data[i][valueField] + "'selected>" + data[i][showField] + "</option>")
+                    }else{
+                        html += ("<option data-id='"+data[i].id+"' value='" + data[i][valueField] + "'>" + data[i][showField] + "</option>")
+                    }
+
+                }
+                $("#" + id).html(html);
+                form.render('select');
+            }, 'GET');
+        }
+    });
+</script>

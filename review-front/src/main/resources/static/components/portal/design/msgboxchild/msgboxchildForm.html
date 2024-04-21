@@ -1,0 +1,236 @@
+﻿<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+﻿<form class="layui-form model-form" lay-filter="boxchild-update-form" id="boxchild-update-form">
+    <div class="model-form-body-noscroll">
+        <input type="hidden" name="id"/>
+        <input type="hidden" name="dataSourceId"/>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label form-item-required">名称:</label>
+                <div class="layui-input-block">
+                    <div class="layui-input-inline">
+                        <input name="name" autocomplete="off" lay-verify="required" type="text"
+                                class="layui-input"/>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">颜色:</label>
+                <div class="layui-input-block">
+                    <div id="childbox-color"></div>
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label ">更多URL:</label>
+            <div class="layui-input-block">
+                <input name="moreUrl" placeholder="请输入URL" type="text" class="layui-input"
+                        maxlength="100"/>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">图标:</label>
+            <div class="layui-input-block">
+                <input type="text" name="icon" id="iconPicker" lay-filter="iconPicker" class="layui-input" style="width: 200px;">
+            </div>
+        </div>
+
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label ">数据源接口:</label>
+            <div class="layui-input-block">
+                    <!--<textarea name="dataOriginExe" class="layui-textarea"></textarea>-->
+                <input id="child_box_select-data-btn" placeholder="数据来源" type="text" class="layui-input"/>
+                <input name="dataOriginExe" type="hidden"/>
+            </div>
+        </div>
+    </div>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="child-update-form-submit" lay-submit>保存</button>
+    </div>
+</form>
+
+<!-- 数据来源选择弹框 -->
+<script type="text/html" id="dataSourceSelectDialog">
+    <form class="layui-form model-form">
+        <div class="model-form-body-noscroll">
+            <div class="layui-form-item">
+                <div class="layui-inline">
+                    <label class="layui-form-label w-auto">方法名称:</label>
+                    <div class="layui-input-inline mr10">
+                        <input name="name" class="layui-input" type="text" placeholder="请输入方法名称" maxlength="50"/>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button class="layui-btn icon-btn" id="data-source-search">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-table" id="child-box-data-source-submit" lay-filter="child-box-data-source-submit"></table>
+        </div>
+    </form>
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="child-box-data-source-submit" lay-submit>确定</button>
+    </div>
+</script>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer','table', 'admin', 'config', 'form', 'laydate', 'iconPicker','layedit', 'colorpicker'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var $ = layui.jquery;
+        var laydate = layui.laydate;
+        var layedit = layui.layedit;
+        var dataSourceLayer = null;
+        var colorpicker = layui.colorpicker;
+        var iconPicker = layui.iconPicker;
+        var color;
+
+        iconPicker.render({
+            // 选择器，推荐使用input
+            elem: '#iconPicker',
+            // 数据类型：fontClass/unicode，推荐使用fontClass
+            type: 'fontClass',
+            // 是否开启搜索：true/false
+            search: true,
+            // 是否开启分页：true/false，默认true
+            page: true,
+            // 每页显示数量，默认12
+            limit: 12,
+            // 点击回调
+            click: function (data) {
+                $("#iconPicker").val(data.icon);
+            }
+        });
+
+        var layerData = admin.getLayerData('#boxchild-update-form');
+        if (layerData) {
+            color = layerData.color;
+
+            $('#child_box_select-data-btn').val(layerData.dataOriginExe);
+            form.val('boxchild-update-form', layerData);
+            iconPicker.checkIcon('iconPicker', layerData.icon);
+        }
+
+        colorpicker.render({
+            elem: '#childbox-color' //绑定元素
+            ,color: color
+            ,change: function (mycolor) { //颜色改变的回调
+                color = mycolor;
+                layer.tips('选择了：' + mycolor, this.elem, {
+                    tips: 1
+                });
+            }
+        });
+
+        // 表单提交事件
+        form.on('submit(child-update-form-submit)', function (data) {
+            data.field.color = color;
+            layer.load(2);
+            admin.req(config.ms_admin_api + 'portalMsgBoxChild/saveOrUpdate', JSON.stringify(data.field), function (data) {
+                if (data.code === 0) {
+                    layer.closeAll('loading');
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST","application/json");
+
+            return false;
+        });
+
+        $('#child_box_select-data-btn').click(function () {
+            shwoSelectDataSourceDialog();
+            return false;
+        });
+
+        // 查询数据源按钮事件
+        $('#data-source-search').click(function () {
+            alert(0)
+            return false;
+        })
+
+        // 数据来源添加按钮
+        form.on('submit(child-box-data-source-submit)', function (data) {
+            var checkStatus = table.checkStatus('child-box-data-source-submit');
+            var checkData = checkStatus.data;
+            if (checkData.length == 0) {
+                layer.msg("至少选择一条记录", {icon: 4});
+                return;
+            }
+            var dataOriginExe = '';
+            if (checkData[0].model == 'alone'){//单体
+                dataOriginExe = checkData[0].url;
+            }else if (checkData[0].model == 'microserver'){
+                dataOriginExe = (checkData[0].microserverName + "/"+checkData[0].url).replace("//","/");
+            }
+
+            form.val('boxchild-update-form', {
+                "dataOriginExe": dataOriginExe,
+                "dataSourceId": checkData[0].id
+            });
+            $('#child_box_select-data-btn').val(dataOriginExe);
+            form.render();
+            layer.close(dataSourceLayer);
+            return false;
+        });
+
+        //弹框显示数据来源（本地） data-source-select-btn
+        var shwoSelectDataSourceDialog = function (data) {
+            dataSourceLayer = admin.open({
+                title: '数据来源',
+                type: 1,
+                area: '650px',
+                content: dataSourceSelectDialog.innerHTML, //这里content是一个普通的String
+                success: function (layero, dIndex) {
+                    // 渲染表格
+                    var renderTable = function (param) {
+                        ins = table.render({
+                            elem: '#child-box-data-source-submit',
+                            skin: "line",
+                            height: '400px',
+                            url: config.base_server + config.ms_admin_api + 'portalDataSource/pageList',
+                            cellMinWidth: 100,
+                            headers: config.getAjaxHeadersJo(),
+                            parseData: function (res) {
+                                config.layuiAjaxSuccessBefore(res)
+                            },
+                            done: admin.renderPerm,
+                            cols: [[
+                                {type: 'checkbox'},
+                                {field: 'name', minWidth: 80, title: '方法名称'},
+                                {
+                                    field: 'microserverName', minWidth: 80, title: '微服务名称',
+                                    templet: function (d) {
+                                        if (d.microserverName == null || d.microserverName == '') {
+                                            return '-';
+                                        }
+                                        return d.microserverName;
+                                    }
+                                },
+                                {field: 'url', minWidth: 80, title: '接口资源地址'}
+                            ]]
+                        });
+                    };
+                    renderTable();
+                }
+            });
+        };
+
+        form.render();
+
+    });
+
+</script>

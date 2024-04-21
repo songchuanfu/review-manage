@@ -1,0 +1,284 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    .model-form .model-form-body-noscroll{padding: 10px 30px;}
+    .user-select-form .layui-form-item{margin-bottom: 0px;}
+   .user-select-form .layui-form-label{width: 90px;text-align: left;}
+   .user-select-form .layui-input-block {margin-left: 100px;}
+   .user-select-tree,.user-select-res{width: 230px;}
+   .user-select .tit{height: 32px;line-height: 32px;color: #333;}
+   .user-select .cnt{height: 340px;border: 1px solid #e6e6e6;border-radius: 3px;}
+   .user-select .cnt .layui-input{border-width: 0 0 1px 0;border-radius: 0;border-color: #e6e6e6;}
+   .user-select .cnt .layui-input:focus{border-color: #e6e6e6!important;}
+   .sel-res-item,.srh-res-item{height: 24px;line-height: 24px; padding: 0 10px;cursor: pointer;position: relative;}
+   .sel-res-item:hover,.srh-res-item:hover{background-color: #FFF3CB;}
+   .sel-res-item-del{position: absolute;right:10px;}
+   .user-sel-delAll{cursor: pointer;}
+   .user-select-form .layui-form-checkbox{margin: 0!important;}
+   .btn-srh-res-back{position: absolute;top: 3px;right: 5px;z-index: 99;color: #555;cursor: pointer;}
+   .btn-srh-res-back:hover{color:#999 ;}
+   .flow-opinion,.flow-appertain{display: none;}
+   .user-select-form .layui-textarea {min-height: 50px;resize: none;}
+   </style>
+   <form class="layui-form model-form user-select-form" id="user-select-form" >
+       <div class="model-form-body-noscroll">
+           <div class="layui-form-item user-select">
+               <div class="user-select-tree pull-left">
+                   <div class="tit">请选择人员：</div>
+                   <div class="cnt">
+                        <input type="text" name="srhKey"  placeholder="请输入用户名称搜索"  class="layui-input">
+                        <div id="userSelTree" style="height:298px;overflow: auto;padding: 5px 2px;">
+                            <div id="treeViewLite"></div>
+                        </div>
+                        <div id="userSrhRes" style="height:309px;overflow: auto;display: none;position: relative;">
+                        </div>
+                   </div>
+               </div>
+               <div class="user-select-res pull-right">
+                   <div class="tit">选择结果：<a class="user-sel-delAll">[全部删除]</a></div>
+                   <div class="cnt" id="flowUserSelRes" style="overflow: auto;"></div>
+               </div>
+           </div>
+       </div>
+       <div class="text-right model-form-footer" id="divFormFooter">
+           <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+           <button class="layui-btn" id="user-select-form-submit" type="button" lay-submit lay-filter="user-select-form-submit">确定</button>
+       </div>
+   </form>
+
+   <!-- 选择结果渲染模板 -->
+   <script id="selResTpl" type="text/html">
+       <ul>
+       {{#  layui.each(d, function(index, item){ }}
+       <li class="sel-res-item ellipsis" id="{{item.id}}">{{item.name}}<a class="sel-res-item-del"><i class="layui-icon">&#xe640;</i></a></li>
+       {{# }) }}
+       </ul>
+   </script>
+
+   <!-- 搜索结果渲染模板 -->
+   <script id="srhResTpl" type="text/html">
+       <a class="btn-srh-res-back"><i class="layui-icon">&#xe65c;</i>&nbsp;返回</a>
+       <ul>
+       {{#  layui.each(d, function(index, item){ }}
+       <li class="srh-res-item ellipsis" id="{{item.id}}"><input type="checkbox" name="userSrhItem_Input" lay-filter="userSrhItem_Input" lay-skin=primary value="{{item.id}}" ><span class="layui-tree-txt">{{item.name}}</span></li>
+       {{# }) }}
+       </ul>
+   </script>
+
+   <script>
+       layui.use(['config', 'admin','form','treeView','laytpl'],function () {
+            var $ = layui.jquery;
+            var admin = layui.admin;
+            var config = layui.config;
+            var form = layui.form;
+            var treeView = layui.treeView;
+            var laytpl = layui.laytpl;
+
+            var selRes = [];//用户选择结果
+            var curSrhRes = [];//当前搜索结果
+            var winData = {};//弹窗传参
+            var bMultiSelect = true;//是否多选
+            var treeReqParam = {};//组织树请求条件
+            var sURL = config.ms_admin_api + 'org/orgUserTreeDataByNode';
+            top.UserSelRes = null;
+
+            //todo单选
+
+            init();
+
+            function init(){
+                winData = admin.getLayerData('#user-select-form');
+                if(winData)bMultiSelect = admin.util.def(winData.bMultiSelect,true);
+                if(winData)treeReqParam = admin.util.def(winData.treeReqParam);
+                //拼接请求过滤条件
+                for(var key in treeReqParam){
+                    sURL = admin.util.addURLParam(sURL,key,treeReqParam[key]);
+                }
+                renderTree();
+                form.render();
+            }
+
+            //初始化树
+            function renderTree(){
+                treeView.render({
+                    elem:'treeViewLite',
+                    sTextField:'name',
+                    URLData:sURL,
+                    sTreeStyle:'Icon_OrgUser',
+                    iExpandLevel:1,
+                    CheckBox:bMultiSelect?{sCheckBoxName:'userSelChk',bCheckChildren:true}:{},
+                    afterTreeViewLiteLoadData:function(oNode,data,sURL){
+                        //数据加载完处理json,设置节点图标
+                        $(data).each(function(i,d){
+                            // d.childUrl = '{URLNodeData}';
+                            if(!d.hasOwnProperty('userType')){
+                                //代表组织
+                                d.iconCss = 'tnFolder';
+                            }
+                        })
+                        return data;
+                    },
+                    afterTreeViewLiteNodeClick:function(oNode){
+                        if(!bMultiSelect && oNode.jsonItem.hasOwnProperty('userType')){
+                            selRes = [oNode.jsonItem];
+                            renderSelRes();
+                        }
+                    },
+                    afterTreeViewLiteCheckNode:function(oNode, oCheck, bCheck){
+                        //勾选节点后处理
+                        var subNodes = treeView.getAllChildNodes(oNode);
+                        var arr = $.merge([oNode],subNodes);
+                        $(arr).each(function(i,d){
+                            dealSelResItem(d.jsonItem,bCheck);
+                        })
+                        renderSelRes();
+                    },
+                    afterTreeViewLiteShowData:function(oNode,json){
+                        //节点显示后处理（解决异步加载时，父子关联问题）
+                        try {
+                            var bChk = $(oNode).find('.tnCheckBox_Input')[0].checked;
+                            if(bChk){
+                                var subNodes = treeView.getAllChildNodes(oNode);
+                                $(subNodes).each(function(i,d){
+                                    dealSelResItem(d.jsonItem,bChk);
+                                })
+                                renderSelRes();
+                            }
+                        } catch (e) {}
+
+                    }
+                })
+            }
+
+            //避免父层或者本级表单回车自动跳转
+            form.on('submit(user-select-form-submit)', function (data) {
+                top.UserSelRes = selRes;
+                if (typeof(top.funAfterSelect)=='function')top.funAfterSelect(selRes);
+                admin.closeDialog(this);
+                return false;
+            })
+
+            //搜索
+            $('input[name="srhKey"]').keypress(function(e){
+                if(e.keyCode == 13){
+                    e.preventDefault();
+                    var _this = this;
+                    admin.req(config.ms_admin_api+'usersOrgs/list',{keywordStr:this.value},function(res){
+                        if(res.code==0){
+                            // var arr = [{id:'7730adcff4611193a79dd8abc9778f7e',name:'gggggggggg'},{id:'36071d848f98dea8b7af60dc4cbb692b',name:'用户测试'}];
+                            if((res.data||[]).length){
+                                curSrhRes = res.data;
+                                $(res.data).each(function(i,d){
+                                    d.name = d.fullName;
+                                })
+                                $('#userSelTree').hide();
+                                $('#userSrhRes').show();
+                                laytpl(srhResTpl.innerHTML).render(res.data, function (html) {
+                                    $('#userSrhRes').html(html);
+                                    //搜索结果返回树形操作
+                                    $('.btn-srh-res-back').click(function(){
+                                        $('#userSelTree').show();
+                                        $('#userSrhRes').hide();
+                                        _this.value = '';
+                                    })
+
+                                    form.render();
+                                    form.on('checkbox(userSrhItem_Input)', function(obj){
+                                        var jo = {};
+                                        $(curSrhRes).each(function(i,d){
+                                            if(d.id == obj.value){
+                                                jo = d;
+                                                return false;
+                                            }
+                                        })
+                                        dealSelResItem(jo,obj.elem.checked);
+                                        renderSelRes();
+                                        // 选中树节点
+                                        checkNodes([obj.value],obj.elem.checked);
+                                    })
+                                });
+                            }else{
+                                admin.info('抱歉，未所搜到到该用户!');
+                            }
+                        }
+                    });
+
+                }
+            });
+
+            //处理结果集中某对象
+            function dealSelResItem(jo,bAdd){
+                if(jo.hasOwnProperty('userType')){
+                    //根据userType等特征判定节点类型为用户
+                    var flag = false;
+                    $(selRes).each(function(i,d){
+                        if(d.id==jo.id){
+                            flag = true;
+                            if(!bAdd)selRes.splice(i,1);
+                        }
+                    })
+                    if(bAdd&&!flag)selRes.push(jo);
+                }
+            }
+
+           //全部删除操作
+           $('.user-sel-delAll').click(function(){
+               var arr = [];
+               $(selRes).each(function(i,d){arr.push(d.id);})
+               selRes = [];
+               checkNodes(arr);
+           })
+
+           //删除结果
+           function delRes(id){
+               $(selRes).each(function(idx,item){
+                   if(item.id==id)selRes.splice(idx,1);
+               })
+               checkNodes([id]);
+           }
+
+           //节点勾选
+           function checkNodes(arr,bChk){
+               if (typeof(bChk)!='boolean') bChk = false;
+               $(arr).each(function(i,d){
+                    var oNode = $('input[lay-filter="tnCheckBox_Input"][value="'+d+'"]').parents('.jTreeNode').get(0);
+                    if(oNode)treeView.checkNode(oNode,bChk);
+                    //搜索结果存在时
+                    if($('#userSrhRes').is(':visible')){
+                        try {
+                            $('input[lay-filter="userSrhItem_Input"][value="'+d+'"]')[0].checked = bChk;
+                            form.render();
+                        } catch (e) {}
+                    }
+               })
+               renderSelRes();
+           }
+
+           //渲染选择结果
+           function renderSelRes(){
+               $('#flowUserSelRes').html('');
+               if(selRes.length){
+                   laytpl(selResTpl.innerHTML).render(selRes, function (html) {
+                       $('#flowUserSelRes').html(html);
+                       $('.sel-res-item-del').click(function(){
+                           delRes($(this).parent().attr('id'));
+                       })
+                       $('.sel-res-item').dblclick(function(){
+                           delRes($(this).attr('id'));
+                       })
+                   });
+               }
+               if(!$('#divFormFooter').is(':visible'))top.UserSelRes = selRes;
+           }
+
+
+        //    $('#user-select-form-submit').click(function (data) {
+        //    })
+
+
+       })
+   </script>

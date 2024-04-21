@@ -1,0 +1,173 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <!-- 表单  -->
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="dataSource-search-title-name" class="layui-input" type="text" placeholder="请输入名称" maxlength="50"/>
+                                    </div>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn"  id="dataSource-btn-search"  lay-submit lay-filter="dataSource-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn layui-btn-perm"  id="dataSource-btn-in"  lay-submit lay-filter="dataSource-btn-in" perm-show="dataSource-btn-add">
+                                        <i class="layui-icon"></i>新增
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="dataSource-table" lay-filter="dataSource-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- 表格操作列 按钮绑定权限-->
+<script type="text/html" id="dataSource-table-bar">
+    <a class="layui-btn-opt layui-btn-xs" lay-event="edit" >编辑</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin','laydate', 'formSelects'],function () {
+        // var setter = layui.setter;
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        // 渲染表格
+        var renderTable = function (param) {
+            table.render({
+                elem: '#dataSource-table',
+                skin: "line",
+                height:admin.calTableHeight('dataSource-table'),
+                url: config.base_server + config.ms_admin_api+ 'portalDataSource/pageList',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                cellMinWidth: 100,
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                done: admin.renderPerm,
+                cols: [[
+                    {type: 'checkbox'},
+                    {field: 'name',  title: '名称',width: '15%'},
+                    {field: 'model',  title: '模式',align: 'center',width:'15%'
+                        ,templet:function (d) {
+                            if (d.model == 'alone'){
+                                return '单体';
+                            }else if(d.model == 'microserver'){
+                                return '微服务';
+                            }else {
+                                return '模式错误';
+                            }
+                        }},
+                    {field: 'url',  title: '数据源',width: '40%'
+                        ,templet:function (d) {
+                            if (d.model == 'microserver'){
+                                return (d.microserverName + '/' + d.url).replace('//','/');
+                            }else if (d.model == 'alone'){
+                                return d.url;
+                            }else {
+                                return '—';
+                            }
+                            return d.url;
+                        }},
+                    {align: 'center', toolbar: '#dataSource-table-bar', title: '操作'}
+                ]]
+            });
+        };
+        renderTable();
+
+        function getWhere() {
+            var name = $('#dataSource-search-title-name').val();
+            var where =  {};
+            where =  {name:name};
+            return where;
+        }
+
+        // 工具条点击事件
+        table.on('tool(dataSource-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'edit') { // 修改
+                showEditModel(data);
+            }else if(layEvent === 'del'){//删除
+                doDelete (obj);
+            }
+        });
+
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(dataSource-btn-search)', function (data) {
+            table.reload('dataSource-table', {where:getWhere() });
+            return false;
+        });
+
+        // 新增/入库
+        $('#dataSource-btn-in').click(function () {
+            showEditModel();
+            return false;
+        });
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            var title = '新建';
+            if(data)title = '修改';
+            admin.popupCenter({
+                title: title,
+                data:data,
+                area: '600px',
+                url: 'components/portal/design/datasource/dataSourceForm.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+
+        function doDelete (obj){
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api+'portalDataSource/delete',{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+
+    });
+</script>

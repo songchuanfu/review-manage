@@ -13,6 +13,17 @@
         padding: 0;
     }
 
+    .theme-wrap,.layout-wrap{
+        width: 50%;
+        display: inline-block;
+        margin: 0 0 10px;
+    }
+
+    .theme-wrap p,.layout-wrap p{
+        text-align: center;
+        color: #333;
+    }
+
     .theme-div ,.layout-div{
         padding-left: 15px;
         padding-top: 20px;
@@ -21,14 +32,13 @@
 
     .btnTheme,.btnLayout {
         display: inline-block;
-        margin: 0 6px 15px 0;
         padding: 4px;
         border: 1px solid #fff;
     }
 
     .btnTheme img,.btnLayout img {
-        width: 80px;
-        height: 50px;
+        width: 130px;
+        height: 80px;
         border: 1px solid #f2f2f2;
         background: #F2F2F2;
         cursor: pointer;
@@ -99,10 +109,10 @@
 <div class="layui-card-body tpl-theme" style="padding: 0;">
         <div class="layout-div"></div>
 </div>
-<div class="layui-card-header" style="display: none">设置主题</div>
+<div class="layui-card-header">设置主题</div>
 <div class="layui-card-body tpl-theme" style="padding: 0;">
     <!-- 主题列表 -->
-    <div class="theme-div" style="display: none;"></div>
+    <div class="theme-div"></div>
 
     
 
@@ -140,10 +150,11 @@
         var leftNav = '.layui-layout-admin>.layui-side>.layui-side-scroll>.layui-nav';
 
         var themes = [
-            {title: '默认主题', theme: 'white'},
-            {title: '蓝色主题', theme: 'blue'},
-            {title: '黑色主题', theme: 'admin'},
-            {title: '绿色主题', theme: 'green'}
+            {title: '商务黑蓝', theme: 'admin'},
+            {title: '商务黑绿', theme: 'green'},
+            {title: '国网绿', theme: 'sgcc'},
+            {title: '科技蓝', theme: 'blue'},
+            {title: '白色', theme: 'white'},
             
             // {title: '蓝色主题', theme: 'blue'},
             // {title: '藏青主题', theme: 'cyan'},
@@ -157,8 +168,10 @@
             // {title: '红色主题', theme: 'red'}
         ];
         for (var i = 0; i < themes.length; i++) {
-            var str = '<div class="btnTheme" theme="theme-' + themes[i].theme + '" title="' + themes[i].title + '">';
+            var str = '<div class="theme-wrap"><div class="btnTheme" theme="theme-' + themes[i].theme + '" title="' + themes[i].title + '">';
             str += '      <img src="assets/module/theme/img/theme-' + themes[i].theme + '.png">';
+            str += '   </div>';
+            str += '   <p>'+themes[i].title+'</p>';
             str += '   </div>';
             $('.theme-div').append(str)
         }
@@ -169,8 +182,10 @@
         ];
 
         for (var i = 0; i < layouts.length; i++) {
-            var str = '<div class="btnLayout"  layoutType="'+layouts[i].type+'" title="' + layouts[i].title + '">';
+            var str = '<div class="layout-wrap"><div class="btnLayout"  layoutType="'+layouts[i].type+'" title="' + layouts[i].title + '">';
             str += '      <img src="assets/module/theme/img/layout-' + layouts[i].type + '.png">';
+            str += '   </div>';
+            str += '   <p>'+layouts[i].title+'</p>';
             str += '   </div>';
             $('.layout-div').append(str)
         }

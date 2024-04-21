@@ -1,0 +1,20 @@
+{
+  "msg":"success",
+  "code":0,
+  "data":[
+    {
+      "pre_microserver": "csp-admin/",
+      "name":"示例数据-消息子项",
+      "data_origin_exe":"portalDemo/count"
+    },
+    {
+      "pre_microserver": "csp-admin/",
+      "name":"示例数据-栏目列表",
+      "data_origin_exe":"portalDemo/pageList?limit=5"
+    },
+    {
+      "name":"示例数据-栏目盒子;各系统请求地址改为portalMsgBox/findChildBoxsDataByKey?key=盒子的key",
+      "data_origin_exe":"portalDemo/msgbox"
+    }
+  ]
+}

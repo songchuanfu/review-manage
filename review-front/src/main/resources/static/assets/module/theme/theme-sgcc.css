@@ -1,0 +1,222 @@
+/********导航样式begin********/
+
+/*****顶部***/
+
+.layui-layout-admin .layui-header{background-color: #19A97B !important;}
+
+/* .layui-layout-factory .layui-header,.layui-layout-admin .layui-header .layui-logo{background: #19a97b;} */
+
+.layui-layout-factory .layui-header .layui-layout-left .layui-this{background: #1b9870;}
+
+.layui-layout-admin .layui-header .layui-nav .layui-nav-more{border-color: #fff transparent transparent;}
+
+.layui-layout-admin .layui-header a{color: #fff !important;}
+
+
+/*****侧边***/
+/* .layui-layout-admin .layui-side{background-color: #f0f2f5;} */
+
+/* .layui-nav-tree .layui-nav-item .layui-nav-child {background-color: #f0f2f5 !important;} */
+
+.layui-nav-tree .layui-nav-child dd.layui-this, .layui-nav-tree .layui-nav-child dd.layui-this a, .layui-nav-tree .layui-this, .layui-nav-tree .layui-this>a, .layui-nav-tree .layui-this>a:hover {background: #19A97B;}
+
+.layui-side .layui-nav .layui-nav-more {border-color: #606266 transparent transparent;}
+
+.layui-side .layui-nav-itemed>a .layui-nav-more{border-color:transparent transparent #606266;}
+
+.layui-side .layui-nav-item:hover{background:rgba(255, 255, 255, .3);}
+
+.layui-side .layui-nav  li.layui-this a,.layui-side .layui-nav .layui-nav-item dd.layui-this a{color: #fff !important;}
+
+.layui-nav-tree .layui-nav-bar{ width: 4px;background: #1b9870;}
+
+/* .layui-layout-admin.admin-nav-mini .layui-side .layui-nav .admin-nav-hover > .layui-nav-child:before {background: #fff;} */
+
+@media screen and (min-width: 768px){
+    .layui-layout-admin.admin-nav-mini .layui-side .layui-nav li.layui-nav-itemed > a{background:#19A97B;}
+}
+
+
+/********导航样式end********/
+
+.layui-setting-button{
+    background-color: #1b9870;
+}
+
+/*****选项卡begin***/
+.layui-layout-admin .layui-body > .layui-tab > .layui-tab-title li.layui-this{
+    color: #1b9870;
+}
+
+/*****选项卡end***/
+
+/*****主体begin***/
+/* .layui-fluid{padding: 0;} */
+
+.ball-loader > span, .signal-loader > span {background-color: #1b9870;}
+/*****主体end*****/
+
+
+/*******通用表格begin********/
+.layui-btn-opt{background: none;color: #1b9870;cursor: pointer;font-weight: 500;}
+.layui-btn-opt:hover{color: #1b9870;}
+/*******通用表格end********/
+
+/** 主题颜色 begin*/
+
+/** 按钮 */
+.layui-btn:not(.layui-btn-primary):not(.layui-btn-normal):not(.layui-btn-warm):not(.layui-btn-danger):not(.layui-btn-disabled) {
+    background-color: #1b9870;
+}
+
+.layui-btn.layui-btn-primary:hover {
+    border-color: #1b9870;
+}
+
+/** 开关 */
+.layui-form-onswitch {
+    border-color: #1b9870;
+    background-color: #1b9870;
+}
+
+/** 分页插件 */
+.layui-laypage .layui-laypage-curr .layui-laypage-em {
+    background-color: #1b9870;
+}
+
+.layui-table-page .layui-laypage input:focus {
+    border-color: #1b9870 !important;
+}
+
+.layui-table-view select:focus {
+    border-color: #1b9870 !important;
+}
+
+.layui-table-page .layui-laypage a:hover {
+    color: #1b9870;
+}
+
+/** 单选按钮 */
+.layui-form-radio > i:hover, .layui-form-radioed > i {
+    color: #1b9870;
+}
+
+/** 下拉条目选中 */
+.layui-form-select dl dd.layui-this {
+    background-color: #1b9870;
+}
+
+/** 选项卡 */
+.layui-tab-brief > .layui-tab-title .layui-this {
+    color: #1b9870;
+}
+
+
+.layui-tab-brief > .layui-tab-more li.layui-this:after, .layui-tab-brief > .layui-tab-title .layui-this:after {
+    border-color: #1b9870 !important;
+}
+
+/** 面包屑导航 */
+.layui-breadcrumb a:hover {
+    color: #1b9870 !important;
+}
+
+/** 主体标题 */
+.layui-body-header-title {
+    border-left-color: #1b9870;
+}
+
+/** 日期选择器按钮 */
+.laydate-footer-btns span:hover {
+    color: #1b9870 !important;
+}
+
+/** 时间轴 */
+.layui-timeline-axis {
+    color: #1b9870;
+}
+
+/** 主题切换 */
+.btnTheme:hover, .btnTheme.active ,.btnLayout:hover, .btnLayout.active{
+    border-color: #1b9870;
+}
+
+/** 侧边栏文字颜色 */
+.layui-side .layui-nav .layui-nav-item a {
+    /* color: rgba(238,238,238,.7) !important; */
+}
+
+.layui-side .layui-nav .layui-nav-child a:hover{
+    color: #fff !important;
+ }
+
+.layui-side .layui-nav-itemed > a, .layui-nav-tree .layui-nav-title a, .layui-nav-tree .layui-nav-title a:hover {
+    color: #eee !important;
+}
+
+/** header线条 */
+.layui-layout-admin .layui-header .layui-nav .layui-this:after, .layui-layout-admin .layui-header .layui-nav-bar {
+    background-color: #fff;
+}
+
+/** tab下划线 */
+.layui-layout-admin .layui-body > .layui-tab > .layui-tab-title li.layui-this:after {
+    /* background-color: #19a97b; */
+    top: 0px;
+}
+
+/** 复选框 */
+.layui-form-checked[lay-skin=primary] i {
+    border-color: #1b9870;
+    background-color: #1b9870;
+}
+
+.layui-form-checkbox[lay-skin=primary] i:hover {
+    border-color: #1b9870;
+}
+
+/** PC端折叠鼠标经过样式 */
+.layui-layout-admin.admin-nav-mini .layui-side .layui-nav .layui-nav-item.admin-nav-hover > .layui-nav-child {
+    background: #fff !important;
+}
+
+/** 移动设备样式 */
+@media screen and (max-width: 750px) {
+    /** 去掉PC端折叠鼠标经过样式 */
+    .layui-layout-admin.admin-nav-mini .layui-side .layui-nav .layui-nav-item.admin-nav-hover > .layui-nav-child {
+        background-color: rgba(0, 0, 0, .3) !important;
+    }
+}
+
+/** admin风格弹窗样式 */
+.layui-layer.layui-layer-admin .layui-layer-title {
+    /* background-color: #3A3D49;
+    color: #ffffff; */
+}
+
+/** 按钮颜色 */
+.layui-layer.layui-layer-admin .layui-layer-setwin a {
+    color: #333333;
+}
+
+/* 最小化按钮 */
+.layui-layer.layui-layer-admin .layui-layer-setwin .layui-layer-min cite {
+    background-color: #dddddd;
+}
+
+/** 弹窗确定按钮 */
+ .layui-layer.layui-layer-admin .layui-layer-btn .layui-layer-btn0 {
+     border-color: #1b9870;
+     background-color: #1b9870;
+ }
+
+/* 圆形按钮 */
+.btn-circle {
+    background: #1b9870;
+}
+
+/*下拉菜单*/
+.xm-form-selected .xm-select, .xm-form-selected .xm-select:hover {
+    border-color: #1b9870!important;
+}
+/** 主题颜色 end*/

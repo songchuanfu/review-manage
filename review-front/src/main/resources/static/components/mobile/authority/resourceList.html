@@ -1,0 +1,418 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    .layui-treetable .layui-table {
+        table-layout: fixed;
+    }
+
+    .value_col, .value_col li, .header_col {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .layui-treetable .layui-tree-leaf, .layui-treetable .layui-tree-branch {
+        display: none;
+    }
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card" id="myCardId">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+
+        <div style="padding: 10px 15px;z-index:9999;width: calc(100% - 68px);background-color: white;position: absolute">
+            <form class="layui-form" action="">
+                <div class="layui-form layui-form-collapse">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">菜单名称：</label>
+                            <div class="layui-input-inline mr10">
+                                <input id="menus-edit-search-mobile" class="layui-input" type="text" placeholder="输入关键字"
+                                       onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="50"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">菜单url：</label>
+                            <div class="layui-input-inline mr10">
+                                <input id="menus-url-search-mobile" class="layui-input" type="text" placeholder="输入关键字"
+                                       onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="50"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label w-auto">菜单PATH：</label>
+                            <div class="layui-input-inline mr10">
+                                <input id="menus-path-search-mobile" class="layui-input" type="text" placeholder="输入关键字"
+                                       onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="50"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn" id="menus-btn-search-mobile" lay-submit>
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                            <button class="layui-btn icon-btn" type="reset" id="menus-resetId-mobile">
+                                <i class="layui-icon">&#xe666;</i>重置
+                            </button>
+                            <!--<button id="menus-btn-add" class="layui-btn icon-btn"><i class="layui-icon">&#xe654;</i>添加</button>
+                            -->
+                            <button id="menus-btn-expand-mobile" class="layui-btn icon-btn">全部展开</button>
+                            <button id="menus-btn-fold-mobile" class="layui-btn icon-btn">全部折叠</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <!-- 注释 -->
+
+            <div class="layui-toolbar">
+                <div class="layui-inline">
+                    <button class="layui-btn icon-btn layui-btn-perm" id="menus-btn-add-mobile" perm-show="res-btn-add-mobile"><i class="layui-icon">&#xe654;</i>新增
+                    </button>
+                    <!--<button class="layui-btn icon-btn">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>-->
+                </div>
+            </div>
+        </div>
+        <div class="layui-card-body">
+            <!-- 数据表格
+            <table class="layui-table" id="menus-table" lay-filter="menus-table"></table> -->
+            <div id="menus-table-mobile" style="margin-top: 105px"></div>
+        </div>
+
+        <ul class="layui-fixbar" style="right: 25px; bottom: 58px; display: block;">
+            <li class="layui-icon layui-fixbar-top" lay-type="top"
+                style="background-color:#9F9F9F !important;height: 40px;width:40px;opacity: 0.8;display:block;">
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="menus-state">
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="res-btn-add">修改</a>
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="del" perm-show="res-btn-del">删除</a>
+</script>
+<script src="/assets/js/web.js"></script>
+<script>
+
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'formSelects', 'treetableLite'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var $ = layui.jquery;
+        var util = layui.util;
+
+        //取html router的参数
+        var isMobile = 1;
+
+        initTop();
+
+        function initTop() {
+            $(".layui-fixbar").eq(0).hide();
+            $('#myCardId').scroll(function () {
+                if ($(this).scrollTop() > 50) {
+                    $(".layui-fixbar").eq(0).show();
+                } else {
+                    $(".layui-fixbar").eq(0).hide();
+                }
+            });
+            $('.layui-fixbar').eq(0).click(function () {
+                $('.layui-card').animate({
+                    scrollTop: 0
+                }, 200);
+            });
+        }
+
+        var treetable = layui.treetableLite;
+
+        var tree = null;
+
+        var generateOptions = function generateOptions(params) {//生成Cascader级联数据
+            var result = [];
+            for (let param of params) {
+                //console.log(param.id);
+                if (param.pid == "-1") {//判断是否为顶层节点
+                    param.name = param.resName;
+                    var parent = param;
+                    parent.children = getchilds(param.id, params);//获取子节点
+                    result.push(parent);
+                }
+            }
+            return result;
+        }
+
+        var getchilds = function getchilds(id, array) {
+            let childs = new Array();
+            for (let arr of array) {//循环获取子节点
+                if (arr.pid == id) {
+                    arr.name = arr.resName;
+                    childs.push(arr);
+                }
+            }
+            for (let child of childs) {//获取子节点的子节点
+                let childscopy = getchilds(child.id, array);//递归获取子节点
+                // console.log(childscopy)
+                if (childscopy.length > 0) {
+                    child.children = childscopy;
+                }
+            }
+            return childs;
+        }
+        init();
+
+        function init(searchName, searchUrl, searchPath) {
+        	var url = config.ms_admin_api + 'res/mobileFindAlls';
+            admin.req(url, {}, function (data) {
+                layer.closeAll('loading');
+                if (0 === data.code) {
+                    $('#menus-table-mobile').html('');
+                    var nodes = generateOptions(data.data);
+                    var layout = [
+                        {
+                            name: '菜单名称',
+                            fiel: "name",
+                            treeNodes: true,
+                            headerClass: 'header_col',
+                            colClass: 'value_col',
+                            style: 'width:250px;'
+                        },
+                        {
+                            name: '菜单URL',
+                            field: 'url',
+                            headerClass: 'header_col',
+                            colClass: 'value_col',
+                            style: 'width:200px'
+                        },
+                        {
+                            name: '菜单PATH',
+                            field: 'path',
+                            headerClass: 'header_col',
+                            colClass: 'value_col',
+                            style: 'width:200px'
+                        },
+                        {
+                            name: '图标',
+                            headerClass: 'header_col',
+                            colClass: 'value_col',
+                            style: 'width:80px',
+                            render: function (row) {
+                                row = JSON.parse(row);
+                                return "<p><i class='" + row.icon + "'></i></p>";
+                            }
+                        },
+                        {
+                            name: '类型',
+                            headerClass: 'header_col',
+                            colClass: 'value_col',
+                            style: 'width:80px',
+                            render: function (row) {
+                                row = JSON.parse(row);
+                                if (row.type === 2) {
+                                    return '资源';
+                                } else if (row.pid === '-1') {
+                                    return '目录';
+                                } else {
+                                    return '菜单';
+                                }
+                            }
+                        },
+                        {
+                            name: '操作',
+                            headerClass: 'header_col',
+                            colClass: 'value_col',
+                            style: 'width: 100px',
+                            render: function (row) {
+                                row = JSON.parse(row);
+                               	var sHTML = "<a class='layui-btn-opt layui-btn-xs btn-toolbar' perm-show='res-btn-del-mobile' sid='" + row.id + "' stype='edit'>修改</a>";
+                                sHTML += "<a class='layui-btn-opt layui-btn-xs btn-toolbar' perm-show='res-btn-del-mobile' sid='" + row.id + "' stype='del'>删除</a>"
+                                return sHTML; //列渲染
+
+                            }
+                        },
+                    ];
+                    tree = treetable({
+                        elem: '#menus-table-mobile', //传入元素选择器
+                        checkbox: false,
+                        nodes: nodes,
+                        layout: layout
+                    });
+                    bindToolbarClick();
+                    admin.renderPerm();
+                    form.render();
+                    if (searchName || searchUrl || searchPath) {
+                        $('#menus-edit-search-mobile').val(searchName);
+                        $('#menus-url-search-mobile').val(searchUrl);
+                        $('#menus-path-search-mobile').val(searchPath);
+                        $('#menus-btn-search-mobile').trigger('click');
+                    }
+                } else {
+                    layer.msg(data.msg, {icon: 2, time: 500});
+                }
+            }, 'GET');
+
+        }
+
+        // 工具条点击事件
+        function bindToolbarClick() {
+            $('.btn-toolbar').click(function () {
+                var sType = $(this).attr('stype');
+                var sId = $(this).attr('sid');
+                if (sType == 'edit') {
+                    var node = tree.getNode(sId);
+                    showEditModel(node);
+                } else if (sType = 'del') {
+                    layer.confirm('确定删除此菜单吗？', function () {
+                        layer.load(2);
+                        var url = config.ms_admin_api + 'res/mobileDeleteOpr';
+                        admin.req(url, {"id": sId}, function (data) {
+                            layer.closeAll('loading');
+                            if (0 === data.code) {
+                                admin.success(data.msg);
+                                delNode(sId);
+                            } else {
+                                admin.error(data.msg);
+                            }
+                        }, 'POST');
+                    });
+                }
+            })
+        }
+
+        //删除节点(含所有子节点)
+        function delNode(sId) {
+            var node = tree.getNode(sId);
+            tree.removeNode(node);
+        }
+
+        //更新节点
+        function refreshNode(data) {
+            var cols = $('#' + data.id).children('td');
+            for (var i = 0; i < cols.length; i++) {
+                if (i == 0) {
+                    //修改名称
+                    $(cols[i]).find('cite').html(data.resName);
+                }
+                if (i == 1) $(cols[i]).html(data.url);//修改url
+                if (i == 2) $(cols[i]).html(data.path);//修改path
+                if (i == 3) $(cols[i]).find('.layui-icon').attr('class', data.icon);//修改图标
+                if (i == 4) {//修改类型
+                    var str = '菜单'
+                    if (data.type === 2) {
+                        str = '资源';
+                    } else if (data.pid === '-1') {
+                        str = '目录';
+                    }
+                    $(cols[i]).html(str);
+                }
+            }
+            return false;
+        }
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            var tenantId = $('#menu_clients').val();
+            var title = data ? '修改菜单' : '添加菜单';
+            var bAdd = data ? false : true;
+            if (data) {
+                data.type = data.type.toString();
+                data.hidden = data.hidden.toString();
+                data.isUpdate = true;
+            } else {
+                data = {};
+            }
+            data.isMobile = isMobile;
+            admin.popupCenter({
+                title: title,
+                area: '600px',
+                data: data,
+                url: 'components/system/permission/resourceForm.html',
+                finish: function (res) {
+                    if (bAdd) {
+                        init(res.resName,res.url,res.path);
+
+                    } else {
+                        tree.editNodeName(res);
+                        refreshNode(res);
+                        // admin.req(config.ms_admin_api + 'res/findAlls', {}, function (data) {
+                        //     if (0 === data.code){
+                        //         var nodes = generateOptions(data.data);
+                        //         tree.render(nodes);
+                        //     }
+                        // })
+                    }
+                }
+            });
+        };
+
+        // 添加按钮点击事件-移动
+        $('#menus-btn-add-mobile').click(function () {
+            showEditModel();
+        });
+        // 搜索按钮点击事件
+        $('#menus-btn-search-mobile').click(function () {
+            var keyword = $('#menus-edit-search-mobile').val();
+            var menusUrl = $("#menus-url-search-mobile").val();
+            var menusPath = $("#menus-path-search-mobile").val();
+            var searchCount = 0;
+            if(keyword == '' && menusUrl == '' && menusPath == ''){
+            	admin.error("没有匹配结果");
+            	return false;
+            }
+            $('#menus-table-mobile').find('.layui-table tbody tr').each(function () {
+                $(this).css('background-color', 'transparent');
+                var text = $(this).find("td cite").text();
+                var urlText = $(this).find("td:eq(1)").text();
+                var pathText = $(this).find("td:eq(2)").text();
+                var textFlag = true;
+                var urlFlag = true;
+                var pathFlag = true;
+                if(keyword !== ''){
+                	textFlag = text.indexOf(keyword) >= 0 ? true : false;
+                }
+                if(menusUrl !== ''){
+                	urlFlag = urlText.indexOf(menusUrl) >= 0 ? true : false;
+                }
+                if(menusPath !== ''){
+                	pathFlag = pathText.indexOf(menusPath) >= 0 ? true : false;
+                }
+                if (textFlag && urlFlag && pathFlag) {//是否满足查询条件
+                    tree.expand();
+                    $(this).css('background-color', 'rgba(250,230,160,0.5)');
+                    if (searchCount === 0) {
+                        // var containter = config.pageTabs?$('.layui-tab-item.layui-show'):$('.layui-fluid').parent();
+                        // containter.stop(true);
+                        // containter.animate({scrollTop: $(this).offset().top - 150}, 500);
+                        $(this)[0].scrollIntoView({block: "center"});
+                    }
+                    searchCount++;
+                }
+            });
+            if (searchCount === 0) {
+                admin.error("没有匹配结果");
+                return false;
+            }
+
+            return false;
+        });
+
+        $('#menus-resetId-mobile').click(function () {
+        	init();
+        });
+
+        $('#menus-btn-expand-mobile').click(function () {
+            tree.expand();
+            return false;
+        });
+
+        $('#menus-btn-fold-mobile').click(function () {
+            tree.collapse();
+            return false;
+        });
+    });
+</script>

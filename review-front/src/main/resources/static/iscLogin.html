@@ -1,6 +1,6 @@
 <!-- add noscript start-->
 <noscript>
-    <meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
 </noscript>
 <!-- add noscript end-->
 
@@ -11,7 +11,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <link rel="icon" href="/assets/images/favicon.ico"/>
-    <title>网评管理系统</title>
+    <title>统一应用开发平台</title>
     <link rel="stylesheet" href="/assets/libs/layui/css/layui.css"/>
     <link rel="stylesheet" href="/assets/module/layui-icon-extend/iconfont.css"/>
     <link rel="stylesheet" href="/assets/module/admin.css?v=312"/>
@@ -29,6 +29,7 @@
 </html>
 <!-- js部分 -->
 <script type="text/javascript" src="/assets/libs/layui/layui.js"></script>
+<script type="text/javascript" src="/assets/libs/xss/xss.js"></script>
 <script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
 <script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
 <!-- <script type="text/javascript" src="/assets/js/main.js?v=307"></script> -->
@@ -52,7 +53,7 @@
             type: 'POST',
             dataType: 'JSON',
             beforeSend: function (xhr) {
-                xhr.setRequestHeader('Authorization', 'Basic ' + window.btoa(config.clientId + ":" + config.clientSecret));
+                xhr.setRequestHeader('Authorization', 'Basic ' + window.btoa(config.ci + ":" + config.cs));
                 xhr.setRequestHeader("Access-Control-Allow-Origin","*")
             },
             success: function (res) {
@@ -61,15 +62,15 @@
                     res.data.token_createTime = new Date().getTime();
                     config.putToken(res.data);
                     layer.msg('登录成功', {icon: 1, time: 1000}, function () {
-                        // 获取用户信息
-                        admin.req(config.ms_user_api+'users/current', {}, function (res) {
+                           // 获取用户信息
+                           admin.req(config.ms_user_api+'users/current', {}, function (res) {
                             if (0 == res.code) {
                                 config.putUser(res.data);
 
                                 //判断用户是否第一登录，判断用户的密码是否到期
                                 if(res.data.isNeedChangePwd && res.data.isNeedChangePwd == true && config.isEnableIsc == false){
-                                    //防止重置密码页面点击返回按钮进入系统
-                                    config.putLocalStorage('isChangePwd', config.getToken().access_token);
+                                	//防止重置密码页面点击返回按钮进入系统
+                                	config.putLocalStorage('isChangePwd', config.getToken().access_token);
                                     location.replace('../../index-pwd.html');
                                 } else {
                                     location.replace('../../index-'+config.getLayout()+'.html');
@@ -91,7 +92,6 @@
                 }
             },
             error: function (xhr) {
-                //debugger;
                 layer.closeAll('loading');
                 if (xhr.status == 401) {
                     layer.msg('账号或密码错误', {icon: 5});

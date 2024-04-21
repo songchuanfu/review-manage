@@ -1,0 +1,93 @@
+
+.TreeViewLite xmp.data{display:none;}
+
+.jTreeViewLite .jTreeNode {
+	cursor:pointer; -moz-user-select: none;
+	width:100%;
+	white-space: nowrap;
+	text-overflow:clip !important; text-overflow:ellipsis; 
+	box-sizing: border-box;
+	overflow:hidden; /*如果不想自动截段节点字符请把这行删掉*/
+}
+
+/*.tnPreLineI {background-color: green;}*/
+/*.tnPreLineL {background-color: blueviolet;}*/
+
+
+.jTreeNode .tnPreBlank,
+.jTreeNode .tnPreExpCol,
+.jTreeNode .tnIconBlank,
+.jTreeNode .tnCheckBox,
+.jTreeNode .tnFolder,
+.jTreeNode .tnLeaf,
+.jTreeNode .tnText{
+    height:23px; display:inline-block; vertical-align:middle;
+}
+.jTreeNode .tnPreBlank,
+.jTreeNode .tnPreExpCol,
+.jTreeNode .tnIconBlank,
+.jTreeNode .tnCheckBox,
+.jTreeNode .tnFolder,
+.jTreeNode .tnLeaf,
+.jTreeNode .tnText{
+	*display:inline;
+}
+.jTreeNode .tnPreBlank{width:18px;}
+.jTreeNode .tnPreExpCol{width:18px;}
+.jTreeNode .tnIconBlank{width:20px;}
+.jTreeNode .tnCheckBox{width:20px; box-sizing: border-box; padding-top: 2px;}
+.jTreeNode .tnText{ line-height:23px; height:auto;}
+.jTreeNode .tnFolder    {background: no-repeat url('BG.png') 0px -6px;    width:20px;}
+.jTreeNode .tnFolderOpen{background: no-repeat url('BG.png') -50px -6px;  width:20px;}
+.jTreeNode .tnLeaf      {background: no-repeat url('BG.png') -100px -6px; width:20px;}
+.jTreeNode .tnPreExp    {background: no-repeat url('BG.png') -150px -6px;}
+.jTreeNode .tnPreCol    {background: no-repeat url('BG.png') -200px -6px;}
+.IE6 .jTreeNode .tnFolder    {background: no-repeat url('treeview_ie6.gif') 0px -6px;    width:20px;}
+.IE6 .jTreeNode .tnFolderOpen{background: no-repeat url('treeview_ie6.gif') -50px -6px;  width:20px;}
+.IE6 .jTreeNode .tnLeaf      {background: no-repeat url('treeview_ie6.gif') -100px -6px; width:20px;}
+.IE6 .jTreeNode .tnPreExp    {background: no-repeat url('treeview_ie6.gif') -150px -6px;}
+.IE6 .jTreeNode .tnPreCol    {background: no-repeat url('treeview_ie6.gif') -200px -6px;}
+.jTreeViewLite .NodeOver{background-color:#FFF3CB;}
+.jTreeViewLite .NodeFocus{background-color:#ebebeb;}
+
+.NoOverColor .NodeOver{background-color:transparent;}
+.NoFocusColor .NodeFocus{background-color:transparent;}
+
+
+.Icon_Folder .tnFolder    {background: no-repeat url('BG.png') 0px -56px;   }
+.Icon_Folder .tnFolderOpen{background: no-repeat url('BG.png') -50px -56px; }
+.Icon_Folder .tnLeaf      {background: no-repeat url('BG.png') -100px -56px;}
+.Icon_Folder .tnPreExp    {background: no-repeat url('BG.png') -150px -56px;}
+.Icon_Folder .tnPreCol    {background: no-repeat url('BG.png') -200px -56px;}
+.IE6 .Icon_Folder .tnFolder    {background: no-repeat url('treeview_ie6.gif') 0px -56px;   }
+.IE6 .Icon_Folder .tnFolderOpen{background: no-repeat url('treeview_ie6.gif') -50px -56px; }
+.IE6 .Icon_Folder .tnLeaf      {background: no-repeat url('treeview_ie6.gif') -100px -56px;}
+.IE6 .Icon_Folder .tnPreExp    {background: no-repeat url('treeview_ie6.gif') -150px -56px;}
+.IE6 .Icon_Folder .tnPreCol    {background: no-repeat url('treeview_ie6.gif') -200px -56px;}
+
+.Icon_OrgUser .tnFolder    {background: no-repeat url('BG.png') 0px -106px;   }
+.Icon_OrgUser .tnFolderOpen{background: no-repeat url('BG.png') -50px -106px; }
+.Icon_OrgUser .tnLeaf      {background: no-repeat url('BG.png') -100px -106px;}
+.Icon_OrgUser .tnPreExp    {background: no-repeat url('BG.png') -150px -106px;}
+.Icon_OrgUser .tnPreCol    {background: no-repeat url('BG.png') -200px -106px;}
+.IE6 .Icon_OrgUser .tnFolder    {background: no-repeat url('treeview_ie6.gif') 0px -106px;   }
+.IE6 .Icon_OrgUser .tnFolderOpen{background: no-repeat url('treeview_ie6.gif') -50px -106px; }
+.IE6 .Icon_OrgUser .tnLeaf      {background: no-repeat url('treeview_ie6.gif') -100px -106px;}
+.IE6 .Icon_OrgUser .tnPreExp    {background: no-repeat url('treeview_ie6.gif') -150px -106px;}
+.IE6 .Icon_OrgUser .tnPreCol    {background: no-repeat url('treeview_ie6.gif') -200px -106px;}
+
+.Icon_Org .tnFolder    {background: no-repeat url('BG.png') 0px -156px;   }
+.Icon_Org .tnFolderOpen{background: no-repeat url('BG.png') -50px -156px; }
+.Icon_Org .tnLeaf      {background: no-repeat url('BG.png') -100px -156px;}
+.Icon_Org .tnPreExp    {background: no-repeat url('BG.png') -150px -156px;}
+.Icon_Org .tnPreCol    {background: no-repeat url('BG.png') -200px -156px;}
+.IE6 .Icon_Org .tnFolder    {background: no-repeat url('treeview_ie6.gif') 0px -156px;   }
+.IE6 .Icon_Org .tnFolderOpen{background: no-repeat url('treeview_ie6.gif') -50px -156px; }
+.IE6 .Icon_Org .tnLeaf      {background: no-repeat url('treeview_ie6.gif') -100px -156px;}
+.IE6 .Icon_Org .tnPreExp    {background: no-repeat url('treeview_ie6.gif') -150px -156px;}
+.IE6 .Icon_Org .tnPreCol    {background: no-repeat url('treeview_ie6.gif') -200px -156px;}
+
+.NoIcon .tnFolder,
+.NoIcon .tnFolderOpen,
+.NoIcon .tnLeaf{width:0px;}
+

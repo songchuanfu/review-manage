@@ -1,0 +1,383 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+<form id="logStatics-form" class="layui-form" action="">
+<div class="layui-form-item">
+	<div class="" style="margin-top:10px;margin-left:10px;">
+		<div class="layui-inline">
+			<label class="layui-form-label layui-form-label-60 w-auto">统计维度:</label>
+			<div class="layui-input-inline mr10">
+	           <select style="width:10px;" id="statics-log-wd" lay-filter="statics-log-wd"></select>
+	        </div>
+		</div>
+        <div class="layui-inline">
+            <label class="layui-form-label layui-form-label-60 w-auto">应用标识:</label>
+            <div class="layui-input-inline mr10">
+                <select id="statics-search-clientId" lay-filter="statics-search-clientId">
+                </select>
+            </div>
+        </div>
+	    <div class="layui-inline">
+            <label class="layui-form-label layui-form-label-60 w-auto">时间范围:</label>
+            <div class="layui-input-inline mr10">
+                <input id="statics-log-dateRange" lay-filter="statics-log-dateRange" type="text" class="layui-input dateRange"   name="startTime" placeholder="请选时间范围">
+            </div>
+        </div>
+	    <div class="layui-inline" id="div-statics-log-operEvent">
+	        <label class="layui-form-label layui-form-label-60 w-auto">操作类型:</label>
+	        <div class="layui-input-inline mr10">
+	           <select style="width:10px;" id="statics-log-operEvent" lay-filter="statics-log-operEvent"></select>
+	        </div>
+	    </div>
+<!--	    <div class="layui-inline" id="div-statics-log-eventType">-->
+<!--            <label class="layui-form-label layui-form-label-60 w-auto">事件类型:</label>-->
+<!--            <div class="layui-input-inline mr10">-->
+<!--                <select id="statics-log-eventType" lay-filter="statics-log-eventType">-->
+<!--                </select>-->
+<!--            </div>-->
+<!--        </div>-->
+        <div class="layui-inline" id="div-statics-log-status">
+            <label class="layui-form-label layui-form-label-60 w-auto">操作状态:</label>
+            <div class="layui-input-inline mr10">
+                <select id="statics-log-status" lay-filter="statics-log-status">
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-inline" id="div-statics-log-login" style="display:none">
+            <label class="layui-form-label layui-form-label-60 w-auto">异常事件类型:</label>
+            <div class="layui-input-inline mr10">
+                <select id="statics-log-login" lay-filter="statics-log-login">
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+
+<!-- 为 ECharts 准备一个具备大小（宽高）的 DOM -->
+<div id="container" style="width:850px;height:400px;"></div>
+<script src="/assets/js/web.js"></script>
+<script type="text/javascript" src="/assets/libs/echarts/echarts.min.js"></script>
+<script type="text/javascript">
+    layui.use(['form', 'config','laydate', 'admin'],function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var config = layui.config;
+        var $ = layui.jquery;
+        form.render('radio');
+        var dom = document.getElementById("container");
+        var myChart = echarts.init(dom);
+        //统计维度
+        //默认维度
+        var defOptions = [{label:'应用标识',value:'clientDetails'},{label:'用户',value:'user'},{label:'月度',value:'year'},{label:'操作状态',value:'status'}];
+        //告警日志维度
+        var warnOptions = [{label:'应用标识',value:'clientDetails'},{label:'告警标题',value:'warnTitle'},{label:'告警类型',value:'warnModule'},{label:'告警级别',value:'warnLevel'}];
+        //操作日志维度
+        var optOptions = [{label:'应用标识',value:'clientDetails'},{label:'事件类型',value:'eventType'},{label:'操作类型',value:'operEvent'}];
+      	//登录日志维度
+    	var loginLogOptions = [{label:'应用标识',value:'clientDetails'},{label:'用户',value:'user'},{label:'月度',value:'year'},{label:'操作类型',value:'loginEvent'}];
+
+
+
+
+
+
+        var statusOptions = [{label:'成功',value:'0'},{label:'失败',value:'1'}]
+        var operEventOptions = [{label:'查看',value:'0'},{label:'新增',value:'1'},{label:'编辑',value:'2'},{label:'删除',value:'3'},{label:'恢复',value:'4'},{label:'备份',value:'5'},{label:'上传',value:'6'},{label:'下载',value:'7'},{label:'权限分配',value:'8'},{label:'异常事件',value:'9'},{label:'非法请求',value:'10'},{label:'其它',value:'99'}]
+        var eventTypeOptions = [{label:'系统事件',value:'0'},{label:'业务事件',value:'1'}]
+        var levelOptions = [{label:'info',value:'0'},{label:'warn',value:'1'}]
+        //登陆异常未读
+        var loginOptions = [{label:'IP异常',value:'IP异常'},{label:'连续登录失败',value:'连续登录失败'},{label:'越权访问',value:'越权访问'},{label:'连接超时', value: '连接超时'}];
+
+        var loginEventOptions = [{label:'用户登录',value:'0'},{label:'用户退出',value:'1'}];
+
+        var layerData = admin.getLayerData('#logStatics-form');
+        var post  =  layerData.t_log_where;
+        var type =layerData.type;
+
+        init();
+
+        function  init() {
+        	//时间范围
+        	laydate.render({
+                elem: '#statics-log-dateRange',
+                range: '~',
+                type: 'datetime',
+                done: function(value, date, endDate){ //监听日期被切换
+                	 var dateRange = value;
+                     var startTime ="";
+                     var endTime = "";
+                     if(dateRange!=null&& dateRange!=''){
+                         startTime =  dateRange.substring(0, dateRange.indexOf('~')).trim();
+                         endTime = dateRange.substring(dateRange.indexOf('~') + 1).trim();
+                         if(startTime > endTime ){
+                         	admin.error("开始时间晚于结束时间，请重新选择");
+                         	return false;
+                         }
+                     }
+                     post.startTime = startTime;
+                     post.endTime = endTime;
+                     searchData(post);
+                     $("#statics-log-dateRange").attr('title',value);
+                }
+            });
+        	//维度
+        	var staticsWdSel = $('#statics-log-wd').html('');
+        	var addOptions = [];
+        	//登陆日志
+        	if(type =='loginLog'){
+        		addOptions = addOptions.concat(loginLogOptions);
+        		$('#div-statics-log-operEvent').hide();
+        		$('#div-statics-log-eventType').hide();
+        	}
+        	else if(type =='excLog'){
+        		addOptions = addOptions.concat(defOptions);
+        		//测试要求去除
+        		// $('#div-statics-log-login').show();
+        		$('#div-statics-log-operEvent').hide();
+        		$('#div-statics-log-eventType').hide();
+        	}
+        	else if(type == 'operLog' || type =='businessLog'){
+        		if(type == 'businessLog'){
+            		$('#div-statics-log-eventType').hide();
+            	}
+        		addOptions = addOptions.concat(defOptions).concat(optOptions);
+        	}
+        	else if(type == 'warnLog'){
+        		addOptions = addOptions.concat(warnOptions);
+        		$('#div-statics-log-userName').hide();
+        		$('#div-statics-log-operEvent').hide();
+        		$('#div-statics-log-eventType').hide();
+        		$('#div-statics-log-status').hide();
+        	}
+
+        	//维度下拉框
+            for (var i = 0; i < addOptions.length; i++) {
+                $("<option value='" + addOptions[i].value + "'>" + addOptions[i].label + "</option>").appendTo(staticsWdSel);
+            }
+
+            //操作事件
+        	var operEventSel = $('#statics-log-operEvent').html('');
+            var operEventSelOp = $("<option value=''>请选择操作类型</option>").appendTo(operEventSel);
+            for (var i = 0; i < operEventOptions.length; i++) {
+                var operEventSelOp = $("<option value='" + operEventOptions[i].value + "'>" + operEventOptions[i].label + "</option>").appendTo(operEventSel);
+            }
+
+            //事件类型
+            var eventTypeSel = $('#statics-log-eventType').html('');
+            var eventTypeSelOp = $("<option value=''>请选择事件类型</option>").appendTo(eventTypeSel);
+            for (var i = 0; i < eventTypeOptions.length; i++) {
+                var eventTypeSelOp = $("<option value='" + eventTypeOptions[i].value + "'>" + eventTypeOptions[i].label + "</option>").appendTo(eventTypeSel);
+            }
+
+           	//操作状态
+            var statusSel = $('#statics-log-status').html('');
+            var statusOp = $("<option value=''>请选择操作状态</option>").appendTo(statusSel);
+            for (var i = 0; i < statusOptions.length; i++) {
+                var statusOp = $("<option value='" + statusOptions[i].value + "'>" + statusOptions[i].label + "</option>").appendTo(statusSel);
+            }
+
+            //登录失败类型
+            var loginTypeSel = $('#statics-log-login').html('');
+            var loginTypeOp = $("<option value=''>请选择异常事件类型</option>").appendTo(loginTypeSel);
+            for (var i = 0; i < loginOptions.length; i++) {
+                var loginTypeOp = $("<option value='" + loginOptions[i].value + "'>" + loginOptions[i].label + "</option>").appendTo(loginTypeSel);
+            }
+            getClientIdSelect(post.clientId);
+
+        	form.render();
+            post.type = $('#statics-log-wd').val();
+            searchData(post);
+        }
+
+        function getClientIdSelect(value) {
+            var staticsClientIdSel = $('#statics-search-clientId').html('');
+            var staticsClientIdSelOp = $("<option value=''>请选择应用标识</option>").appendTo(staticsClientIdSel);
+            var staticsClientIdSelOp = $("<option value='" + value + "'selected>" + value + "</option>").appendTo(staticsClientIdSel);
+            admin.req(  config.ms_admin_api+'clients/all', {}, function (data) {
+                if (data.code == 0) {
+                    var res = data.data;
+                    for (var i = 0; i < res.length; i++) {
+                        if(admin.util.isNullOrEmpty(value) ||  (admin.util.isNotNullOrEmpty(value) && value != res[i].clientId)) {
+                            var staticsClientIdSelOp = $("<option value='" + res[i].clientId + "'>" + res[i].clientId + "</option>").appendTo(staticsClientIdSel);
+                        }
+                    }
+                    form.render('select');
+                }
+
+            }, 'GET');
+        }
+
+        //操作维度
+        form.on('select(statics-log-wd)', function(data){
+        	post.type = data.value;
+        	searchData(post);
+        });
+
+        //操作事件
+        form.on('select(statics-log-operEvent)', function(data){
+        	post.operEvent = data.value;
+        	searchData(post);
+        });
+        //操作类型
+        form.on('select(statics-log-eventType)', function(data){
+        	post.eventType = data.value;
+        	searchData(post);
+        });
+        //操作状态
+        form.on('select(statics-log-status)', function(data){
+        	post.status = data.value;
+        	searchData(post);
+        });
+
+
+        //登录类型选择
+        form.on('select(statics-log-login)', function(data){
+        	post.eventDesc = data.value;
+        	searchData(post);
+        });
+
+        //登录类型选择
+        form.on('select(statics-search-clientId)', function(data){
+            post.clientId = data.value;
+            searchData(post);
+        });
+
+        /**
+        **加载数据
+        **/
+        function searchData(params){
+        	var url = config.ms_admin_api+'log/'+type+'/statics';
+        	admin.req(url,params, function (resp) {
+                if (resp.code == 0) {
+                    if(resp.data == null) return false;
+                    data = genData(params.type,resp.data);
+                    initChart(data);
+                }
+            }, 'POST');
+        }
+
+        function initChart(data) {
+            myChart.clear();
+            option = null;
+
+            option = {
+                title : {
+                    text: '日志统计',
+                    subtext:'',
+                    x:'center',
+                    show:false
+                },
+                tooltip : {
+                    trigger: 'item',
+                    formatter: "{a} <br/>{b} : {c} ({d}%)"
+                },
+                legend: {
+                    type: 'scroll',
+                    orient: 'vertical',
+                    right: 10,
+                    top: 20,
+                    bottom: 20,
+                    data: data.legendData,
+                    selected: data.selected
+                },
+                label:{
+                    alignTo: 'edge',
+                    edgeDistance: 100,
+                    normal:{
+                        textStyle:{
+                            fontSize:2
+                        }
+                    }
+                },
+                series : [
+                    {
+                        name: '统计',
+                        type: 'pie',
+                        radius : '55%',
+                        center: ['40%', '50%'],
+                        data: data.seriesData,
+                        // avoidLabelOverlap:false,
+                        // minShowLabelAngle:100,
+                        // startAngle:180,
+                        // minAngle:3,
+                        // clockwise:false,
+                        // roseType:'area',
+                        itemStyle: {
+                            emphasis: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            };
+            myChart.setOption(option);
+        }
+        function genData(type,datas) {
+            var legendData = [];
+            var seriesData = [];
+            var selected = {};
+            if(type=="status"){
+                for(var i = 0; i<datas.length;i++){
+                    for(var j = 0; j < statusOptions.length; j++){
+                        if (statusOptions[j].value === datas[i].name.toString()) {
+                            datas[i].name = statusOptions[j].label;
+                        }
+                    }
+                }
+
+            }else if(type=="eventType"){
+                for(var i = 0; i<datas.length;i++){
+                    for(var j = 0; j < eventTypeOptions.length; j++){
+                        if (eventTypeOptions[j].value === datas[i].name) {
+                            datas[i].name = eventTypeOptions[j].label;
+                        }
+                    }
+                }
+	        }else if(type=="operEvent"){
+	            for(var i = 0; i<datas.length;i++){
+	                for(var j = 0; j < operEventOptions.length; j++){
+	                    if (operEventOptions[j].value === datas[i].name) {
+	                        datas[i].name = operEventOptions[j].label;
+	                    }
+	                }
+	            }
+	        }else if(type=="loginEvent"){
+	        	for(var i = 0; i<datas.length;i++){
+	                for(var j = 0; j < loginEventOptions.length; j++){
+	                    if (loginEventOptions[j].value === datas[i].name) {
+	                        datas[i].name = loginEventOptions[j].label;
+	                    }
+	                }
+	            }
+	        }
+            for(var i=0;i<datas.length;i++){
+                if(null == datas[i].name || '' == datas[i].name){
+                    datas[i].name = '其他';
+                }
+                legendData.push(datas[i].name);
+                selected[datas[i].name]=true;
+                seriesData.push({name:datas[i].name,value:datas[i].count});
+            }
+            return {
+                legendData: legendData,
+                seriesData: seriesData,
+                selected: selected
+            };
+        }
+
+        form.on('radio(logStatic)', function(data){
+            init();
+            return false;
+        });
+
+
+    });
+</script>

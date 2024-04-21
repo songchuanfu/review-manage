@@ -1,0 +1,149 @@
+<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<style>
+    .layui-form-label{
+        width: auto;
+    }
+</style>
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb"></div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form" action="">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">业务角色名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="iscBizRoleSrh" name="iscBizRoleSrh" class="layui-input" type="text" placeholder="输入关键字"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" maxlength="100"/>
+                                    </div>
+                                </div>
+
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" lay-filter="iscBizRoleFormSearch" lay-submit>
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset" id="resetId">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <table class="layui-table" id="iscBizRoleTable" lay-filter="iscBizRoleTable" ></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="iscBizRoleTableBar">
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="isc-bizrole-btn-save">处理</a>
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="del"  perm-show="isc-bizrole-btn-ignore">忽略</a>
+</script>
+
+<!-- js部分 -->
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'form', 'table','treetable', 'util', 'dtree','admin'], function () {
+        var $ = layui.jquery;
+        var layer = layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+        var util = layui.util;
+        var dtree = layui.dtree;
+        var treetable = layui.treetable;
+        var config = layui.config;
+        var admin = layui.admin;
+
+        // 渲染表格
+        var renderTable = function (param) {
+            var insTb= table.render({
+                elem: '#iscBizRoleTable',
+                skin: "line",
+                height: admin.calTableHeight('iscBizRoleTable'),//也可通过如 full-200 方式设置
+                method: 'GET',
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                done: admin.renderPerm,
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                url: config.base_server + config.ms_admin_api+ 'iscBizRole/iscBizRoleList',
+                where: param,
+                cols: [[
+                    {type: 'checkbox'},
+                    {field: 'bizroleId',width: 280, title: '业务角色'},
+                    {field: 'bizroleName',title: '业务角色名称'},
+                    {field: 'updateDate', align: 'center', title: '更新时间',templet: "<div>{{layui.util.toDateString(d.ordertime, 'yyyy-MM-dd HH:mm:ss')}}</div>"},
+                    {field: 'isDeleted', align: 'center', title: '是否删除',templet:function (d) {
+                            return d.isDeleted==1?"是":"否"
+                        }},
+                    {templet: '#iscBizRoleTableBar', width: 120, align: 'center', title: '操作',fixed: 'right'}
+                ]]
+            });
+
+            // 搜索按钮点击事件
+            form.on('submit(iscBizRoleFormSearch)', function (data) {
+                insTb.reload({where:data.field});
+                return false;
+            });
+        };
+        $('#resetId').click(function () {
+        	table.reload('iscBizRoleTable', {page: {curr: 1},where: {iscBizRoleSrh: ''}});
+        });
+        
+        renderTable();
+        //忽略
+        function doIgnore(data){
+            layer.confirm('您是否要忽略所选数据？', function (i) {
+                layer.load(2);
+                admin.req(config.ms_admin_api+'iscBizRole/iscBizRoleIgnore',{"id":data.id}, function (res) {
+                    layer.closeAll('loading');
+                    if (res.code == 0) {
+                        admin.success(res.msg);
+                        table.reload('iscBizRoleTable', {});
+                    }else{
+                        admin.error(res.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        //监听工具条
+        table.on('tool(iscBizRoleTable)', function (obj) {
+            var data = obj.data; //获得当前行数据
+            var layEvent = obj.event; //获得 lay-event 对应的值
+            if (layEvent === 'edit') { // 处理
+                showEditModel(data);
+            } else if (layEvent === 'del') { // 忽略
+                doIgnore(data);
+            }
+        });
+
+        //显示表单弹窗
+        var showEditModel = function (data) {
+            admin.putTempData('data', data);
+            admin.popupCenter({
+                type: 1,
+                title: '业务角色数据处理' ,
+                area: '800px',
+                url: 'components/system/isc/bizRoleForm.html',
+                finish: function () {
+                    table.reload('iscBizRoleTable', {});
+                }
+            });
+        };
+    })
+</script>

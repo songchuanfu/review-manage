@@ -1,6 +1,6 @@
 <!-- add noscript start-->
 <noscript>
-    <meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
 </noscript>
 <!-- add noscript end-->
 
@@ -30,23 +30,23 @@
     </style>
 </head>
 <body class="layui-layout-body">
-<div class="layui-layout layui-layout-admin">
-    <div class="layui-header"style="height:80px" id="appName">
-        <!-- 头部 -->
-        <img src="/assets/images/logo.png">
-    </div>
-    <!-- 主体部分 -->
-    <div class="layui-body" style="left: 0;">
-        <div style=" text-align:center;height: auto;  margin: 0 auto; width: 482px; margin-top: 150px;">
+    <div class="layui-layout layui-layout-admin">
+        <div class="layui-header"style="height:80px" id="appName">
+            <!-- 头部 -->
+            <img src="/assets/images/logo.png"> 
+        </div>
+        <!-- 主体部分 -->
+        <div class="layui-body" style="left: 0;">
+            <div style=" text-align:center;height: auto;  margin: 0 auto; width: 482px; margin-top: 150px;">
             <form class="layui-form model-form" id="form-user-sign">
-
+               
                 <div class="model-form-body-noscroll">
                     <div class="layui-form-item">
                         <label class="layui-form-label form-item-required">用户名:</label>
                         <div class="layui-input-block">
                             <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
                             <input name="userName" placeholder="请输入用户名(1-30字符)" type="text" class="layui-input" minlength="1" maxlength="30"
-                                   lay-verify="required|userName" required />
+                        lay-verify="required|userName" required />
                         </div>
                     </div>
                     <div class="layui-form-item">
@@ -54,7 +54,7 @@
                         <div class="layui-input-block">
                             <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
                             <input name="fullName" placeholder="请输入用户姓名(1-100字符)" type="text" class="layui-input" minlength="1" maxlength="100"
-                                   lay-verify="required" required />
+                           lay-verify="required" required />
                         </div>
                     </div>
                     <div class="layui-form-item">
@@ -63,12 +63,12 @@
                             <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
                             <input type="text" name="password" lay-verify="required" placeholder="请输入密码" maxlength="20" minlength="8" class="layui-input" autocomplete="off">
                             <input type="text" name="pwd" lay-verify="required|psw" placeholder="请输入密码" maxlength="20" minlength="8" class="layui-input" autocomplete="off" style="display: none">
-                            <!--                            <input type="password" name="password" placeholder="请输入密码"-->
-                            <!--                                maxlength="20" minlength="8" class="layui-input" lay-verType="tips"-->
-                            <!--                                lay-verify="required|psw" required />-->
+<!--                            <input type="password" name="password" placeholder="请输入密码"-->
+<!--                                maxlength="20" minlength="8" class="layui-input" lay-verType="tips"-->
+<!--                                lay-verify="required|psw" required />-->
                         </div>
                     </div>
-
+                    
                 </div>
                 <div class="text-right model-form-footer">
                     <button class="layui-btn layui-btn-primary" type="button" id="cancelBtn">取消</button>
@@ -78,132 +78,133 @@
         </div>
     </div>
 
-    <!-- 底部 -->
-    <div class="layui-footer">
-        <p id="appBootName"></p>
+        <!-- 底部 -->
+        <div class="layui-footer">
+            <p id="appBootName"></p>
+        </div>
     </div>
-</div>
 
 </body>
 
 </html>
 <!-- js部分 -->
 <script type="text/javascript" src="/assets/libs/layui/layui.js"></script>
+<script type="text/javascript" src="/assets/libs/xss/xss.js"></script>
 <script type="text/javascript" src="/assets/libs/ajax-hook/ajaxhook.js"></script>
 <script type="text/javascript" src="/assets/js/ajaxHook.js"></script>
 <script>
-    layui.setting({
-        version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
-        base: '/assets/module/'
-    }).use(['layer', 'config','admin','form','sm'], function () {
-        var $ = layui.jquery;
-        var config = layui.config;
-        var admin = layui.admin;
-        var form = layui.form;
-        var SM = layui.sm;
+layui.setting({
+    version: true,   // 更新组件缓存，设为true不缓存，也可以设一个固定值
+    base: '/assets/module/'
+}).use(['layer', 'config','admin','form','sm'], function () {
+    var $ = layui.jquery;
+    var config = layui.config;
+    var admin = layui.admin;
+    var form = layui.form;
+    var SM = layui.sm;
 
-        var illegalUserName = '';
-        var pwdRule = '';
-        var pwdRuleMsg = '';
+    var illegalUserName = '';
+    var pwdRule = '';
+    var pwdRuleMsg = '';
+   
+    
 
+	init();
+	
+	function init(){
+		$('#appName').append(config.appName);
+		$('#appBootName').append(config.appBootName + "" + config.appVersion);
+	}
+	
+    $('#cancelBtn').click(function(){
+        config.jumpToLoginPage(true);
+    })
 
-
-        init();
-
-        function init(){
-            $('#appName').append(config.appName);
-            $('#appBootName').append(config.appBootName + "" + config.appVersion);
-        }
-
-        $('#cancelBtn').click(function(){
-            config.jumpToLoginPage(true);
-        })
-
-        config.isNeedReqPerm = false;
-        admin.req(config.ms_auth_api + 'oauth/user/getIllegalUserName', {}, function (data) {
+    config.isNeedReqPerm = false;
+    admin.req(config.ms_auth_api + 'oauth/user/getIllegalUserName', {}, function (data) {
             if (0== data.code) {
                 illegalUserName = data.data;
             } else {
                 admin.error('获取校验参数出错');
             }
         }, 'GET');
+ 
+
+    admin.req(config.ms_admin_api + 'users/getPwdRuleMap', {}, function (data) {
+        pwdRule = data.regex;
+        pwdRuleMsg = data.regexMsg;
+    }, 'GET');
 
 
-        admin.req(config.ms_admin_api + 'users/getPwdRuleMap', {}, function (data) {
-            pwdRule = data.regex;
-            pwdRuleMsg = data.regexMsg;
-        }, 'GET');
-
-
-        //表单自定义验证
-        form.verify({
-            userName: function (value, item) {
-                var userName = illegalUserName.split(",")
-                for (var i = 0; i < userName.length; i++) {
-                    if (!(null == value || undefined == value || value.length == 0) && (value == userName[i])) {
-                        return "不能创建默认用户名的用户";
-                        return false;
-                    }
-                }
-            },
-            psw: function (value, item) {
-                // var reg = /(?=.*[0-9])(?=.*[A-Z])(?=.*[a-z])(?=.*[^a-zA-Z0-9\s]).{8,20}/
-                var reg = new RegExp(pwdRule)
-                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
-                    return pwdRuleMsg;
+    //表单自定义验证
+    form.verify({
+        userName: function (value, item) {
+            var userName = illegalUserName.split(",")
+            for (var i = 0; i < userName.length; i++) {
+                if (!(null == value || undefined == value || value.length == 0) && (value == userName[i])) {
+                    return "不能创建默认用户名的用户";
                     return false;
                 }
             }
-        })
-
-        $("input[name='password']").bind('input propertychange', function() {
-            var val = $(this).val();
-            var oldVal = $("input[name='pwd']").val();
-
-            var add = "";
-            var delNum = 0;
-
-            if (val.length > oldVal.length) {
-                add = val.slice(oldVal.length);
-            } else if (val.length < oldVal.length) {
-                delNum = oldVal.length - val.length;
-            } else {//复制，覆盖
-                $("input[name='pwd']").val(val);
+        },
+        psw: function (value, item) {
+            // var reg = /(?=.*[0-9])(?=.*[A-Z])(?=.*[a-z])(?=.*[^a-zA-Z0-9\s]).{8,20}/
+            var reg = new RegExp(pwdRule)
+            if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                return pwdRuleMsg;
+                return false;
             }
-
-            //暗文密码赋值
-            if (add) {
-                $("input[name='pwd']").val(oldVal + add);
-            } else if (delNum > 0) {
-                $("input[name='pwd']").val(oldVal.slice(0, oldVal.length - delNum));
-            }
-
-            //明文密码全部变成*
-            var a = "";
-            for (var i = 0; i < val.length; i++) {
-                a += "*";
-            }
-            $(this).val(a);
-        });
-
-        // 表单提交事件
-        form.on('submit(user-sign-submit)', function (data) {
-            var field = data.field;
-            field.password = SM.SG_sm2Encrypt(field.password,config.getPublicKey());
-            field.roleId = '1169511840091643906';
-            layer.load(2);
-            //JSON.stringify()
-            admin.req(config.ms_admin_api + 'users/signUser', field, function (data) {
-                layer.closeAll('loading');
-                if (data.code == 0) {
-                    admin.success(data.msg);
-                    config.jumpToLoginPage(true);
-                } else {
-                    admin.error(data.msg);
-                }
-            }, "POST");
-            return false;
-        });
-
+        }
     })
+
+    $("input[name='password']").bind('input propertychange', function() {
+        var val = $(this).val();
+        var oldVal = $("input[name='pwd']").val();
+
+        var add = "";
+        var delNum = 0;
+
+        if (val.length > oldVal.length) {
+            add = val.slice(oldVal.length);
+        } else if (val.length < oldVal.length) {
+            delNum = oldVal.length - val.length;
+        } else {//复制，覆盖
+            $("input[name='pwd']").val(val);
+        }
+
+        //暗文密码赋值
+        if (add) {
+            $("input[name='pwd']").val(oldVal + add);
+        } else if (delNum > 0) {
+            $("input[name='pwd']").val(oldVal.slice(0, oldVal.length - delNum));
+        }
+
+        //明文密码全部变成*
+        var a = "";
+        for (var i = 0; i < val.length; i++) {
+            a += "*";
+        }
+        $(this).val(a);
+    });
+
+    // 表单提交事件
+    form.on('submit(user-sign-submit)', function (data) {
+        var field = data.field;
+        field.password = SM.SG_sm2Encrypt(field.password,config.getPublicKey());
+        field.roleId = '1169511840091643906';
+        layer.load(2);
+        //JSON.stringify()
+        admin.req(config.ms_admin_api + 'users/signUser', field, function (data) {
+            layer.closeAll('loading');
+            if (data.code == 0) {
+                admin.success(data.msg);
+                config.jumpToLoginPage(true);
+            } else {
+                admin.error(data.msg);
+            }
+        }, "POST");
+        return false;
+    });
+
+})
 </script>

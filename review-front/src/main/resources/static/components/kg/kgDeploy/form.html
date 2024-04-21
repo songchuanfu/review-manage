@@ -1,0 +1,153 @@
+<style>
+    .kgDeploy-path{
+        white-space: normal;
+        word-break: break-word;
+    }
+</style>
+<div class="layui-card-body" style="padding-top: 20px;">
+    <form id="kgDeploy-form" lay-filter="kgDeploy-form" class="layui-form model-form">
+        <input id="kgDeploy-kgId" name="kgId" type="hidden"/>
+        <input id="kgDeploy-id" name="id" type="hidden"/>
+        <div class="layui-form-item">
+            <label class="layui-form-label form-item-required">发布模式</label>
+            <div class="layui-input-block">
+<!--                <select id="kgDeploy-deployType" name="deployType" lay-verify="required">-->
+<!--                    <option value="0">后端</option>-->
+<!--                    <option value="1">前端</option>-->
+<!--                </select>-->
+                <input type="checkbox" name="deployType[0]" title="后端">
+                <input type="checkbox" name="deployType[1]" title="前端">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">密钥</label>
+            <div class="layui-input-block">
+                <input type="text" id="kgDeploy-clientSecretStr" name="clientSecretStr" class="layui-input" maxlength="256" placeholder="不填则随机生成">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button type="button" class="layui-btn" lay-submit lay-filter="kgDeploy-save">发布</button>
+                <button type="button" class="layui-btn" id="kgDeploy-delete">取消发布</button>
+                <button type="button" class="layui-btn layui-btn-primary" id="kgDeploy-cancel">取消</button>
+            </div>
+        </div>
+        <div class="layui-form-item" id="kgDeploy-viewPath-line">
+            <label class="layui-form-label ">前端路径:</label>
+            <div class="layui-input-block" style="line-height: 36px;color: red;">
+                <span id="kgDeploy-viewPath" class="kgDeploy-path"></span>
+            </div>
+        </div>
+        <div class="layui-form-item" id="kgDeploy-dataPath-line">
+            <label class="layui-form-label ">后端路径:</label>
+            <div class="layui-input-block" style="line-height: 36px;color: red;">
+                <span id="kgDeploy-dataPath" class="kgDeploy-path"></span>
+            </div>
+        </div>
+    </form>
+</div>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects', 'layedit'], function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+
+        // 初始化加载
+        $(function () {
+            // 读取传递给弹出层的数据, 赋值到 form 中
+            var receiveData = admin.getLayerData('#kgDeploy-form');
+            admin.req(config.ms_kg_api + 'kgDeploy/getByKgId', {kgId: receiveData.kgId}, function (response) {
+                layer.closeAll('loading');
+                if (response.code === 0 && null != response.data) {
+                    var data = response.data;
+
+                   let deployTypes = data.deployType.split(",");
+                    for(var i=0;i<deployTypes.length;i++){
+                        data['deployType['+deployTypes[i]+']'] = true;
+                    }
+                    form.val('kgDeploy-form', data);
+                    $('#kgDeploy-viewPath').html(getViewPath(data.viewPath));
+                    $('#kgDeploy-dataPath').html(getDataPath(data.dataPath));
+                    $('#kgDeploy-delete').show();
+                } else {
+                    // admin.error(response.msg);
+                    receiveData['deployType[0]'] = true;
+                    receiveData['deployType[1]'] = true;
+                    form.val('kgDeploy-form', receiveData);
+                    $('#kgDeploy-delete').hide();
+                }
+            }, 'GET');
+        });
+
+        // 表单提交
+        form.on('submit(kgDeploy-save)', function (data) {
+            var url = config.ms_kg_api + 'kgDeploy/save';
+            var formData = data.field;
+            var deployType = new Array();
+            if('on' == formData['deployType[0]']){
+                deployType.push('0');
+            }
+            if('on' == formData['deployType[1]']){
+                deployType.push('1');
+            }
+            delete formData['deployType[0]']
+            delete formData['deployType[1]']
+            formData.deployType = deployType.join(",");
+
+            admin.req(url, formData, function (response) {
+                layer.closeAll('loading');
+                if (response.code === 0) {
+                    admin.success(response.msg);
+                    $('#kgDeploy-viewPath').html(getViewPath(response.data.viewPath));
+                    $('#kgDeploy-dataPath').html(getDataPath(response.data.dataPath));
+                    $('#kgDeploy-id').val(response.data.id);
+                    $('#kgDeploy-clientSecretStr').val(response.data.clientSecretStr);
+                    $('#kgDeploy-delete').show();
+                } else {
+                    admin.error(response.msg);
+                }
+            }, 'POST');
+            return false;
+        });
+
+        // 取消发布
+        $('#kgDeploy-delete').click(function () {
+            layer.confirm('确定要取消发布吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_kg_api + 'kgDeploy/delete', {ids: $('#kgDeploy-id').val()}, function(response) {
+                    layer.closeAll('loading');
+                    if (response.code === 0) {
+                        admin.success(response.msg);
+                        layer.closeAll('page');
+                    } else {
+                        admin.error(response.msg);
+                    }
+                }, 'POST');
+            });
+            return false;
+        });
+
+        // 取消按钮
+        $('#kgDeploy-cancel').click(function () {
+            layer.closeAll('loading');
+            layer.closeAll('page');
+        });
+
+        function getViewPath(viewPath){
+            if(viewPath){
+                return 'http://' + window.location.host + viewPath;
+            }
+        }
+
+        function getDataPath(dataPath){
+            if(dataPath){
+                return config.base_server + config.ms_kg_api + dataPath;
+            }
+        }
+    });
+</script>

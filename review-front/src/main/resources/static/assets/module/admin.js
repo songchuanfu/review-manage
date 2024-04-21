@@ -46,9 +46,43 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
                 url = location.hash;
             }
             if (url && url != '') {
+                if(url.indexOf('=')!=-1){
+                    //去除参数,获取hash
+                    function getHashPath(hash) {
+                        var layRouter = layui.router(hash);
+                        var hashPath = '';
+                        for (var i = 0; i < layRouter.path.length; i++) {
+                            hashPath += ('/' + layRouter.path[i]);
+                        }
+                        return hashPath;
+                    }
+                    url = getHashPath('#'+url);
+                }
                 $(sideDOM + '>.layui-nav .layui-nav-item .layui-nav-child dd.layui-this').removeClass('layui-this');
                 $(sideDOM + '>.layui-nav .layui-nav-item.layui-this').removeClass('layui-this');
                 var $a = $(sideDOM + '>.layui-nav a[href="#' + url + '"]');
+                if (!$a || $a.length == 0) {
+                    //隐藏菜单选中父级菜单
+                    var res = config.getResource();
+                    var curItem = {};
+
+                    function getCurrentRes(menus,url){
+                        $.each(menus, function (i, data) {
+                            if (data.url  == '#'+url) {
+                                curItem = data;
+                                return;
+                            }else if(data.subRes&&data.subRes.length>0) {
+                                getCurrentRes(data.subRes,url);
+                            }
+                        });
+                    }
+                    getCurrentRes(res,url);
+                    var parents = admin.util.getParent(res,curItem.id,'id','pid','subRes')||[];
+                    var parentURL = parents.length>1?parents[parents.length-2].url.substr(1):'';
+
+                    $a = $(sideDOM + '>.layui-nav a[href="#' + parentURL + '"]');
+
+                }
                 if ($a && $a.length > 0) {
                     var isMini = $('.layui-layout-admin').hasClass('admin-nav-mini');
                     if ($(sideDOM + '>.layui-nav').attr('lay-accordion') == 'true') {  // 手风琴效果
@@ -114,9 +148,8 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
             admin.req(config.ms_auth_api+'oauth/authverify',{resUrl:location.hash},function(res){
                 if(/用户越权访问/i.test(res.msg)){
                     admin.alert(res.msg, {offset: '30px',btn: ['确定']},function(idx){
-                        
-                            config.jumpToLoginPage();
-                        
+                        //越权访问前端不做自动注销处理
+                        // config.jumpToLoginPage();
                         layer.close(idx);
                     });
                 }else{
@@ -479,7 +512,7 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
                 } catch (error) { console.log(error)}
                 if(bXSS)return false;
             }
-           
+
 			//标识url是否带有t参数默认false
             var reg=new RegExp('(\\?|\\&)t=[^&]*','ig');
             if(!reg.test(param.url))param.url = admin.util.addURLParam(param.url,'t',(new Date()).getTime().toString());
@@ -514,47 +547,28 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
                 var jo = {code: xhr.status, msg: xhr.statusText}
                 if(admin.util.isNotNullOrEmpty(xhr.responseJSON)){
                     jo.code = xhr.responseJSON.code;
+                    jo.httpStatus = xhr.status;//将http状态码也转接
                     jo.msg = xhr.responseJSON.msg;
                 }
                 param.success(jo);
             };
 
-            var headers = [];
-            if(config.isNeedReqPerm){
-                config.getAjaxHeaders(param,function(headers){
-                    param.beforeSend = function (xhr) {
-                        for (var f in currentHeader) {
-                            xhr.setRequestHeader(f, currentHeader[f]);
-                        }
 
-                        for (var i = 0; i < headers.length; i++) {
-                            xhr.setRequestHeader(headers[i].name, headers[i].value);
-                        }
-                        var isolationVersion = config.isolationVersion;
-                        if (isolationVersion) {
-                            xhr.setRequestHeader('c-s-p-version', isolationVersion);
-                        }
-                    };
-                    $.ajax(param);
-                });
-            }else{
-                param.beforeSend = function (xhr) {
-                    for (var f in currentHeader) {
-                        xhr.setRequestHeader(f, currentHeader[f]);
-                    }
+            param.beforeSend = function (xhr) {
+                for (var f in currentHeader) {
+                    xhr.setRequestHeader(f, currentHeader[f]);
+                }
 
-                    for (var i = 0; i < headers.length; i++) {
-                        xhr.setRequestHeader(headers[i].name, headers[i].value);
-                    }
-
-                    var isolationVersion = config.isolationVersion;
-                    if (isolationVersion) {
-                        xhr.setRequestHeader('c-s-p-version', isolationVersion);
-                    }
-                };
+                var isolationVersion = config.isolationVersion;
+                if (isolationVersion) {
+                    xhr.setRequestHeader('c-s-p-version', isolationVersion);
+                }
+            };
+            // setTimeout(function(){
                 $.ajax(param);
-            }
-            // $.ajax(param);
+            // }, 10);
+
+
         },
         /* 判断是否为json */
         parseJSON: function (str) {
@@ -895,16 +909,18 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
                     var auth = $(this).attr('perm-show');
                     if (!admin.hasPerm(auth)) {
                         $(this).remove();
+                    }else{
+                        $(this).css('visibility','visible');
                     }
                 });
-            },200)
+            },100)
         },
         //重置内容页高度
         resizeContentDom:function(curTabId){
             try {
                 var contentDom = bodyDOM + '>div[lay-id]';
                 var cardContent ;
-                var iPd = '';
+                var iPd = 0,iH = 0;
                 if(config.pageTabs){
                     contentDom = tabDOM + '>.layui-tab-content>.layui-tab-item>div[lay-id="' + curTabId + '"]';
                     cardContent = $(contentDom + '>.layui-fluid>.layui-card').children('div[class="layui-card-body"],[class="layui-card-content"]');
@@ -913,23 +929,23 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
                         $(contentDom + '>.layui-fluid').css('height',$(contentDom).parent().height()-iPd);
                         $(contentDom + '>.layui-fluid>.layui-card').css('height',$(contentDom).parent().height()-iPd);
                         iPd = iPd + parseInt(cardContent.css('padding'))*2;
-                        var iH = $(contentDom).parent().height()-iPd;
+                        iH = $(contentDom).parent().height()-iPd;
                         if($(contentDom + '>.layui-fluid>.layui-card>.layui-card-header')&&$(contentDom + '>.layui-fluid>.layui-card>.layui-card-header').is(":visible") )iH -= $(contentDom + '>.layui-fluid>.layui-card>.layui-card-header').height();
-                        cardContent.children('.layui-row').css('height',iH-6);
-                        if(cardContent.find('.layui-row>.layui-row-tree'))cardContent.find('.layui-row>.layui-row-tree').css('height',iH);
-                        if(cardContent.find('.layui-row>.layui-row-table'))cardContent.find('.layui-row>.layui-row-table').css('height',iH);
                     }
                 }else{
                     if($(contentDom + '>.layui-fluid>')){
-                        cardContent = contentDom + '>.layui-fluid>.layui-card>div[class="layui-card-body"],[class="layui-card-content"]';
+                        cardContent = $(contentDom + '>.layui-fluid>.layui-card>div[class="layui-card-body"],[class="layui-card-content"]');
                         iPd = parseInt($(contentDom + '>.layui-fluid').css('padding'))*2;
                         $(contentDom + '>.layui-fluid>.layui-card').css('height',$(contentDom).height()-iPd);
-                        iPd = iPd + parseInt($(cardContent).css('padding'))*2;
-                        var iH = $(contentDom).height()-iPd;
-                        $(cardContent).children('.layui-row').css('height',iH-6);
-                        if($(cardContent).find('.layui-row>.layui-row-table'))$(cardContent).find('.layui-row>.layui-row-table').css('height',iH);
-                        if($(cardContent).find('.layui-row>.layui-row-tree'))$(cardContent).find('.layui-row>.layui-row-tree').css('height',iH);
+                        iPd = iPd + parseInt(cardContent.css('padding'))*2;
+                        iH = $(contentDom).height()-iPd;
+
                     }
+                }
+                if(iH){
+                    cardContent.children('.layui-row').css('height',iH);
+                    if(cardContent.find('.layui-row>.layui-row-table'))cardContent.find('.layui-row>.layui-row-table').css('height',iH);
+                    if(cardContent.find('.layui-row>.layui-row-tree'))cardContent.find('.layui-row>.layui-row-tree').css('height',iH);
                 }
             } catch (error) {
 
@@ -938,23 +954,21 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
         //计算表格撑满高度（前提表格父级类为layui-row或layui-row-table）
         calTableHeight:function(tableId){
             var oPar = $('#'+tableId).parent();
-            if(oPar.height()<100||admin.util.isNullOrEmpty($('#'+tableId).next().height())){
-                var curTabId;
-                if(config.pageTabs){
-                    $(tabDOM + '>.layui-tab-title>li').each(function (i) {
-                        var str = location.hash.substring(1);
-                        if(str.indexOf($(this).attr('lay-id'))!=-1)curTabId = $(this).attr('lay-id');
-                    });
-                }
-                admin.resizeContentDom(curTabId);
-            }
+            var pH = oPar.height();
+            // if(pH < 200 && admin.util.isNullOrEmpty($('#'+tableId).next().height())){
+                // var oWrap = config.pageTabs?oPar.parent().parent().parent().parent().parent():oPar.parent().parent().parent().parent();
+               var oWrap = config.pageTabs?oPar.parents('.layui-fluid').parent().parent():oPar.parents('.layui-fluid').parent();
+                pH = oWrap.height() - 60;
+            // }
             var iH = 0;
             if(oPar.hasClass('layui-row')||oPar.hasClass('layui-row-table')){
-                var iT = 0;
+                var iT = 0,paddingH = 0;
                 $('#'+tableId).siblings().each(function(i,o){
                     if(!$(o).hasClass('layui-table-view'))iT += $(o).height();
+                    if($(o).hasClass('layui-form') && !$(o).hasClass('layui-table-view'))paddingH += 15;
+                    if($(o).hasClass('layui-toolbar'))paddingH += 10;
                 })
-                iH = oPar.height()-iT-30;
+                iH = pH - iT -  paddingH - 10;
             }
             return iH;
         },
@@ -964,7 +978,12 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
                 var $tbView = config.pageTabs ? $(tabDOM + '>.layui-tab-content>.layui-tab-item.layui-show') : $(bodyDOM);
                 $tbView.find('.layui-table-view').each(function () {
                     var tbId = $(this).attr("lay-id");
-                    layui.table && layui.table.resize(tbId);
+                    try {
+                        layui.table.reload(tbId, {height:admin.calTableHeight(tbId)}, true);
+                    } catch (error) {
+                        layui.table && layui.table.resize(tbId);
+                    }
+
                 });
             }, time == undefined ? 0 : time);
         },
@@ -1050,11 +1069,28 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
         },
         /* 设置主题 */
         theme: function () {
+            if($(this).find('.layui-icon-close').length){
+                admin.finishPopupRight();
+                $('.layui-setting-button').css('right','0px');
+                $('.layui-setting-button i').removeClass('layui-icon-close').addClass('layui-icon-set');
+                return false;
+            }
             var url = $(this).data('url');
             admin.popupRight({
                 id: 'layer-theme',
-                url: url ? url : './components/personal/theme.html'
+                url: url ? url : './components/personal/theme.html',
+                success:function(){
+                    $('#layui-layer-shade'+popupRightIndex).css('opacity',0.3);
+                }
             });
+            $('.layui-setting-button').css('right','336px');
+            $('.layui-setting-button i').removeClass('layui-icon-set').addClass('layui-icon-close');
+
+            $("#layui-layer-shade"+popupRightIndex).on("click",function(){
+                $('.layui-setting-button').css('right','0px');
+                $('.layui-setting-button i').removeClass('layui-icon-close').addClass('layui-icon-set');
+                return false;
+            })
         },
         /* 打开便签 */
         note: function () {
@@ -1181,14 +1217,15 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
 
     /**
      * 统一退出方法调用
+     * cmsg: false:退出成功，提示默认信息，true：退出成功，显示自定义信息；
      */
-    admin.logout = function(){
+    admin.logout = function(cmsg){
     	 var token = config.getToken();
          if(token&&token.access_token){
              var param = {};
-             var removeTokenUrl = config.base_server+config.ms_auth_api+ "oauth/remove/token?access_token="+token.access_token;
+             var removeTokenUrl = config.base_server + config.ms_auth_api + "oauth/remove/token";
              if(config.isEnableIsc){
-                 removeTokenUrl = config.base_server+config.ms_auth_api+"iscLoginOut?access_token="+token.access_token;//+ config.getTempData('ticket')
+                 removeTokenUrl = config.base_server+config.ms_auth_api+"iscLoginOut";//+ config.getTempData('ticket')
              }
              admin.ajax({
                  url: removeTokenUrl,
@@ -1196,9 +1233,15 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
                      withCredentials: true
                  },
                  crossDomain: true,
-                 type: 'GET',
+                 data: {"access_token":token.access_token},
+                 type: 'POST',
                  dataType: 'JSON',
                  success: function (res) {
+                     if (cmsg) {
+                         admin.success(cmsg);
+                     }else {
+                         admin.success(res.msg);
+                     }
                      config.jumpToLoginPage(true);
                  }
              });
@@ -1572,10 +1615,33 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
     };
 
     admin.kkfile = {
-        onlinePreview: function(fileUrl){
-            window.open(config.kkFileServer + '/onlinePreview?url=' + encodeURIComponent(Base64.encode(fileUrl)));
+        //添加水印
+        addWatermarkTxt: function (targetUrl,watermarkTxt) {
+            return targetUrl + "&watermarkTxt=" + encodeURIComponent(watermarkTxt);
         },
-        onlinePreviewForSecurity: function (fileUrl) {
+        onlinePreview: function(fileUrl,watermarkTxt){
+            var targetUrl = config.kkFileServer + '/onlinePreview?url=' + encodeURIComponent(Base64.encode(fileUrl))
+            if (watermarkTxt){
+                targetUrl = this.addWatermarkTxt(targetUrl,watermarkTxt);
+            }
+            window.open(targetUrl);
+        },
+        //fileUrls = url1 + '|' + url2 ;以此类推
+        picturesPreview: function (fileUrls,watermarkTxt) {
+            var targetUrl = config.kkFileServer +'/picturesPreview?urls='+encodeURIComponent(Base64.encode(fileUrls))
+            if (watermarkTxt){
+                targetUrl = this.addWatermarkTxt(targetUrl,watermarkTxt);
+            }
+            window.open(targetUrl);
+        },
+        onlinePreviewForSecurity: function (fileUrl,watermarkTxt) {
+            window.open(this.genViewUrl(fileUrl,watermarkTxt));
+        },
+        //fileUrls = url1 + '|' + url2 ;以此类推
+        picturesPreviewForSecurity: function (fileUrls,watermarkTxt) {
+            window.open(this.genViewUrl(fileUrls,watermarkTxt));
+        },
+        genViewUrl: function (fileUrl,watermarkTxt) {
             var signJson = signUtils.getSignJson();
             //加密两要素
             var ct = signJson.ct;
@@ -1583,18 +1649,32 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
             var signStr = ct + '_' + nonce;
             var sign = SM.SG_sm3encrypt(signStr);
             //参数
-            var p = '';
-            var token = config.getToken().access_token;
-            fileUrl = encodeURIComponent(Base64.encode(fileUrl));
+            var targetUrl = '';
+            var p = 'ct=' + ct + '&nonce=' + nonce + '&sign='+ sign;
+            if (config.getToken()){
+                p = p + '&token=' + config.getToken().access_token;
+            }
             //传参到p上
-            p = 'ct=' + ct + '&nonce=' + nonce + '&sign='+ sign + '&token=' + token + '&url=' + fileUrl;
-            p = SM.SG_sm2Encrypt(p, config.getPublicKey());
-            var openUrl = config.kkFileServer + '/onlinePreview' + '?p=' + p;
-            window.open(openUrl);
-        },
-        //fileUrls = url1 + '|' + url2 ;以此类推
-        picturesPreview: function (fileUrls) {
-            window.open(config.kkFileServer +'/picturesPreview?urls='+encodeURIComponent(Base64.encode(fileUrls)));
+            if (fileUrl.indexOf('|') < 0) {
+                //onlinePreview
+                fileUrl = encodeURIComponent(Base64.encode(fileUrl));
+                p += '&url=' + fileUrl;
+                p = SM.SG_sm2Encrypt(p, config.getPublicKey());
+                targetUrl = config.kkFileServer + '/onlinePreview' + '?p=' + p;
+                if (watermarkTxt){
+                    targetUrl = this.addWatermarkTxt(targetUrl,watermarkTxt);
+                }
+            }else {
+                //picturesPreview
+                fileUrl = encodeURIComponent(Base64.encode(fileUrl));
+                p += '&urls=' + fileUrl;
+                p = SM.SG_sm2Encrypt(p, config.getPublicKey());
+                targetUrl = config.kkFileServer + '/picturesPreview' + '?p=' + p;
+                if (watermarkTxt){
+                    targetUrl = this.addWatermarkTxt(targetUrl,watermarkTxt);
+                }
+            }
+            return targetUrl;
         }
     };
 
@@ -1819,6 +1899,16 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
         isNotNullOrEmpty: function (obj) {
             return !admin.util.isNullOrEmpty(obj);
         },
+        isValidHttpUrl: function (url) {
+            const pattern = new RegExp(
+                '^(https?:\\/\\/)?' + // protocol
+                '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|' + // domain name
+                '((\\d{1,3}\\.){3}\\d{1,3}))' + // OR ip (v4) address
+                '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*' + // port and path
+                '(\\?[;&a-z\\d%_.~+=-]*)?' + // query string
+                '(\\#[-a-z\\d_]*)?$', 'i'); // fragment locator
+            return !!pattern.test(url);
+        },
          /* 数组去重 */
         uniqueArr: function (arr) {
             var result = [], hash = {};
@@ -1931,7 +2021,7 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
         },
         // 将 JSON 转为字符串
 		JSON2Str: function(json){
-			if ( window.JSON && window.JSON.stringify ) { return window.JSON.stringify(json,null,'\t'); }
+			if ( window.JSON && window.JSON.stringify ) { return window.JSON.stringify(json); }
 			return admin.util.Obj2Str(json);
         },
         //[Func] 将字符串转为JSON对象。接受一个标准格式的 JSON 字符串，并返回解析后的 JavaScript 对象。@param {String} 要解析的 JSON 字符串。 @Tag <jUI>_Utils
@@ -1960,6 +2050,7 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
         //在数组中查找指定值并返回它的索引（如果没有找到，则返回-1）
 		inArray: function( elem, arr, i ) {
 			var len;
+            var indexOf = [].indexOf;
 			if ( arr ) {
 				if ( indexOf ) {
 					return indexOf.call( arr, elem, i );
@@ -2195,7 +2286,7 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
             return result;
         },
         //带header下载
-        doDownload: function(url,param) {
+        doDownload: function(url,param,load) {
             function saveAs(data, name) {
                 var urlObject = window.URL || window.webkitURL || window;
                 var export_blob = new Blob([data]);
@@ -2237,6 +2328,9 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
             //  返回
             xmlResquest.onload = function (oEvent) {
                 if ((xmlResquest.status >= 200 && xmlResquest.status < 300) || xmlResquest.status === 304) {
+                    if (load){
+                        layer.closeAll('loading');
+                    }
                     try {
                         var str = decodeURI(xmlResquest.getResponseHeader('content-disposition'));
                         //截取=字符串后面的内容
@@ -2297,7 +2391,35 @@ layui.define(['layer', 'config', 'layRouter','md5','form','sm','signUtils','base
             queryParam.count = str.slice(2,-2);
             queryParam.curr = queryParam.count - delCnt > queryParam.limit * (queryParam.curr - 1) ? queryParam.curr : (queryParam.curr - 1 > 0 ? queryParam.curr - 1:1);
             queryParam.count = queryParam.count - delCnt;
-        }
+        },
+        getDocumentHead : function(doc) {
+            if (!doc) {doc = document;} return doc.head || doc.getElementsByTagName("head")[0] || doc.documentElement;
+        },
+        loadJS:function (sURL, funLoaded){
+            var script = document.createElement("script");
+            script.src = sURL; script.type = "text/javascript";
+            if (typeof(funLoaded)!='function') { admin.util.getDocumentHead().appendChild(script); return; };
+            var done=false;
+            function callback_(isSucc){
+                if (isSucc) done = true;
+                funLoaded(isSucc);
+                script.onload = script.onerror = script.onreadystatechange = null; // Handle memory leak in IE
+                admin.util.getDocumentHead().removeChild(script);
+            };
+            if(!-[1,]){  //IE 6 7 8
+                script.onreadystatechange = function(){
+                    if(!done && (/(^loaded$)|(^complete$)/i.test(this.readyState))){ callback_(true); };
+                };
+            }else{
+                script.onload = function(){ callback_(true); };
+                script.onerror = function(){ callback_(false); };
+                //是否是Opera
+                if(/Opera/i.test(navigator.userAgent)){
+                    setTimeout(function(){ if(!done){ callback_(false); } }, 3000); //超时时间3秒//fixOnerror
+                };
+            };
+            admin.util.getDocumentHead().appendChild(script);
+        },
         /***************自己扩展的工具类end*********************/
     };
 
