@@ -13,6 +13,7 @@ import com.yirong.csp.common.vo.Result;
 import com.yirong.csp.common.web.BaseController;
 import com.yirong.review.entity.SensitiveWord;
 import com.yirong.review.service.ISensitiveWordService;
+import com.yirong.review.util.sensi.SensitiveFilter;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -84,5 +86,32 @@ public class SensitiveWordController extends BaseController {
         return sensitiveWord == null ? Result.failed("未找到对应实体") : Result.succeed(sensitiveWord);
     }
 
+    @ApiOperation("校验敏感词")
+    @RequestMapping(value = {"/checkSensitiveWord"}, method = {RequestMethod.GET})
+    public Result checkSensitiveWord(@RequestParam(name = "commentTxt", required = false) String commentTxt) {
+
+        if(StringUtils.isBlank(commentTxt)){
+            return Result.failed("评论内容不能为空！");
+        }
+
+        // 使用默认单例（加载默认词典）
+        SensitiveFilter filter = SensitiveFilter.DEFAULT;
+
+        // 向过滤器增加词
+        List<SensitiveWord> list = sensitiveWordService.list();
+        for (SensitiveWord sensitiveWord : list) {
+            filter.put(sensitiveWord.getSensitiveWordName());
+        }
+        // 进行过滤
+        String filted = filter.filter(commentTxt, '*');
+
+        // 如果未过滤，则返回输入的String引用
+        if(!commentTxt.equals(filted)){
+            // 句子中有敏感词
+            log.error("评论内容含有敏感词，请修改后重新提交: " + commentTxt);
+            return Result.failed("评论内容含有敏感词，请修改后重新提交！");
+        }
+        return Result.succeed("评论内容无敏感词！");
+    }
 
 }
