@@ -8,16 +8,17 @@ import com.yirong.csp.admin.dao.UserRoleDao;
 import com.yirong.csp.admin.service.IRBACService;
 import com.yirong.csp.common.entity.Orgnization;
 import com.yirong.csp.common.entity.User;
+import com.yirong.csp.common.exception.BusinessException;
 import com.yirong.csp.common.service.IUserService;
 import com.yirong.csp.common.service.impl.BaseServiceImpl;
 import com.yirong.csp.common.vo.PageResult;
+import com.yirong.csp.common.vo.Result;
 import com.yirong.review.dao.MakeBackDao;
 import com.yirong.review.dao.MakeManageDao;
 import com.yirong.review.dao.TaskFileDao;
 import com.yirong.review.entity.*;
 import com.yirong.review.es.model.EsArticleData;
 import com.yirong.review.es.service.IEsService;
-import com.yirong.review.exception.ErrorCodeException;
 import com.yirong.review.service.IMakeBackService;
 import com.yirong.review.util.ChannelCodeUrlUtils;
 import com.yirong.review.util.StringUtil;
@@ -114,14 +115,15 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
 
     @Transactional
     @Override
-    public MakeBack saveOrUpdateBack(MakeBack makeBack, User user) {
+    public Result saveOrUpdateBack(MakeBack makeBack, User user) {
 
         //获取任务链接
         String url = makeBack.getTaskUrl();
         //根据任务链接获取渠道编号
         String channelCode = ChannelCodeUrlUtils.getChannelCodeByUrl(url);
         if(StringUtil.isNullOrEmpty(channelCode)){
-            throw new ErrorCodeException("渠道编号为空taskId=" + makeBack.getId());
+            log.error("任务链接解析失败，请检查任务链接是否正确，taskId=" + makeBack.getId());
+            throw new BusinessException("任务链接解析失败，请检查任务链接是否正确");
         }
 
         if (makeBack.getScore() == null){
@@ -195,7 +197,7 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
             }
         }
 
-        return makeBack;
+        return new Result();
     }
 
     @Override

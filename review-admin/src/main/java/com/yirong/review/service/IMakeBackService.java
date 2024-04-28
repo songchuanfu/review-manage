@@ -5,8 +5,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.common.entity.User;
 import com.yirong.csp.common.service.IBaseService;
 import com.yirong.csp.common.vo.PageResult;
-import com.yirong.review.entity.*;
-import org.apache.ibatis.annotations.Param;
+import com.yirong.csp.common.vo.Result;
+import com.yirong.review.entity.MakeBack;
+import com.yirong.review.entity.MakeExecute;
+import com.yirong.review.entity.MakeManage;
+import com.yirong.review.entity.StatisField;
 
 import java.util.List;
 import java.util.Map;
@@ -21,7 +24,7 @@ public interface IMakeBackService extends IBaseService<MakeBack> {
     List<StatisField> getMakeGroupByUnitId(Map<String, Object> params) throws Exception;
     List<StatisField> getMakeGroupByUserId(Map<String, Object> params) throws Exception;
     List<MakeBack> getBackCountByMakeId(String makeId);
-    MakeBack saveOrUpdateBack(MakeBack makeBack, User user);
+    Result saveOrUpdateBack(MakeBack makeBack, User user);
     User getUserInfoById(User user);
 
     int deleteDataByMakeId(String makeId);
