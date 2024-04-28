@@ -119,6 +119,18 @@
                 }
             },
             {
+                field : 'taskType',
+                align : 'center',
+                title : '任务类型',
+                width : 170,
+                templet : function (d) {
+                    if(d.taskType && d.taskType=='0'){
+                        return "稿件";
+                    }
+                    return "宣传";
+                }
+            },
+            {
                 field : '',
                 align : 'center',
                 title : '创建日期',
@@ -190,6 +202,18 @@
                             return layui.util.toDateString(d.publishTime, 'yyyy-MM-dd');
                         }
                         return "";
+                    }
+                },
+                {
+                    field : 'taskType',
+                    align : 'center',
+                    title : '任务类型',
+                    width : 170,
+                    templet : function (d) {
+                        if(d.taskType && d.taskType=='0'){
+                            return "稿件";
+                        }
+                        return "宣传";
                     }
                 },
                 {

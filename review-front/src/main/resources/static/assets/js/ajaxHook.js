@@ -33,7 +33,6 @@ layui.setting({
                 handler.next(cg);
             });
         }
-        console.log('headers==>>>: ' + headers)
     }
 
     try {

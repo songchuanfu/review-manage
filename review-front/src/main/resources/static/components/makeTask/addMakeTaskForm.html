@@ -168,7 +168,7 @@
 
                 <div class="u-flex u-row-between">
                     <div class="layui-form-item" style="flex:6;">
-                        <label class="layui-form-label">发布人：</label>
+                        <label class="layui-form-label">发布人22：</label>
                         <div class="layui-input-block">
                             <input class="layui-input" readonly name="createName" type="text">
                         </div>
@@ -180,6 +180,18 @@
                         </div>
                     </div>
 
+                </div>
+
+                <div class="u-flex u-row-between">
+                    <div class="layui-form-item" style="flex:6;">
+                        <label class="layui-form-label">任务类型：</label>
+                        <div class="layui-input-block">
+                            <select name="taskType">
+                                <option value="0">稿件</option>
+                                <option value="1">宣传</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="u-flex u-row-between u-col-top">
@@ -684,7 +696,6 @@
                             $("input[name='reportRequire'][value='" + reportRequireArr[i] + "']").prop("checked", true);
                             form.render('checkbox');
                         }
-
 
                         showFileDetail(res.data.taskFiles);
 
