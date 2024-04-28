@@ -1,8 +1,0 @@
-csp:
-  #流程引擎集成相关配置
-  engine:
-    #是否开启流程引擎
-    enable: false
-    appId: app_demo_1
-    secretKey: 2wsx!QAZ!
-    url: http://192.168.55.37:8080/engine

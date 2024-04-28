@@ -1,7 +1,0 @@
-csp:
-  #国密
-  sm:
-    #国密4秘钥(秘钥明文通过国密2加密后字符串后半段)
-    sm4LaterKey: f462a1dc49f586c752f25d9358765a8f60c59b73e3e699926fd6bd9c224c9c420e91cba68a71dba714ac07ca7386017924c50c26e7936f2c8
-    #CBC_IV
-#    CBC_IV_LATER: 90101010

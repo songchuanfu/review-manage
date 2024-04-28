@@ -1,9 +1,0 @@
-#小程序登陆相关配置；无对接小程序登陆无视
-wx:
-  miniapp:
-    configs:
-      - appid: wx8a6efbd85c1065e2 #小程序appid，微信小程序上获取
-        secret: 211c30138ca51da555536236355c09d8 #小程序密钥，微信小程序上获取
-        token: 123456 #小程序消息推送的token，该token自定义，与小程序中配置的token一致，但是验证token的url地址必须配置为 /wx/message
-        aesKey: tc6YLZFDWktLgv4WIV99ucPlsZQUHhSbg1u5s2YD6rA #小程序 aesKey，微信小程序上获取
-        msgDataFormat: JSON
