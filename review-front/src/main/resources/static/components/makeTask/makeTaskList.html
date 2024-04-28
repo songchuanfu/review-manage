@@ -314,6 +314,7 @@
                 skin: 'layui-layer-admin',
                 shade: .1
             }, function () {
+                layer.load(2);
                 admin.req('makeManage/saveOrUpdateMakeManage', JSON.stringify({publishId:id}), function(res){
                     if(res.code === 0){
                         layer.msg(res.msg);
@@ -321,6 +322,7 @@
                     }else{
                         layer.msg(res.msg);
                     }
+                    layer.closeAll('loading');
                 },'post','application/json');
 
             });
