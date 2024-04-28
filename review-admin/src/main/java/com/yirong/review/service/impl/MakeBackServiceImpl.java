@@ -7,30 +7,30 @@ import com.yirong.csp.admin.dao.OrgnizationDao;
 import com.yirong.csp.admin.dao.UserRoleDao;
 import com.yirong.csp.admin.service.IRBACService;
 import com.yirong.csp.common.entity.Orgnization;
-import com.yirong.csp.common.entity.Role;
 import com.yirong.csp.common.entity.User;
 import com.yirong.csp.common.service.IUserService;
 import com.yirong.csp.common.service.impl.BaseServiceImpl;
-import com.yirong.csp.common.utils.DateUtils;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.review.dao.MakeBackDao;
 import com.yirong.review.dao.MakeManageDao;
 import com.yirong.review.dao.TaskFileDao;
 import com.yirong.review.entity.*;
-import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.EsArticleData;
-import com.yirong.review.es.model.EsRequestModel;
 import com.yirong.review.es.service.IEsService;
+import com.yirong.review.exception.ErrorCodeException;
 import com.yirong.review.service.IMakeBackService;
+import com.yirong.review.util.ChannelCodeUrlUtils;
+import com.yirong.review.util.StringUtil;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.elasticsearch.action.update.UpdateResponse;
-import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 
 @Service
@@ -109,9 +109,21 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
         return this.baseMapper.getBackCountByMakeId(makeId);
     }
 
+
+
+
     @Transactional
     @Override
     public MakeBack saveOrUpdateBack(MakeBack makeBack, User user) {
+
+        //获取任务链接
+        String url = makeBack.getTaskUrl();
+        //根据任务链接获取渠道编号
+        String channelCode = ChannelCodeUrlUtils.getChannelCodeByUrl(url);
+        if(StringUtil.isNullOrEmpty(channelCode)){
+            throw new ErrorCodeException("渠道编号为空taskId=" + makeBack.getId());
+        }
+
         if (makeBack.getScore() == null){
             makeBack.setScore(5);
         }

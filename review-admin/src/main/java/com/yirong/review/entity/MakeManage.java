@@ -75,6 +75,9 @@ public class MakeManage extends BaseEntity {
     @ApiModelProperty(value = "部门名称")
     private String deptName;
 
+    @ApiModelProperty(value = "网评任务类型0稿件 1宣传")
+    private String taskType;
+
     @ApiModelProperty(value = "发布状态0草稿 1已发布 2撤销")
     private String publishStatus;
     @ApiModelProperty(value = "执行状态0未完成 1执行中 2完成")

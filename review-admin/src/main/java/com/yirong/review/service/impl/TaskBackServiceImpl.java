@@ -23,7 +23,6 @@ import com.yirong.review.dao.TaskBackDao;
 import com.yirong.review.dao.TaskBackFileDao;
 import com.yirong.review.dao.TaskManageDao;
 import com.yirong.review.entity.*;
-import com.yirong.review.enumration.channelCodeEnum;
 import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.EsArticleData;
 import com.yirong.review.es.model.EsRequestModel;
@@ -31,6 +30,7 @@ import com.yirong.review.es.service.IEsService;
 import com.yirong.review.exception.ErrorCodeException;
 import com.yirong.review.service.ITaskBackFileService;
 import com.yirong.review.service.ITaskBackService;
+import com.yirong.review.util.ChannelCodeUrlUtils;
 import com.yirong.review.util.FileUtils;
 import com.yirong.review.util.SeleniumUtils;
 import com.yirong.review.util.StringUtil;
@@ -555,7 +555,7 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
             //获取任务链接
             String url = taskManage.getTaskUrl();
             //根据任务链接获取渠道编号
-            String channelCode = getChannelCodeByUrl(url);
+            String channelCode = ChannelCodeUrlUtils.getChannelCodeByUrl(url);
             if(StringUtil.isNullOrEmpty(channelCode)){
                 throw new ErrorCodeException("渠道编号为空taskId=" + taskId);
             }
@@ -1286,40 +1286,6 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
         fileInfo.setUrl(proxyPass + filePath + fileName);
         fileInfo.setUploadUrl(proxyPass + filePath + fileName);
         taskBackFileDao.insertData(fileInfo);
-    }
-
-    /**
-     * 根据任务链接获取渠道编号
-     * @param url
-     * @return
-     * @throws Exception
-     */
-    private String getChannelCodeByUrl(String url)throws Exception{
-        String result = "";
-        if (url.startsWith("https://m.weibo.cn/")
-                || url.startsWith("https://weibo.com/")) {//微博
-            result = channelCodeEnum.WEIBO.getCode();
-        }else if (url.indexOf("bbs.tianya.cn")>0){//天涯
-            result = channelCodeEnum.TIANYA.getCode();
-        }else if (url.startsWith("https://new.qq.com/")//腾讯新闻
-                ||url.startsWith("https://view.inews.qq.com")){
-            result = channelCodeEnum.TENGXUNNEWS.getCode();
-        }else if (url.startsWith("https://www.sohu.com/")){//搜狐新闻网页版
-            result = channelCodeEnum.SOHUNEWS.getCode();
-        }else if (url.startsWith("https://www.thepaper.cn/")//澎湃新闻
-                || url.startsWith("https://m.thepaper.cn")){
-            result = channelCodeEnum.THEPAPERNEWS.getCode();
-        }else if (url.startsWith("https://c.m.163.com/")//网易新闻
-                || url.startsWith("https://www.163.com/")){
-            result = channelCodeEnum.WANGYINEWS.getCode();
-        }else if (url.indexOf("tieba.baidu.com")>0){//百度贴吧
-            result = channelCodeEnum.BAIDUTIEBA.getCode();
-        }else if (url.startsWith("https://www.toutiao.com/")//今日头条
-                || url.startsWith("https://m.toutiao.com/")){
-            result = channelCodeEnum.TOUTIAO.getCode();
-        }
-
-        return result;
     }
 
     private void getWangyiPcUrl(WebDriver driver,String url) throws Exception{
