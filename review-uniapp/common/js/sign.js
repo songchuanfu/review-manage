@@ -65,7 +65,7 @@ var SignUtil = {
 			signStr = signStr + "_" + ajaxParamsStr;
 		}
 		signStr = signStr + "_"+ token.access_token;
-		// console.log(signStr);
+		console.log(signStr);
 		//var sign = md5.hex_md5(signStr);
 		let sign = SM.SG_sm3encrypt(signStr);
 		headers.push({

@@ -360,6 +360,7 @@
 						unitName: !el.userType ? el.groupName || el.name : el.orgName || el.unitName,
 					})
 				})
+				console.log(params);
 				this.$u.api.task.saveOrUpdateTaskManage(params).then(res => {
 					const {
 						code,
@@ -454,13 +455,13 @@
 			},
 			getDict(key) {
 				this.$u.api.admin.getItemsByDictKey(key).then(res => {
-					console.log(res)
-					if (res.length) {
-						res.forEach(el => {
+					//console.log('字典取值： '+ JSON.stringify(res.data))
+					if (res.data.length) {
+						res.data.forEach(el => {
 							el.show = true;
 							el.checked = false;
 						})
-						this.$data[key + "List"] = res;
+						this.$data[key + "List"] = res.data;
 					}
 				})
 			},

@@ -2,14 +2,13 @@
 const bMs = false;
 //是否为开发模式
 const bDev = (process.env.NODE_ENV == 'development');
-//是否启用代理
-let bAgent = false;
 // try{if(navigator.userAgent)bAgent=true}catch(e){}
 
 // #ifdef H5
 bAgent = bDev;
 // #endif
-
+//是否启用代理
+let bAgent = false;
 //配置项
 export default {
 	appName: '网评员管理系统',
@@ -35,7 +34,7 @@ export default {
 	contextPath: '/',
 	//baseURL:bAgent?'/api':'http://192.168.55.37:30010',//上下文
 	//baseURL: bAgent ? '/api' : 'http://127.0.0.1:19027/review', //上下文192.168.15.208    192.168.15.114
-	baseURL: bAgent ? '/api' : 'http://192.168.0.104:19302/', //上下文192.168.15.208    192.168.15.114
+	baseURL: bAgent ? '' : 'http://192.168.50.79:19302', //上下文192.168.15.208    192.168.15.114
 	//baseURL: bAgent ? '/api' : 'http://27.196.43.127:19302/', //上下文192.168.15.208    192.168.15.114
 	wxAppid: '', //微信小程序appid
 	taskType:[

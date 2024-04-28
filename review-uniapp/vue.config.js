@@ -10,7 +10,7 @@ module.exports = {
 			proxy : {
 			    "/api" : {
 			        //target : "http://192.168.55.37:30010",
-			        target : "http://114.116.87.22:30001",
+			        target : "http://192.168.50.79:19302",
 			        changeOrigin : true,
 			        secure : true,
 			        pathRewrite : {

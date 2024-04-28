@@ -3,7 +3,7 @@ import setting from "@/common/js/setting.js";
 let getTaskManageList = (params = {}) => uni.$u.get(setting.ms_app_api + 'taskManage/findTaskManageList', params);
 
 // 保存任务
-let saveOrUpdateTaskManage = (params = {}) => uni.$u.post(setting.ms_app_api + 'taskManage/saveOrUpdateTaskManage', JSON.stringify(params),{'Content-Type':"application/json"});
+let saveOrUpdateTaskManage = (params = {}) => uni.$u.post(setting.ms_app_api + 'taskManage/saveOrUpdateTaskManage', params,{'Content-Type':"application/json"});
 
 // 查询任务详情
 let getTaskManageById = (params = {}) => uni.$u.get(setting.ms_app_api + 'taskManage/selectById', params);
@@ -32,7 +32,7 @@ let getMakeManageList = (params = {}) => uni.$u.get(setting.ms_app_api + 'makeMa
 let getMakeBackList = (params = {}) => uni.$u.get(setting.ms_app_api + 'makeBack/findMakeBackList', params);
 
 // 保存更新网评制作
-let makeSaveOrUpdate = (params = {}) => uni.$u.post(setting.ms_app_api + 'makeManage/saveOrUpdateMakeManage', JSON.stringify(params),{'Content-Type':"application/json"});
+let makeSaveOrUpdate = (params = {}) => uni.$u.post(setting.ms_app_api + 'makeManage/saveOrUpdateMakeManage', params,{'Content-Type':"application/json"});
 
 // 获取网评制作详情
 let makeManageSelectById = (params = {}) => uni.$u.get(setting.ms_app_api + 'makeManage/selectById', params);
