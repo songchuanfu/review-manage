@@ -2,7 +2,7 @@
 import vm from '../../../main.js'
 import setting from "@/common/js/setting.js";
 // console.log(uni.$u)
-//获取公钥	
+//获取公钥
 let getPublicKey = (params = {}) => uni.$u.get(setting.ms_auth_api + 'oauth/user/getPublicKey', params);
 
 //登录
@@ -12,7 +12,7 @@ let loginSubmit = (params = {}) => uni.$u.post(setting.ms_auth_api + 'oauth/user
 let refreshToken = async (params = {}) => await uni.$u.post(setting.ms_auth_api + 'oauth/user/refresh_token', params);
 
 //注销
-let logout = (params = {}) => uni.$u.get(setting.ms_auth_api + 'oauth/remove/token?access_token='+vm.vuex_token.access_token, params);
+let logout = (params = {}) => uni.$u.post(setting.ms_auth_api + 'oauth/remove/token?access_token='+vm.vuex_token.access_token, params);
 
 // 微信手机授权
 let wxPhoneLogin = (params = {}) => uni.$u.post(setting.ms_auth_api + 'oauth/wxPhone/token', params);

@@ -32,6 +32,30 @@
 			</u-cell-group>
 		</view>
 
+
+    <view class="u-m-t-66">
+      <u-cell-group>
+        <u-cell-item :border-bottom="false"  :border-top="false" :arrow="false" icon="checkmark-circle" :icon-style="{color:'#2EB976'}" icon-size="48" title="身份认证"
+                     :title-style="{color:'#333',fontSize:'30rpx',fontWeight:500}" @click="$u.navTo({url:'/pages/setting/auth/auth',params:{id: vuex_user.id}})">
+          <view class="" slot="right-icon">
+            <u-icon name="arrow-right" size="14" color="#CBCBCB"></u-icon>
+          </view>
+        </u-cell-item>
+      </u-cell-group>
+    </view>
+
+    <view class="u-m-t-66">
+      <u-cell-group>
+        <u-cell-item :border-bottom="false"  :border-top="false" :arrow="false" icon="edit-pen" :icon-style="{color:'#2EB976'}" icon-size="48" title="密码修改"
+                     :title-style="{color:'#333',fontSize:'30rpx',fontWeight:500}" @click="$u.navTo({url:'/pages/setting/pwdModify/pwdModify',params:{id: vuex_user.id}})">
+          <view class="" slot="right-icon">
+            <u-icon name="arrow-right" size="14" color="#CBCBCB"></u-icon>
+          </view>
+        </u-cell-item>
+      </u-cell-group>
+    </view>
+
+
 		<midButtonMenu></midButtonMenu>
 		<tabBar :list="vuex_tabbar" :fixed="true" :placeholder="true" :safeAreaInsetBottom="true"
 			:active-color="vuex_main_color" :inactive-color="vuex_defalut_color"></tabBar>

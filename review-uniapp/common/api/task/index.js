@@ -56,6 +56,11 @@ let makeBackMakeByUserId = (params = {}) => uni.$u.get(setting.ms_app_api + 'mak
 let taskBackMakeByUserId = (params = {}) => uni.$u.get(setting.ms_app_api + 'taskBack/selectByTaskAndUserId', params);
 
 
+// 用户认证
+let userAuth = (params = {}) => uni.$u.post(setting.ms_app_api + 'user_auth/saveOrUpdate', params,{'Content-Type':"application/json"});
+let getAuth = (params = {}) => uni.$u.get(setting.ms_app_api + 'user_auth/queryById', params );
+
+
 module.exports = {
 	getTaskManageList,
 	saveOrUpdateTaskManage,
@@ -72,6 +77,8 @@ module.exports = {
 	getPublishTaskDoneSituation,
 	makeBackSelectById,
 	makeBackMakeByUserId,
-	taskBackMakeByUserId
+	taskBackMakeByUserId,
+	userAuth,
+	getAuth
 	// getMakeBackPublishTaskDoneSituation
 }

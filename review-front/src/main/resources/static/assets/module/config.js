@@ -48,7 +48,7 @@ layui.define(['jquery','signUtils','sm','configExtend'], function (exports) {
 		isEnableResponseSign:false,//是否开启响应摘要解析
         isEnableBase64:false,//是否使用base64加密client
         isEnableUserSelectRoleRadio:true,//是否开启用户页面选择角色只能单选
-        isEnableInternalRoleOperation: false,//角色管理-是否开启内置角色操作权限
+        isEnableInternalRoleOperation: true,//角色管理-是否开启内置角色操作权限
         isEnablePermissionJiLian:false,//是否开启角色权限级联分配
 		isHideChaPwd : false,//是否开启首页修改密码标签,默认false开启
 		isEnableSelLogin: true,//是否开启切换账号提示框，默认

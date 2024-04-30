@@ -225,7 +225,7 @@
             async: false,
             dataType: 'json',
             contentType: "application/x-www-form-urlencoded",
-            success: function (result) {
+            success: function (res) {
             var result = res.data;
                 if (result.length > 0) {
                     roleResult = result;
@@ -429,7 +429,7 @@
             //insTb.reload({where: data.field}, 'data');
             return false;
         });
-        
+
         $('#role-resetId-mobile').click(function () {
         	var where = {searchKey: '', searchValue: ''};
         	table.reload('role-table-mobile', {page: {curr: 1},where: where,done: admin.renderPerm});
@@ -445,7 +445,7 @@
                 $(this).html('收起<i class="layui-icon">&#xe619;</i>');
             }
         })
-        
+
         // 添加
         $('#role-btn-add-mobile').click(function () {
             showRoleEditModel();

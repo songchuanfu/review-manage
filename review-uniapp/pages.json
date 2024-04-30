@@ -59,12 +59,12 @@
 
 	}    ,{
             "path" : "pages/message/message",
-            "style" :                                                                                    
+            "style" :
             {
                 "navigationBarTitleText": "消息",
                 "enablePullDownRefresh": false
             }
-            
+
         }
     ],
 	//分包
@@ -102,12 +102,12 @@
 
 			}    ,{
                     "path" : "taskIssueTodo/taskIssueTodo",
-                    "style" :                                                                                    
+                    "style" :
                 {
                     "navigationBarTitleText": "网评任务",
                     "enablePullDownRefresh": false
                 }
-                
+
                 }
             ]
 		},
@@ -168,14 +168,32 @@
 
 			}    ,{
                     "path" : "webViewLink/webViewLink",
-                    "style" :                                                                                    
+                    "style" :
                 {
                     "navigationBarTitleText": "",
                     "enablePullDownRefresh": false
                 }
-                
-                }
-            ]
+
+                },
+
+				{
+					"path": "auth/auth",
+					"style": {
+						"navigationBarTitleText": "身份认证",
+						"enablePullDownRefresh": false
+					}
+
+				},
+
+				{
+					"path": "pwdModify/pwdModify",
+					"style": {
+						"navigationBarTitleText": "密码修改",
+						"enablePullDownRefresh": false
+					}
+
+				}
+			]
 		},
 		{
 			"root": "pages/statistics",
