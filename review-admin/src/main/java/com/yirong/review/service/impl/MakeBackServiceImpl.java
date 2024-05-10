@@ -20,6 +20,7 @@ import com.yirong.review.entity.*;
 import com.yirong.review.es.model.EsArticleData;
 import com.yirong.review.es.service.IEsService;
 import com.yirong.review.service.IMakeBackService;
+import com.yirong.review.service.IUserPointsService;
 import com.yirong.review.util.ChannelCodeUrlUtils;
 import com.yirong.review.util.StringUtil;
 import org.apache.commons.collections4.MapUtils;
@@ -52,6 +53,8 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
 
     @Autowired
     private UserRoleDao userRoleDao;
+    @Autowired
+    private IUserPointsService userPointsService;
 
     @Override
     public PageResult findMakeBackList(Map<String, Object> params, User user) throws Exception {
@@ -146,6 +149,7 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
             makeBack.setUpdateBy(user.getId());
             makeBack.setUpdateTime(new Date());
             this.baseMapper.insert(makeBack);
+
         }else{
             makeBack.setUpdateBy(user.getId());
             makeBack.setUpdateTime(new Date());
@@ -156,6 +160,14 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
             }
             this.baseMapper.updateById(makeBack);
 
+            UserPoints userPoints = new UserPoints();
+            userPoints.setUserId(this.baseMapper.selectById(makeBack.getId()).getUserId());
+            userPoints.setJfNum(makeBack.getScore());
+            userPoints.setKind("完成反馈任务");
+            userPoints.setTaskId(makeBack.getMakeId());
+            // 完成任务，增加积分
+            userPointsService.deleteByTaskId(userPoints.getTaskId(), userPoints.getUserId());
+            userPointsService.saveOrUpdateUserPoints(userPoints);
             //判断该任务是否已完全完成
             if (!"1".equals(makeBack.getScoreFlag())){
                 String makeId = makeBack.getMakeId();

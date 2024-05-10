@@ -76,13 +76,13 @@
     </insert>
 
     <update id="updateDataById">
-        UPDATE ${f.excuteBackTable} 
+        UPDATE ${f.excuteBackTable}
         <trim prefix="set" suffixOverrides=",">
             <if test="f.taskId != null and f.taskId != ''">
                 task_id = #{f.taskId},
             </if>
             <if test="f.executeId != null and f.executeId != ''">
-                execute_id = #{f.executekId},
+                execute_id = #{f.executeId},
             </if>
             <if test="f.userId != null and f.userId != ''">
                 user_id = #{f.userId},

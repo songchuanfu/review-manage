@@ -4,37 +4,58 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cf34ee2c-69f8-4944-a434-e3cf07a20198" name="更改" comment="fix: 去除多余代码">
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/UserAuthController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/UserAuthDao.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/UserAuth.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IUserAuthService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/UserAuthServiceImpl.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-uniapp/pages/setting/auth/auth.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-uniapp/pages/setting/pwdModify/pwdModify.vue" afterDir="false" />
+    <list default="true" id="cf34ee2c-69f8-4944-a434-e3cf07a20198" name="更改" comment="feat: 增加用户认证接口和界面功能">
+      <change afterPath="$PROJECT_DIR$/doc/网评员系统ui需求.docx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/doc/网评员系统需求评估.xlsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/ExchangeGoodsController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/ExchangeGoodsFileController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/UserCodeExchangeController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/UserPointsController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/ExchangeGoodsDao.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/ExchangeGoodsFileDao.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/UserCodeExchangeDao.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/UserPointsDao.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/ExchangeGoods.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/ExchangeGoodsFile.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/UserCodeExchange.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/UserPoints.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IExchangeGoodsFileService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IExchangeGoodsService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IUserCodeExchangeService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IUserPointsService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/ExchangeGoodsFileServiceImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/ExchangeGoodsServiceImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/UserCodeExchangeServiceImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/UserPointsServiceImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/ExchangeGoodsMapper.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/UserCodeExchangeMapper.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/UserPointsMapper.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/test/java/com/yirong/review/userpoint/Test.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/exchange_goods/form.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/exchange_goods/list.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/task/taskScoreFormUpdate.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_code_exchange/form.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_code_exchange/list.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_code_exchange/queryUserPointTotal.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application.pid" beforeDir="false" afterPath="$PROJECT_DIR$/application.pid" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/logs/auth-server.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/auth-server.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/logs/csp-debug.log" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/logs/csp-error.log" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/logs/csp-info.log" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/logs/csp.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/csp.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/assets/module/config.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/assets/module/config.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/mobile/authority/roleList.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/mobile/authority/roleList.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/SensitiveWordController.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/SensitiveWordController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/TaskBackController.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/TaskBackController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/KafkaConsumer.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/KafkaConsumer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/MakeBackServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/MakeBackServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/MakeManageServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/MakeManageServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/config/application-csp-swagger.yml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/config/application-csp-swagger.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/config/application-review-admin-dev.yml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/config/application-review-admin-dev.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/TaskBackMapper.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/TaskBackMapper.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/task/taskPublishDetail.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/task/taskPublishDetail.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/review-uniapp/common/api/login/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/common/api/login/index.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/review-uniapp/common/api/task/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/common/api/task/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/manifest.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/pages.json" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/pages.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/pages/user/user.vue" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/pages/user/user.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/cache/apk/__UNI__839A964_cm.apk" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/cache/apk/__UNI__839A964_cm.apk" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/cache/apk/apkurl" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/cache/apk/apkurl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/cache/apk/cmManifestCache.json" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/cache/apk/cmManifestCache.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/cache/wgt/__UNI__839A964/app-config-service.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/cache/wgt/__UNI__839A964/app-config-service.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/cache/wgt/__UNI__839A964/app-service.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/cache/wgt/__UNI__839A964/app-service.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/cache/wgt/__UNI__839A964/app-view.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/cache/wgt/__UNI__839A964/app-view.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/dist/build/app-plus/app-config-service.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/dist/build/app-plus/app-config-service.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/dist/build/app-plus/app-service.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/dist/build/app-plus/app-service.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/dist/build/app-plus/app-view.js" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/unpackage/dist/build/app-plus/app-view.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/release/apk/192.168.50.79.apk" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/release/apk/__UNI__839A964__20240331235958.apk" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-uniapp/unpackage/release/apk/__UNI__839A964__20240402113322.apk" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-uniapp/pages/index/index.vue" beforeDir="false" afterPath="$PROJECT_DIR$/review-uniapp/pages/index/index.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -73,9 +94,9 @@
   <component name="MavenImportPreferences">
     <option name="generalSettings">
       <MavenGeneralSettings>
+        <option name="customMavenHome" value="$PROJECT_DIR$/../../../../2023/apache-maven-3.6.3" />
         <option name="localRepository" value="D:\2024\rywl\project_code\project_lib_plus" />
-        <option name="mavenHome" value="$PROJECT_DIR$/../../../../2023/apache-maven-3.6.3" />
-        <option name="useMavenConfig" value="true" />
+        <option name="mavenHomeTypeForPersistence" value="CUSTOM" />
         <option name="userSettingsFile" value="D:\2023\apache-maven-3.6.3\conf\settings.xml" />
       </MavenGeneralSettings>
     </option>
@@ -83,6 +104,7 @@
       <MavenImportingSettings>
         <option name="jdkForImporter" value="#JAVA_HOME" />
         <option name="vmOptionsForImporter" value="-Xmx768m" />
+        <option name="workspaceImportForciblyTurnedOn" value="true" />
       </MavenImportingSettings>
     </option>
   </component>
@@ -90,6 +112,9 @@
     <option name="jreName" value="1.8" />
     <option name="skipTests" value="true" />
   </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
   <component name="ProjectId" id="2e4VobchZf7vGQFDZoXdkFWrjwf" />
   <component name="ProjectViewState">
     <option name="compactDirectories" value="true" />
@@ -102,6 +127,13 @@
     &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
     &quot;Downloaded.Files.Path&quot;: &quot;D:\\2024\\rywl\\project_code\\project_lib&quot;,
     &quot;Downloaded.Files.Path.Enabled&quot;: &quot;true&quot;,
+    &quot;JUnit.Test.test.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.UserPoint.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.UserPoint.test.executor&quot;: &quot;Debug&quot;,
+    &quot;Maven.review-admin [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.review-java-parent [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.review-parent [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.review-web-parent [clean].executor&quot;: &quot;Run&quot;,
     &quot;Repository.Attach.Annotations&quot;: &quot;false&quot;,
     &quot;Repository.Attach.JavaDocs&quot;: &quot;false&quot;,
     &quot;Repository.Attach.Sources&quot;: &quot;false&quot;,
@@ -111,18 +143,22 @@
     &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
     &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;Spring Boot.ReviewAdminApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.ReviewFrontApplication.executor&quot;: &quot;Debug&quot;,
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
-    &quot;last_opened_file_path&quot;: &quot;D:/2024/rywl/project_code/review-manage-plus_2/review-uniapp/pages/setting/pwd_update&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/2024/rywl/project_code/review-manage-plus_2/review-front/src/main/resources/static/components/user_code_exchange&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Libraries&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
     &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
     &quot;project.structure.side.proportion&quot;: &quot;0.46516007&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;MavenSettings&quot;,
     &quot;spring.configuration.checksum&quot;: &quot;2aad29764cfb5db9555804a70d75e6e2&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;D:\\Program Files\\JetBrains\\IntelliJ IDEA 2024.1\\plugins\\javascript-impl\\jsLanguageServicesImpl\\external&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
@@ -131,21 +167,24 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-uniapp\pages\setting\pwd_update" />
-      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-uniapp\pages\setting\setting" />
-      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components" />
+      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components\user_code_exchange" />
+      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components\task" />
       <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-admin\src\main\resources\mapper\mysql" />
-      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-uniapp\common\js" />
+      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\doc" />
+      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components\exchange_goods" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-uniapp\pages\setting\auth" />
     </key>
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="com.yirong.review" />
+    </key>
     <key name="CopyClassDialog.RECENTS_KEY">
-      <recent name="com.yirong.review.dao" />
       <recent name="com.yirong.review.service.impl" />
       <recent name="com.yirong.review.service" />
-      <recent name="com.yirong.review.entity" />
+      <recent name="com.yirong.review.dao" />
       <recent name="com.yirong.review.controller" />
+      <recent name="com.yirong.review.entity" />
     </key>
   </component>
   <component name="RunDashboard">
@@ -156,24 +195,18 @@
       </set>
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.SensitiveFilterTest.test">
+  <component name="RunManager" selected="JUnit.Test.test">
     <configuration default="true" type="Applet">
       <option name="POLICY_FILE" value="$APPLICATION_HOME_DIR$/bin/appletviewer.policy" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="CspEncryptorUtil" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="com.yirong.review.util.CspEncryptorUtil" />
-      <module name="review-admin" />
-      <shortenClasspath name="MANIFEST" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="com.yirong.review.util.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
+    <configuration default="true" type="#org.jetbrains.idea.devkit.run.PluginConfigurationType">
+      <module name="" />
+      <option name="VM_PARAMETERS" value="-Xmx512m -Xms256m -XX:MaxPermSize=250m -ea" />
+      <option name="PROGRAM_PARAMETERS" />
+      <predefined_log_file enabled="true" id="idea.log" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -185,17 +218,52 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="SensitiveFilterTest.test" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="Test.test" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="review-admin" />
       <shortenClasspath name="MANIFEST" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="com.yirong.review.sensi.*" />
+          <option name="PATTERN" value="com.yirong.review.userpoint.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="com.yirong.review.sensi" />
-      <option name="MAIN_CLASS_NAME" value="com.yirong.review.sensi.SensitiveFilterTest" />
+      <option name="PACKAGE_NAME" value="com.yirong.review.userpoint" />
+      <option name="MAIN_CLASS_NAME" value="com.yirong.review.userpoint.Test" />
+      <option name="METHOD_NAME" value="test" />
+      <option name="TEST_OBJECT" value="method" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="UserPoint" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="review-admin" />
+      <shortenClasspath name="MANIFEST" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.yirong.review.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.yirong.review" />
+      <option name="MAIN_CLASS_NAME" value="com.yirong.review.UserPoint" />
+      <option name="TEST_OBJECT" value="class" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="UserPoint.test" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="review-admin" />
+      <shortenClasspath name="MANIFEST" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.yirong.review.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.yirong.review" />
+      <option name="MAIN_CLASS_NAME" value="com.yirong.review.UserPoint" />
       <option name="METHOD_NAME" value="test" />
       <option name="TEST_OBJECT" value="method" />
       <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
@@ -210,9 +278,6 @@
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
-    </configuration>
-    <configuration name="addTaskForm.html" type="JavascriptDebugType" temporary="true" nameIsGenerated="true" uri="http://localhost:63342/review-manage-plus_2/review-front/static/components/task/addTaskForm.html" useBuiltInWebServerPort="true">
-      <method v="2" />
     </configuration>
     <configuration name="Unnamed" type="Remote" nameIsGenerated="true">
       <option name="USE_SOCKET_TRANSPORT" value="true" />
@@ -266,19 +331,10 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration default="true" type="#org.jetbrains.idea.devkit.run.PluginConfigurationType">
-      <module name="" />
-      <option name="VM_PARAMETERS" value="-Xmx512m -Xms256m -XX:MaxPermSize=250m -ea" />
-      <option name="PROGRAM_PARAMETERS" />
-      <predefined_log_file enabled="true" id="idea.log" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
     <list>
-      <item itemvalue="Application.CspEncryptorUtil" />
-      <item itemvalue="JavaScript Debug.addTaskForm.html" />
-      <item itemvalue="JUnit.SensitiveFilterTest.test" />
+      <item itemvalue="JUnit.Test.test" />
+      <item itemvalue="JUnit.UserPoint" />
+      <item itemvalue="JUnit.UserPoint.test" />
       <item itemvalue="Remote JVM Debug.Unnamed" />
       <item itemvalue="Spring Boot.ReviewAdminApplication" />
       <item itemvalue="Spring Boot.ReviewFrontApplication" />
@@ -287,11 +343,19 @@
       <list>
         <item itemvalue="Spring Boot.ReviewAdminApplication" />
         <item itemvalue="Spring Boot.ReviewFrontApplication" />
-        <item itemvalue="JavaScript Debug.addTaskForm.html" />
-        <item itemvalue="JUnit.SensitiveFilterTest.test" />
-        <item itemvalue="Application.CspEncryptorUtil" />
+        <item itemvalue="JUnit.Test.test" />
+        <item itemvalue="JUnit.UserPoint.test" />
+        <item itemvalue="JUnit.UserPoint" />
       </list>
     </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9f38398b9061-18abd8497189-intellij.indexing.shared.core-IU-241.14494.240" />
+        <option value="bundled-js-predefined-1d06a55b98c1-74d2a5396914-JavaScript-IU-241.14494.240" />
+      </set>
+    </attachedChunks>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="应用程序级" UseSingleDictionary="true" transferred="true" />
   <component name="SshConsoleOptionsProvider">
@@ -396,6 +460,20 @@
       <workItem from="1714091385302" duration="16009000" />
       <workItem from="1714264806753" duration="28466000" />
       <workItem from="1714350574444" duration="23811000" />
+      <workItem from="1714437670488" duration="136000" />
+      <workItem from="1714437980262" duration="9000" />
+      <workItem from="1714437995500" duration="17000" />
+      <workItem from="1714438020873" duration="14000" />
+      <workItem from="1714438132112" duration="518000" />
+      <workItem from="1714438663629" duration="13930000" />
+      <workItem from="1714983519983" duration="17000" />
+      <workItem from="1715042678568" duration="16676000" />
+      <workItem from="1715128351667" duration="26084000" />
+      <workItem from="1715182095532" duration="6221000" />
+      <workItem from="1715217931132" duration="37000" />
+      <workItem from="1715234889590" duration="11054000" />
+      <workItem from="1715273017354" duration="2209000" />
+      <workItem from="1715301211055" duration="5010000" />
     </task>
     <task id="LOCAL-00001" summary="feat: 新增重写获取用户信息返回完整用户单位信息">
       <created>1711268595191</created>
@@ -467,7 +545,14 @@
       <option name="project" value="LOCAL" />
       <updated>1714299995705</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="feat: 增加用户认证接口和界面功能">
+      <created>1714437790573</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1714437790573</updated>
+    </task>
+    <option name="localTasksCounter" value="12" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -504,42 +589,19 @@
     </option>
   </component>
   <component name="Vcs.Log.Tabs.Properties">
+    <option name="OPEN_GENERIC_TABS">
+      <map>
+        <entry key="5c4175a4-3a57-40c0-a10b-8ec1a206c0f6" value="TOOL_WINDOW" />
+        <entry key="6da382cd-6232-4308-a389-b03c80a80ef5" value="TOOL_WINDOW" />
+        <entry key="a5cae906-d2b0-4a68-8e74-ded6316b23f8" value="TOOL_WINDOW" />
+        <entry key="ce090d94-2167-4088-83d3-615df0c78c61" value="TOOL_WINDOW" />
+      </map>
+    </option>
     <option name="TAB_STATES">
       <map>
-        <entry key="6da382cd-6232-4308-a389-b03c80a80ef5">
+        <entry key="5c4175a4-3a57-40c0-a10b-8ec1a206c0f6">
           <value>
             <State>
-              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
-              <option name="FILTERS">
-                <map>
-                  <entry key="branch">
-                    <value>
-                      <list>
-                        <option value="HEAD" />
-                      </list>
-                    </value>
-                  </entry>
-                  <entry key="structure">
-                    <value>
-                      <list>
-                        <option value="dir:D:/2024/rywl/project_code/review-manage-plus_2/review-uniapp" />
-                      </list>
-                    </value>
-                  </entry>
-                </map>
-              </option>
-            </State>
-          </value>
-        </entry>
-        <entry key="MAIN">
-          <value>
-            <State />
-          </value>
-        </entry>
-        <entry key="a5cae906-d2b0-4a68-8e74-ded6316b23f8">
-          <value>
-            <State>
-              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
               <option name="FILTERS">
                 <map>
                   <entry key="branch">
@@ -558,13 +620,68 @@
                   </entry>
                 </map>
               </option>
+              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
+            </State>
+          </value>
+        </entry>
+        <entry key="6da382cd-6232-4308-a389-b03c80a80ef5">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="HEAD" />
+                      </list>
+                    </value>
+                  </entry>
+                  <entry key="structure">
+                    <value>
+                      <list>
+                        <option value="dir:D:/2024/rywl/project_code/review-manage-plus_2/review-uniapp" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
+            </State>
+          </value>
+        </entry>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+        <entry key="a5cae906-d2b0-4a68-8e74-ded6316b23f8">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="HEAD" />
+                      </list>
+                    </value>
+                  </entry>
+                  <entry key="roots">
+                    <value>
+                      <list>
+                        <option value="$PROJECT_DIR$" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
             </State>
           </value>
         </entry>
         <entry key="ce090d94-2167-4088-83d3-615df0c78c61">
           <value>
             <State>
-              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
               <option name="FILTERS">
                 <map>
                   <entry key="branch">
@@ -583,16 +700,10 @@
                   </entry>
                 </map>
               </option>
+              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
             </State>
           </value>
         </entry>
-      </map>
-    </option>
-    <option name="OPEN_GENERIC_TABS">
-      <map>
-        <entry key="6da382cd-6232-4308-a389-b03c80a80ef5" value="TOOL_WINDOW" />
-        <entry key="a5cae906-d2b0-4a68-8e74-ded6316b23f8" value="TOOL_WINDOW" />
-        <entry key="ce090d94-2167-4088-83d3-615df0c78c61" value="TOOL_WINDOW" />
       </map>
     </option>
   </component>
@@ -606,7 +717,8 @@
     <MESSAGE value="feat: 新加入口宣传管理下发任务" />
     <MESSAGE value="fix: 修改异常捕获类型前端显示" />
     <MESSAGE value="fix: 去除多余代码" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix: 去除多余代码" />
+    <MESSAGE value="feat: 增加用户认证接口和界面功能" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: 增加用户认证接口和界面功能" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -615,6 +727,21 @@
           <url>jar://$PROJECT_DIR$/../../../MavenRepository/com/yirong/csp/csp-admin/2.3.2.3/csp-admin-2.3.2.3.jar!/com/yirong/csp/admin/service/impl/IscRBACServiceImpl.class</url>
           <line>174</line>
           <option name="timeStamp" value="4" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/UserCodeExchangeController.java</url>
+          <line>97</line>
+          <option name="timeStamp" value="8" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/UserCodeExchangeController.java</url>
+          <line>98</line>
+          <option name="timeStamp" value="9" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/UserCodeExchangeController.java</url>
+          <line>99</line>
+          <option name="timeStamp" value="10" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

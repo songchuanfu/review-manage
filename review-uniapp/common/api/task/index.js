@@ -55,6 +55,9 @@ let makeBackMakeByUserId = (params = {}) => uni.$u.get(setting.ms_app_api + 'mak
 // 网评任务处理-根据taskid查询当前用户的单个数据
 let taskBackMakeByUserId = (params = {}) => uni.$u.get(setting.ms_app_api + 'taskBack/selectByTaskAndUserId', params);
 
+//获取轮播图
+let getCarouselImage = (params = {}) => uni.$u.get(setting.ms_app_api + 'carousel_image/list', params);
+
 
 // 用户认证
 let userAuth = (params = {}) => uni.$u.post(setting.ms_app_api + 'user_auth/saveOrUpdate', params,{'Content-Type':"application/json"});
@@ -79,6 +82,7 @@ module.exports = {
 	makeBackMakeByUserId,
 	taskBackMakeByUserId,
 	userAuth,
-	getAuth
+	getAuth,
+	getCarouselImage
 	// getMakeBackPublishTaskDoneSituation
 }

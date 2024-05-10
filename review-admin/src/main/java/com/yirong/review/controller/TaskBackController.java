@@ -14,13 +14,11 @@ import com.yirong.csp.common.vo.Result;
 import com.yirong.review.entity.TaskBack;
 import com.yirong.review.entity.TaskBackFile;
 import com.yirong.review.entity.TaskManage;
+import com.yirong.review.entity.UserPoints;
 import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.*;
 import com.yirong.review.es.service.IEsService;
-import com.yirong.review.service.IKafkaService;
-import com.yirong.review.service.ITaskBackFileService;
-import com.yirong.review.service.ITaskBackService;
-import com.yirong.review.service.ITaskManageService;
+import com.yirong.review.service.*;
 import com.yirong.review.util.StringUtil;
 import com.yirong.review.util.WPDateUtil;
 import io.swagger.annotations.Api;
@@ -64,11 +62,13 @@ public class TaskBackController {
     private IEsService esService;
     @Autowired
     private IKafkaService kafkaService;
+    @Autowired
+    private IUserPointsService userPointsService;
 
     @ApiOperation(value = "查询列表", notes = "")
     @RequestMapping(value = "/findTaskBackList", method = RequestMethod.GET)
     @CspOperLog(description = "任务处理反馈-查询列表", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.QUERY)
-    public PageResult findTaskExecuteBackList(@RequestParam Map<String,Object> params, @LoginUser(isFull = true) User user) {
+    public PageResult findTaskExecuteBackList(@RequestParam Map<String, Object> params, @LoginUser(isFull = true) User user) {
         //查询当前用户信息
         user = adminService.findByUserName(user.getUserName());
         try {
@@ -76,19 +76,19 @@ public class TaskBackController {
             //bool的子句
             EsRequestModel model = new EsRequestModel();
             model.setUserId(user.getId());
-            model.setPage(MapUtils.getInteger(params,"page"));
-            model.setLimit(MapUtils.getInteger(params,"limit"));
-            model.setGtEndTime(MapUtils.getString(params,"gtEndTime"));
-            String backStatus = MapUtils.getString(params,"backStatus");
-            if (StringUtil.isNotNullOrEmpty(backStatus)){
+            model.setPage(MapUtils.getInteger(params, "page"));
+            model.setLimit(MapUtils.getInteger(params, "limit"));
+            model.setGtEndTime(MapUtils.getString(params, "gtEndTime"));
+            String backStatus = MapUtils.getString(params, "backStatus");
+            if (StringUtil.isNotNullOrEmpty(backStatus)) {
                 model.setBackStatus(backStatus);
             }
 
-            String curWeek = MapUtils.getString(params,"curWeek");
-            if (StringUtil.isNotNullOrEmpty(curWeek)){
+            String curWeek = MapUtils.getString(params, "curWeek");
+            if (StringUtil.isNotNullOrEmpty(curWeek)) {
                 LocalDate date = LocalDate.now();
-                model.setBeginTimestr(WPDateUtil.getStartOrEndDayOfWeek(date,true));
-                model.setEndTimestr(WPDateUtil.getStartOrEndDayOfWeek(date,false));
+                model.setBeginTimestr(WPDateUtil.getStartOrEndDayOfWeek(date, true));
+                model.setEndTimestr(WPDateUtil.getStartOrEndDayOfWeek(date, false));
             }
 
             BoolQueryBuilder boolQueryBuilder = esService.createQueryBuilder(model);
@@ -100,7 +100,7 @@ public class TaskBackController {
             searchRequestBuilder.esSort(esSort);
 
             EsSearchRequest searchRequest = searchRequestBuilder.queryBuilder(boolQueryBuilder).build();
-            searchRequest.setIndexName(StringUtils.isBlank(model.getIndexAlias())? EsSearchConfig.indexName : model.getIndexAlias());
+            searchRequest.setIndexName(StringUtils.isBlank(model.getIndexAlias()) ? EsSearchConfig.indexName : model.getIndexAlias());
             EsSearchResponse response = esService.search(searchRequest, EsArticleData.class);
 
             return PageResult.builder().count(response.getCount()).data(response.getList()).build();
@@ -113,14 +113,14 @@ public class TaskBackController {
     @ApiOperation("根据id查询任务反馈")
     @GetMapping("/selectById")
     @CspOperLog(description = "根据id查询任务反馈", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.QUERY)
-    public Result<TaskBack> selectById(String taskid,String backid) {
+    public Result<TaskBack> selectById(String taskid, String backid) {
         TaskManage taskManage = taskManageService.getById(taskid);
         String excuteBackTable = taskManage.getExcuteBackTable();
         //rm_task_back_file_ rm_task_execute_back_
         TaskBack entity = taskBackService.selectById("rm_task_execute_back_" + excuteBackTable, backid);
-        if (entity != null){
-            List<TaskBackFile> fileList = taskBackService.selectFileByBackId("rm_task_back_file_"+excuteBackTable,entity.getId());
-            if(fileList!=null&&fileList.size()>0){
+        if (entity != null) {
+            List<TaskBackFile> fileList = taskBackService.selectFileByBackId("rm_task_back_file_" + excuteBackTable, entity.getId());
+            if (fileList != null && fileList.size() > 0) {
                 entity.setTaskBackFiles(fileList);
             }
         }
@@ -132,7 +132,7 @@ public class TaskBackController {
     @ApiOperation("根据id查询任务反馈")
     @GetMapping("/selectByTaskAndUserId")
     @CspOperLog(description = "根据id查询任务反馈", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.QUERY)
-    public Result<TaskBack> selectByTaskAndUserId(String taskid,@LoginUser(isFull = true) User user) {
+    public Result<TaskBack> selectByTaskAndUserId(String taskid, @LoginUser(isFull = true) User user) {
         //查询当前用户信息
         user = adminService.findByUserName(user.getUserName());
 
@@ -140,10 +140,10 @@ public class TaskBackController {
         String excuteBackTable = taskManage.getExcuteBackTable();
         //rm_task_back_file_ rm_task_execute_back_
         TaskBack entity = taskBackService.selectByTaskAndUserId("rm_task_execute_back_" + excuteBackTable,
-                taskid,user.getId());
-        if (entity != null){
-            List<TaskBackFile> fileList = taskBackService.selectFileByBackId("rm_task_back_file_"+excuteBackTable,entity.getId());
-            if(fileList!=null&&fileList.size()>0){
+                taskid, user.getId());
+        if (entity != null) {
+            List<TaskBackFile> fileList = taskBackService.selectFileByBackId("rm_task_back_file_" + excuteBackTable, entity.getId());
+            if (fileList != null && fileList.size() > 0) {
                 entity.setTaskBackFiles(fileList);
             }
         }
@@ -155,15 +155,15 @@ public class TaskBackController {
     @GetMapping("/selectByTaskId")
     @CspOperLog(description = "根据id查询任务反馈", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.QUERY)
     public PageResult selectByTaskId(@RequestParam Map<String, Object> params) {
-        TaskManage taskManage = taskManageService.getById(MapUtils.getString(params,"taskid"));
+        TaskManage taskManage = taskManageService.getById(MapUtils.getString(params, "taskid"));
         if (taskManage == null) return PageResult.failed("查询失败");
         String excuteBackTable = taskManage.getExcuteBackTable();
 
         long curPage = MapUtils.getLong(params, "page");
         long limit = MapUtils.getLong(params, "limit");
-        params.put("excuteBackTable","rm_task_execute_back_" + excuteBackTable);
+        params.put("excuteBackTable", "rm_task_execute_back_" + excuteBackTable);
         Page<TaskBack> page = new Page<>(curPage, limit);
-        List<TaskBack> list = taskBackService.selectByTaskId(page,params);
+        List<TaskBack> list = taskBackService.selectByTaskId(page, params);
 //        if (!list.isEmpty()){
 //            for (MakeBack entity : list){
 //                QueryWrapper<TaskFile> fileQueryWrapper = new QueryWrapper<TaskFile>();
@@ -186,14 +186,14 @@ public class TaskBackController {
         if (taskManage == null) return Result.failed("查询失败");
         String excuteBackTable = taskManage.getExcuteBackTable();
 
-        List<TaskBack> tasks = taskBackService.getBackCountByTaskId("rm_task_execute_back_" + excuteBackTable,taskId);
+        List<TaskBack> tasks = taskBackService.getBackCountByTaskId("rm_task_execute_back_" + excuteBackTable, taskId);
         TaskBack entity = null;
-        if (!tasks.isEmpty() && tasks.size()>0){
+        if (!tasks.isEmpty() && tasks.size() > 0) {
             entity = new TaskBack();
-            for (TaskBack tmp : tasks){
-                if ("0".equals(tmp.getBackStatus())){
+            for (TaskBack tmp : tasks) {
+                if ("0".equals(tmp.getBackStatus())) {
                     entity.setTodoNum(tmp.getTmpNum());
-                }else{
+                } else {
                     entity.setDoneNum(tmp.getTmpNum());
                 }
             }
@@ -207,18 +207,72 @@ public class TaskBackController {
     @PostMapping("/saveOrUpdateBack")
     @CspOperLog(description = "新增或修改任务反馈表", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.ADD)
     @Transactional
-    public Result<TaskBack> saveOrUpdateBack(@LoginUser(isFull = true) User user, @RequestBody TaskBack taskExecuteBack) {
+    public Result<TaskBack> saveOrUpdateBack(@LoginUser(isFull = true) User user, @RequestBody TaskBack taskExecuteBack) throws Exception {
         TaskManage taskManage = taskManageService.getById(taskExecuteBack.getTaskId());
         taskExecuteBack.setExcuteBackTable(taskManage.getExcuteBackTable());
         //查询当前用户信息
         user = adminService.findByUserName(user.getUserName());
         taskExecuteBack.setUser(user);
         Map map = new HashMap();
-        map.put("type","updateTaskBack");
-        map.put("taskBack",taskExecuteBack);
-        kafkaService.sendMsg(null,map);
+        map.put("type", "updateTaskBack");
+        map.put("taskBack", taskExecuteBack);
+        kafkaService.sendMsg(null, map);
+
+        // 完成任务，增加积分
+        String taskId = taskExecuteBack.getTaskId();
+        // 根据任务id查询
+        Map<String, Object> params = new HashMap<>();
+        params.put("excuteBackTable", "rm_task_execute_back_" + taskExecuteBack.getExcuteBackTable());
+        params.put("taskid", taskId);
+        List<TaskBack> tasks = taskBackService.selectByTaskId(null, params);
+        TaskBack taskBack = tasks.get(0);
+        UserPoints userPoints = new UserPoints();
+        userPoints.setUserId(taskBack.getUserId());
+        userPoints.setJfNum(taskExecuteBack.getScore());
+        userPoints.setKind("完成网评任务");
+        userPoints.setTaskId(taskExecuteBack.getTaskId());
+        userPointsService.deleteByTaskId(userPoints.getTaskId(), userPoints.getUserId());
+        userPointsService.saveOrUpdateUserPoints(userPoints);
 
         return Result.succeedWith(null, CodeEnum.SUCCESS.getCode(), "修改成功");
     }
+
+
+    @ApiOperation("修改网评任务积分")
+    @PostMapping("/saveOrUpdateBackScore")
+    @CspOperLog(description = "修改网评任务积分", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.ADD)
+    @Transactional
+    public Result<TaskBack> saveOrUpdateBackScore(@LoginUser(isFull = true) User user, @RequestBody TaskBack taskExecuteBack) {
+        String taskId = taskExecuteBack.getTaskId();
+        TaskManage taskManage = taskManageService.getById(taskId);
+        String excuteBackTable = taskManage.getExcuteBackTable();
+        // 完成任务，增加积分
+        // 根据任务id查询
+        Map<String, Object> params = new HashMap<>();
+        params.put("excuteBackTable", "rm_task_execute_back_" + excuteBackTable);
+        params.put("taskid", taskId);
+        List<TaskBack> tasks = taskBackService.selectByTaskId(null, params);
+        TaskBack taskBack = taskBackService.selectByTaskAndUserId(
+                "rm_task_execute_back_" + excuteBackTable, taskId, tasks.get(0).getUserId());
+        if (taskBack != null) {
+            taskBack.setScore(taskExecuteBack.getScore());
+            taskBack.setUserId(tasks.get(0).getUserId());
+            // 管理员更新积分
+            taskBackService.saveOrUpdateBack(taskBack, user, excuteBackTable);
+
+            // 完成任务，增加积分
+            UserPoints userPoints = new UserPoints();
+            userPoints.setUserId(tasks.get(0).getUserId());
+            // 默认5分
+            userPoints.setJfNum(taskExecuteBack.getScore());
+            userPoints.setKind("完成网评任务");
+            userPoints.setTaskId(taskExecuteBack.getTaskId());
+            userPointsService.deleteByTaskId(userPoints.getTaskId(), userPoints.getUserId());
+            userPointsService.saveOrUpdateUserPoints(userPoints);
+        }
+
+        return Result.succeedWith(null, CodeEnum.SUCCESS.getCode(), "修改成功");
+    }
+
 
 }

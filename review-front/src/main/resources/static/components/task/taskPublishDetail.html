@@ -33,7 +33,7 @@
 <script type="text/html" id="task-publish-detail-table-operate">
 
     {{#  if(1==d.backStatus){ }}
-    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="edit" perm-show="taskScore-list-done">评分</a>
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="edit" perm-show="taskScoreUpdate-list-done">评分</a>
     {{#  } else { }}
     <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="query">查看</a>
     {{#  } }}
@@ -54,7 +54,7 @@
         var tmpParam = admin.getLayerData("#task-publish-detail-form");
         $("#task-publish-detail-form input[name=taskId]").val(tmpParam.taskId);
         function openWorkForm(data,eventWay,reloadTableId) {
-            var sURL = '/components/task/taskScoreForm.html?eventWay='+eventWay+"&reloadTableId="+reloadTableId;
+            var sURL = '/components/task/taskScoreFormUpdate.html?eventWay='+eventWay+"&reloadTableId="+reloadTableId;
             if(data){
                 sURL = sURL +"&taskId="+data.taskId;
                 sURL = sURL +"&backId="+data.id;

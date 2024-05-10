@@ -5,9 +5,9 @@
 		<!-- <image src="@/static/images/top-bg.png" mode="widthFix" class="top-bg" :style="{top:topBgSite}"></image> -->
 		<!-- 主体内容 -->
 		<view class="">
-			<!-- <view class="banner-wrap">
+			<view class="banner-wrap">
 				<u-swiper :list="bannerList" bgColor="" loading :height="280" imgMode="scaleToFill"></u-swiper>
-			</view> -->
+			</view> 
 			<!-- 任务统计 -->
 			<view class="u-p-t-34 u-p-l-22 u-p-r-28" style="background: #F8F9FC;">
 				<u-section title="任务统计" sub-title="" font-size='32' sub-color="#999999" :show-line="false"
@@ -245,6 +245,7 @@
 		// 注意一定要在mounted中调用！！否则可能会绘制无效（不同HbuilderX版本差异）
 		mounted() {
 			this.initWatermark(); // 可以在水印内容准备好后执行初始化
+			this.getCarouselImage();
 		},
 		onPullDownRefresh() {
 			// this.todoList = [];
@@ -366,6 +367,30 @@
 						this.$u.vuex("vuex_publicKey", pkey);
 					} else {
 						this.$u.toast("获取公钥失败")
+					}
+				})
+			},
+			getCarouselImage() {
+				let config = this.$setting;
+				let params = {
+					isBlur: config.isEnableBlur
+				}
+				this.$u.api.task.getCarouselImage(params).then(res => {
+					console.log(res)
+					if (!res.code) {
+						let result = res.data;
+						
+						result.forEach(el => {
+							let ek = el.carouselImageFile;
+							ek.forEach(em => {
+								this.bannerList.push({
+									image: config.baseURL+em.uploadUrl,  
+								});
+							})
+						})
+						
+					} else {
+						console.log('获取轮播图异常...');
 					}
 				})
 			},

@@ -21,7 +21,6 @@ let wxPhoneLogin = (params = {}) => uni.$u.post(setting.ms_auth_api + 'oauth/wxP
 //let getLatestVersion = (params = {}) =>  vm.$u.get(setting.ms_auth_api + 'oauth/getLatestVersion', params);
 let getLatestVersion = (params = {}) =>  uni.$u.get(setting.ms_mobile_api + 'mobileversion/getLatestVersion', params);
 
-
 module.exports = {
 	getPublicKey,
 	loginSubmit,

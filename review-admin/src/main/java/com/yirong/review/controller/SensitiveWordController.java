@@ -90,28 +90,28 @@ public class SensitiveWordController extends BaseController {
     @RequestMapping(value = {"/checkSensitiveWord"}, method = {RequestMethod.GET})
     public Result checkSensitiveWord(@RequestParam(name = "commentTxt", required = false) String commentTxt) {
 
-        if(StringUtils.isBlank(commentTxt)){
-            return Result.failed("评论内容不能为空！");
+        if(StringUtils.isNotBlank(commentTxt)){
+            // 使用默认单例（加载默认词典）
+            SensitiveFilter filter = SensitiveFilter.DEFAULT;
+
+            // 向过滤器增加词
+            List<SensitiveWord> list = sensitiveWordService.list();
+            for (SensitiveWord sensitiveWord : list) {
+                filter.put(sensitiveWord.getSensitiveWordName());
+            }
+            // 进行过滤
+            String filted = filter.filter(commentTxt, '*');
+
+            // 如果未过滤，则返回输入的String引用
+            if(!commentTxt.equals(filted)){
+                // 句子中有敏感词
+                log.error("评论内容含有敏感词，请修改后重新提交: " + commentTxt);
+                return Result.failed("评论内容含有敏感词，请修改后重新提交！");
+            }
+            return Result.succeed("评论内容无敏感词！");
         }
 
-        // 使用默认单例（加载默认词典）
-        SensitiveFilter filter = SensitiveFilter.DEFAULT;
-
-        // 向过滤器增加词
-        List<SensitiveWord> list = sensitiveWordService.list();
-        for (SensitiveWord sensitiveWord : list) {
-            filter.put(sensitiveWord.getSensitiveWordName());
-        }
-        // 进行过滤
-        String filted = filter.filter(commentTxt, '*');
-
-        // 如果未过滤，则返回输入的String引用
-        if(!commentTxt.equals(filted)){
-            // 句子中有敏感词
-            log.error("评论内容含有敏感词，请修改后重新提交: " + commentTxt);
-            return Result.failed("评论内容含有敏感词，请修改后重新提交！");
-        }
-        return Result.succeed("评论内容无敏感词！");
+        return null;
     }
 
 }

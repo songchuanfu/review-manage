@@ -1,37 +1,29 @@
 package com.yirong.review.service.impl;
 
 
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yirong.csp.admin.dao.OrgnizationDao;
 import com.yirong.csp.admin.dao.UserRoleDao;
 import com.yirong.csp.admin.service.IRBACService;
-import com.yirong.csp.admin.vo.OrgnizationVo;
-import com.yirong.csp.common.entity.Orgnization;
 import com.yirong.csp.common.entity.Role;
 import com.yirong.csp.common.entity.User;
 import com.yirong.csp.common.service.IUserService;
 import com.yirong.csp.common.service.impl.BaseServiceImpl;
 import com.yirong.csp.common.vo.PageResult;
-import com.yirong.csp.common.vo.user.UserVo;
-import com.yirong.review.dao.*;
+import com.yirong.review.dao.MakeExecuteDao;
+import com.yirong.review.dao.MakeManageDao;
+import com.yirong.review.dao.TaskFileDao;
 import com.yirong.review.entity.*;
-import com.yirong.review.entity.MakeManage;
-import com.yirong.review.service.*;
+import com.yirong.review.service.IMakeBackService;
 import com.yirong.review.service.IMakeManageService;
+import com.yirong.review.service.ITaskFileService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
@@ -60,10 +52,10 @@ public class MakeManageServiceImpl extends BaseServiceImpl<MakeManageDao, MakeMa
         params.put("unitId",user.getCompanyId());
         params.put("createBy",user.getId());
         params.put("delFlag",'0');
-        long curPage = MapUtils.getLong(params, "page");
-        long limit = MapUtils.getLong(params, "limit");
+        Integer curPage = Math.toIntExact(MapUtils.getLong(params, "page"));
+        Integer limit = Math.toIntExact(MapUtils.getLong(params, "limit"));
 
-        Page<MakeManage> page = new Page<>(curPage, limit);
+        Page<MakeManage> page = new Page(curPage == null ? 0L : (long)curPage, limit == null ? -1L : (long)limit);
         List<MakeManage> list = this.baseMapper.findMakeManageList(page, params);
 //        if (list != null){
 //            for(MakeManage makeManage:list){
@@ -71,6 +63,10 @@ public class MakeManageServiceImpl extends BaseServiceImpl<MakeManageDao, MakeMa
 //
 //            }
 //        }
+
+        String orderField = org.apache.commons.collections.MapUtils.getString(params, "orderField");
+        String orderType = org.apache.commons.collections.MapUtils.getString(params, "orderType");
+
 
         return PageResult.<MakeManage>builder().data(list).code(0).count(page.getTotal()).build();
     }

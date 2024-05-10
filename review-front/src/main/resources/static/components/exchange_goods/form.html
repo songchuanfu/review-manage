@@ -1,0 +1,522 @@
+﻿<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<form id="exchange_goods-form" lay-filter="exchange_goods-form" class="layui-form model-form">
+    <input name="id" type="hidden"/>
+    <div class="model-form-body">
+        <div class="layui-form-item">
+            <label class="layui-form-label ">商品编号:</label>
+            <div class="layui-input-block">
+                <input name="goodsCode" placeholder="请输入商品编号" type="text" class="layui-input" maxlength="100"
+                       lay-verify="required" required/>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label ">商品名称:</label>
+            <div class="layui-input-block">
+                <input name="goodsName" placeholder="请输入商品名称" type="text" class="layui-input" maxlength="100"
+                       lay-verify="required" required/>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label ">商品价格:</label>
+            <div class="layui-input-block">
+                <input name="goodsPrice" placeholder="请输入商品价格" type="text" class="layui-input" maxlength="100" />
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label ">所需积分:</label>
+            <div class="layui-input-block">
+                <input name="goodsJf" placeholder="请输入所需积分" type="text" class="layui-input" maxlength="100" />
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label ">商品库存量:</label>
+            <div class="layui-input-block">
+                <input name="total" placeholder="请输入商品库存量" type="text" class="layui-input" maxlength="100" />
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label ">备注:</label>
+            <div class="layui-input-block">
+                <input name="remark" placeholder="请输入备注" type="text" class="layui-input" maxlength="100" />
+            </div>
+        </div>
+
+
+        <div class="layui-col-md12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">附件上传：</label>
+                <div class="layui-card layui-form" style="border: 1px solid #e2e2e2;margin-left: 110px" id="uplodaViewType">
+                    <div class="layui-card-header">
+                        <div style="float: left;margin-top: 12px;" class="layui-material-upload-header-checked">
+                            <input type="checkbox" lay-filter="file-select" lay-skin="primary" title="全选/反选"></div>
+                        <div style="float: left;line-height: 42px;" class="layui-material-upload-file-btn" id="material-upload-file-btn">
+                            <i class="layui-icon" lay-filter="cluesfile-add" lay-event="add">&#xe624;上传</i>
+                            <i class="layui-icon" lay-event="del">&#x1006;移除</i></div>
+                        <div style="float: left;display:none" class="layui-material-upload-header-refresh">
+                            <span style="color:#de2f04">温馨提示：处理可能需要几分钟，请您耐心等待...</span></div>
+                    </div>
+                    <div class="layui-card-body">
+                        <div class="layui-form-item" id="material-upload-file">
+                            <ul class="layui-material-upload-file">
+                                <div class="tips">请点击左上角“<i class="layui-icon">&#xe624;</i>”号上传文件</div>
+                            </ul>
+                        </div>
+                        <div class="layui-form-item" id="material-detail-file" style="display: none;" class="material-detail-file">
+                            <div id="material-picture" style="display:none" class="layui-carousel">
+                                <div class="layui-carousel-item" carousel-item></div>
+                            </div>
+                            <div id="material-document" style="display:none">
+                                <i class="layui-icon">&#xe63d;</i></div>
+                            <div id="material-video" style="display:none">
+                                <i class="layui-icon">&#xe63d;</i></div>
+                            <div id="material-audio" style="display:none">
+                                <i class="layui-icon">&#xe63d;</i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="text-right model-form-footer">
+        <button class="layui-btn layui-btn-primary" ew-event="closeDialog" type="button">取消</button>
+        <button class="layui-btn" lay-filter="exchange_goods-form-submit" lay-submit>保存</button>
+    </div>
+</form>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['layer', 'admin', 'form','layedit','laydate','config'],function () {
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var form = layui.form;
+        var config = layui.config;
+        var layedit = layui.layedit;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        var minTime = new Date().getTime();
+        var dateRange = '';
+
+        form.render('select', 'exchange_goods-form');
+
+        // 初始化定义，文件上传方法等操作
+        var fileFn = {
+            groupType: '',//允许上传的类型　video/picture/audio/document
+            uploadType: [],
+            files: [],
+            //添加
+            doUpload: function () {
+                var id = fileFn.addFileInput();
+                fileFn.onClick(id);
+                fileFn.onChange(id);
+            },
+
+            //移除选中文件
+            doDelete: function () {
+                if ($('#material-upload-file').find('input[type="checkbox"]:checked').length > 0) {
+                    layer.confirm('确定要移除选中的文件吗？', function (i) {
+                        layer.close(i);
+                        $('#material-upload-file').find('input[type="checkbox"]:checked').each(function () {
+                            var id = $(this).parent().attr('lay-id');
+                            fileFn.removeFileLi(id);
+                            fileFn.removeFileInput(id);
+                            fileFn.spliceFile(id);
+
+                            removeFiles.push(id.substring(0, id.indexOf('-')));
+
+                            if (fileFn.files.length == 0) {
+                                fileFn.groupType = '';
+                                fileFn.uploadType = [];
+                            }
+                        });
+                    });
+                }
+            },
+            //添加上传文本域
+            addFileInput: function () {
+                let fileInputId = new Date().getTime();
+                $('#material-upload-file').append('<input type="file" multiple="multiple" id="' + fileInputId + '" style="display:none"/>');
+                return fileInputId;
+            },
+            //移除文本域
+            removeFileInput: function (fileInputId) {
+                $('#' + fileInputId).remove();
+            },
+            //移除显示域
+            removeFileLi: function (fileInputId) {
+                $('li[lay-id="' + fileInputId + '"]').remove();
+            },
+            //移除file记录
+            spliceFile: function (fileInputId) {
+                var length = fileFn.files.length;
+                for (var i = 0; i < length; i++) {
+                    var data = fileFn.files[i];
+                    if (data.id == fileInputId) {
+                        fileFn.files.splice(i, 1);
+                        break;
+                    }
+                }
+            },
+            //获取file记录
+            getFile: function (fileInputId) {
+                var length = fileFn.files.length;
+                for (var i = 0; i < length; i++) {
+                    var data = fileFn.files[i];
+                    if (data.id == fileInputId) {
+                        return data;
+                    }
+                }
+            },
+            isVideo: function (type) {
+                var reg = /(avi|mp4|m2ts|mxf|mts|mov|3gp|divx|mpg|mpeg|ts|dat|vob|rmvb|rm|mkv|wmv|avi\+wav|gxf|m4v|f4v|flv|asf)$/;
+                var bool = reg.test(type);
+                if (bool) {
+                    fileFn.groupType = 'video';
+                    fileFn.uploadType.push(fileFn.groupType);
+                }
+                return reg.test(type);
+            },
+            isAudio: function (type) {
+                var reg = /(wav|mp3|wma|ac3|aac|dts|mid|midi|ogg|ape|flac|m4a|s48|dff)$/;
+                var bool = reg.test(type);
+                if (bool) {
+                    fileFn.groupType = 'audio';
+                    fileFn.uploadType.push(fileFn.groupType);
+                }
+                return reg.test(type);
+            },
+            isPicture: function (type) {
+                var reg = /(png|jpg|gif|bmp|dib|jpeg|jpe|jfif|tif|tiff|tga|ico|nef|nrw|cr2|crw|pef|ptx|arw|srf|sr2|orf|dcs|kdc|raw|rw2|dng|ai|emf|eps|pbm|pct|pcx|psd|sct|svg|svgz|wmf|dcr|raf|x3f|dcm|dpx|ps|ps2|ps3|psb|mat|mrw|pcd|pcds|pict|mef)$/;
+                var bool = reg.test(type);
+                if (bool) {
+                    fileFn.groupType = 'picture';
+                    fileFn.uploadType.push(fileFn.groupType);
+                }
+                return reg.test(type);
+            },
+            isDocument: function (type) {
+                var reg = /(txt|dps|et|wps|xls|xlsx|csv|ppt|pptx|doc|docx|rtf|pdf)$/;
+                var bool = reg.test(type);
+                if (bool) {
+                    fileFn.groupType = 'document';
+                    fileFn.uploadType.push(fileFn.groupType);
+                }
+                return reg.test(type);
+            },
+            isAllowUpload: function (type) {
+                return fileFn.isVideo(type) || fileFn.isAudio(type) || fileFn.isPicture(type) || fileFn.isDocument(type);
+            },
+            isAllowSize: function (size) {
+                if (!size) {
+                    return false;
+                }
+                var num = 1024.00; //byte
+                var max = 20 * Math.pow(num, 2);
+                if (size >= max) {
+                    return false;
+                }
+                return true;
+            },
+            //获取文件大小带后缀
+            getFileSize: function (size) {
+                if (!size) {
+                    return "0";
+                }
+
+                var num = 1024.00; //byte
+
+                if (size < num)
+                    return size + "B";
+                if (size < Math.pow(num, 2))
+                    return (size / num).toFixed(2) + "K"; //kb
+                if (size < Math.pow(num, 3))
+                    return (size / Math.pow(num, 2)).toFixed(2) + "M"; //M
+                if (size < Math.pow(num, 4))
+                    return (size / Math.pow(num, 3)).toFixed(2) + "G"; //G
+                return (size / Math.pow(num, 4)).toFixed(2) + "T"; //T
+            },
+            //点击上传
+            onClick: function (fileInputId) {
+                $('#' + fileInputId).click();
+            },
+            //监听文件上传
+            onChange: function (fileInputId) {
+                $('#' + fileInputId).change(function (e) {
+                    var files = e.currentTarget.files;
+                    for (var k = 0; k < files.length; k++) {
+                        var file = files[k];
+                        var name = file.name;//文件名
+                        var size = file.size;//文件大小
+                        var type = name.substr(name.lastIndexOf(".") + 1).toLowerCase();//文件类型
+
+
+                        if (!fileFn.isAllowUpload(type)) {
+                            admin.info('不允许上传【' + type + '】文件格式');
+                            fileFn.removeFileInput(fileInputId);
+                            return;
+                        }
+
+
+                        if (!fileFn.isAllowSize(size)) {
+                            admin.info('文件大小仅限20M以下，当前文件大小' + fileFn.getFileSize(size));
+                            fileFn.removeFileInput(fileInputId);
+                            return;
+                        }
+
+                        if (fileFn.isDocument(type) || fileFn.isVideo(type) || fileFn.isAudio(type)) {//文件、视频、音频
+                            var $ul = $('#material-upload-file').find('ul');
+                            var $li = $('<li lay-id="' + fileInputId + '-' + k + '"></li>');
+                            var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + name + '">';
+                            var imgs = '<img src="/assets/module/fileChoose/img/' + type + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + type + '，文件大小为：' + fileFn.getFileSize(size) + '</font>';
+                            var icon = '<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+                            $ul.append($li.append(cbox).append(imgs).append(icon));
+                            fileFn.bindDel();
+                            form.render();
+                        }
+
+                        if (fileFn.isPicture(type)) {//图片
+                            var src = window.URL.createObjectURL(file);
+                            var $ul = $('#material-upload-file').find('ul');
+                            var $li = $('<li lay-id="' + fileInputId + '-' + k + '" class="picture"></li>');
+                            var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + name + '">';
+                            var imgs = '<img src="' + src + '" width="20px" height="20px"/>';
+                            var desc = '<font>文件大小为：' + fileFn.getFileSize(size) + '</font>';
+                            var icon = '<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+                            $ul.append($li.append(cbox).append(imgs).append(desc).append(icon));
+                            fileFn.bindDel();
+                            form.render();
+                        }
+
+                        //文件存储记录
+                        let data = {
+                            id: fileInputId + '-' + k,
+                            name: name,
+                            groupType: fileFn.groupType,
+                            size: size,
+                            type: type,
+                            file: file
+                        }
+                        //开始上传
+                        fileFn.startUpload(data);
+                        if (fileFn.files.length != 0) {
+                            $('.layui-material-upload-file').find('div.tips').hide();
+                        }
+                    }
+                });
+            },
+            startUpload: function (data) {
+                var formData = new FormData();
+                formData.append('file', data.file);
+                $.ajax({
+                    url: config.base_server + "exchangeGoodsFile/upload?fileBizName=makeFile&access_token=" + config.getToken().access_token,
+                    data: formData,
+                    type: 'post',
+                    headers: config.getAjaxHeadersJo(),
+                    processData: false, // 不处理数据
+                    contentType: false, // 不设置内容类型
+                    success: function (res) {
+                        if (res.code == 0) {
+                            data.fileInfo = res.data;
+                            fileFn.files.push(data);
+                        } else {
+                            admin.error('文件上传失败');
+                            fileFn.onDelete(data.id);
+                        }
+                    }
+                });
+            },
+            //移除
+            onDelete: function (fileInputId) {
+                layer.confirm('确定要移除文件吗？', function (i) {
+                    layer.close(i);
+                    fileFn.removeFileLi(fileInputId);
+                    fileFn.removeFileInput(fileInputId);
+                    fileFn.spliceFile(fileInputId);
+
+                    removeFiles.push(fileInputId.substring(0, fileInputId.indexOf('-')));
+
+                    if (fileFn.files.length == 0) {
+                        fileFn.groupType = '';
+                        fileFn.uploadType = [];
+                    }
+                });
+            },
+            //全部移除
+            deleteAll: function () {
+                $('#material-upload-file').find('input[type="checkbox"]').each(function () {
+                    var id = $(this).parent().attr('lay-id');
+                    if (id) {
+                        fileFn.removeFileLi(id);
+                        fileFn.removeFileInput(id);
+                        fileFn.spliceFile(id);
+                    }
+                });
+                if (fileFn.files.length == 0) {
+                    fileFn.groupType = '';
+                    fileFn.uploadType = [];
+                    $('.layui-material-upload-file').html('<div class="tips">请点击左上角“<i class="layui-icon">&#xe624;</i>”号上传文件</div>');
+
+                }
+            },
+            //绑定文件移除方法
+            bindDel: function () {
+                $('i[lay-filter="file-delete"]').unbind().bind('click', function () {
+                    var id = $(this).parent().parent().attr('lay-id');
+                    fileFn.onDelete(id);
+                });
+            }
+        }
+
+        var layerData = admin.getLayerData('#exchange_goods-form');
+        if (layerData) {
+            form.val('exchange_goods-form', layerData);
+
+            // 处理图片开始上传，删除，预览等
+            showFileDetail(layerData);
+
+            if(admin.util.isNotNullOrEmpty(layerData.startTime)&&admin.util.isNotNullOrEmpty(layerData.endTime))dateRange = layerData.startTime+' ~ '+layerData.endTime;
+
+        }
+
+        laydate.render({
+            elem: '#exchange_goods-dateRange'
+            ,type: 'datetime'
+            ,range: '~'
+            ,min:minTime
+            ,value:dateRange
+        });
+
+        /*var editIndex = layedit.build('msgContent',{
+            uploadImage:{url: '/files/uploadLayeditFile?access_token='+config.getToken().access_token+"&dir=/", type: 'post'}// todo:富文本编辑器图片上传有bug
+            // uploadImage:{url: '/files/uploadLayeditFile?dir=/', type: 'post'}// todo:富文本编辑器图片上传有bug
+        }); // 建立编辑器
+
+        //获取富文本编辑器的核心代码就是  1.重新渲染一下表单   2.进行验证 同步一下
+        form.render(null, 'exchange_goods-form-submit');
+        //自定义验证规则
+        form.verify({
+             msgContent: function(value){
+            	 if(admin.util.isNullOrEmpty(layedit.getContent(editIndex))){
+                     return "内容不能为空";
+                 }
+                layedit.sync(editIndex);
+         	 }
+         });*/
+        // 表单提交事件
+        form.on('submit(exchange_goods-form-submit)', function (data) {
+            layer.load(2);
+
+            var uploadType = [],fileInfos = [];
+            for(var i = 0; i < fileFn.files.length; i++){
+                uploadType.push(fileFn.files[i].groupType);
+                fileInfos.push(fileFn.files[i].fileInfo);
+            }
+            data.field.uploadType = uploadType;
+            data.field.removeFiles = removeFiles;
+            data.field.exchangeGoodsFile = fileInfos;
+
+            admin.req(config.ms_admin_api+ 'exchange_goods/saveOrUpdate', JSON.stringify(data.field), function (data) {
+                if (data.code === 0) {
+                    layer.closeAll('loading');
+                    admin.success(data.msg);
+                    admin.finishPopupCenter();
+                } else {
+                    layer.closeAll('loading');
+                    admin.error(data.msg);
+                }
+            }, "POST", "application/json");
+            return false;
+        });
+
+
+        var removeFiles = [];
+        function showFileDetail(files){
+
+            var eventWay = admin.util.getUrlParam("eventWay"); //打开方式，新增，查看
+            var reloadTableId = admin.util.getUrlParam("reloadTableId"); //打开方式，新增，查看
+            if (!reloadTableId){
+                reloadTableId = "";
+            }
+            if (eventWay ==='view'){
+                $("#add-task-form .taskShow").hide();
+            }
+
+            if(!files.exchangeGoodsFile){
+                $('.layui-material-upload-file').find('div.tips').show();
+                return;
+            }
+            $('.layui-material-upload-file').find('div.tips').hide();
+            // 显示文件列表
+            files = files.exchangeGoodsFile;
+            for (let i = 0; i < files.length; i++) {
+                if('picture' == files[i].groupType){
+                    var $ul = $('#material-upload-file').find('ul');
+                    var $li = $('<li lay-id="' + files[i].id + '-' + i + '" class="picture"></li>');
+                    var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + files[i].origName + '">';
+                    var imgs = '<img src="/review/' + files[i].uploadUrl + '" width="20px" height="20px"/>';
+                    var desc = '<font>文件大小为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
+
+                    let pictureicon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下载</i><a>';
+
+                    if (eventWay!=='view'){
+                        pictureicon = pictureicon + '&nbsp;&nbsp;<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+                    }
+                    pictureicon = pictureicon +'&nbsp;&nbsp;<a href="'+ config.base_server+files[i].uploadUrl+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预览</i></a>';
+                    $ul.append($li.append(cbox).append(imgs).append(desc).append(pictureicon));
+                    fileFn.bindDel();
+                    form.render();
+                }else if('document' == files[i].groupType　|| 'video'== files[i].groupType || 'audio'== files[i].groupType){
+                    var $ul = $('#material-upload-file').find('ul');
+                    var $li = $('<li lay-id="' + files[i].id + '-' + i + '"></li>');
+                    var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + files[i].origName + '">';
+                    var imgs = '<img src="/assets/module/fileChoose/img/' +  files[i].fileType + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + files[i].fileType + '，文件大小为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
+
+                    let aotoricon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下载</i><a>';
+                    if (eventWay!=='view'){
+                        aotoricon = aotoricon + '&nbsp;&nbsp;<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
+                    }
+                    aotoricon = aotoricon +'&nbsp;&nbsp;<a href="'+ config.base_server+files[i].uploadUrl+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预览</i></a>';
+                    $ul.append($li.append(cbox).append(imgs).append(aotoricon));
+                    fileFn.bindDel();
+                    form.render();
+                }
+            }
+        }
+
+
+        //文件上传部分
+        //全选/反选
+        form.on('checkbox(file-select)',function(data){
+            if(data.elem.checked){
+                $('#material-upload-file').find('input[type="checkbox"]').prop('checked',true);
+            }else{
+                $('#material-upload-file').find('input[type="checkbox"]').prop('checked',false);
+            }
+            form.render('checkbox');
+        });
+        //添加-移除
+        $('#material-upload-file-btn i[lay-event]').click(function(e){
+            let layEvent = $(this).attr('lay-event');
+            if(layEvent == 'add'){//添加
+                fileFn.doUpload();
+            }else if(layEvent == 'del'){
+                fileFn.doDelete();
+            }
+        });
+
+
+
+
+
+    });
+</script>

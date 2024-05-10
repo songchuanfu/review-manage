@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.UserCodeExchangeDao">
+
+    <select id="findList" resultType="com.yirong.review.entity.UserCodeExchange">
+
+        SELECT id, user_id, goods_name, exchange_time,
+        (SELECT full_name from csp_sys_user WHERE id = t.create_by) create_by,
+        t.create_time
+        FROM biz_user_code_exchange
+        <include refid="querywhere"/>
+        order by t.create_time desc
+    </select>
+
+
+    <select id="findMakeExecuteBackList" resultType="com.yirong.review.entity.UserCodeExchange">
+        SELECT t.* FROM rm_make_manage t  LEFT JOIN rm_make_execute e ON t.id = e.make_id
+        <include refid="querywhere"/>
+        <if test="r.groupIdList!=null">
+            and e.group_id in
+            <foreach collection="r.groupIdList" item="groupId" index="index" open="(" close=")" separator=",">
+                #{groupId}
+            </foreach>
+        </if>
+
+        order by t.create_time desc
+    </select>
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.city != null and r.city != ''">
+                and t.city  =  #{r.city}
+            </if>
+
+            <if test="r.id != null and r.id != ''">
+                and t.id  =  #{r.id}
+            </if>
+
+
+        </where>
+
+    </sql>
+
+
+</mapper>
