@@ -23,6 +23,7 @@ import com.yirong.review.service.ITaskManageService;
 import com.yirong.review.util.StringUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,6 +92,13 @@ public class TaskManageController {
         if (StringUtil.isNotNullOrEmpty(publishId)) {
             // 根据发布id查询 发布内容，列表页面操作发布按钮
             entity = taskManageService.getById(publishId);
+            // 列表发布按钮操作时，需要校验是否审核通过
+            String auditStatus = entity.getAuditStatus();
+            if(!"1".equals(auditStatus)) {
+                // 审核不通过，不能再次发布
+                return Result.failed("该任务未审核，不能发布");
+            }
+
             QueryWrapper<TaskFile> fileQueryWrapper = new QueryWrapper<>();
             fileQueryWrapper.eq("task_id",entity.getId());
             List<TaskFile> list = taskFileService.list(fileQueryWrapper);
@@ -209,6 +217,34 @@ public class TaskManageController {
         }
 
         return Result.succeed(objects);
+    }
+
+    /**
+     * 根据id审核任务发布
+     * @param id
+     * @return
+     */
+    @ApiOperation("根据id审核任务发布")
+    @PostMapping("/taskManageAudit")
+    @CspOperLog(description = "根据id审核任务发布", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.DELETE)
+    public Result<TaskManage> taskManageAudit(@NonNull String id, @NonNull String auditStatus, @LoginUser(isFull = true) User user) {
+        try {
+            if (StringUtils.isBlank(id)){
+                return Result.failed("操作失败，参数id不能为空");
+            }
+            user = adminService.findByUserName(user.getUserName());
+            TaskManage taskManage = taskManageService.getById(id);
+            if (taskManage != null){
+                taskManage.setAuditStatus(auditStatus);
+                taskManage.setAuditTime(new Date());
+                taskManage.setAuditBy(user.getId());
+                taskManageService.updateById(taskManage);
+            }
+            return Result.succeed("审核成功");
+        } catch (Exception e) {
+            log.error("审核异常（" +id +"）",e);
+            return Result.failed("审核异常");
+        }
     }
 
 

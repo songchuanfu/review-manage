@@ -75,6 +75,14 @@ public class TaskManage extends BaseEntity {
     @ApiModelProperty(value = "部门名称")
     private String deptName;
 
+    @ApiModelProperty(value = "审核状态0待审核 1审核通过 2审核不通过")
+    private String auditStatus;
+    @ApiModelProperty(value = "审核人id")
+    private String auditBy;
+    @ApiModelProperty(value = "审核时间")
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+    private Date auditTime;
+
     @ApiModelProperty(value = "发布状态0草稿 1已发布 2撤销")
     private String publishStatus;
     @ApiModelProperty(value = "执行状态0未完成 1执行中 2完成")

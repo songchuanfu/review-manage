@@ -92,9 +92,9 @@ public class UserCodeExchangeController extends BaseController {
         return UserCodeExchange == null ? Result.failed("未找到对应实体") : Result.succeed(UserCodeExchange);
     }
 
-    @ApiOperation("查询用户总积分")
-    @RequestMapping(value = {"/queryUserPointTotal"}, method = {RequestMethod.GET})
-    public Result<UserPoints> queryUserPointTotal(@RequestParam(name = "userId") String userId) {
+    @ApiOperation("积分管理")
+    @RequestMapping(value = {"/userPointManage"}, method = {RequestMethod.GET})
+    public Result<UserPoints> userPointManage(@RequestParam(name = "userId") String userId) {
         List<UserPoints> userPointsList = UserPointsService.list(new LambdaQueryWrapper<UserPoints>().eq(UserPoints::getUserId, userId));
         // 使用Stream API进行分组和求和
         Map<String, Integer> totalPointsByUserId = userPointsList.stream()

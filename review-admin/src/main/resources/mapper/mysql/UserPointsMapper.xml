@@ -4,10 +4,15 @@
 
     <select id="findList" resultType="com.yirong.review.entity.UserPoints">
 
-        SELECT t.id, t.user_id, t.jf_num, t.consume_jf, t.remark,
+        SELECT t.id,
+        (SELECT full_name from csp_sys_user WHERE id = t.user_id) user_name,
+        t.kind,
+        t.task_id,
+        t.jf_num,
         (SELECT full_name from csp_sys_user WHERE id = t.create_by) create_by,
-        t.create_time
-        FROM t_user_points t
+        t.create_time,
+        t.remark
+        FROM biz_user_points t
         <include refid="querywhere"/>
         order by t.create_time desc
     </select>

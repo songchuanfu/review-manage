@@ -128,6 +128,23 @@
                 }
             },
             {
+                field : 'auditStatus',
+                align : 'center',
+                width: 130,
+                title : '审核状态',
+                templet : function (d) {
+                    if(d.auditStatus=='0'){
+                        return "待审核";
+                    }
+                    if(d.auditStatus=='1'){
+                        return "已审核";
+                    }
+                    if(d.auditStatus=='2'){
+                        return "不通过";
+                    }
+                }
+            },
+            {
                 field : '',
                 align : 'center',
                 title : '创建日期',

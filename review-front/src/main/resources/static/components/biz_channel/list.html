@@ -1,0 +1,218 @@
+﻿<!-- add noscript start-->
+<noscript>
+<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">栏目名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="biz_channel-search-type" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入栏目名称" maxlength="100"/>
+                                    </div>
+
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn"  id="biz_channel-btn-search"  lay-submit lay-filter="biz_channel-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="layui-toolbar">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn layui-btn-perm" id="biz_channel-btn-add" perm-show="biz_channel-btn-add"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>新增</button>
+                        </div>
+                    </div>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="biz_channel-table" lay-filter="biz_channel-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="biz_channel-table-bar">
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="biz_channel-btn-add">编辑</a>
+  <!--  <a class="layui-btn-opt layui-btn-xs" lay-event="detail">查看</a>-->
+    {{# if(d.sendStatus==0){ }}
+        <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="add"  perm-show="biz_channel-btn-release">添加</a>
+    {{# }}}
+    <!--{{# if(d.sendStatus==1){ }}
+     <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="revoke"  perm-show="biz_channel-btn-revoke">撤销</a>
+    {{# }}}-->
+
+
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="del"  perm-show="biz_channel-btn-del">删除</a>
+
+</script>
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin','laydate', 'formSelects'],function () {
+        var table = layui.table;
+        var layer = layui.layer;
+        var admin = layui.admin;
+        var config = layui.config;
+        var form = layui.form;
+        var laydate = layui.laydate;
+        var $ = layui.jquery;
+        form.render('select');
+        // 渲染表格
+        var renderTable = function (param) {
+            table.render({
+                elem: '#biz_channel-table',
+                skin: "line",
+                height: admin.calTableHeight('biz_channel-table'),
+                url: config.base_server + config.ms_admin_api+ 'biz_channel/list',
+                page: {
+                    layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                },
+                autoSort:false,
+                cellMinWidth: 100,
+                headers:config.getAjaxHeadersJo(),
+                parseData:function(res){config.layuiAjaxSuccessBefore(res)},
+                done: admin.renderPerm,
+                cols: [[
+                    {field: 'channelName', title: '栏目名称'},
+                    {field: 'sortNum', title: '排序', sort: true},
+                    {field: 'deletedFlag', title: '是否启用', templet: function(d){
+                            if (d.deletedFlag === 0) {
+                                return '<button class="layui-btn layui-btn-xs layui-btn-warm top-btn">未启用</button>';
+                            } else {
+                                return '<button class="layui-btn layui-btn-xs layui-btn-normal top-btn">已启用</button>';
+                            }
+                        }},
+                    {field: 'createBy', minWidth: 100, title: '创建人'},
+                    {field: 'createTime', minWidth: 200, title: '创建时间'},
+
+                    {align: 'center', toolbar: '#biz_channel-table-bar', title: '操作', width: 200,fixed: 'right'}
+                ]]
+            });
+        };
+        renderTable();
+
+        table.on('sort(biz_channel-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('biz_channel-table', {
+                initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                    orderField: obj.field //排序字段
+                    ,orderType: obj.type //排序方式
+                }
+            });
+        });
+
+        function getWhere() {
+            var title = $('#biz_channel-search-title').val();
+            var where =  {};
+            where =  {title:title};
+            return where;
+        }
+
+        //表单自定义验证
+        form.verify({
+            ip: function(value, item){
+                var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                    return "ip格式不正确";
+                    return false;
+                }
+            }
+        });
+
+        // 工具条点击事件
+        table.on('tool(biz_channel-table)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
+            if (layEvent === 'edit') { // 修改
+                showEditModel(data);
+            }else if(layEvent === 'add'){//发布
+
+            }else if(layEvent === 'revoke'){//撤回
+                doRevoke(obj);
+            }else if(layEvent === 'del'){//删除
+                doDelete (obj);
+            }
+        });
+
+        // 搜索按钮点击事件
+        // 查询按钮事件
+        form.on('submit(biz_channel-btn-search)', function (data) {
+            table.reload('biz_channel-table', {where:getWhere() });
+            return false;
+        });
+
+
+        // 新增
+        $('#biz_channel-btn-add').click(function () {
+            showEditModel();
+            return false;
+        });
+
+        // 显示编辑弹窗
+        var showEditModel = function (data) {
+            var title = data ? '修改栏目' : '添加栏目';
+            admin.popupCenter({
+                title: title,
+                data:data,
+                area: '750px',
+                url: 'components/biz_channel/form.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
+
+        function doDelete (obj){
+            layer.confirm('确定要删除吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api+'biz_channel/delete',{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'POST');
+            });
+        }
+
+        function doRevoke (obj){
+            layer.confirm('确定要撤回吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api+'biz_channel/doRevokeData',{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'GET');
+            });
+        }
+
+    });
+</script>

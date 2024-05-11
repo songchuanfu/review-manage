@@ -17,15 +17,15 @@
                         <div class="layui-form layui-form-collapse">
                             <div class="layui-form-item">
                                 <div class="layui-inline">
-
-                                    <label class="layui-form-label w-auto">商品名称:</label>
+                                    <label class="layui-form-label w-auto">文章名称:</label>
                                     <div class="layui-input-inline mr10">
-                                        <input id="user_code_exchange-search-title" class="layui-input" type="text"
-                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入商品名称" maxlength="100"/>
+                                        <input id="content_single_statistics-search-type" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入文章名称" maxlength="100"/>
                                     </div>
+
                                 </div>
                                 <div class="layui-inline">
-                                    <button class="layui-btn icon-btn"  id="user_code_exchange-btn-search"  lay-submit lay-filter="user_code_exchange-btn-search">
+                                    <button class="layui-btn icon-btn"  id="content_single_statistics-btn-search"  lay-submit lay-filter="content_single_statistics-btn-search">
                                         <i class="layui-icon">&#xe615;</i>查询
                                     </button>
                                     <button class="layui-btn icon-btn" type="reset">
@@ -38,12 +38,12 @@
 
                     <div class="layui-toolbar">
                         <div class="layui-inline">
-                            <button class="layui-btn icon-btn layui-btn-perm" id="user_code_exchange-btn-add" perm-show="user_code_exchange-btn-add"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>新增</button>
+                            <button class="layui-btn icon-btn layui-btn-perm" id="content_single_statistics-btn-add" perm-show="content_single_statistics-btn-add"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>新增</button>
                         </div>
                     </div>
 
                     <!-- 数据表格 -->
-                    <table class="layui-table" id="user_code_exchange-table" lay-filter="user_code_exchange-table"></table>
+                    <table class="layui-table" id="content_single_statistics-table" lay-filter="content_single_statistics-table"></table>
                 </div>
             </div>
         </div>
@@ -51,18 +51,18 @@
 </div>
 
 <!-- 表格操作列 -->
-<script type="text/html" id="user_code_exchange-table-bar">
-    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="user_code_exchange-btn-add">编辑</a>
+<script type="text/html" id="content_single_statistics-table-bar">
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="content_single_statistics-btn-add">编辑</a>
   <!--  <a class="layui-btn-opt layui-btn-xs" lay-event="detail">查看</a>-->
     {{# if(d.sendStatus==0){ }}
-        <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="add"  perm-show="user_code_exchange-btn-release">添加</a>
+        <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="add"  perm-show="content_single_statistics-btn-release">添加</a>
     {{# }}}
-   <!-- {{# if(d.sendStatus==1){ }}
-     <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="revoke"  perm-show="user_code_exchange-btn-revoke">撤销</a>
+    <!--{{# if(d.sendStatus==1){ }}
+     <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="revoke"  perm-show="content_single_statistics-btn-revoke">撤销</a>
     {{# }}}-->
 
 
-    <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="del"  perm-show="user_code_exchange-btn-del">删除</a>
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="del"  perm-show="content_single_statistics-btn-del">删除</a>
 
 </script>
 <script src="/assets/js/web.js"></script>
@@ -79,10 +79,10 @@
         // 渲染表格
         var renderTable = function (param) {
             table.render({
-                elem: '#user_code_exchange-table',
+                elem: '#content_single_statistics-table',
                 skin: "line",
-                height: admin.calTableHeight('user_code_exchange-table'),
-                url: config.base_server + config.ms_admin_api+ 'user_code_exchange/list',
+                height: admin.calTableHeight('content_single_statistics-table'),
+                url: config.base_server + config.ms_admin_api+ 'content_single_statistics/list',
                 page: {
                     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
                 },
@@ -92,30 +92,26 @@
                 parseData:function(res){config.layuiAjaxSuccessBefore(res)},
                 done: admin.renderPerm,
                 cols: [[
-                    {field: 'goodsCode', title: '商品编号'},
-                    {field: 'goodsName', title: '商品名称'},
-                    {field: 'filePath', title: '图片路径', templet: function(d){
-                            // 假设你需要在表格中直接显示图片，你可以返回图片的HTML代码
-                            return '<img src="' + config.base_server + d.exchangeGoodsFile[0].uploadUrl + '" style="max-width:50px;max-height:50px;" />';
+                    {field: 'channelName', title: '栏目名称'},
+                    {field: 'sortNum', title: '排序', sort: true},
+                    {field: 'deletedFlag', title: '是否启用', templet: function(d){
+                            if (d.deletedFlag === 0) {
+                                return '<button class="layui-btn layui-btn-xs layui-btn-warm top-btn">未启用</button>';
+                            } else {
+                                return '<button class="layui-btn layui-btn-xs layui-btn-normal top-btn">已启用</button>';
+                            }
                         }},
-                    {field: 'goodsPrice', title: '商品价格', sort: true},
-                    {field: 'goodsJf', title: '所需积分', sort: true},
-                    {field: 'total', title: '库存数量', sort: true},
-                    {field: 'remark', title: '备注'},
-                    {field: 'status', title: '状态', templet: function(d){
-                            // 根据status的值显示不同的文本
-                            return d.status === 0 ? '停用' : '正常';
-                        }},
-                    {field: 'createBy', title: '创建人'},
-                    {field: 'createTime', title: '创建时间', sort: true, width: 180},
-                    {align: 'center', toolbar: '#user_code_exchange-table-bar', title: '操作', width: 200,fixed: 'right'}
+                    {field: 'createBy', minWidth: 100, title: '创建人'},
+                    {field: 'createTime', minWidth: 200, title: '创建时间'},
+
+                    {align: 'center', toolbar: '#content_single_statistics-table-bar', title: '操作', width: 200,fixed: 'right'}
                 ]]
             });
         };
         renderTable();
 
-        table.on('sort(user_code_exchange-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
-            table.reload('user_code_exchange-table', {
+        table.on('sort(content_single_statistics-table)', function(obj){ //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+            table.reload('content_single_statistics-table', {
                 initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
                 ,where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
                     orderField: obj.field //排序字段
@@ -125,7 +121,7 @@
         });
 
         function getWhere() {
-            var title = $('#user_code_exchange-search-title').val();
+            var title = $('#content_single_statistics-search-title').val();
             var where =  {};
             where =  {title:title};
             return where;
@@ -143,7 +139,7 @@
         });
 
         // 工具条点击事件
-        table.on('tool(user_code_exchange-table)', function (obj) {
+        table.on('tool(content_single_statistics-table)', function (obj) {
             var data = obj.data;
             var layEvent = obj.event;
             if (layEvent === 'edit') { // 修改
@@ -159,26 +155,26 @@
 
         // 搜索按钮点击事件
         // 查询按钮事件
-        form.on('submit(user_code_exchange-btn-search)', function (data) {
-            table.reload('user_code_exchange-table', {where:getWhere() });
+        form.on('submit(content_single_statistics-btn-search)', function (data) {
+            table.reload('content_single_statistics-table', {where:getWhere() });
             return false;
         });
 
 
         // 新增
-        $('#user_code_exchange-btn-add').click(function () {
+        $('#content_single_statistics-btn-add').click(function () {
             showEditModel();
             return false;
         });
 
         // 显示编辑弹窗
         var showEditModel = function (data) {
-            var title = data ? '修改商品' : '添加商品';
+            var title = data ? '修改栏目' : '添加栏目';
             admin.popupCenter({
                 title: title,
                 data:data,
                 area: '750px',
-                url: 'components/user_code_exchange/form.html',
+                url: 'components/content_single_statistics/form.html',
                 finish: function () {
                     renderTable();
                 }
@@ -190,7 +186,7 @@
             layer.confirm('确定要删除吗？', function (i) {
                 layer.close(i);
                 layer.load(2);
-                admin.req(config.ms_admin_api+'user_code_exchange/delete',{"id":obj.data.id}, function (data) {
+                admin.req(config.ms_admin_api+'content_single_statistics/delete',{"id":obj.data.id}, function (data) {
                     layer.closeAll('loading');
                     if (data.code == 0) {
                         admin.success(data.msg);
@@ -199,6 +195,22 @@
                         admin.error(data.msg);
                     }
                 }, 'POST');
+            });
+        }
+
+        function doRevoke (obj){
+            layer.confirm('确定要撤回吗？', function (i) {
+                layer.close(i);
+                layer.load(2);
+                admin.req(config.ms_admin_api+'content_single_statistics/doRevokeData',{"id":obj.data.id}, function (data) {
+                    layer.closeAll('loading');
+                    if (data.code == 0) {
+                        admin.success(data.msg);
+                        renderTable();
+                    } else {
+                        admin.error(data.msg);
+                    }
+                }, 'GET');
             });
         }
 

@@ -1,5 +1,6 @@
 package com.yirong.review.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.yirong.csp.common.entity.BaseEntity;
@@ -12,7 +13,7 @@ import java.io.Serializable;
 import java.util.Date;
 
 @Data
-@TableName("t_user_points")
+@TableName("biz_user_points")
 @ApiModel(value = "UserPoints", description = "用户积分明细表")
 public class UserPoints extends BaseEntity implements Serializable {
 
@@ -60,4 +61,8 @@ public class UserPoints extends BaseEntity implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("更新时间")
     private Date updateTime;
+
+    @ApiModelProperty(value = "用户名")
+    @TableField(exist = false)
+    private String userName;
 }

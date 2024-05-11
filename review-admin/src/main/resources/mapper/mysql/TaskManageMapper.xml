@@ -115,6 +115,9 @@
             <if test="r.executeStatus != null and r.executeStatus != ''">
                 and t.execute_status  =  #{r.executeStatus}
             </if>
+            <if test="r.auditStatus != null and r.auditStatus != ''">
+                and t.audit_status  =  #{r.auditStatus}
+            </if>
 
             <if test="r.startCreateTime != null and r.startCreateTime != ''">
                 and t.create_time <![CDATA[>=]]> #{r.startCreateTime}

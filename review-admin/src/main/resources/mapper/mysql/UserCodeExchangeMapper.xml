@@ -4,10 +4,13 @@
 
     <select id="findList" resultType="com.yirong.review.entity.UserCodeExchange">
 
-        SELECT id, user_id, goods_name, exchange_time,
+        SELECT t.id,
+        (SELECT full_name from csp_sys_user WHERE id = t.user_id) user_name,
+        t.exchange_time,
+        t.goods_name,
         (SELECT full_name from csp_sys_user WHERE id = t.create_by) create_by,
         t.create_time
-        FROM biz_user_code_exchange
+        FROM biz_user_code_exchange t
         <include refid="querywhere"/>
         order by t.create_time desc
     </select>
