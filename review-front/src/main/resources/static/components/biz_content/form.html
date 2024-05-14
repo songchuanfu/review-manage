@@ -103,7 +103,10 @@
 </form>
 
 <script src="/assets/js/web.js"></script>
+<!-- ... 其他头部信息 ... -->
+
 <script>
+
     layui.use(['layer', 'admin', 'form','layedit','laydate','config'],function () {
         var layer = layui.layer;
         var admin = layui.admin;
@@ -117,13 +120,31 @@
 
         form.render('select', 'biz_content-form');
 
-        // 初始化内栏目
-        admin.req(config.ms_admin_api+ 'biz_channel/list', {}, function (res) {
-            $.each(res.data, function(i, item){
-                let demandhtml = '<input type="radio" lay-skin="primary" name="channelId" lay-filter="taskDemandEvent"  value="' + item.id + '" title="' + item.channelName + '" lay-verType="tips">';
-                $('#task-demand-div').append(demandhtml);
-                form.render('radio');
+        // 初始化栏目选择
+        let contentId = sessionStorage.getItem('contentId');
+        admin.req(config.ms_admin_api + 'biz_content/list', {id: contentId}, function (res) {
+            $.each(res.data, function(i, itemContent){
+                var targetChannelId = JSON.stringify(itemContent.channelId);
+                // 初始化内栏目
+                admin.req(config.ms_admin_api+ 'biz_channel/list', {}, function (res) {
+                    $.each(res.data, function(k, item){
+                        let checked = ''; // 默认不选中
+                        let demandHtml = '';
+                        // 根据条件判断是否需要选中此radio
+                        if (JSON.stringify(item.id) === targetChannelId) {
+                            checked = 'checked';
+                            demandHtml = '<input type="radio" lay-skin="primary" name="channelId" lay-filter="taskDemandEvent" value="' + item.id + '" title="' + item.channelName + '" ' + checked + ' lay-verType="tips">';
+                        }else {
+                            demandHtml = '<input type="radio" lay-skin="primary" name="channelId" lay-filter="taskDemandEvent"  value="' + item.id + '" title="' + item.channelName + '" lay-verType="tips">';
+                        }
+
+                        $('#task-demand-div').append(demandHtml);
+                        // 在所有radio元素添加完成后，再渲染radio组
+                        form.render('radio');
+                    });
+                }, 'get');
             });
+
         }, 'get');
 
 
@@ -534,8 +555,5 @@
         });
 
 
-
-
-
-    });
+});
 </script>

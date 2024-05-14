@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 文章统计
+ * 单篇文章统计
  *
  * @author songchuanfu
  * @date 2024年4月26日15:47:54
@@ -36,15 +36,15 @@ import java.util.Map;
 @RestController
 @RequestMapping({"/content_single_statistics"})
 @Api(tags = {"文章统计模块api"})
-public class ContentSingleStatisticsController extends BaseController {
+public class BizContentStatisticsController extends BaseController {
 
-    private static final Logger log = LoggerFactory.getLogger(ContentSingleStatisticsController.class);
+    private static final Logger log = LoggerFactory.getLogger(BizContentStatisticsController.class);
     @Autowired
     private IContentSingleStatisticsService ContentSingleStatisticsService;
     @Autowired
     private IBizContentService bizContentService;
 
-    public ContentSingleStatisticsController() {
+    public BizContentStatisticsController() {
     }
 
     @ApiOperation("文章统计分页列表查询")
@@ -53,7 +53,7 @@ public class ContentSingleStatisticsController extends BaseController {
     public PageResult<ContentSingleStatistics> queryPageList(@RequestParam Map<String, Object> params) {
         params.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
         params.put("msgCategory", "1");
-        return VerifyUtil.lenCheck(params.get("title"), 100) ? PageResult.failed("标题长度超过100字符！") : this.ContentSingleStatisticsService.listData(params);
+        return VerifyUtil.lenCheck(params.get("contentTitle"), 100) ? PageResult.failed("标题长度超过100字符！") : this.ContentSingleStatisticsService.listData(params);
     }
 
     @ApiOperation("新增或修改文章统计")
@@ -92,7 +92,7 @@ public class ContentSingleStatisticsController extends BaseController {
         }
     }
 
-    @ApiOperation("通过id删除文章统计")
+    /*@ApiOperation("通过id删除文章统计")
     @RequestMapping(value = {"/delete"}, method = {RequestMethod.POST})
     @CspOperLog(description = "文章统计-通过id删除文章统计", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.DELETE)
     public Result<ContentSingleStatistics> delete(@RequestParam(name = "id", required = true) String id) {
@@ -103,7 +103,7 @@ public class ContentSingleStatisticsController extends BaseController {
             boolean ok = this.ContentSingleStatisticsService.removeById(ContentSingleStatistics);
             return ok ? Result.succeed("删除成功!") : Result.failed("删除失败!");
         }
-    }
+    }*/
 
     @ApiOperation("通过id查询文章统计")
     @RequestMapping(value = {"/queryById"}, method = {RequestMethod.GET})

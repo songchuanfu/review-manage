@@ -4,14 +4,17 @@
 
     <select id="findList" resultType="com.yirong.review.entity.ContentSingleStatistics">
 
-        SELECT t.id, t.content_id, t.content_title, t.publish_time,
+        SELECT t.id,
+        t.content_id,
+        (SELECT title from biz_content WHERE id = t.content_id) content_title,
+        t.content_title, t.publish_time,
         t.views,
         t.visitors,
         t.likes,
         t.comments,
         t.user_id,
         t.shares,
-        (SELECT full_name from csp_sys_user WHERE id = t.user_id) create_by,
+        (SELECT full_name from csp_sys_user WHERE id = t.user_id) user_name,
         t.create_time
         FROM biz_content_single_statistics t
         <include refid="querywhere"/>
@@ -37,6 +40,9 @@
             <if test="r.contentId != null and r.contentId != ''">
                 and t.content_id  =  #{r.contentId}
             </if>
+            <if test="r.contentTitle != null and r.contentTitle != ''">
+                and (SELECT title from biz_content WHERE id = t.content_id) like CONCAT('%',#{r.contentTitle},'%' )
+            </if>
 
             <if test="r.userId != null and r.userId != ''">
                 and t.user_id  =  #{r.userId}
@@ -45,7 +51,9 @@
             <if test="r.id != null and r.id != ''">
                 and t.id  =  #{r.id}
             </if>
-
+            <if test="r.userName != null and r.userName != ''">
+                and (SELECT full_name from csp_sys_user WHERE id = t.user_id) like CONCAT('%',#{r.userName},'%')
+            </if>
 
         </where>
 

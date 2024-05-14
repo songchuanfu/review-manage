@@ -34,9 +34,6 @@ public class UserPoints extends BaseEntity implements Serializable {
     @ApiModelProperty(value = "获取积分")
     private Integer jfNum;
 
-    @ApiModelProperty(value = "消耗积分")
-    private Integer consumeJf;
-
     @ApiModelProperty(value = "备注")
     private String remark;
 
@@ -44,7 +41,7 @@ public class UserPoints extends BaseEntity implements Serializable {
     private Integer status;
 
     @ApiModelProperty(value = "商品编号")
-    private String goodsCode; // goods_code改为goodsCode
+    private String goodsCode;
 
     @ApiModelProperty("创建人")
     private String createBy;

@@ -43,15 +43,17 @@
 
     <sql id="querywhere">
         <where>
-            <if test="r.city != null and r.city != ''">
-                and t.city  =  #{r.city}
+            <if test="r.title != null and r.title != ''">
+                and t.title  =  #{r.title}
             </if>
 
             <if test="r.id != null and r.id != ''">
                 and t.id  =  #{r.id}
             </if>
 
-
+            <if test="r.channelId != null and r.channelId != ''">
+                and t.channel_id  =  #{r.channelId}
+            </if>
         </where>
 
     </sql>

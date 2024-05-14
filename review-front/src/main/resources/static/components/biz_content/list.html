@@ -18,12 +18,21 @@
                             <div class="layui-form-item">
                                 <div class="layui-inline">
 
-                                    <label class="layui-form-label w-auto">商品名称:</label>
+                                    <label class="layui-form-label w-auto">文章名称:</label>
                                     <div class="layui-input-inline mr10">
                                         <input id="biz_content-search-title" class="layui-input" type="text"
-                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入商品名称" maxlength="100"/>
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入文章名称" maxlength="100"/>
                                     </div>
                                 </div>
+
+                                <div class="layui-inline">
+                                    <div class="layui-input-inline mr10">
+                                        <select id="user-search-channel" name="channelId" lay-filter="user-search-channel">
+
+                                        </select>
+                                    </div>
+                                </div>
+
                                 <div class="layui-inline">
                                     <button class="layui-btn icon-btn"  id="biz_content-btn-search"  lay-submit lay-filter="biz_content-btn-search">
                                         <i class="layui-icon">&#xe615;</i>查询
@@ -74,11 +83,45 @@
     </form>
 </script>
 
+<!-- 浏览记录弹窗 -->
+<script type="text/html" id="modelDictChildItem">
+    <div  style="padding: 10px;">
+
+        <form class="layui-form" action="">
+            <div class="layui-form layui-form-collapse">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label w-auto">用户名：</label>
+                        <div class="layui-input-inline mr10">
+                            <input  name="userName" class="layui-input" type="text" placeholder="输入用户名" maxlength="100"/>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn icon-btn" lay-filter="dictItemSearchTbBas" lay-submit>
+                            <i class="layui-icon">&#xe615;</i>查询
+                        </button>
+                        <button class="layui-btn icon-btn" type="reset" id="resetDictItemId">
+                            <i class="layui-icon">&#xe666;</i>重置
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <table id="tableTbBas_dictItem" lay-filter="tableTbBas_dictItem"></table>
+
+        <div class="text-right model-form-footer">
+            <button class="layui-btn layui-btn-primary" type="button" ew-event="closeDialog">取消</button>
+        </div>
+    </div>
+</script>
+
 <!-- 表格操作列 -->
 <script type="text/html" id="biz_content-table-bar">
 
     <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="visit_record"  perm-show="biz_content-btn-add">浏览记录</a>
-
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="detail" perm-show="biz_content-btn-add">详情</a>
     <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="biz_content-btn-add">编辑</a>
   <!--  <a class="layui-btn-opt layui-btn-xs" lay-event="detail">查看</a>-->
     {{# if(d.sendStatus==0){ }}
@@ -102,6 +145,17 @@
         var laydate = layui.laydate;
         var $ = layui.jquery;
         form.render('select');
+
+        // 初始化内栏目
+        admin.req(config.ms_admin_api+ 'biz_channel/list', {}, function (res) {
+            let optionsHtml = '<option value="">请选择栏目</option>';
+            $.each(res.data, function(i, item){
+                optionsHtml += `<option value="${item.id}">${item.channelName}</option>`;
+            });
+            $('#user-search-channel').html(optionsHtml); // 设置所有选项
+            form.render('select');
+        }, 'get');
+
         // 渲染表格
         var renderTable = function (param) {
             table.render({
@@ -120,9 +174,9 @@
                 cols: [[
                     {type: 'checkbox', fixed: 'left'},
                     {field: 'channelName', title: '栏目名称'},
-                    {field: 'orgId', title: '发布组织id'},
+                    /*{field: 'orgId', title: '发布组织id'},
                     {field: 'publishTime', title: '发布时间'},
-                    {field: 'publishUserId', title: '发布人'},
+                    {field: 'publishUserId', title: '发布人'},*/
                     {field: 'title', title: '内容标题'},
                     {field: 'shortTitle', title: '简短标题'},
                     {field: 'content', title: '文章内容'},
@@ -148,13 +202,13 @@
                     /*{field: 'topTime', title: '置顶时间'},*/
                     {field: 'author', title: '作者'},
 
-                    {field: 'status', title: '内容状态', templet: function(d){
+                    /*{field: 'status', title: '内容状态', templet: function(d){
                             // 根据status的值显示不同的文本
                             return d.status === 0 ? '待审核' : '已审核';
-                        }},
+                        }},*/
                     {field: 'createBy', title: '创建人'},
                     {field: 'createTime', title: '创建时间', sort: true, width: 180},
-                    {align: 'center', toolbar: '#biz_content-table-bar', title: '操作', width: 200,fixed: 'right'}
+                    {align: 'center', toolbar: '#biz_content-table-bar', title: '操作', width: 250,fixed: 'right'}
                 ]]
             });
         };
@@ -173,7 +227,7 @@
         function getWhere() {
             var title = $('#biz_content-search-title').val();
             var where =  {};
-            where =  {title:title};
+            where =  {title:title, channelId: $('#user-search-channel').val()};
             return where;
         }
 
@@ -202,6 +256,9 @@
             }else if (layEvent === 'visit_record') {
                 // 查看浏览记录
                 visitRecord(data);
+            }else if (layEvent === 'detail') {
+                // 查看详情
+                detail(data);
             }
         });
 
@@ -226,6 +283,23 @@
             return false;
         });
 
+        // 显示详情弹窗
+        var detail = function (data) {
+            if(data) {
+                //用sessionStorage存储数据
+                sessionStorage.setItem('contentId', data.id);
+            }
+            admin.popupCenter({
+                title: '文章详情',
+                data: data,
+                area: '750px',
+                url: 'components/biz_content/detail.html',
+                finish: function () {
+                    renderTable();
+                }
+            });
+        };
+
         // 新增
         $('#biz_content-btn-add').click(function () {
             showEditModel();
@@ -235,9 +309,13 @@
         // 显示编辑弹窗
         var showEditModel = function (data) {
             var title = data ? '修改文章' : '添加文章';
+            if(data) {
+                //用sessionStorage存储数据
+                sessionStorage.setItem('contentId', data.id);
+            }
             admin.popupCenter({
                 title: title,
-                data:data,
+                data: data,
                 area: '750px',
                 url: 'components/biz_content/form.html',
                 finish: function () {
@@ -282,17 +360,17 @@
             var dictId = data.id;
             dictItemTable = layui.table;
             var form2 = layui.form;
-            admin.popupRight({
+            admin.popupCenter({
                 type: 1,
-                title: '字典列表',
-                area: '500px', //宽高
+                title: '文章统计列表',
+                area: '750px', //宽高
                 content: $('#modelDictChildItem').html(),
                 success: function() {
                     var dictItemInsTb = dictItemTable.render({
                         elem: '#tableTbBas_dictItem',
                         skin: "line",
-                        where : {"dictId" : data.id},
-                        url: config.base_server + config.ms_admin_api+ 'admin/dictItem/list',
+                        where : {"contentId" : data.id},
+                        url: config.base_server + config.ms_admin_api+ 'content_single_statistics/list',
                         page: {
                             layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
                         },
@@ -301,10 +379,12 @@
                         parseData:function(res){config.layuiAjaxSuccessBefore(res)},
                         cols: [[
                             {type: 'checkbox'},
-                            {field: 'itemKey', align: 'left',  title: '字典键值'},
-                            {field: 'itemValue', align: 'left',title: '字典名称'},
-                            {field: 'sort', align: 'left', sort: true, title: '排序'},
-                            {align: 'center', toolbar: '#dictItemtableBarTbBas', title: '操作', width: 120,fixed:'right'}
+                            {field: 'contentTitle', align: 'left',  title: '文章标题'},
+                            {field: 'userName', align: 'left',title: '用户名称'},
+                            {field: 'views', align: 'left', sort: true, title: '浏览次数'},
+                            {field: 'likes', align: 'left', sort: true, title: '点赞次数'},
+                            {field: 'comments', align: 'left', sort: true, title: '评论次数'},
+                            {field: 'shares', align: 'left', sort: true, title: '分享次数'}
                         ]]
                     });
 
@@ -325,50 +405,9 @@
                     });
 
                     $('#resetDictItemId').click(function () {
-                        var where = {itemKey: ''};
+                        var where = {userName: ''};
                         table.reload('tableTbBas_dictItem', {page: {curr: 1},where: where});
                     });
-
-                    // 添加
-                    $('#dictItemAddBtn').click(function () {
-                        showDictItemModel();
-                    });
-
-                    //监听工具条
-                    dictItemTable.on('tool(tableTbBas_dictItem)', function (obj) {
-                        var data = obj.data; //获得当前行数据
-                        var layEvent = obj.event; //获得 lay-event 对应的值
-
-                        if (layEvent === 'dictItemEdit') { // 查看
-                            showDictItemModel(data);
-                        } else if (layEvent === 'dictItemDel') { // 删除
-                            dictItemDelete(obj);
-                        }
-                    });
-
-                    // 显示表单弹窗
-                    function showDictItemModel(data) {
-                        admin.open({
-                            type: 1,
-                            title: (data ? '修改' : '添加') + '字典',
-                            area: '450px',
-                            offset: '120px',
-                            content: $('#modalDictItem').html(),
-                            success: function (layero, dIndex) {
-                                $("#dictId").val(dictId);
-                                $('#modalDictItemForm')[0].reset();
-                                $('#modalDictItemForm').attr('method', 'POST');
-                                if(data){
-                                    $('#itemKey').attr('disabled', true);
-                                }
-                                if (data) {
-                                    form.val('modalDictItemForm', data);
-                                    $('#modalDictItemForm').attr('method', 'POST');
-                                }
-                                dIndex = dIndex;
-                            }
-                        });
-                    }
                 }
             });
         }

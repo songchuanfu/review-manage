@@ -26,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -160,6 +161,21 @@ public class MakeManageController {
         } catch (Exception e) {
             return Result.failed("操作失败");
         }
+    }
+
+    // 网评任务审核
+    @ApiOperation("网评任务-审核")
+    @PostMapping({"/auditMakeManage"})
+    public Result auditMakeManage(@RequestBody @NotNull(message = "网评任务id不能为空！") String userPurchaseId, @LoginUser User user) {
+        MakeManage makeManage = this.makeManageService.getById(userPurchaseId);
+        if (makeManage == null) {
+            return Result.failed("未找到对网评任务信息");
+        }
+        makeManage.setAuditStatus("1");
+        makeManage.setAuditTime(new Date());
+        makeManage.setAuditBy(user.getId());
+        this.makeManageService.updateById(makeManage);
+        return Result.succeed("操作成功");
     }
 
 }

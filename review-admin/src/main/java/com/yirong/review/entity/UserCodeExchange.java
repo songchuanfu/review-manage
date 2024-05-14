@@ -25,7 +25,9 @@ public class UserCodeExchange extends BaseEntity implements Serializable {
     private String userId;
 
     @ApiModelProperty(value = "兑换时间 13位时间戳（转 时分秒格式）", example = "2023-03-20 10:00:00")
-    private Date exchangeTime; // 注意：这里我假设exchange_time是Date类型，你可以根据实际需要更改为Timestamp或其他类型
+    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date exchangeTime;
 
     @ApiModelProperty(value = "商品id")
     private String goodsId;

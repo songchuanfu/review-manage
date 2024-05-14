@@ -25,7 +25,16 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.apache.tomcat.embed</groupId>
+					<artifactId>tomcat-embed-core</artifactId>
+				</exclusion>
+				<!-- 根据需要排除其他Tomcat相关依赖 -->
+			</exclusions>
+
 		</dependency>
+
 		<!-- 前端页面组件 -->
 		<dependency>
 			<groupId>com.yirong.csp</groupId>

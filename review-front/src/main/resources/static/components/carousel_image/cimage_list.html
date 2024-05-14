@@ -17,16 +17,11 @@
                         <div class="layui-form layui-form-collapse">
                             <div class="layui-form-item">
                                 <div class="layui-inline">
-                                    <label class="layui-form-label w-auto">类型:</label>
-                                    <div class="layui-input-inline mr10">
-                                        <input id="carousel_image-search-type" class="layui-input" type="text"
-                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入标题类型" maxlength="100"/>
-                                    </div>
 
                                     <label class="layui-form-label w-auto">标题:</label>
                                     <div class="layui-input-inline mr10">
                                         <input id="carousel_image-search-title" class="layui-input" type="text"
-                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入标题标题" maxlength="100"/>
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入标题" maxlength="100"/>
                                     </div>
                                 </div>
                                 <div class="layui-inline">
@@ -98,15 +93,21 @@
                 done: admin.renderPerm,
                 cols: [[
                     {field: 'title', minWidth: 150, title: '标题'},
-                    {field: 'imageUrl', minWidth: 80, title: '图片'},
                     {field: 'description', minWidth: 200, title: '描述'},
-                    {field: 'carouselImagesType', minWidth: 100, title: '类型'},
-                    {field: 'enableStatus', minWidth: 100, title: '启用状态'},
+                    /*{field: 'carouselImagesType', minWidth: 100, title: '类型'},*/
+                    {field: 'enableStatus', title: '启用状态', templet: function(d){
+                            if (d.enableStatus === 0) {
+                                // 未置顶，显示置顶的按钮
+                                return '<button class="layui-btn layui-btn-xs layui-btn-warm top-btn">未启用</button>';
+                            } else {
+                                // 已置顶，显示取消置顶的按钮
+                                return '<button class="layui-btn layui-btn-xs layui-btn-normal top-btn">已启用</button>';
+                            }
+                        }},
+
                     {field: 'orderIndex', minWidth: 100, title: '排序'},
                     {field: 'createBy', minWidth: 100, title: '创建人'},
                     {field: 'createTime', minWidth: 200, title: '创建时间'},
-
-                    {field: 'enableStatus', minWidth: 80, title: '是否启用'},
                     {align: 'center', toolbar: '#carousel_image-table-bar', title: '操作', width: 200,fixed: 'right'}
                 ]]
             });

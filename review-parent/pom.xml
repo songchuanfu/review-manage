@@ -63,6 +63,7 @@
 		<javaee-api.version>6.0</javaee-api.version>
 		<jstl.version>1.2</jstl.version>
 		<jsp-api.version>2.1</jsp-api.version>
+		<tomcat.version>9.0.88</tomcat.version>
 
 		<unitils.version>2.3</unitils.version>
 
@@ -90,11 +91,11 @@
 			<!-- 自定义依赖包版本管理声明 -->
 
 			<!--数据库驱动包 -->
-			<dependency>
+			<!--<dependency>
 				<groupId>com.kingbase8</groupId>
 				<artifactId>kingbase8</artifactId>
 				<version>${kingbase8.version}</version>
-			</dependency>
+			</dependency>-->
 			<!--生成图像缩略图依赖包 -->
 			<dependency>
 				<groupId>net.coobird</groupId>
@@ -183,21 +184,27 @@
 				<version>${jsp-api.version}</version>
 				<scope>provided</scope>
 			</dependency>
+
+			<dependency>
+				<groupId>org.apache.tomcat.embed</groupId>
+				<artifactId>tomcat-embed-core</artifactId>
+				<version>${tomcat.version}</version>
+			</dependency>
 			<!-- J2EE依赖库    end -->
 
 			<!-- TongWeb 依赖包管理 -->
-			<dependency>
+			<!--<dependency>
 				<groupId>com.tongweb</groupId>
 				<artifactId>tongweb-embed</artifactId>
 				<version>${tongweb.version}</version>
-			</dependency>
+			</dependency>-->
 			<!--<dependency>-->
 				<!--<groupId>com.tongweb</groupId>-->
 				<!--<artifactId>tongweb-gmssl</artifactId>-->
 				<!--<version>1.0.0</version>-->
 			<!--</dependency>-->
 
-			<dependency>
+			<!--<dependency>
 				<groupId>com.tongweb.springboot</groupId>
 				<artifactId>tongweb-spring-boot-starter</artifactId>
 				<version>${tongweb.spring-boot.version}</version>
@@ -206,7 +213,7 @@
 				<groupId>com.tongweb.springboot</groupId>
 				<artifactId>tongweb-spring-boot-websocket</artifactId>
 				<version>${tongweb.spring-boot.version}</version>
-			</dependency>
+			</dependency>-->
 
 
 			<!--<dependency>-->

@@ -1,5 +1,6 @@
 package com.yirong.review.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.yirong.csp.common.entity.BaseEntity;
@@ -25,6 +26,10 @@ public class ContentSingleStatistics extends BaseEntity implements Serializable 
 
     @ApiModelProperty(value = "用户id")
     private String userId;
+
+    @ApiModelProperty(value = "用户名")
+    @TableField(exist = false)
+    private String userName;
 
     @ApiModelProperty(value = "内容标题", example = "这是一篇示例文章")
     private String contentTitle;

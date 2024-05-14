@@ -9,10 +9,10 @@ spring:
        cache: false
        servlet:
          content-type: text/html
-         
+
 server:
   port: 19301
-  tongweb:
-    license:
-      type: file
-      path: /root/TongWeb7.0/license.dat
+#  tongweb:
+#    license:
+#      type: file
+#      path: /root/TongWeb7.0/license.dat

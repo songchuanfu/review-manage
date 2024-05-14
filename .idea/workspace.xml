@@ -4,56 +4,46 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cf34ee2c-69f8-4944-a434-e3cf07a20198" name="更改" comment="feat: 增加用户积分功能相关接口">
-      <change afterPath="$PROJECT_DIR$/doc/网评员系统ui需求.docx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/doc/网评员系统需求评估.xlsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/doc/需求规格说明书 - 示例.docx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/BizChannelController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/BizContentController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/BizContentFileController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/ContentSingleStatisticsController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/BizChannelDao.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/BizContentDao.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/BizContentFileDao.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/ContentSingleStatisticsDao.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/BizChannel.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/BizContent.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/BizContentFile.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/ContentSingleStatistics.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IBizChannelService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IBizContentFileService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IBizContentService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IContentSingleStatisticsService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/BizChannelServiceImpl.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/BizContentFileServiceImpl.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/BizContentServiceImpl.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/ContentSingleStatisticsImpl.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/BizChannelMapper.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/BizContentMapper.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/ContentSingleStatisticsMapper.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_channel/form.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_channel/list.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_content/form.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_content/list.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/content_single_statistics/form.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/content_single_statistics/list.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_points/form.html" afterDir="false" />
+    <list default="true" id="cf34ee2c-69f8-4944-a434-e3cf07a20198" name="更改" comment="feat: 增加内容创作模块">
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/BizUserPurchaseInfoController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/dao/BizUserPurchaseInfoDao.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/BizUserPurchaseInfo.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/dto/BizUserPurchaseDeliverDTO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/IBizUserPurchaseInfoService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/BizUserPurchaseInfoServiceImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/BizUserPurchaseInfoMapper.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_content/detail.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_purchase/form.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_purchase/list.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_purchase/ship_form.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application.pid" beforeDir="false" afterPath="$PROJECT_DIR$/application.pid" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/doc/网评员需求说明书.docx" beforeDir="false" afterPath="$PROJECT_DIR$/doc/网评员需求说明书.docx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/logs/auth-server.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/auth-server.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/logs/csp.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/csp.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/ContentSingleStatisticsController.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/BizContentStatisticsController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/MakeManageController.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/MakeManageController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/TaskManageController.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/TaskManageController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/UserCodeExchangeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/controller/UserCodeExchangeController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/TaskManage.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/TaskManage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/ContentSingleStatistics.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/ContentSingleStatistics.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/MakeManage.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/MakeManage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/UserCodeExchange.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/UserCodeExchange.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/UserPoints.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/entity/UserPoints.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/UserCodeExchangeServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/service/impl/UserCodeExchangeServiceImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/config/application-csp-swagger.yml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/config/application-csp-swagger.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/TaskManageMapper.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/TaskManageMapper.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/UserCodeExchangeMapper.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/UserCodeExchangeMapper.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/UserPointsMapper.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/UserPointsMapper.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/account/accountList.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/account/accountList.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/task/publishTaskList.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/task/publishTaskList.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/BizContentMapper.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/BizContentMapper.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/ContentSingleStatisticsMapper.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-admin/src/main/resources/mapper/mysql/ContentSingleStatisticsMapper.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/config/application-review-front.yml" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/config/application-review-front.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_content/form.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_content/form.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_content/list.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/biz_content/list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/carousel_image/cimage_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/carousel_image/cimage_form.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/carousel_image/cimage_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/carousel_image/cimage_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/content_single_statistics/list.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/content_single_statistics/list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/makeTask/makeTaskList.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/makeTask/makeTaskList.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_code_exchange/list.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_code_exchange/list.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_code_exchange/queryUserPointTotal.html" beforeDir="false" afterPath="$PROJECT_DIR$/review-front/src/main/resources/static/components/user_points/list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-parent/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-parent/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/review-parent/review-web-parent/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/review-parent/review-web-parent/pom.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -120,56 +110,57 @@
     <option name="showLibraryContents" value="true" />
     <option name="showModules" value="false" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "DefaultHtmlFileTemplate": "HTML File",
-    "Downloaded.Files.Path": "D:\\2024\\rywl\\project_code\\project_lib",
-    "Downloaded.Files.Path.Enabled": "true",
-    "JUnit.Test.test.executor": "Debug",
-    "JUnit.UserPoint.executor": "Debug",
-    "JUnit.UserPoint.test.executor": "Debug",
-    "Maven.review-admin [clean].executor": "Run",
-    "Maven.review-java-parent [clean].executor": "Run",
-    "Maven.review-parent [clean].executor": "Run",
-    "Maven.review-web-parent [clean].executor": "Run",
-    "Repository.Attach.Annotations": "false",
-    "Repository.Attach.JavaDocs": "false",
-    "Repository.Attach.Sources": "false",
-    "RequestMappingsPanelOrder0": "0",
-    "RequestMappingsPanelOrder1": "1",
-    "RequestMappingsPanelWidth0": "75",
-    "RequestMappingsPanelWidth1": "75",
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "Spring Boot.ReviewAdminApplication.executor": "Debug",
-    "Spring Boot.ReviewFrontApplication.executor": "Debug",
-    "WebServerToolWindowFactoryState": "false",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "D:/2024/rywl/project_code/review-manage-plus_2/review-admin/src/main/resources/mapper/mysql",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "SDKs",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.46516007",
-    "settings.editor.selected.configurable": "MavenSettings",
-    "spring.configuration.checksum": "2aad29764cfb5db9555804a70d75e6e2",
-    "ts.external.directory.path": "D:\\Program Files\\JetBrains\\IntelliJ IDEA 2024.1\\plugins\\javascript-impl\\jsLanguageServicesImpl\\external",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;Downloaded.Files.Path&quot;: &quot;D:\\2024\\rywl\\project_code\\project_lib&quot;,
+    &quot;Downloaded.Files.Path.Enabled&quot;: &quot;true&quot;,
+    &quot;JUnit.Test.test.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.UserPoint.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.UserPoint.test.executor&quot;: &quot;Debug&quot;,
+    &quot;Maven.review-admin [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.review-java-parent [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.review-parent [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.review-parent [deploy].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.review-web-parent [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Repository.Attach.Annotations&quot;: &quot;false&quot;,
+    &quot;Repository.Attach.JavaDocs&quot;: &quot;false&quot;,
+    &quot;Repository.Attach.Sources&quot;: &quot;false&quot;,
+    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
+    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
+    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
+    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;Spring Boot.ReviewAdminApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.ReviewFrontApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/2024/rywl/project_code/review-manage-plus_2/review-front/src/main/resources/static/components/user_purchase&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.46516007&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;project.propVCSSupport.CommitDialog&quot;,
+    &quot;spring.configuration.checksum&quot;: &quot;2aad29764cfb5db9555804a70d75e6e2&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;D:\\Program Files\\JetBrains\\IntelliJ IDEA 2024.1\\plugins\\javascript-impl\\jsLanguageServicesImpl\\external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="ReactorSettings">
     <option name="notificationShown" value="true" />
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components\user_purchase" />
       <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-admin\src\main\resources\mapper\mysql" />
       <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components" />
+      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components\biz_content" />
       <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components\user_code_exchange" />
-      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-front\src\main\resources\static\components\task" />
-      <recent name="D:\2024\rywl\project_code\review-manage-plus_2\doc" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\2024\rywl\project_code\review-manage-plus_2\review-uniapp\pages\setting\auth" />
@@ -178,11 +169,11 @@
       <recent name="com.yirong.review" />
     </key>
     <key name="CopyClassDialog.RECENTS_KEY">
-      <recent name="com.yirong.review.dao" />
+      <recent name="com.yirong.review.entity.dto" />
+      <recent name="com.yirong.review.controller" />
       <recent name="com.yirong.review.service.impl" />
       <recent name="com.yirong.review.service" />
-      <recent name="com.yirong.review.controller" />
-      <recent name="com.yirong.review.entity" />
+      <recent name="com.yirong.review.dao" />
     </key>
   </component>
   <component name="RunDashboard">
@@ -193,7 +184,7 @@
       </set>
     </option>
   </component>
-  <component name="RunManager" selected="JUnit.Test.test">
+  <component name="RunManager" selected="Spring Boot.ReviewFrontApplication">
     <configuration default="true" type="Applet">
       <option name="POLICY_FILE" value="$APPLICATION_HOME_DIR$/bin/appletviewer.policy" />
       <method v="2">
@@ -339,8 +330,8 @@
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Spring Boot.ReviewAdminApplication" />
         <item itemvalue="Spring Boot.ReviewFrontApplication" />
+        <item itemvalue="Spring Boot.ReviewAdminApplication" />
         <item itemvalue="JUnit.Test.test" />
         <item itemvalue="JUnit.UserPoint.test" />
         <item itemvalue="JUnit.UserPoint" />
@@ -473,7 +464,15 @@
       <workItem from="1715273017354" duration="2209000" />
       <workItem from="1715301211055" duration="14816000" />
       <workItem from="1715331495181" duration="6010000" />
-      <workItem from="1715387674174" duration="27601000" />
+      <workItem from="1715387674174" duration="27827000" />
+      <workItem from="1715497399639" duration="727000" />
+      <workItem from="1715561187861" duration="21383000" />
+      <workItem from="1715590858082" duration="1922000" />
+      <workItem from="1715647919025" duration="6332000" />
+      <workItem from="1715654539282" duration="374000" />
+      <workItem from="1715655002349" duration="496000" />
+      <workItem from="1715655506981" duration="12345000" />
+      <workItem from="1715676121682" duration="5086000" />
     </task>
     <task id="LOCAL-00001" summary="feat: 新增重写获取用户信息返回完整用户单位信息">
       <created>1711268595191</created>
@@ -560,7 +559,15 @@
       <option name="project" value="LOCAL" />
       <updated>1715307069679</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="feat: 增加内容创作模块">
+      <option name="closed" value="true" />
+      <created>1715422397254</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1715422397255</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -599,6 +606,7 @@
   <component name="Vcs.Log.Tabs.Properties">
     <option name="OPEN_GENERIC_TABS">
       <map>
+        <entry key="2a1d366b-1acd-4096-adfa-22135bb4071e" value="TOOL_WINDOW" />
         <entry key="5c4175a4-3a57-40c0-a10b-8ec1a206c0f6" value="TOOL_WINDOW" />
         <entry key="6da382cd-6232-4308-a389-b03c80a80ef5" value="TOOL_WINDOW" />
         <entry key="a5cae906-d2b0-4a68-8e74-ded6316b23f8" value="TOOL_WINDOW" />
@@ -607,6 +615,31 @@
     </option>
     <option name="TAB_STATES">
       <map>
+        <entry key="2a1d366b-1acd-4096-adfa-22135bb4071e">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="HEAD" />
+                      </list>
+                    </value>
+                  </entry>
+                  <entry key="roots">
+                    <value>
+                      <list>
+                        <option value="$PROJECT_DIR$" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+              <option name="SHOW_ONLY_AFFECTED_CHANGES" value="true" />
+            </State>
+          </value>
+        </entry>
         <entry key="5c4175a4-3a57-40c0-a10b-8ec1a206c0f6">
           <value>
             <State>
@@ -727,7 +760,8 @@
     <MESSAGE value="fix: 去除多余代码" />
     <MESSAGE value="feat: 增加用户认证接口和界面功能" />
     <MESSAGE value="feat: 增加用户积分功能相关接口" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: 增加用户积分功能相关接口" />
+    <MESSAGE value="feat: 增加内容创作模块" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: 增加内容创作模块" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

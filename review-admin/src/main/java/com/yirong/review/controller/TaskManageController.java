@@ -30,6 +30,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.constraints.NotNull;
 import java.util.*;
 
 /**
@@ -245,6 +246,21 @@ public class TaskManageController {
             log.error("审核异常（" +id +"）",e);
             return Result.failed("审核异常");
         }
+    }
+
+    // 制作任务审核
+    @ApiOperation("制作任务审核-审核")
+    @PostMapping({"/auditMakeManage"})
+    public Result auditMakeManage(@RequestBody @NotNull(message = "制作任务id不能为空！") String userPurchaseId, @LoginUser User user) {
+        TaskManage taskManage = this.taskManageService.getById(userPurchaseId);
+        if (taskManage == null) {
+            return Result.failed("未找到对制作任务信息");
+        }
+        taskManage.setAuditStatus("1");
+        taskManage.setAuditTime(new Date());
+        taskManage.setAuditBy(user.getId());
+        this.taskManageService.updateById(taskManage);
+        return Result.succeed("操作成功");
     }
 
 

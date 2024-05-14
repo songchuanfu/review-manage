@@ -51,13 +51,13 @@ public class UserCodeExchangeServiceImpl extends BaseServiceImpl<UserCodeExchang
     }
 
     @Transactional
-    @CspOperLog(description = "新增KOL信息信息",eventType = EventTypeEnum.SYS,operEvent = OperEventEnum.ADD)
+    @CspOperLog(description = "新增商品兑换信息",eventType = EventTypeEnum.SYS,operEvent = OperEventEnum.ADD)
     public void saveUserCodeExchange(UserCodeExchange UserCodeExchange) {
         this.UserCodeExchangeDao.insert(UserCodeExchange);
     }
 
     @Transactional
-    @CspOperLog(description = "修改KOL信息信息",eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.EDITOR)
+    @CspOperLog(description = "修改商品兑换信息",eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.EDITOR)
     public boolean upDateUserCodeExchange(UserCodeExchange UserCodeExchange) {
         this.UserCodeExchangeDao.updateById(UserCodeExchange);
         return true;

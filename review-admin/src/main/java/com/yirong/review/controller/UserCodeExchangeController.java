@@ -56,8 +56,8 @@ public class UserCodeExchangeController extends BaseController {
         return VerifyUtil.lenCheck(params.get("title"), 100) ? PageResult.failed("标题长度超过100字符！") : this.UserCodeExchangeService.listData(params);
     }
 
-    @ApiOperation("用户商品兑换情况表")
-    @PostMapping({"/pointsExchange"})
+    @ApiOperation("新增记录-用户商品兑换情况")
+    @PostMapping({"/putPointsExchange"})
     public Result saveOrUpdateUserCodeExchange(@RequestBody @Valid UserCodeExchange UserCodeExchange, @LoginUser User user) {
         if (StringUtils.isBlank(UserCodeExchange.getId())) {
             UserCodeExchange.setCreateBy(user.getId());

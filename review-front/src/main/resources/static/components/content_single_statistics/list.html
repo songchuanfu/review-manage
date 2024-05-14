@@ -17,10 +17,16 @@
                         <div class="layui-form layui-form-collapse">
                             <div class="layui-form-item">
                                 <div class="layui-inline">
-                                    <label class="layui-form-label w-auto">文章名称:</label>
+                                    <label class="layui-form-label w-auto">文章标题:</label>
                                     <div class="layui-input-inline mr10">
-                                        <input id="content_single_statistics-search-type" class="layui-input" type="text"
-                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入文章名称" maxlength="100"/>
+                                        <input id="content_single_statistics-search-contentTitle" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入文章标题" maxlength="100"/>
+                                    </div>
+
+                                    <label class="layui-form-label w-auto">用户名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="content_single_statistics-search-userName" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入用户名称" maxlength="100"/>
                                     </div>
 
                                 </div>
@@ -36,11 +42,11 @@
                         </div>
                     </form>
 
-                    <div class="layui-toolbar">
+                    <!--<div class="layui-toolbar">
                         <div class="layui-inline">
                             <button class="layui-btn icon-btn layui-btn-perm" id="content_single_statistics-btn-add" perm-show="content_single_statistics-btn-add"><i class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>新增</button>
                         </div>
-                    </div>
+                    </div>-->
 
                     <!-- 数据表格 -->
                     <table class="layui-table" id="content_single_statistics-table" lay-filter="content_single_statistics-table"></table>
@@ -92,19 +98,12 @@
                 parseData:function(res){config.layuiAjaxSuccessBefore(res)},
                 done: admin.renderPerm,
                 cols: [[
-                    {field: 'channelName', title: '栏目名称'},
-                    {field: 'sortNum', title: '排序', sort: true},
-                    {field: 'deletedFlag', title: '是否启用', templet: function(d){
-                            if (d.deletedFlag === 0) {
-                                return '<button class="layui-btn layui-btn-xs layui-btn-warm top-btn">未启用</button>';
-                            } else {
-                                return '<button class="layui-btn layui-btn-xs layui-btn-normal top-btn">已启用</button>';
-                            }
-                        }},
-                    {field: 'createBy', minWidth: 100, title: '创建人'},
-                    {field: 'createTime', minWidth: 200, title: '创建时间'},
-
-                    {align: 'center', toolbar: '#content_single_statistics-table-bar', title: '操作', width: 200,fixed: 'right'}
+                    {field: 'contentTitle', align: 'left',  title: '文章标题'},
+                    {field: 'userName', align: 'left',title: '用户名称'},
+                    {field: 'views', align: 'left', sort: true, title: '浏览次数'},
+                    {field: 'likes', align: 'left', sort: true, title: '点赞次数'},
+                    {field: 'comments', align: 'left', sort: true, title: '评论次数'},
+                    {field: 'shares', align: 'left', sort: true, title: '分享次数'}
                 ]]
             });
         };
@@ -121,9 +120,10 @@
         });
 
         function getWhere() {
-            var title = $('#content_single_statistics-search-title').val();
+            var contentTitle = $('#content_single_statistics-search-contentTitle').val();
+            var userName = $('#content_single_statistics-search-userName').val();
             var where =  {};
-            where =  {title:title};
+            where =  {contentTitle:contentTitle,userName:userName};
             return where;
         }
 
