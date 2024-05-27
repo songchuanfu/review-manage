@@ -2,7 +2,7 @@
 # 配置文件加密key(加密的salt)
 jasypt:
   encryptor:
-    password: csp
+    password: ENC(ad90987e5519134535d20b866e1ee9fe)
     algorithm: PBEWithMD5AndDES
     iv-generator-classname: org.jasypt.iv.NoIvGenerator
     

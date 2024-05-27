@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.BizContentDao">
+
+    <select id="findList" resultType="com.yirong.review.entity.BizContent">
+
+        SELECT t.id, t.head_imag,
+        t.channel_id,
+        (SELECT channel_name from biz_channel WHERE id = t.channel_id) channelName,
+        t.org_id,
+        t.publish_time,
+        t.publish_user_id,
+        t.title,
+        t.short_title,
+        t.content,
+        t.secret_id,
+        t.status,
+        t.born_type,
+        t.sort_num,
+        t.top_status,
+        t.top_time, t.content_source_name,
+        t.author,
+        (SELECT full_name from csp_sys_user WHERE id = t.create_by) create_by,
+        t.create_time
+        FROM biz_content t
+        <include refid="querywhere"/>
+        order by t.create_time desc
+    </select>
+
+
+    <select id="findMakeExecuteBackList" resultType="com.yirong.review.entity.BizContent">
+        SELECT t.* FROM rm_make_manage t  LEFT JOIN rm_make_execute e ON t.id = e.make_id
+        <include refid="querywhere"/>
+        <if test="r.groupIdList!=null">
+            and e.group_id in
+            <foreach collection="r.groupIdList" item="groupId" index="index" open="(" close=")" separator=",">
+                #{groupId}
+            </foreach>
+        </if>
+
+        order by t.create_time desc
+    </select>
+
+    <sql id="querywhere"> 
+        <where>
+            <if test="r.title != null and r.title != ''">
+                and t.title  =  #{r.title}
+            </if>
+
+            <if test="r.id != null and r.id != ''">
+                and t.id  =  #{r.id}
+            </if>
+
+            <if test="r.channelId != null and r.channelId != ''">
+                and t.channel_id  =  #{r.channelId}
+            </if>
+
+            <if test="r.topStatus != null and r.topStatus != ''">
+                and t.top_status  =  #{r.topStatus}
+            </if>
+        </where>
+
+    </sql>
+
+
+</mapper>

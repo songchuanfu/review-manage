@@ -148,6 +148,10 @@ public class MakeManage extends BaseEntity {
     @TableField(exist = false)
     private String backUserName;
 
+    @ApiModelProperty(value = "执行人Id")
+    @TableField(exist = false)
+    private String userId;
+
     @ApiModelProperty(value = "执行任务链接")
     @TableField(exist = false)
     private String taskUrl;
@@ -162,4 +166,5 @@ public class MakeManage extends BaseEntity {
     @TableField(exist = false)
     @ApiModelProperty(value = "发布id")
     private String publishId;
+    
 }

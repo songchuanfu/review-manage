@@ -15,7 +15,7 @@ import java.util.List;
 
 @Data
 @TableName("biz_content")
-@ApiModel(value = "biz_content", description = "内容主体表")
+@ApiModel(value = "文章管理biz_content", description = "内容主体表")
 public class BizContent extends BaseEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -33,6 +33,8 @@ public class BizContent extends BaseEntity implements Serializable {
     @ApiModelProperty(value = "发布组织id")
     private String orgId;
 
+    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "发布时间")
     private Date publishTime;
 
@@ -64,6 +66,8 @@ public class BizContent extends BaseEntity implements Serializable {
     private Integer topStatus;
 
     @ApiModelProperty(value = "置顶时间")
+    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date topTime;
 
     @ApiModelProperty(value = "内容来源id")

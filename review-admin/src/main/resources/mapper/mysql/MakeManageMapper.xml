@@ -24,6 +24,9 @@
 
     <sql id="querywhere">
         <where>
+            <if test="r.taskType != null and r.taskType != ''">
+                and t.task_type  =  #{r.taskType}
+            </if>
             <if test="r.province != null and r.province != ''">
                 and t.province  =  #{r.province}
             </if>
@@ -74,6 +77,10 @@
 
             <if test="r.createBy != null and r.createBy != ''">
                 and t.create_by  =  #{r.createBy}
+            </if>
+
+            <if test="r.auditStatus != null and r.auditStatus != ''">
+                and t.audit_status  =  #{r.auditStatus}
             </if>
 
         </where>

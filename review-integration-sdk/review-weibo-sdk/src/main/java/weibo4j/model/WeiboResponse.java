@@ -50,8 +50,8 @@ import java.util.TimeZone;
  * Super class of Weibo Response objects.
  * 
  * @see weibo4j.DirectMessage
- * @see weibo4j.model.Status
- * @see weibo4j.model.User
+ * @see Status
+ * @see User
  * @author Yusuke Yamamoto - yusuke at mac.com
  */
 public class WeiboResponse implements java.io.Serializable {

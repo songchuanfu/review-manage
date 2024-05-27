@@ -7,17 +7,27 @@
         SELECT t.id,
         t.content_id,
         (SELECT title from biz_content WHERE id = t.content_id) content_title,
-        t.content_title, t.publish_time,
+        t.publish_time,
         t.views,
-        t.visitors,
+        count(t.content_id) visitors,
         t.likes,
         t.comments,
         t.user_id,
         t.shares,
+        t.push_count,
         (SELECT full_name from csp_sys_user WHERE id = t.user_id) user_name,
         t.create_time
-        FROM biz_content_single_statistics t
+        FROM biz_content_single_statistics t 
         <include refid="querywhere"/>
+
+        <if test="r.visitRecord == null">
+            GROUP BY t.content_id
+        </if>
+
+        <if test="r.visitRecord != null and r.visitRecord != '' ">
+            GROUP BY t.user_id
+        </if>
+        
         order by t.create_time desc
     </select>
 
@@ -58,6 +68,42 @@
         </where>
 
     </sql>
+
+    <select id="queryContentByOrgList" resultType="com.yirong.review.entity.vo.ContentByOrgVO">
+        SELECT(SELECT t1.name FROM csp_sys_org t1 WHERE t1.code = t.org_id) orgName, 
+              count(*) contentPushTotal,
+              (SELECT t2.full_name FROM csp_sys_user t2 WHERE t2.id = t.create_by) userName
+        FROM biz_content t
+        GROUP BY t.org_id
+        ORDER BY contentPushTotal desc
+    </select>
+    
+    <select id="queryContentOrderList" resultType="com.yirong.review.entity.vo.ContentOrderVO">
+        SELECT ifnull((SELECT t1.views FROM biz_content_single_statistics t1 WHERE t1.content_id = t.id GROUP BY t1.content_id), 0)  views,
+               t.title contentTitle,
+               t.create_time,
+               (SELECT t2.channel_name  FROM biz_channel t2 WHERE t2.id = t.channel_id) channelName
+        FROM biz_content t
+        <where>
+            <if test="r.channelId !=null and r.channelId != '' ">
+                and t.channel_id  =  #{r.channelId}
+            </if>
+        </where>
+        
+        GROUP BY t.id
+        ORDER BY views desc
+    </select>
+    
+    <select id="queryContentTotal" resultType="com.yirong.review.entity.vo.ContentTotal">
+        SELECT  sum(t.views) views,
+                sum(t.visitors) visitors,
+                sum(t.likes) likes,
+                sum(t.comments) comments,
+                sum(t.shares) shares,
+                sum(t.push_count) pushCount
+        FROM biz_content_single_statistics t
+
+    </select>
 
 
 </mapper>

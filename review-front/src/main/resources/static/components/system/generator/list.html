@@ -75,10 +75,12 @@
         var $ = layui.jquery;
         var signUtils = layui.signUtils;
 
+        alert(config.base_server + config.ms_admin_api)
         // 渲染表格
         table.render({
             elem: '#generator-table',
-            url: config.ms_generator_api  + 'generator/list',
+            // url: config.ms_generator_api  + 'generator/list',
+            url: config.base_server + config.ms_admin_api+ 'generator/list',
             method: 'GET',
             headers:{'Authorization': 'Bearer ' + config.getToken().access_token},
             page: true,

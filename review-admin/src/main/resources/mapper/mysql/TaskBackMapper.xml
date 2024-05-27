@@ -143,5 +143,127 @@
       delete from ${excuteBackTable} where id = #{id}
     </delete>
 
+    <select id="findList" resultType="com.yirong.review.entity.TaskBack">
 
+        SELECT t2.*, 
+               t1.task_id, t1.execute_id, t1.user_id, t1.user_name, t1.unit_id, t1.dept_id, t1.back_status, t1.back_status, t1.score_flag, t1.score
+        FROM rm_task_execute_back t1
+        left join rm_task_manage t2
+        ON t1.task_id = t2.id
+        
+        <where>
+            <if test="f.taskId != null and f.taskId != ''">
+                and t1.task_id = #{f.taskId}
+            </if>
+            <if test="f.executeId != null and f.executeId != ''">
+                and t1.execute_id = #{f.executeId}
+            </if>
+            <if test="f.userId != null and f.userId != ''">
+                and t1.user_id = #{f.userId}
+            </if>
+            <if test="f.userName != null and f.userName != ''">
+                and t1.user_name = #{f.userName}
+            </if>
+            <if test="f.unitId != null and f.unitId != ''">
+                and t1.unit_id = #{f.unitId}
+            </if>
+            <if test="f.deptId != null and f.deptId != ''">
+                and t1.dept_id = #{f.deptId}
+            </if>
+            <if test="f.backStatus != null and f.backStatus != ''">
+                and t1.back_status = #{f.backStatus}
+            </if>
+            <if test="f.scoreFlag != null and f.scoreFlag != ''">
+                and t1.score_flag = #{f.scoreFlag}
+            </if>
+        
+            <if test="f.expireStatus != null ">
+                and date_sub(t2.end_time, INTERVAL 3 DAY) &lt;= curdate() AND t2.id NOT IN (SELECT t1.data_record_id  FROM biz_announcement_record t1)
+            </if>
+           
+        </where>
+        
+        order by t1.create_time desc
+    </select>
+    
+	<select id="personList" resultType="com.yirong.review.entity.TaskBack">
+
+        SELECT b.*, count(1) taskNum, count(1) doneNum, count(1) todoNum FROM rm_task_execute_back b,rm_task_manage m 
+        
+        <where>
+            b.task_id=m.id AND m.del_flag = '0' AND m.publish_status='1'
+            
+            <if test="r.unitId != null and r.unitId != ''">
+                and b.unit_id in
+                <foreach collection="r.unitId" item="str" index="index" open="(" close=")" separator=",">
+                    #{str}
+                </foreach>
+            </if>
+            <if test="r.userName != null and r.userName != ''">
+                and (SELECT full_name from csp_sys_user WHERE id = b.user_id) like CONCAT('%',#{r.userName},'%')
+            </if>
+            <if test="r.userId != null and r.userId != ''">
+                and b.user_id in
+                <foreach collection="r.userId" item="str" index="index" open="(" close=")" separator=",">
+                    #{str}
+                </foreach>
+            </if>
+            <if test="r.title != null and r.title != ''">
+                and m.title = #{r.title}
+            </if>
+            
+            <if test="r.backStatus != null and r.backStatus != ''">
+                AND b.back_status = #{r.backStatus}
+            </if>
+
+            <if test="r.beginTime != null and r.beginTime != '' and r.endTime != null and r.endTime != '' ">
+                and m.publish_time between #{r.beginTime} and #{r.endTime}
+            </if>
+        </where>
+        <if test="r.unitIdGroupStatus != null and r.unitIdGroupStatus != ''">
+            GROUP BY b.user_id
+        </if>                                                                                                 
+        GROUP BY b.user_id
+        
+    </select>
+
+    <select id="personListGroupUnitId" resultType="com.yirong.review.entity.TaskBack">
+
+        SELECT b.*, count(1) taskNum, count(1) doneNum, count(1) todoNum FROM rm_task_execute_back b,rm_task_manage m
+
+        <where>
+            b.task_id=m.id AND m.del_flag = '0' AND m.publish_status='1'
+
+            <if test="r.unitId != null and r.unitId != ''">
+                and b.unit_id in
+                <foreach collection="r.unitId" item="str" index="index" open="(" close=")" separator=",">
+                    #{str}
+                </foreach>
+            </if>
+            <if test="r.userName != null and r.userName != ''">
+                and (SELECT full_name from csp_sys_user WHERE id = b.user_id) like CONCAT('%',#{r.userName},'%')
+            </if>
+            <if test="r.userId != null and r.userId != ''">
+                and b.user_id in
+                <foreach collection="r.userId" item="str" index="index" open="(" close=")" separator=",">
+                    #{str}
+                </foreach>
+            </if>
+            <if test="r.title != null and r.title != ''">
+                and m.title = #{r.title}
+            </if>
+
+            <if test="r.backStatus != null and r.backStatus != ''">
+                AND b.back_status = #{r.backStatus}
+            </if>
+
+            <if test="r.beginTime != null and r.beginTime != '' and r.endTime != null and r.endTime != '' ">
+                and m.publish_time between #{r.beginTime} and #{r.endTime}
+            </if>
+        </where>
+
+        GROUP BY b.unit_id
+
+    </select>
+    
 </mapper>

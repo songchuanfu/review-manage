@@ -2,12 +2,12 @@
 spring:
   datasource:
     #url: jdbc:mysql://27.196.143.14:13306/review_admin
-    url: jdbc:mysql://192.168.11.140:3306/review_admin
+    url: jdbc:mysql://27.196.43.127:13306/review_admin
     #username: medium
     username: root
     # Jasypt加密 可到common中找到JasyptUtil加解密工具类生成加密结果 格式为ENC(加密结果)
     #password: My@mgryp2275
-    password: 123456
+    password: yfeb_2020
     # mysql驱动
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 隔离网闸数据库驱动

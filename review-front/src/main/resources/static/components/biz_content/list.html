@@ -27,8 +27,16 @@
 
                                 <div class="layui-inline">
                                     <div class="layui-input-inline mr10">
-                                        <select id="user-search-channel" name="channelId" lay-filter="user-search-channel">
+                                        <select id="user-search-channel" name="channelId" lay-filter="user-search-channel"></select>
+                                    </div>
+                                </div>
 
+                                <div class="layui-inline">
+                                    <div class="layui-input-inline mr10">
+                                        <select id='topStatus' name='topStatus'>
+                                            <option value="">是否置顶</option>
+                                            <option value="1">是</option>
+                                            <option value="0">否</option>
                                         </select>
                                     </div>
                                 </div>
@@ -166,6 +174,8 @@
                 page: {
                     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
                 },
+                defaultToolbar : [ 'filter', 'print', 'exports'],
+                toolbar: '#biz_content-table',
                 autoSort:false,
                 cellMinWidth: 100,
                 headers:config.getAjaxHeadersJo(),
@@ -227,7 +237,7 @@
         function getWhere() {
             var title = $('#biz_content-search-title').val();
             var where =  {};
-            where =  {title:title, channelId: $('#user-search-channel').val()};
+            where =  {title:title, channelId: $('#user-search-channel').val(), topStatus: $('#topStatus').val()};
             return where;
         }
 
@@ -363,13 +373,13 @@
             admin.popupCenter({
                 type: 1,
                 title: '文章统计列表',
-                area: '750px', //宽高
+                area: '870px', //宽高
                 content: $('#modelDictChildItem').html(),
                 success: function() {
                     var dictItemInsTb = dictItemTable.render({
                         elem: '#tableTbBas_dictItem',
                         skin: "line",
-                        where : {"contentId" : data.id},
+                        where : {"contentId" : data.id, "visitRecord": "1"},
                         url: config.base_server + config.ms_admin_api+ 'content_single_statistics/list',
                         page: {
                             layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
@@ -379,12 +389,15 @@
                         parseData:function(res){config.layuiAjaxSuccessBefore(res)},
                         cols: [[
                             {type: 'checkbox'},
-                            {field: 'contentTitle', align: 'left',  title: '文章标题'},
+                            {field: 'contentTitle', align: 'left',  title: '文章标题', minWidth: 200},
                             {field: 'userName', align: 'left',title: '用户名称'},
-                            {field: 'views', align: 'left', sort: true, title: '浏览次数'},
-                            {field: 'likes', align: 'left', sort: true, title: '点赞次数'},
-                            {field: 'comments', align: 'left', sort: true, title: '评论次数'},
-                            {field: 'shares', align: 'left', sort: true, title: '分享次数'}
+                            {field: 'views', align: 'left', sort: true, title: '浏览数'},
+                            /*{field: 'visitors', align: 'center', sort: true, title: '访客数'},*/
+                            {field: 'likes', align: 'left', sort: true, title: '点赞数'},
+                            {field: 'shares', align: 'left', sort: true, title: '分享数'},
+                            {field: 'comments', align: 'left', sort: true, title: '评论数'},
+                            {field: 'pushCount', align: 'center', sort: true, title: '转发数'}
+                            
                         ]]
                     });
 

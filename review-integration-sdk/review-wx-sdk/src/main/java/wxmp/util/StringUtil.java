@@ -2,12 +2,16 @@ package wxmp.util;
 
 
 import org.apache.commons.lang3.StringUtils;
-import org.jsoup.Jsoup;
-import org.jsoup.safety.Whitelist;
 
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Vector;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -38,7 +42,9 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static int getInt(Object val){
-		if(val == null) return -1;
+		if(val == null) {
+			return -1;
+		}
 		return getInt(val.toString(),-1);
 	}
 	/**
@@ -101,7 +107,9 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static boolean getBoolean(String val, boolean def){
-		if(ValidateUtil.isNull(val))return def;
+		if(ValidateUtil.isNull(val)) {
+			return def;
+		}
 		try{
 			return Boolean.parseBoolean(val);
 		}catch(Exception e){
@@ -256,7 +264,9 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static List<String> tokenize(String sIn, String sTokenizer) {
-		if(ValidateUtil.isNull(sIn))return new Vector<String>();
+		if(ValidateUtil.isNull(sIn)) {
+			return new Vector<String>();
+		}
         Vector<String> vToken = new Vector<String>();
         int nOffset = 0;
         int nOffset1 = 0;
@@ -289,15 +299,15 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static String[] tokenizeToArray(String sIn, String sTokenizer) {
-	        if(ValidateUtil.isNull(sIn)){
-	        	return new String[0];
-	        }
-			List<String> vToken = tokenize(sIn, sTokenizer);
-	        String[] tokenArray = new String[vToken.size()];
-	        for (int i = 0; i < vToken.size(); i++) {
-	            tokenArray[i] = getTrim((String) vToken.get(i));
-	        }
-	        return tokenArray;
+		if(ValidateUtil.isNull(sIn)){
+			return new String[0];
+		}
+		List<String> vToken = tokenize(sIn, sTokenizer);
+		String[] tokenArray = new String[vToken.size()];
+		for (int i = 0; i < vToken.size(); i++) {
+			tokenArray[i] = getTrim((String) vToken.get(i));
+		}
+		return tokenArray;
 	}
 	
 	/**
@@ -360,18 +370,20 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static final String getRandomLengthString(int length){
-        if(length < 1)
-            return null;
+        if(length < 1) {
+			return null;
+		}
         char ac[] = new char[length];
-        for(int j = 0; j < ac.length; j++)
-            ac[j] = chars[new Random().nextInt(71)];
+        for(int j = 0; j < ac.length; j++) {
+			ac[j] = chars[new Random().nextInt(71)];
+		}
 
         return new String(ac);
     }
 	
 	/**
 	 * 随即生成i位中文
-	 * @param i
+	 * @param length
 	 * @return
 	 */
 	public static final String getRandomLengthChineseString(int length){
@@ -428,7 +440,9 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static String getCDATAData(String text){
-		if(!ValidateUtil.isNotNull(text)) return EMPTY_STRING;
+		if(!ValidateUtil.isNotNull(text)) {
+			return EMPTY_STRING;
+		}
 		return new StringBuffer().append("<![CDATA[").append(text).append("]]>").toString();
 	}
 	
@@ -440,11 +454,18 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static String encode(String str, String charset, String...ss ){
-		if(ValidateUtil.isNull(str))return EMPTY_STRING;
-		if(ValidateUtil.isNull(charset))return str;
+		if(ValidateUtil.isNull(str)) {
+			return EMPTY_STRING;
+		}
+		if(ValidateUtil.isNull(charset)) {
+			return str;
+		}
 		try {
-			if(ss!=null && ss.length>0)return new String(str.getBytes(ss[0]),charset);
-			else return new String(str.getBytes(),charset);
+			if(ss!=null && ss.length>0) {
+				return new String(str.getBytes(ss[0]),charset);
+			} else {
+				return new String(str.getBytes(),charset);
+			}
 		} catch (UnsupportedEncodingException e) {
 			return str;
 		}
@@ -458,7 +479,9 @@ public class StringUtil extends StringUtils {
 	 */
 	public static String get(Object obj, String def) {
 		
-		if(obj==null) return def;
+		if(obj==null) {
+			return def;
+		}
 		return ValidateUtil.isNull(obj.toString())?def:obj.toString();
 	}
 	
@@ -468,7 +491,9 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static String removeExtraBlanks(String str) {
-		if(ValidateUtil.isNull(str))return EMPTY_STRING;
+		if(ValidateUtil.isNull(str)) {
+			return EMPTY_STRING;
+		}
 		char[] chars = str.toCharArray();
         int finalIndex = 0;
         int spaceCount = 0;
@@ -498,14 +523,17 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static String removeBlanks(String str){
-        if(str == null || str.equals(EMPTY_STRING))
-            return str;
+        if(str == null || str.equals(EMPTY_STRING)) {
+			return str;
+		}
         char ac[] = str.toCharArray();
         char ac1[] = new char[ac.length];
         int i = 0;
-        for(int j = 0; j < ac.length; j++)
-            if(!Character.isSpaceChar(ac[j]))
-                ac1[i++] = ac[j];
+        for(int j = 0; j < ac.length; j++) {
+			if(!Character.isSpaceChar(ac[j])) {
+				ac1[i++] = ac[j];
+			}
+		}
 
         return new String(ac1, 0, i);
     }
@@ -698,7 +726,9 @@ public class StringUtil extends StringUtils {
 	 * @return
 	 */
 	public static String regexFind(String str, String pattern, int index){
-		if(ValidateUtil.isNull(str))return EMPTY_STRING;
+		if(ValidateUtil.isNull(str)) {
+			return EMPTY_STRING;
+		}
 		Pattern p = Pattern.compile(pattern, Pattern.CASE_INSENSITIVE);
 		Matcher matcher = p.matcher(str);
 		for(int i=1; matcher.find();i++){
@@ -715,7 +745,7 @@ public class StringUtil extends StringUtils {
 	 * @param style simple\basic\basicWithImages\relaxed\none
 	 * @return
 	 */
-	public static String getText(String html, String style){
+	/*public static String getText(String html, String style){
 		if(ValidateUtil.isNull(html))return html;
 		if(ValidateUtil.isEqualsIgnoreCase("simple", style)){
 			return Jsoup.clean(html, Whitelist.simpleText());
@@ -728,7 +758,7 @@ public class StringUtil extends StringUtils {
 		}else{
 			return Jsoup.clean(html, Whitelist.none());
 		}
-	}
+	}*/
 	
 	/**
 	 * 将普通文本中的链接提取成超链接
@@ -769,13 +799,17 @@ public class StringUtil extends StringUtils {
 		if(ValidateUtil.isNotNull(text)){
 			values = new LinkedHashMap<String,String>();
 			for(String line : StringUtil.tokenize(text, termSplit)){
-				if(ValidateUtil.isNull(line))continue;
+				if(ValidateUtil.isNull(line)) {
+					continue;
+				}
 				String[] t = line.split(keySplit);
 				if(t.length==1){
 					values.put(StringUtil.getTrim(t[0]), StringUtil.getTrim(t[0]));
 					continue;
 				}
-				if(t.length!=2)continue;
+				if(t.length!=2) {
+					continue;
+				}
 				values.put(t[0], StringUtil.getTrim(t[1]));
 			}
 		}
@@ -792,7 +826,9 @@ public class StringUtil extends StringUtils {
 	public static String substringByByte(String str, int length, String more){
 		int reInt = 0; 
 		String reStr = EMPTY_STRING;
-		if (ValidateUtil.isNull(str)) return EMPTY_STRING;
+		if (ValidateUtil.isNull(str)) {
+			return EMPTY_STRING;
+		}
 		char[] tempChar = str.toCharArray();
 		for (int kk = 0; (kk < tempChar.length && length > reInt); kk++) {
 			String s1 = String.valueOf(tempChar[kk]);
@@ -800,8 +836,9 @@ public class StringUtil extends StringUtils {
 			reInt += b.length;
 			reStr += tempChar[kk];
 		}
-		if (length == reInt || (length == reInt - 1))
+		if (length == reInt || (length == reInt - 1)) {
 			reStr += more;
+		}
 		return reStr;
 	}
 

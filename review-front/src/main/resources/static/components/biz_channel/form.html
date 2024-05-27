@@ -25,7 +25,10 @@
         <div class="layui-form-item">
             <label class="layui-form-label ">启用状态:</label>
             <div class="layui-input-block">
-                <input name="deletedFlag" placeholder="请输入启用标识0-未启用，1-已启用" type="text" class="layui-input" maxlength="100" />
+                <select name='deletedFlag'>
+                    <option value='1'>已启用</option>
+                    <option value='0'>未启用</option>
+                </select>
             </div>
         </div>
 

@@ -8,21 +8,23 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="review-tbschedule-sdk" />
-        <module name="review-douyin-sdk" />
         <module name="review-admin" />
+        <module name="review-douyin-sdk" />
         <module name="review-wx-sdk" />
         <module name="review-weibo-sdk" />
         <module name="review-front" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="8">
-      <module name="review-uniapp" target="1.5" />
-      <module name="yirong-build" target="1.5" />
+      <module name="csp-code-generator" target="1.8" />
+      <module name="review-admin (1)" target="1.5" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="csp-code-generator" options="-parameters" />
       <module name="review-admin" options="-parameters" />
+      <module name="review-admin (1)" options="" />
       <module name="review-douyin-sdk" options="-parameters" />
       <module name="review-front" options="-parameters" />
       <module name="review-tbschedule-sdk" options="-parameters" />

@@ -2,7 +2,7 @@ package com.yirong.review.dao;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.common.mapper.BaseMapper;
-import com.yirong.review.entity.MakeBack;
+import com.yirong.review.entity.StatisField;
 import com.yirong.review.entity.TaskBack;
 import com.yirong.review.entity.TaskBackFile;
 import org.apache.ibatis.annotations.Delete;
@@ -41,4 +41,15 @@ public interface TaskBackDao extends BaseMapper<TaskBack> {
     int insertData(@Param("f") TaskBack taskBack);
     int updateDataById(@Param("f") TaskBack taskBack);
     int deleteDataById(@Param("excuteBackTable") String excuteBackTable,@Param("id") String id);
+
+    /**
+     * 分页列表
+     * @param page 分页对象
+     * @param params 查询参数
+     * @return  分页数据
+     */
+    List<TaskBack> findList(Page<TaskBack> page, @Param("f")  Map<String, Object> params);
+
+    List<TaskBack> personList(Page<StatisField> page, @Param("r") Map<String, Object> todoParams);
+    List<TaskBack> personListGroupUnitId(Page<StatisField> page, @Param("r") Map<String, Object> todoParams);
 }

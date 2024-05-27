@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -56,10 +57,12 @@ public class UserAuthController extends BaseController {
         userAuth.setAuthStatus("1");
         if (StringUtils.isBlank(userAuth.getId())) {
             userAuth.setCreateBy(user.getId());
+            userAuth.setCreateTime(new Date());
             this.userAuthService.saveUserAuth(userAuth);
             return Result.succeed("操作成功");
         } else {
             userAuth.setUpdateBy(user.getId());
+            userAuth.setUpdateTime(new Date());
             this.userAuthService.upDateUserAuth(userAuth);
             return Result.succeed("操作成功");
         }

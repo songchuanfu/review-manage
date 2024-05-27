@@ -168,7 +168,7 @@
 
                 <div class="u-flex u-row-between">
                     <div class="layui-form-item" style="flex:6;">
-                        <label class="layui-form-label">发布人22：</label>
+                        <label class="layui-form-label">发布人：</label>
                         <div class="layui-input-block">
                             <input class="layui-input" readonly name="createName" type="text">
                         </div>
@@ -738,7 +738,7 @@
                 admin.info('当前任务已发布');
                 return false;
             }
-            layer.confirm(`您是否要发布该任务，发布成功后不能再次修改该任务内容？`, {
+            layer.confirm(`您是否要发布该任务，发布成功后不能再次修改该任务内容且审核通过？`, {
                 skin: 'layui-layer-admin',
                 shade: .1
             }, function (index) {

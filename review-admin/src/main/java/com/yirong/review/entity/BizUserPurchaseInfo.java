@@ -24,7 +24,7 @@ public class BizUserPurchaseInfo extends BaseEntity implements Serializable {
     private String goodsCode;
 
     @ApiModelProperty("商品价格（积分或金额）")
-    private BigDecimal goodsPrice;
+    private Integer goodsPrice;
 
     @ApiModelProperty("商品兑换消耗积分")
     private Integer goodsJf;
@@ -34,6 +34,9 @@ public class BizUserPurchaseInfo extends BaseEntity implements Serializable {
 
     @ApiModelProperty("用户账号")
     private String userAccount;
+
+    @ApiModelProperty("用户id")
+    private String userId;
 
     @ApiModelProperty("商品id")
     @NotNull(message = "商品id不能为空")

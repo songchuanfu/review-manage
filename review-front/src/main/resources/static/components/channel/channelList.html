@@ -222,7 +222,7 @@
                     {field: "createTime", title: "创建时间", align: "center",
                         templet: function (d) {
                             if(d.createTime){
-                                return layui.util.toDateString(d.createTime, 'yyyy-MM-dd');
+                                return layui.util.toDateString(d.createTime, 'yyyy-MM-dd  HH:mm:ss');
                             }
                             return "";
                         }},

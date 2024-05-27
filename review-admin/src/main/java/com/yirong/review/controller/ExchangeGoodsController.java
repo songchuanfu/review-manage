@@ -38,70 +38,70 @@ import java.util.Map;
 @RequestMapping({"/exchange_goods"})
 @Api(tags = {"兑换积分商品表模块api"})
 public class ExchangeGoodsController extends BaseController {
-    private static final Logger log = LoggerFactory.getLogger(ExchangeGoodsController.class);
-    @Autowired
-    private IExchangeGoodsService ExchangeGoodsService;
-    @Autowired
-    private IExchangeGoodsFileService ExchangeGoodsFileService;
+	private static final Logger log = LoggerFactory.getLogger(ExchangeGoodsController.class);
+	@Autowired
+	private IExchangeGoodsService exchangeGoodsService;
+	@Autowired
+	private IExchangeGoodsFileService exchangeGoodsFileService;
 
-    public ExchangeGoodsController() {
-    }
+	public ExchangeGoodsController() {
+	}
 
-    @ApiOperation("兑换积分商品表分页列表查询")
-    @RequestMapping(value = {"/list"}, method = {RequestMethod.GET})
-    @CspOperLog(description = "分页列表查询", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
-    public PageResult<ExchangeGoods> queryPageList(@RequestParam Map<String, Object> params) {
-        params.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
-        params.put("msgCategory", "1");
-        return VerifyUtil.lenCheck(params.get("title"), 100) ? PageResult.failed("标题长度超过100字符！") : this.ExchangeGoodsService.listData(params);
-    }
+	@ApiOperation("兑换积分商品表分页列表查询")
+	@RequestMapping(value = {"/list"}, method = {RequestMethod.GET})
+	@CspOperLog(description = "分页列表查询", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
+	public PageResult<ExchangeGoods> queryPageList(@RequestParam Map<String, Object> params) {
+		params.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
+		params.put("msgCategory", "1");
+		return VerifyUtil.lenCheck(params.get("title"), 100) ? PageResult.failed("标题长度超过100字符！") : this.exchangeGoodsService.listData(params);
+	}
 
-    @ApiOperation("新增或修改兑换积分商品表")
-    @PostMapping({"/saveOrUpdate"})
-    public Result saveOrUpdateExchangeGoods(@RequestBody @Valid ExchangeGoods ExchangeGoods, @LoginUser User user) {
-        if (StringUtils.isBlank(ExchangeGoods.getId())) {
-            ExchangeGoods.setCreateBy(user.getId());
-            ExchangeGoods.setCreateTime(new java.util.Date());
-            this.ExchangeGoodsService.saveExchangeGoods(ExchangeGoods);
-            return Result.succeed("操作成功");
-        } else {
-            ExchangeGoods.setUpdateBy(user.getId());
-            ExchangeGoods.setUpdateTime(new java.util.Date());
-            this.ExchangeGoodsService.upDateExchangeGoods(ExchangeGoods);
-            return Result.succeed("操作成功");
-        }
-    }
+	@ApiOperation("新增或修改兑换积分商品表")
+	@PostMapping({"/saveOrUpdate"})
+	public Result saveOrUpdateExchangeGoods(@RequestBody @Valid ExchangeGoods exchangeGoods, @LoginUser User user) {
+		if (StringUtils.isBlank(exchangeGoods.getId())) {
+			exchangeGoods.setCreateBy(user.getId());
+			exchangeGoods.setCreateTime(new java.util.Date());
+			this.exchangeGoodsService.saveExchangeGoods(exchangeGoods);
+			return Result.succeed("操作成功");
+		} else {
+			exchangeGoods.setUpdateBy(user.getId());
+			exchangeGoods.setUpdateTime(new java.util.Date());
+			this.exchangeGoodsService.upDateExchangeGoods(exchangeGoods);
+			return Result.succeed("操作成功");
+		}
+	}
 
-    @ApiOperation("通过id删除兑换积分商品表")
-    @RequestMapping(value = {"/delete"}, method = {RequestMethod.POST})
-    @CspOperLog(description = "兑换积分商品表管理-通过id删除兑换积分商品表", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.DELETE)
-    public Result<ExchangeGoods> delete(@RequestParam(name = "id", required = true) String id) {
-        ExchangeGoods ExchangeGoods = this.ExchangeGoodsService.getById(id);
-        if (ExchangeGoods == null) {
-            return Result.failed("未找到对应实体");
-        } else {
-            boolean ok = this.ExchangeGoodsService.removeById(ExchangeGoods);
-            if (ok) {
-                ExchangeGoodsFileService.deleteFile(ExchangeGoods.getId());
-            }
-            return ok ? Result.succeed("删除成功!") : Result.failed("删除失败!");
-        }
-    }
+	@ApiOperation("通过id删除兑换积分商品表")
+	@RequestMapping(value = {"/delete"}, method = {RequestMethod.POST})
+	@CspOperLog(description = "兑换积分商品表管理-通过id删除兑换积分商品表", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.DELETE)
+	public Result<ExchangeGoods> delete(@RequestParam(name = "id", required = true) String id) {
+		ExchangeGoods exchangeGoods = this.exchangeGoodsService.getById(id);
+		if (exchangeGoods == null) {
+			return Result.failed("未找到对应实体");
+		} else {
+			boolean ok = this.exchangeGoodsService.removeById(exchangeGoods);
+			if (ok) {
+				exchangeGoodsFileService.deleteFile(exchangeGoods.getId());
+			}
+			return ok ? Result.succeed("删除成功!") : Result.failed("删除失败!");
+		}
+	}
 
-    @ApiOperation("通过id查询兑换积分商品表")
-    @RequestMapping(value = {"/queryById"}, method = {RequestMethod.GET})
-    @CspOperLog(description = "兑换积分商品表管理-通过id查询兑换积分商品表", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
-    public Result<ExchangeGoods> queryById(@RequestParam(name = "id", required = true) String id) {
-        ExchangeGoods ExchangeGoods = this.ExchangeGoodsService.getById(id);
+	@ApiOperation("通过id查询兑换积分商品表")
+	@RequestMapping(value = {"/queryById"}, method = {RequestMethod.GET})
+	@CspOperLog(description = "兑换积分商品表管理-通过id查询兑换积分商品表", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
+	public Result<ExchangeGoods> queryById(@RequestParam(name = "id", required = true) String id) {
+		ExchangeGoods exchangeGoods = this.exchangeGoodsService.getById(id);
 
-        QueryWrapper<ExchangeGoodsFile> fileQueryWrapper = new QueryWrapper<>();
-        fileQueryWrapper.eq("ex_goods_id",ExchangeGoods.getId());
-        List<ExchangeGoodsFile> list = ExchangeGoodsFileService.list(fileQueryWrapper);
-        if(list!=null&&list.size()>0){
-            ExchangeGoods.setExchangeGoodsFile(list);
-        }
-        return ExchangeGoods == null ? Result.failed("未找到对应实体") : Result.succeed(ExchangeGoods);
-    }
+		QueryWrapper<ExchangeGoodsFile> fileQueryWrapper = new QueryWrapper<>();
+		fileQueryWrapper.eq("ex_goods_id", exchangeGoods.getId());
+		List<ExchangeGoodsFile> list = exchangeGoodsFileService.list(fileQueryWrapper);
+		if (list != null && list.size() > 0) {
+			exchangeGoods.setExchangeGoodsFile(list);
+		}
+		return Result.succeed(exchangeGoods);
+	}
 
 
 }

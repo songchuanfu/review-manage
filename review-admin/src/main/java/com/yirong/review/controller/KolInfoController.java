@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -55,9 +56,12 @@ public class KolInfoController extends BaseController {
     public Result saveOrUpdateKolInfo(@RequestBody @Valid KolInfo kolInfo, @LoginUser User user) {
         if (StringUtils.isBlank(kolInfo.getId())) {
             kolInfo.setCreateBy(user.getId());
+            kolInfo.setCreateTime(new Date());
             this.kolInfoService.saveKolInfo(kolInfo);
             return Result.succeed("操作成功");
         } else {
+            kolInfo.setUpdateBy(user.getId());
+            kolInfo.setUpdateTime(new Date());
             this.kolInfoService.upDateKolInfo(kolInfo);
             return Result.succeed("操作成功");
         }

@@ -1,0 +1,5 @@
+#如果激活dev则使用引入下面的配置文件
+#如果需要覆盖默认的配置项，可以自定义配置文文件，自定义的配置文件必须放在spring.profiles.include最后引入，才能覆盖之前的配置。
+spring:
+  profiles:
+    include: csp,csp-admin,csp-auth-server,csp-engine,csp-isc,csp-safety,csp-security,csp-swagger,csp-wechat-mini,database,redis-dev,csp-custom,review-admin-dev

@@ -79,11 +79,11 @@ public class KafkaConsumer {
                             taskExecuteList = taskManage.getTaskExecutes();
                         }
 
-                        taskBackService.delBackEs(taskManage.getId());
+                        // taskBackService.delBackEs(taskManage.getId());
                         taskBackService.saveBackEs(taskExecuteList,taskManage);
 
                     }else if (type.equalsIgnoreCase("delTaskBack")){//删除任务执行反馈表数据
-                        taskBackService.delBackEs(MapUtils.getString(map, "taskId"));
+                        // taskBackService.delBackEs(MapUtils.getString(map, "taskId"));
 
                     }else if (type.equalsIgnoreCase("updateTaskBack")){//更新任务执行反馈表数据
                         Map map3 = MapUtils.getMap(map, "taskBack");

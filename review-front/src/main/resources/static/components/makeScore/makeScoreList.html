@@ -49,34 +49,33 @@
         function initTabs(idname,backStatus,scoreFlag){
             var html ='';
             taskStatus.forEach((item, index) => {
-                html+="<div class=\"layui-tab-item\" lay-id=\""+item+"-div\">\n" +
-                    "                    <div class=\"layui-card-body custom-table\">\n" +
-                    "                        <form class=\"layui-form\" action=\"\" id=\""+item+"-Form\">\n" +
-                    "                            <div class=\"layui-form custom-form layui-form-collapse\">\n" +
-                    "                                <div class=\"layui-form-item custom-form-item\">\n" +
-                    "                                    <label class=\"layui-form-label\">标题</label>\n" +
-                    "                                    <div class=\"layui-inline\">\n" +
-                    "                                        <div class=\"layui-input-inline mr10\">\n" +
-                    "                                            <input name=\"makeScoreTitle\" class=\"layui-input\" type=\"text\" maxlength=\"20\" placeholder=\"请输入标题\"/>\n" +
-                    "                                        </div>\n" +
-                    "                                    </div>\n" +
-                    "                                    <div class=\"layui-inline\">\n" +
-                    "                                        <button class=\"layui-btn icon-btn\" lay-filter=\""+item+"-search\" lay-submit>\n" +
-                    "                                            <i class=\"layui-icon\">&#xe615;</i>查询\n" +
-                    "                                        </button>\n" +
-                    "                                        <button class=\"layui-btn icon-btn\" type=\"reset\">\n" +
-                    "                                            <i class=\"layui-icon\">&#xe666;</i>重置\n" +
-                    "                                        </button>\n" +
-                    "                                    </div>\n" +
-                    "                                </div>\n" +
+                html+="<div class='layui-tab-item' lay-id='"+item+"-div'>" +
+                    "                    <div class='layui-card-body custom-table'>" +
+                    "                        <form class='layui-form' action='' id='"+item+"-Form'>" +
+                    "                            <div class='layui-form custom-form layui-form-collapse'>" +
+                    "                                <div class='layui-form-item custom-form-item'>" +
+                        "                                <div class='layui-inline'>" +
+                    "                                    <label class='layui-form-label'>标题</label>" +
+                    "                                        <div class='layui-input-inline mr10'>" +
+                    "                                            <input name='makeScoreTitle' class='layui-input' type='text' maxlength='20' placeholder='请输入标题'/>" +
+                    "                                        </div>" +
+                    "                                    </div>" +
+                    "                                    <div class='layui-inline'>" +
+                    "                                        <button class='layui-btn icon-btn' lay-filter='"+item+"-search' lay-submit>" +
+                    "                                            <i class='layui-icon'>&#xe615;</i>查询" +
+                    "                                        </button>" +
+                    "                                        <button class='layui-btn icon-btn' type='reset'>" +
+                    "                                            <i class='layui-icon'>&#xe666;</i>重置" +
+                    "                                        </button>" +
+                    "                                    </div>" +
+                    "                                </div>" +
 
-                    "                            </div>\n" +
-                    "                        </form>\n" +
-                    "                        <table class=\"layui-table\" id=\""+item+"-table\" lay-filter=\""+item+"\"></table>\n" +
-                    "                    </div>\n" +
+                    "                            </div>" +
+                    "                        </form>" +
+                    "                        <table class='layui-table' id='"+item+"-table' lay-filter='"+item+"'></table>" +
+                    "                    </div>" +
                     "                </div>";
             })
-
 
             $('#make-score-content').append(html);
             $("#makeScoreTabs").find('li[lay-id= '+idname+'-li]').addClass('layui-this');

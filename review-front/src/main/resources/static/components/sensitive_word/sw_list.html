@@ -97,13 +97,14 @@
                 parseData:function(res){config.layuiAjaxSuccessBefore(res)},
                 done: admin.renderPerm,
                 cols: [[
-                    {field: 'sensitiveWordName', minWidth: 150, title: '名称'},
-                    {field: 'sensitiveWordType', minWidth: 80, title: '类型'},
-                    {field: 'sensitiveWordDescribe', minWidth: 200, title: '描述'},
-                    {field: 'createBy', minWidth: 100, title: '创建人'},
-                    {field: 'createTime', minWidth: 200, title: '创建时间'},
-
-                    {field: 'enableStatus', minWidth: 80, title: '是否启用'},
+                    {field: 'sensitiveWordName', title: '名称'},
+                    /*{field: 'sensitiveWordType', title: '类型'},*/
+                    {field: 'sensitiveWordDescribe', title: '描述'},
+                    {field: 'createBy', title: '创建人'},
+                    {field: 'createTime', title: '创建时间'},
+                    {field: 'enableStatus', title: '是否启用', templet: function(d){
+                            return d.status === 0 ? '未启用' : '已启用';
+                        }},
                     {align: 'center', toolbar: '#sensitive_word-table-bar', title: '操作', width: 200,fixed: 'right'}
                 ]]
             });

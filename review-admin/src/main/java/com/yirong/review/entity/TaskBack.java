@@ -112,7 +112,40 @@ public class TaskBack extends BaseEntity {
      */
     @TableField(exist = false)
     private Integer tmpNum;
+
+    /**
+     * 任务总量
+     */
+    @TableField(exist = false)
+    private Integer taskNum;
 //===============================
 
+    @TableField(exist = false)
+    private String title;
+    
+    @TableField(exist = false)
+    private String demandName;
+    
+    @TableField(exist = false)
+    private String taskUrl;
+    
+    @TableField(exist = false)
+    private String shareChannelName;
+    
+    @TableField(exist = false)
+    private String endTime;
+    
+    @TableField(exist = false)
+    private String auditStatus;
+    
+    @TableField(exist = false)
+    private String doneMethod;
+    
+    @TableField(exist = false)
+    private String publishTime;
+
+    @TableField(exist = false)
+    private String publishorName;
+    
 
 }

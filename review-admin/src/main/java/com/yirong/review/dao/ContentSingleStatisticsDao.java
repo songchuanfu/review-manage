@@ -3,6 +3,9 @@ package com.yirong.review.dao;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.common.mapper.BaseMapper;
 import com.yirong.review.entity.ContentSingleStatistics;
+import com.yirong.review.entity.vo.ContentByOrgVO;
+import com.yirong.review.entity.vo.ContentOrderVO;
+import com.yirong.review.entity.vo.ContentTotal;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Component;
@@ -24,4 +27,19 @@ public interface ContentSingleStatisticsDao extends BaseMapper<ContentSingleStat
      */
     List<ContentSingleStatistics> findList(Page<ContentSingleStatistics> page, @Param("r") Map<String, Object> params);
 
+	/**
+	 * 查询文章按组织发布文章数量排名列表
+	 * @param params
+	 * @return
+	 */
+	List<ContentByOrgVO> queryContentByOrgList(Page<ContentSingleStatistics> page, @Param("r") Map<String, Object> params);
+
+	/**
+	 * 查询文章按区域排名列表
+	 * @param params
+	 * @return
+	 */
+	List<ContentOrderVO> queryContentOrderList(Page<ContentSingleStatistics> page, @Param("r") Map<String, Object> params);
+
+	ContentTotal queryContentTotal();
 }

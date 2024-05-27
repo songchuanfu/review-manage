@@ -8,7 +8,7 @@ import com.yirong.review.entity.BizContent;
 import java.util.Map;
 
 /**
- * 敏感词接口
+ * 文章管理接口
  *
  * @author songchuanfu
  * @date 2024/04/19 16:37
@@ -23,4 +23,17 @@ public interface IBizContentService extends IBaseService<BizContent> {
     PageResult<BizContent> listData(Map<String, Object> params);
 
 
+	/**
+	 * 点赞接口实现
+	 * @param content
+	 * @return
+	 */
+	boolean contentLikes(BizContent content);
+
+	/**
+	 * 分享接口实现
+	 * @param content
+	 * @return
+	 */
+	boolean contentShares(BizContent content);
 }

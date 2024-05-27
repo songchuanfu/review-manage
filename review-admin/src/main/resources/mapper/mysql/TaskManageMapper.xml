@@ -143,6 +143,10 @@
                 and t.create_by  =  #{r.createBy}
             </if>
 
+            <if test="r.auditStatus != null and r.auditStatus != ''">
+                and t.audit_status  =  #{r.auditStatus}
+            </if>
+
         </where>
 
     </sql>

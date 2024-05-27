@@ -69,7 +69,8 @@ public class TaskBackFileController {
         user = adminService.findByUserName(user.getUserName());
         MultipartFile file = FileUtils.getMultipartFile(request);
         TaskBackFile fileInfo = this.InitFileInfo(file, request);
-        fileInfo.setExcuteBackTable("rm_task_back_file_" + excuteBackTable);
+        // fileInfo.setExcuteBackTable("rm_task_back_file_" + excuteBackTable);
+        fileInfo.setExcuteBackTable("rm_task_back_file");
         fileInfo.setCreateBy(user.getId());
         fileInfo.setCreateTime(new Date());
         InputStream in = file.getInputStream();
@@ -92,7 +93,8 @@ public class TaskBackFileController {
     public Result<?> deleteFile(@RequestParam String id,@RequestParam String taskid) {
         TaskManage taskManage = taskManageService.getById(taskid);
         String excuteBackTable = taskManage.getExcuteBackTable();
-        if (taskBackFileService.deleteFile(id,"rm_task_back_file_" + excuteBackTable)) {
+        // if (taskBackFileService.deleteFile(id,"rm_task_back_file_" + excuteBackTable)) {
+        if (taskBackFileService.deleteFile(id,"rm_task_back_file")) {
             return Result.succeed("删除成功");
         } else {
             return Result.succeed("删除失败");
@@ -111,7 +113,8 @@ public class TaskBackFileController {
     public void downloadFile(@RequestParam String id,@RequestParam String taskid, HttpServletRequest request, HttpServletResponse response) {
         TaskManage taskManage = taskManageService.getById(taskid);
         String excuteBackTable = taskManage.getExcuteBackTable();
-        taskBackFileService.downloadFile(id,"rm_task_back_file_" +excuteBackTable, request, response);
+        // taskBackFileService.downloadFile(id,"rm_task_back_file_" +excuteBackTable, request, response);
+        taskBackFileService.downloadFile(id,"rm_task_back_file", request, response);
     }
 
 

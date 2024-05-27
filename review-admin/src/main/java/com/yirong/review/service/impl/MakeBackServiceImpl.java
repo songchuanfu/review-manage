@@ -160,14 +160,6 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
             }
             this.baseMapper.updateById(makeBack);
 
-            UserPoints userPoints = new UserPoints();
-            userPoints.setUserId(this.baseMapper.selectById(makeBack.getId()).getUserId());
-            userPoints.setJfNum(makeBack.getScore());
-            userPoints.setKind("完成反馈任务");
-            userPoints.setTaskId(makeBack.getMakeId());
-            // 完成任务，增加积分
-            userPointsService.deleteByTaskId(userPoints.getTaskId(), userPoints.getUserId());
-            userPointsService.saveOrUpdateUserPoints(userPoints);
             //判断该任务是否已完全完成
             if (!"1".equals(makeBack.getScoreFlag())){
                 String makeId = makeBack.getMakeId();
@@ -208,6 +200,19 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
                 }
             }
         }
+
+        // 完成任务，增加积分
+        UserPoints userPoints = new UserPoints();
+        userPoints.setUserId(this.baseMapper.selectById(makeBack.getId()).getUserId());
+        userPoints.setJfNum(makeBack.getScore());
+        userPoints.setKind("成果上报");
+        userPoints.setTaskId(makeBack.getId());
+        userPointsService.deleteByTaskId(userPoints.getTaskId(), userPoints.getUserId());
+
+        userPoints.setRemark("完成任务，增加积分");
+        userPoints.setCreateTime(new Date());
+        userPoints.setCreateBy(user.getId());
+        userPointsService.saveOrUpdateUserPoints(userPoints);
 
         return new Result();
     }

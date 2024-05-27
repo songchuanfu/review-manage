@@ -1,0 +1,82 @@
+csp:
+  kkFileServer: http://127.0.0.1:18012
+  heartBeat: false #心跳配置从前端迁移到后端；心跳job迁移到quartz_job中；
+  resource:
+    cache: false #业务客制化配置；解决隔离网闸环境登录慢问题；详见门户业务客制化文档模块；
+  param:
+    visEnable: false #可视化配置，配合vue前端使用；layui暂无实现；
+
+  job:
+    #是否启动定时器
+    enabled: true
+  #服务类型，1内网 ， 2外网
+  server:
+    type: 1
+  #邮箱配置
+  mail:
+    #管理员邮箱地址 xxx@163.com
+    adminAddress: xxx@163.com
+    #发送邮件消息内容类型
+    #mimeType: text/html; charset=gb2312
+  # 国密加密数据服务启动重置开关
+  smInitRunner:
+    config: false
+  # 系统指标更新定时任务，"-"不执行
+  ims:
+    cron: "-"
+    #应业务要求，需支持可配置，tableSchema不填默认为csp
+    tableSchema: "csp"
+  #安全配置
+  security:
+    userManager:
+      #添加用户，密码策略 1-随机密码 2-默认密码 （默认1）
+      pwdStrategy: 2
+      #开启身份证验证（默认true）
+      #enableIdCardCheck: false
+      #开启手机号验证（默认true）
+      #enablPhoneCheck: false
+    #innerServe:
+      #外部请求不允许直接访问微服务。默认false不校验，可以直接访问。单体模式下不可配置，否则启动依赖报错；
+      #enable: false
+  captcha:
+    #短信验证码验证
+    #sms:
+      #- /users/password #修改密码接口
+      #- /users/forgotPsw #忘记密码接口
+    #短信内容模板
+    verifyCodeTp: 【XX公司】验证码为：{code},有效时间：{invalidTime}分钟,请尽快填写。
+    messageTp: 【XX公司】{msgcontent}，短信发送时间：{sendTime}。
+  pwdCheck:
+    #校验包含用户信息(默认关闭)
+    checkUserInfo:
+      enable: true
+    #校验包含系统英文单词、系统默认口令及其变种、行业、组织或者地域特定名词的缩写、业务系统相关信息(默认关闭)
+    checkSensitiveKey:
+      enable: true
+      #英文单词:"password|guest|girl|oracle|php"
+      commonKeys: ""
+      #系统默认口令及其变种:"admin|password|root|weblogic|guest"
+      systemKeys: ""
+      #行业、组织或者地域特定名词的缩写:"sg|bjdl|xtgs|dky|jsdl"
+      industryKeys: ""
+      #业务系统的相关信息: "I6000|pms|caiwuguankong|ycpxxt|10.122.22.71"
+      appKeys: ""
+    #校验存在重复的子字符串(默认关闭)
+    checkRepeated:
+      enable: true
+    #校验英文短句或汉语短句的拼音(默认关闭)
+    checkSentenceOrSpell:
+      enable: true
+      #英文短句:"I-love-u|i-love-u"
+      sentences: ""
+      #短语拼音:"woaini|woaiwojia"
+      spell: ""
+  #单体微服务通用；解决当大量文件并发上传时，导致的内存溢出问题；当文件并发上传时，如果系统可用内存阈值达到事先设定的值时，系统直接返回以下内容：{“data”:null,”code”:3,”msg”:”文件上传资源不足，请稍后再试”}
+  uploadMemory:
+    enable: true #是否开启校验，默认关闭
+    limit: 200 #内存阈值 默认200
+  #获取用户手机号未脱敏数据，需要配置csp.desensity.enable=true，否则默认false是获取到的是脱敏后数据
+  desensity:
+    enable: true
+design:
+  home-menu-path: '#/portal/design/design/home/id='

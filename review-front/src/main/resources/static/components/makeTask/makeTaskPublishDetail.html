@@ -34,6 +34,7 @@
 
     {{#  if(1==d.backStatus){ }}
     <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="edit" perm-show="makeScore-list-done">评分</a>
+    <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="pushToTask" perm-show="makeScore-list-push">推送</a>
     {{#  } else { }}
     <a class="layui-btn-opt layui-btn-xs" style="font-size: 15px" lay-event="query">查看</a>
     {{#  } }}
@@ -62,6 +63,17 @@
             window.open(sURL);
         }
 
+        // 跳转到网评任务发布页面，将信息带过去
+        function pushToTask(data) {
+            var sURL = '/components/task/addTaskForm.html?eventWay=add&reloadTableId=publish-task-todo-table';
+            if(data){
+                sURL = sURL +"&makeId="+data.makeId;
+                sURL = sURL +"&backId="+data.id;
+                sURL = sURL +"&userId="+data.userId;
+            }
+            window.open(sURL);
+        }
+
         //获取当前已完成、未完成数量
         admin.req('makeBack/getBackCountByMakeId', {'makeId' : $("#make-task-publish-detail-form input[name=makeId]").val()}, function (res) {
             if (res.code === 0) {
@@ -80,6 +92,8 @@
                 openWorkForm(data,'view',tableId);
             }else if(layEvent==='del'){
                 del(data.id,tableId);
+            }else if(layEvent === 'pushToTask') {
+                pushToTask(data)
             }
         });
 

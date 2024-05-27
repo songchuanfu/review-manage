@@ -16,4 +16,6 @@ public interface IMakeManageService extends IBaseService<MakeManage> {
 
     PageResult findMakeExecuteBackList(Map<String, Object> params, User user) throws Exception;
 
+    PageResult<MakeManage> listData(Map<String, Object> params);
+
 }

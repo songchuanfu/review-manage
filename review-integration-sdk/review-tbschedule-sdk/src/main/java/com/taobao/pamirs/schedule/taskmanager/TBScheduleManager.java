@@ -126,7 +126,7 @@ abstract class TBScheduleManager implements IStrategyTask {
 
         String heartBeatTask = this.currenScheduleServer.getTaskType() + "-" + this.currentSerialNumber + "-HeartBeat";
         this.heartBeatTimer = new Timer(heartBeatTask);
-        this.heartBeatTimer.schedule(new HeartBeatTimerTask(this), new java.util.Date(System.currentTimeMillis() + 500),
+        this.heartBeatTimer.schedule(new HeartBeatTimerTask(this), new Date(System.currentTimeMillis() + 500),
             this.taskTypeInfo.getHeartBeatRate());
         initial();
     }

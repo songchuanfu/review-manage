@@ -4,6 +4,7 @@ package com.yirong.review.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.common.entity.User;
 import com.yirong.csp.common.service.IBaseService;
+import com.yirong.csp.common.vo.PageResult;
 import com.yirong.review.entity.*;
 
 import java.util.List;
@@ -28,4 +29,10 @@ public interface ITaskBackService extends IBaseService<TaskBack> {
     void delBackEs(String taskId)throws Exception;
 
     void updateBackEs(TaskBack taskBack)throws Exception;
+
+    PageResult<TaskBack> listData(Map<String, Object> params);
+
+	List<TaskBack> personList(Page<StatisField> page, Map<String, Object> todoParams);
+    
+    List<TaskBack> personListGroupUnitId(Page<StatisField> page, Map<String, Object> todoParams);
 }

@@ -97,18 +97,19 @@
                 parseData:function(res){config.layuiAjaxSuccessBefore(res)},
                 done: admin.renderPerm,
                 cols: [[
-                    {field: 'name', title: '姓名', sort: true}
-                    ,{field: 'gender', title: '性别'}
-                    ,{field: 'age', title: '年龄', sort: true}
-                    ,{field: 'occupation', title: '职业'}
-                    ,{field: 'contact', title: '联系方式'}
-                    ,{field: 'socialMedia', title: '社交媒体账号'}
-                    ,{field: 'whiteList', title: '是否在白名单中', templet: function(d){ return d ? '是' : '否'; }}
-                    ,{field: 'rating', title: '表现评级', sort: true},
-
+                    {field: 'name', title: '姓名', sort: true},
+                    {field: 'gender', title: '性别', templet: function(d){
+                         return d.status === 0 ? '女' : '男';
+                    }},
+                    {field: 'age', title: '年龄', sort: true},
+                    {field: 'occupation', title: '职业'},
+                    {field: 'contact', title: '联系方式'},
+                    {field: 'socialMedia', title: '社交媒体账号' },
+                    {field: 'whiteList', title: '白名单状态', templet: function(d){ return d ? '是' : '否'; }},
+                    {field: 'rating', title: '表现评级', sort: true},
                     {field: 'createBy', minWidth: 100, title: '创建人'},
                     {field: 'createTime', minWidth: 200, title: '创建时间'},
-                    {field: 'enableStatus', minWidth: 80, title: '是否启用'},
+                    /*{field: 'enableStatus', minWidth: 80, title: '是否启用'},*/
                     {align: 'center', toolbar: '#kol_info-table-bar', title: '操作', width: 200,fixed: 'right'}
                 ]]
             });
@@ -174,7 +175,7 @@
 
         // 显示编辑弹窗
         var showEditModel = function (data) {
-            var title = data ? '修改轮播图库' : '添加轮播图库';
+            var title = data ? '修改kol白名单' : '添加kol白名单';
             admin.popupCenter({
                 title: title,
                 data:data,

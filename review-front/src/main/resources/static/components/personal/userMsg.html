@@ -156,7 +156,8 @@
                     parseData:function(res){config.layuiAjaxSuccessBefore(res)},
                     cols: [[
                        /* {type: 'numbers'},*/
-                        {field: 'title', title: '标题'},
+                        {field: 'title', title: '标题', minWidth: 300},
+                        {field: 'msgContent', title: '消息内容', minWidth: 450},
                         { minWidth: 100, title: '消息类型',templet:function (d) {
                                 return d.msgCategory=='1'?"通知公告":"系统消息";
                             }},

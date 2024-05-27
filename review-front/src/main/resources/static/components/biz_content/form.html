@@ -40,7 +40,10 @@
         <div class="layui-form-item">
             <label class="layui-form-label ">是否置顶:</label>
             <div class="layui-input-block">
-                <input name="topStatus" placeholder="请输入是否置顶" type="text" class="layui-input" maxlength="100" />
+                <select name='topStatus'>
+                    <option value='1'>已置顶</option>
+                    <option value='0'>未置顶</option>
+                </select>
             </div>
         </div>
         <div class="layui-form-item">
@@ -53,7 +56,7 @@
         <div class="layui-form-item">
             <label class="layui-form-label ">发布时间:</label>
             <div class="layui-input-block">
-                <input name="publishTime" placeholder="请输发布时间" type="text" class="layui-input" maxlength="100" />
+                <input  id="runLog-search-dateRange"  type="text" class="layui-input dateRange"readonly="readonly" name="publishTime" lay-verify="dateRanges" placeholder="请输发布时间" />
             </div>
         </div>
 
@@ -120,16 +123,26 @@
 
         form.render('select', 'biz_content-form');
 
+        laydate.render({
+            elem: '#runLog-search-dateRange',
+            format: 'yyyy-MM-dd HH:mm:ss',
+            type: 'datetime',
+            done: function(value, date){
+                $("#runLog-search-dateRange").attr('title',value);
+            }
+        });
+        
         // 初始化栏目选择
         let contentId = sessionStorage.getItem('contentId');
-        admin.req(config.ms_admin_api + 'biz_content/list', {id: contentId}, function (res) {
-            $.each(res.data, function(i, itemContent){
-                var targetChannelId = JSON.stringify(itemContent.channelId);
-                // 初始化内栏目
-                admin.req(config.ms_admin_api+ 'biz_channel/list', {}, function (res) {
-                    $.each(res.data, function(k, item){
-                        let checked = ''; // 默认不选中
-                        let demandHtml = '';
+        // 初始化内栏目
+        admin.req(config.ms_admin_api+ 'biz_channel/list', {}, function (res) {
+            $.each(res.data, function(k, item){
+                let checked = ''; // 默认不选中
+                let demandHtml = '';
+
+                admin.req(config.ms_admin_api + 'biz_content/list', {id: contentId}, function (res) {
+                    $.each(res.data, function(i, itemContent){
+                        var targetChannelId = JSON.stringify(itemContent.channelId);
                         // 根据条件判断是否需要选中此radio
                         if (JSON.stringify(item.id) === targetChannelId) {
                             checked = 'checked';
@@ -142,10 +155,14 @@
                         // 在所有radio元素添加完成后，再渲染radio组
                         form.render('radio');
                     });
-                }, 'get');
-            });
 
+                }, 'get');
+                
+                
+            });
         }, 'get');
+        
+        
 
 
         // 初始化定义，文件上传方法等操作

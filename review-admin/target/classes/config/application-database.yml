@@ -1,0 +1,66 @@
+#数据库公共配置文件，请勿修改提交
+spring:
+  datasource:
+    url: ENC(024f89d67039b7373794484dd369baa10a5b1215b94bcba8b8307a159f1aace0764901a54c72dbbc55a89b48379f13f6)
+    username: ENC(1b2c60208ff5944ee80fd48a755d8c2b)
+    password: ENC(b5e53ffc8e39f3dfab0feddf437ba9db)
+    # mysql驱动
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 隔离网闸数据库驱动
+    # driver-class-name: sgcc.nds.jdbc.driver.NdsDriver
+    # hikari数据源
+    # type: com.zaxxer.hikari.HikariDataSource
+    # druid数据源
+    type: com.alibaba.druid.pool.DruidDataSource
+    # 数据源hikari全局参数
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 10
+      auto-commit: true
+      idle-timeout: 30000
+      pool-name: yrHikariCP
+      max-lifetime: 1800000
+      connection-timeout: 30000
+      connection-test-query: SELECT 1
+    # 全局druid参数
+    druid:
+      # 初始化的连接池数量
+      initial-size: 10
+      # 最小连接池数量
+      min-idle: 5
+      # 最大连接池数量
+      max-active: 20
+      # 获取连接时最大等待时间，单位:毫秒
+      max-wait: 60000
+      # 获取连接时最大等待时间，单位:毫秒
+      time-between-eviction-runsMillis: 60000
+      # 配置一个连接在池中最小生存的时间，单位:毫秒
+      min-evictable-idle-timeMillis: 300000
+      # 用来检测连接是否有效的sql
+      validation-query: select 'x' FROM DUAL
+      # 申请连接的时候检测，如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery检测连接是否有效。
+      test-while-idle: true
+      # 申请连接时会执行validationQuery检测连接是否有效,开启会降低性能,默认为true
+      test-on-borrow: false
+      # 归还连接时会执行validationQuery检测连接是否有效,开启会降低性能,默认为true
+      test-on-return: false
+      # 是否缓存preparedStatement,mysql5.5+建议开启
+      pool-prepared-statements: true
+      # 当值大于0时poolPreparedStatements会自动修改为true
+      max-pool-prepared-statement-per-connection-size: 20
+      max-open-prepared-statements: 20   #和上面的等价
+      # 配置扩展插件
+      filters: stat
+      # 通过connectProperties属性来打开mergeSql功能；慢SQL记录
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+      # 合并多个DruidDataSource的监控数据
+      use-global-data-source-stat: true
+
+#mybatis-plus通用的配置
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/mysql/*.xml,classpath*:/mapper/mysql/**/*.xml
+  configuration:
+    # 开启SQL日志打印，在开发或测试的时候使用
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 关闭SQL日志打印，在生产的时候使用
+    #log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl

@@ -3,7 +3,8 @@
 <mapper namespace="com.yirong.review.dao.MakeBackDao">
 
     <select id="findMakeBackList" resultType="com.yirong.review.entity.MakeManage">
-        SELECT t.*,e.back_status,e.score_flag,e.user_name backUserName,e.unit_name backUnitName,e.task_url,e.score,e.id backId
+        SELECT t.*,e.back_status,e.score_flag,e.user_name backUserName,e.unit_name backUnitName,e.task_url,e.score,e.id backId,
+            e.user_id
         FROM rm_make_manage t  LEFT JOIN rm_make_execute_back e ON t.id = e.make_id
         <include refid="querywhere"/>
         order by t.publish_time desc
@@ -21,8 +22,11 @@
 
     <sql id="querywhere">
         <where>
-            <if test="r.taskUserId != null and r.taskUserId != ''">
+            <!--<if test="r.taskUserId != null and r.taskUserId != ''">
                 and t.create_by  =  #{r.taskUserId}
+            </if>-->
+            <if test="r.title != null and r.title != ''">
+                and t.title  like  CONCAT('%', #{r.title}, '%')
             </if>
             <if test="r.gtEndTime != null and r.gtEndTime != ''">
                 and t.end_time <![CDATA[>=]]> #{r.gtEndTime}
@@ -43,6 +47,10 @@
             </if>
             <if test="r.scoreFlag != null and r.scoreFlag != ''">
                 and e.score_flag  =  #{r.scoreFlag}
+            </if>
+
+            <if test="r.expireStatus != null ">
+                and date_sub(t.end_time, INTERVAL 3 DAY) &lt;= curdate() AND e.id NOT IN (SELECT t1.data_record_id  FROM biz_announcement_record t1)
             </if>
         </where>
 

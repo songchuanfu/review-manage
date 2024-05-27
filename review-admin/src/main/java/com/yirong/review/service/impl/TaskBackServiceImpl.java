@@ -2,21 +2,25 @@ package com.yirong.review.service.impl;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.admin.dao.OrgnizationDao;
 import com.yirong.csp.admin.dao.UserRoleDao;
 import com.yirong.csp.common.entity.Orgnization;
 import com.yirong.csp.common.entity.Role;
 import com.yirong.csp.common.entity.User;
+import com.yirong.csp.common.exception.BusinessException;
 import com.yirong.csp.common.pwdEncoder.SMUtilService;
 import com.yirong.csp.common.service.IUserService;
 import com.yirong.csp.common.service.impl.BaseServiceImpl;
 import com.yirong.csp.common.utils.DateUtils;
 import com.yirong.csp.common.utils.IpUtils;
+import com.yirong.csp.common.vo.PageResult;
 import com.yirong.review.constant.WeiboGlobeConstants;
 import com.yirong.review.dao.AccountDao;
 import com.yirong.review.dao.TaskBackDao;
@@ -30,6 +34,7 @@ import com.yirong.review.es.service.IEsService;
 import com.yirong.review.exception.ErrorCodeException;
 import com.yirong.review.service.ITaskBackFileService;
 import com.yirong.review.service.ITaskBackService;
+import com.yirong.review.service.IUserPointsService;
 import com.yirong.review.util.ChannelCodeUrlUtils;
 import com.yirong.review.util.FileUtils;
 import com.yirong.review.util.SeleniumUtils;
@@ -38,6 +43,7 @@ import lombok.extern.slf4j.Slf4j;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.action.update.UpdateResponse;
 import org.elasticsearch.index.query.BoolQueryBuilder;
@@ -71,6 +77,8 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
     private TaskManageDao taskManageDao;
     @Autowired
     private AccountDao accountDao;
+    @Autowired
+    private IUserPointsService userPointsService;
 
 //    @Autowired
 //    private IRBACService rbacService;
@@ -117,7 +125,8 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
 
     @Override
     public TaskBack saveOrUpdateBack(TaskBack taskBack, User user, String excuteBackTable) {
-        taskBack.setExcuteBackTable("rm_task_execute_back_" + excuteBackTable);
+        // taskBack.setExcuteBackTable("rm_task_execute_back_" + excuteBackTable);
+        taskBack.setExcuteBackTable("rm_task_execute_back");
 
         if(StringUtils.isEmpty(taskBack.getId())){
             taskBack.setId(UUID.randomUUID().toString().replaceAll("-",""));
@@ -148,7 +157,8 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
             this.baseMapper.updateDataById(taskBack);
         }
 
-        String fileTable = "rm_task_back_file_"+excuteBackTable;
+        // String fileTable = "rm_task_back_file_"+excuteBackTable;
+        String fileTable = "rm_task_back_file";
 
         if(taskBack.getRemoveFiles()!=null && taskBack.getRemoveFiles().size()>0){
             List<String> remoFileArr = taskBack.getRemoveFiles();
@@ -291,7 +301,7 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
 
                                 this.baseMapper.insertData(taskBack);
                                 //ES保存数据封装
-                                esList.add(getESsaveData(taskBack,taskManage));
+                                // esList.add(getESsaveData(taskBack,taskManage));
                                 break;
                             }
                         }
@@ -300,12 +310,13 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
             }
 
             //2、再保存ES
-            if (!esList.isEmpty()){
+            // 不再保存es
+/*            if (!esList.isEmpty()){
                 esService.addBatch(esList);
 //                esService.add(esList.get(0));
             }else{
                 log.error("ES保存数据为空");
-            }
+            }*/
         }catch (Exception e){
             log.error("保存数据库ES异常",e);
         }
@@ -318,7 +329,9 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
         taskBack.setExecuteId(taskExecuteId);
         taskBack.setBackStatus("0");
 //        taskBack.setCreateTime(new Date());
-        taskBack.setExcuteBackTable("rm_task_execute_back_" + taskManage.getExcuteBackTable());
+        // 不做分表
+        // taskBack.setExcuteBackTable("rm_task_execute_back_" + taskManage.getExcuteBackTable());
+        taskBack.setExcuteBackTable("rm_task_execute_back");
         taskBack.setUserId(user.getId());
         taskBack.setUserName(user.getFullName());
 //        taskBack.setCreateBy(user.getId());
@@ -528,7 +541,8 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
     public void delBackEs(String taskId) throws Exception{
         //先删除执行范围
         TaskManage taskManage = taskManageDao.selectById(taskId);
-        this.baseMapper.deleteDataByTaskId("rm_task_execute_back_"+taskManage.getExcuteBackTable(),taskId);
+        // this.baseMapper.deleteDataByTaskId("rm_task_execute_back_"+taskManage.getExcuteBackTable(),taskId);
+        this.baseMapper.deleteDataByTaskId("rm_task_execute_back",taskId);
 
         EsRequestModel model = new EsRequestModel();
         model.setTaskId(taskId);
@@ -680,7 +694,7 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
                             }
 
                         }catch (Exception e){
-                            throw new ErrorCodeException("自动评论-今日头条失败：" + e.getMessage());
+                            throw new BusinessException("自动评论-今日头条失败：" + e.getMessage());
                         }
                     }
                 }else{
@@ -710,8 +724,23 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
             taskManageDao.update(null,updateWrapper);
         }
 
+        // 完成任务，增加积分
+        UserPoints userPoints = new UserPoints();
+        userPoints.setUserId(user.getId());
+        userPoints.setJfNum(taskBack.getScore());
+        userPoints.setKind("完成网评任务");
+        userPoints.setTaskId(taskBack.getTaskId());
+        
+        userPointsService.deleteByTaskId(userPoints.getTaskId(), userPoints.getUserId());
+
+        userPoints.setRemark("完成任务，增加积分");
+        userPoints.setCreateTime(new Date());
+        userPoints.setCreateBy(user.getId());
+        userPointsService.saveOrUpdateUserPoints(userPoints);
+
+        // 不保存es
         //保存ES
-        EsArticleData esArticleData = new EsArticleData();
+        /*EsArticleData esArticleData = new EsArticleData();
         esArticleData.setId(taskBack.getId());
         esArticleData.setEsId(taskBack.getId());
         esArticleData.setEsIndexName(EsSearchConfig.indexName);
@@ -731,7 +760,7 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
         esArticleData.setScore(taskBack.getScore());
         esArticleData.setScoreFlag(taskBack.getScoreFlag());
         UpdateResponse updateResponse = esService.update(esArticleData);
-        updateResponse.status();
+        updateResponse.status();*/
     }
 
     /**
@@ -1278,7 +1307,7 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
         fileInfo.setGroupType("picture");
         fileInfo.setFileType("taskBackFile");
         fileInfo.setFileExt(fileExt);
-        fileInfo.setExcuteBackTable("rm_task_back_file_" + excuteBackTable);
+        fileInfo.setExcuteBackTable("rm_task_back_file");
         fileInfo.setCreateBy(userId);
         fileInfo.setCreateTime(new Date());
         fileInfo.setFileName(fileName);
@@ -1334,4 +1363,32 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
 //        url = "https://new.qq.com/omn/" +strDate + "/" + id + ".html";
 //        System.out.println(url);
 //    }
+
+    public PageResult<TaskBack> listData(Map<String, Object> params) {
+        Integer curPage = MapUtils.getInteger(params, "page");
+        Integer limit = MapUtils.getInteger(params, "limit");
+        String orderField = MapUtils.getString(params, "orderField");
+        String orderType = MapUtils.getString(params, "orderType");
+        Page<TaskBack> page = new Page(curPage == null ? 0L : (long)curPage, limit == null ? -1L : (long)limit);
+        if (StringUtils.isNotBlank(orderField)) {
+            page.addOrder(new OrderItem[]{"asc".equalsIgnoreCase(orderType) ? OrderItem.asc(StrUtil.toUnderlineCase(orderField)) : OrderItem.desc(StrUtil.toUnderlineCase(orderField))});
+        }
+
+        if (!"createTime".equalsIgnoreCase(orderField)) {
+            page.addOrder(new OrderItem[]{OrderItem.desc("create_time")});
+        }
+
+        List<TaskBack> list = this.baseMapper.findList(page, params);
+        return PageResult.<TaskBack>builder().data(list).code(0).count(page.getTotal()).build();
+    }
+    
+    @Override
+    public List<TaskBack> personList(Page<StatisField> page, Map<String, Object> todoParams) {
+        return this.baseMapper.personList(page, todoParams);
+    }
+
+    @Override
+    public List<TaskBack> personListGroupUnitId(Page<StatisField> page, Map<String, Object> todoParams) {
+        return this.baseMapper.personListGroupUnitId(page, todoParams);
+    }
 }

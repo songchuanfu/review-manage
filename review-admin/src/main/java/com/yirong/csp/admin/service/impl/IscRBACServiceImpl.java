@@ -1,4 +1,4 @@
-/*
+package com.yirong.csp.admin.service.impl;/*
 package com.yirong.csp.admin.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;

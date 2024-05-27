@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -61,9 +62,12 @@ public class CarouselImageController extends BaseController {
     public Result saveOrUpdateCarouselImage(@RequestBody @Valid CarouselImage carouselImage, @LoginUser User user) {
         if (StringUtils.isBlank(carouselImage.getId())) {
             carouselImage.setCreateBy(user.getId());
+            carouselImage.setCreateTime(new Date());
             this.carouselImageService.saveCarouselImage(carouselImage);
             return Result.succeed("操作成功");
         } else {
+            carouselImage.setUpdateBy(user.getId());
+            carouselImage.setUpdateTime(new Date());
             this.carouselImageService.upDateCarouselImage(carouselImage);
             return Result.succeed("操作成功");
         }

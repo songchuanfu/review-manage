@@ -16,12 +16,14 @@ import com.yirong.csp.common.vo.Result;
 import com.yirong.review.entity.MakeExecute;
 import com.yirong.review.entity.MakeManage;
 import com.yirong.review.entity.TaskFile;
+import com.yirong.review.entity.TaskManage;
 import com.yirong.review.service.IMakeExecuteService;
 import com.yirong.review.service.IMakeManageService;
 import com.yirong.review.service.ITaskFileService;
 import com.yirong.review.util.StringUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -85,6 +87,14 @@ public class MakeManageController {
         MakeManage entityPraise;
         if (StringUtil.isNotNullOrEmpty(publishId)) {
             entity = makeManageService.getById(publishId);
+
+            // 列表发布按钮操作时，需要校验是否审核通过
+            String auditStatus = entity.getAuditStatus();
+            if(!"1".equals(auditStatus)) {
+                // 审核不通过，不能再次发布
+                return Result.failed("该任务未审核，不能发布");
+            }
+
             QueryWrapper<TaskFile> fileQueryWrapper = new QueryWrapper<>();
             fileQueryWrapper.eq("task_id",entity.getId());
             List<TaskFile> list = taskFileService.list(fileQueryWrapper);
@@ -109,6 +119,10 @@ public class MakeManageController {
         }else {
             // 编辑或者新增页面，点击发布
             entityPraise=makeManage;
+
+            entityPraise.setAuditBy(user.getId());
+            entityPraise.setAuditStatus("1");
+            entityPraise.setAuditTime(new Date());
         }
 
         entity=makeManageService.saveOrUpdateMakeManage(entityPraise,user,taskFileService);
@@ -163,19 +177,21 @@ public class MakeManageController {
         }
     }
 
-    // 网评任务审核
-    @ApiOperation("网评任务-审核")
+    // 制作管理-制作任务审核
+    @ApiOperation("制作管理-制作任务审核-审核")
     @PostMapping({"/auditMakeManage"})
-    public Result auditMakeManage(@RequestBody @NotNull(message = "网评任务id不能为空！") String userPurchaseId, @LoginUser User user) {
-        MakeManage makeManage = this.makeManageService.getById(userPurchaseId);
-        if (makeManage == null) {
-            return Result.failed("未找到对网评任务信息");
+    public Result auditMakeManage(@RequestParam @NotNull(message = "制作任务id不能为空！") String makeManageId, @LoginUser User user) {
+        MakeManage MakeManage = makeManageService.getById(makeManageId);
+        if (MakeManage == null) {
+            return Result.failed("未找到对制作任务信息");
         }
-        makeManage.setAuditStatus("1");
-        makeManage.setAuditTime(new Date());
-        makeManage.setAuditBy(user.getId());
-        this.makeManageService.updateById(makeManage);
-        return Result.succeed("操作成功");
+        if("1".equals(MakeManage.getAuditStatus())) {
+            return Result.failed("该条记录已经审核");
+        }
+        MakeManage.setAuditStatus("1");
+        MakeManage.setAuditTime(new Date());
+        MakeManage.setAuditBy(user.getId());
+        makeManageService.updateById(MakeManage);
+        return Result.succeed("审核成功");
     }
-
 }

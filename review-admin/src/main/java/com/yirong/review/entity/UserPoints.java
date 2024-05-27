@@ -36,12 +36,17 @@ public class UserPoints extends BaseEntity implements Serializable {
 
     @ApiModelProperty(value = "备注")
     private String remark;
-
+    
     @ApiModelProperty(value = "状态 0删除 1正常")
     private Integer status;
 
     @ApiModelProperty(value = "商品编号")
     private String goodsCode;
+
+    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @ApiModelProperty("到期时间")
+    private Date expireTime;
 
     @ApiModelProperty("创建人")
     private String createBy;
@@ -62,4 +67,8 @@ public class UserPoints extends BaseEntity implements Serializable {
     @ApiModelProperty(value = "用户名")
     @TableField(exist = false)
     private String userName;
+
+    @ApiModelProperty(value = "机构名称")
+    @TableField(exist = false)
+    private String orgName;
 }

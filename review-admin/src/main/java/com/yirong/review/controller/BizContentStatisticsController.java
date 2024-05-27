@@ -12,6 +12,9 @@ import com.yirong.csp.common.vo.Result;
 import com.yirong.csp.common.web.BaseController;
 import com.yirong.review.entity.BizContent;
 import com.yirong.review.entity.ContentSingleStatistics;
+import com.yirong.review.entity.vo.ContentByOrgVO;
+import com.yirong.review.entity.vo.ContentOrderVO;
+import com.yirong.review.entity.vo.ContentTotal;
 import com.yirong.review.service.IBizContentService;
 import com.yirong.review.service.IContentSingleStatisticsService;
 import io.swagger.annotations.Api;
@@ -56,7 +59,7 @@ public class BizContentStatisticsController extends BaseController {
         return VerifyUtil.lenCheck(params.get("contentTitle"), 100) ? PageResult.failed("标题长度超过100字符！") : this.ContentSingleStatisticsService.listData(params);
     }
 
-    @ApiOperation("新增或修改文章统计")
+    /*@ApiOperation("新增或修改文章统计")
     @PostMapping({"/saveOrUpdate"})
     public Result saveOrUpdateContentSingleStatistics(@RequestBody @Valid ContentSingleStatistics ContentSingleStatistics, @LoginUser User user) {
         // 校验文章id是否存在
@@ -79,18 +82,10 @@ public class BizContentStatisticsController extends BaseController {
         }else {
             ContentSingleStatistics.setUpdateBy(user.getId());
             ContentSingleStatistics.setUpdateTime(new java.util.Date());
-            List<ContentSingleStatistics> data = contentResult.getData();
-            // 取出一条记录
-            ContentSingleStatistics ContentNew = data.get(0);
-            ContentNew.setComments(ContentNew.getComments() + ContentSingleStatistics.getComments());
-            ContentNew.setLikes(ContentNew.getLikes() + ContentSingleStatistics.getLikes());
-            ContentNew.setShares(ContentNew.getShares() + ContentSingleStatistics.getShares());
-            ContentNew.setViews(1 + ContentSingleStatistics.getViews());
-            ContentNew.setVisitors(1 + ContentSingleStatistics.getVisitors());
-            this.ContentSingleStatisticsService.upDateContentSingleStatistics(ContentNew);
+            this.ContentSingleStatisticsService.upDateContentSingleStatistics(ContentSingleStatistics);
             return Result.succeed("操作成功");
         }
-    }
+    }*/
 
     /*@ApiOperation("通过id删除文章统计")
     @RequestMapping(value = {"/delete"}, method = {RequestMethod.POST})
@@ -111,6 +106,27 @@ public class BizContentStatisticsController extends BaseController {
     public Result<ContentSingleStatistics> queryById(@RequestParam(name = "id", required = true) String id) {
         ContentSingleStatistics ContentSingleStatistics = this.ContentSingleStatisticsService.getById(id);
         return ContentSingleStatistics == null ? Result.failed("未找到对应实体") : Result.succeed(ContentSingleStatistics);
+    }
+
+    @ApiOperation("文章统计发布数量分页列表-按组织排名")
+    @RequestMapping(value = {"/queryContentByOrgList"}, method = {RequestMethod.GET})
+    @CspOperLog(description = "文章统计分页列表发布数量", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
+    public PageResult<ContentByOrgVO> queryContentByOrgList(@RequestParam Map<String, Object> params) {
+        return this.ContentSingleStatisticsService.queryContentByOrgList(params);
+    }
+
+    @ApiOperation("文章统计总排名分页列表排名")
+    @RequestMapping(value = {"/queryContentOrderList"}, method = {RequestMethod.GET})
+    @CspOperLog(description = "文章统计分页列表", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
+    public PageResult<ContentOrderVO> queryContentByCityList(@RequestParam Map<String, Object> params) {
+        return this.ContentSingleStatisticsService.queryContentOrderList(params);
+    }
+
+    @ApiOperation("文章统计总量")
+    @RequestMapping(value = {"/queryContentTotal"}, method = {RequestMethod.GET})
+    @CspOperLog(description = "文章统计总量", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
+    public ContentTotal queryContentTotal() {
+        return this.ContentSingleStatisticsService.queryContentTotal();
     }
 
 

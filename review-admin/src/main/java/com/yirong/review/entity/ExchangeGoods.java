@@ -34,7 +34,7 @@ public class ExchangeGoods extends BaseEntity implements Serializable {
     private String imgPath;
 
     @ApiModelProperty(value = "商品价格")
-    private BigDecimal goodsPrice; // 使用BigDecimal代替double(10,2)以获得更精确的浮点数表示
+    private Integer goodsPrice;
 
     @ApiModelProperty(value = "商品兑换消耗积分")
     private Integer goodsJf;

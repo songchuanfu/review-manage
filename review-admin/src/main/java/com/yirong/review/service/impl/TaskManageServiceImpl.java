@@ -184,9 +184,10 @@ public class TaskManageServiceImpl extends BaseServiceImpl<TaskManageDao, TaskMa
         }
         if(StringUtils.isEmpty(taskManage.getId())){
             //新增任务发布需要重新计算任务办理反馈表，因为任务办理反馈表数据量大，需要分表
-            String datetime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddhhmmss"));
+            /*String datetime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddhhmmss"));
             TaskManage lastTaskManage = this.baseMapper.findNewTask();
             if (lastTaskManage == null){
+                // 创建分表
                 this.baseMapper.createExcuteBackTable("rm_task_back_file_" + datetime,"rm_task_execute_back_" + datetime);
                 taskManage.setExcuteBackTable(datetime);
             }else{
@@ -202,7 +203,7 @@ public class TaskManageServiceImpl extends BaseServiceImpl<TaskManageDao, TaskMa
                     excuteBackTable = datetime;
                 }
                 taskManage.setExcuteBackTable(excuteBackTable);
-            }
+            }*/
 
             taskManage.setUnitId(user.getCompanyId());
             taskManage.setUnitName(user.getCompanyName());
@@ -262,7 +263,8 @@ public class TaskManageServiceImpl extends BaseServiceImpl<TaskManageDao, TaskMa
         }
 
         //关联执行范围
-        if ("0".equals(taskManage.getOrganizeType())){//按单位
+        if ("0".equals(taskManage.getOrganizeType())){
+            //按单位
             if(taskManage.getTaskExecutes() != null && taskManage.getTaskExecutes().size() > 0){
                 List<TaskExecute> list = new ArrayList<>();
                 for(TaskExecute taskExecute : taskManage.getTaskExecutes()){

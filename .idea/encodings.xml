@@ -1,10 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="Encoding" defaultCharsetForPropertiesFiles="UTF-8">
+    <file url="file://$PROJECT_DIR$/csp-code-generator/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/csp-code-generator/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/review-admin/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-admin/src/main/java/com/yirong/csp/admin/service/impl/IscRBACServiceImpl.java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-admin/src/main/java/com/yirong/csp/admin/service/impl/UserServiceImpl.java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-admin/src/main/java/com/yirong/review/util/CspEncryptorUtil.java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/review-admin/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-build/build.bat" charset="GBK" />
     <file url="file://$PROJECT_DIR$/review-front/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/review-front/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/assets" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/404.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/500.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/api" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/common" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/console" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/files" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/iframe.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/kg" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/mobile" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/noscript.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/personal" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/portal" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/system" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/components/worksheet" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/index-factory.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/index-pwd.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/index-side.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/index.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/iscLogin.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/login.html" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/review-front/src/main/resources/static/sign.html" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/review-integration-sdk/review-douyin-sdk/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/review-integration-sdk/review-douyin-sdk/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/review-integration-sdk/review-tbschedule-sdk/src/main/java" charset="UTF-8" />

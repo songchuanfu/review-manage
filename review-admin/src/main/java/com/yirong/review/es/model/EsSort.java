@@ -22,7 +22,7 @@ public class EsSort {
         if(sorts == null){
             sorts = new ArrayList<>();
         }
-        sorts.add(new EsSort.Sort(field,order));
+        sorts.add(new Sort(field,order));
         return this;
     }
 

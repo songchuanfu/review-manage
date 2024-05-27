@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.BizUserPurchaseInfoDao">
+
+    <select id="findList" resultType="com.yirong.review.entity.BizUserPurchaseInfo">
+
+        SELECT id, 
+               goods_code, 
+               goods_price, 
+               goods_jf, 
+               order_num, 
+               user_account, 
+               user_id,
+               goods_id, 
+               goods_name,
+               user_address, 
+               courier_number, 
+               courier_company, 
+               ship_date, 
+               ship_status, 
+               receive_date, 
+               receive_status,
+               remark, 
+               status, create_time, update_time, create_by, update_by, img_path
+        FROM biz_user_purchase_info
+        
+        <include refid="querywhere"/>
+        
+        order by create_time desc
+    </select>
+
+
+    <select id="findMakeExecuteBackList" resultType="com.yirong.review.entity.BizUserPurchaseInfo">
+        SELECT t.* FROM rm_make_manage t  LEFT JOIN rm_make_execute e ON t.id = e.make_id
+        <include refid="querywhere"/>
+        <if test="r.groupIdList!=null">
+            and e.group_id in
+            <foreach collection="r.groupIdList" item="groupId" index="index" open="(" close=")" separator=",">
+                #{groupId}
+            </foreach>
+        </if>
+
+        order by t.create_time desc
+    </select>
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.goodsName != null and r.goodsName != ''">
+                and goods_name like CONCAT('%',#{r.goodsName},'%')
+            </if>
+
+            <if test="r.shipStatus != null and r.shipStatus != ''">
+                and ship_status  =  #{r.shipStatus}
+            </if>
+            <if test="r.id != null and r.id != ''">
+                and id  =  #{r.id}
+            </if>
+
+            <if test="r.receiveStatus != null and r.receiveStatus != ''">
+                and receive_status  =  #{r.receiveStatus}
+            </if>
+
+            <if test="r.userId != null and r.userId != ''">
+                and user_id  =  #{r.userId}
+            </if>
+
+            <if test="r.userName != null and r.userName != '' ">
+                and (SELECT full_name from csp_sys_user WHERE id = user_id) like CONCAT('%',#{r.userName},'%')
+            </if>
+            
+            
+        </where>
+
+    </sql>
+
+
+</mapper>

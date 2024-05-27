@@ -559,7 +559,7 @@
 
                     }, 800);
                 }else{
-                    admin.error('保存失败');
+                    admin.error('保存失败: ' + res.msg);
                 }
             },'post','application/json');
             return false;

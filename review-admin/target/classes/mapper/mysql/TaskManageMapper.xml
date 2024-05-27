@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.TaskManageDao">
+
+    <select id="findTaskManageList" resultType="com.yirong.review.entity.TaskManage">
+        select * from rm_task_manage t
+        <include refid="querywhere"/>
+        order by t.create_time desc
+    </select>
+
+    <select id="getTotalGroupByUnitId" resultType="com.yirong.review.entity.StatisField">
+        SELECT
+        unitId,unitName,
+        count(task_id) taskNum
+        FROM(
+            SELECT o.id unitId,o.name unitName,e.task_id FROM csp_sys_org o
+            LEFT JOIN rm_task_execute e ON o.id=e.unit_id
+            LEFT JOIN rm_task_manage m ON e.task_id=m.id AND m.del_flag = '0' AND m.publish_status='1'
+            <where>
+                <if test="r.unitId != null and r.unitId != ''">
+                    and o.id in
+                    <foreach collection="r.unitId" item="str" index="index" open="(" close=")" separator=",">
+                        #{str}
+                    </foreach>
+                </if>
+                <if test="r.title != null and r.title != ''">
+                    and m.title like  CONCAT('%', #{r.title}, '%')
+                </if>
+
+                <if test="r.beginTime != null and r.beginTime != '' and r.endTime != null and r.endTime != '' ">
+                    and m.publish_time between #{r.beginTime} and #{r.endTime}
+                </if>
+
+                <if test="r.taskId != null and r.taskId != ''">
+                    and m.id = #{r.taskId}
+                </if>
+            </where>
+            GROUP BY o.id,o.name,e.task_id order by o.sort
+        ) T GROUP BY unitId,unitName
+
+    </select>
+
+    <select id="getTotalGroupByUserId" resultType="com.yirong.review.entity.StatisField">
+        SELECT
+        unitId,unitName
+        count(task_id) taskNum
+        FROM(
+        SELECT e.unit_id,e.unit_name,e.task_id FROM
+        rm_task_execute e
+        LEFT JOIN rm_task_manage m ON e.task_id=m.id AND m.del_flag = '0' AND m.publish_status='1'
+        <where>
+            <if test="r.unitId != null and r.unitId != ''">
+                and e.unit_id in
+                <foreach collection="r.unitId" item="str" index="index" open="(" close=")" separator=",">
+                    #{str}
+                </foreach>
+            </if>
+            <if test="r.title != null and r.title != ''">
+                and m.title like  CONCAT('%', #{r.title}, '%')
+            </if>
+
+            <if test="r.beginTime != null and r.beginTime != '' and r.endTime != null and r.endTime != '' ">
+                and m.publish_time between #{r.beginTime} and #{r.endTime}
+            </if>
+        </where>
+        GROUP BY e.unit_id,e.unit_name,e.task_id order by e.unit_id
+        )GROUP BY unitId,unitName
+
+    </select>
+
+    <select id="getRwqkGroupByExecuteStatus" resultType="com.yirong.review.entity.StatisField">
+        SELECT execute_status,count(1) rwqkNum FROM rm_task_manage WHERE del_flag='0' GROUP BY execute_status ORDER BY rwqkNum desc
+    </select>
+
+    <select id="findTaskExecuteBackList" resultType="com.yirong.review.entity.TaskManage">
+        SELECT t.* FROM rm_task_manage t  LEFT JOIN rm_task_execute e ON t.id = e.task_id
+        <include refid="querywhere"/>
+        <if test="r.groupIdList!=null">
+            and e.group_id in
+            <foreach collection="r.groupIdList" item="groupId" index="index" open="(" close=")" separator=",">
+                #{groupId}
+            </foreach>
+        </if>
+        order by t.create_time desc
+    </select>
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.province != null and r.province != ''">
+                and t.province  =  #{r.province}
+            </if>
+            <if test="r.city != null and r.city != ''">
+                and t.city  =  #{r.city}
+            </if>
+            <if test="r.country != null and r.country != ''">
+                and t.country  =  #{r.country}
+            </if>
+            <if test="r.unitId != null and r.unitId != ''">
+                and t.unit_id  =  #{r.unitId}
+            </if>
+
+            <if test="r.id != null and r.id != ''">
+                and t.id  =  #{r.id}
+            </if>
+
+            <if test="r.title != null and r.title != ''">
+                and t.title  like  CONCAT('%', #{r.title}, '%')
+            </if>
+            <if test="r.delFlag != null and r.delFlag != ''">
+                and t.del_flag  =  #{r.delFlag}
+            </if>
+            <if test="r.publishStatus != null and r.publishStatus != ''">
+                and t.publish_status  =  #{r.publishStatus}
+            </if>
+            <if test="r.executeStatus != null and r.executeStatus != ''">
+                and t.execute_status  =  #{r.executeStatus}
+            </if>
+            <if test="r.auditStatus != null and r.auditStatus != ''">
+                and t.audit_status  =  #{r.auditStatus}
+            </if>
+
+            <if test="r.startCreateTime != null and r.startCreateTime != ''">
+                and t.create_time <![CDATA[>=]]> #{r.startCreateTime}
+            </if>
+            <if test="r.endCreateTime != null and r.endCreateTime != ''">
+                and t.create_time <![CDATA[<=]]> #{r.endCreateTime}
+            </if>
+            <if test="r.publishBeginTime != null and r.publishBeginTime != ''">
+                and t.publish_time <![CDATA[>=]]> #{r.publishBeginTime}
+            </if>
+            <if test="r.publishEndTime != null and r.publishEndTime != ''">
+                and t.publish_time <![CDATA[<=]]> #{r.publishEndTime}
+            </if>
+            <if test="r.gtEndTime != null and r.gtEndTime != ''">
+                and t.end_time <![CDATA[>=]]> #{r.gtEndTime}
+            </if>
+
+            <if test="r.flowState != null and r.flowState != ''">
+                and t.flow_state  =  #{r.flowState}
+            </if>
+
+            <if test="r.createBy != null and r.createBy != ''">
+                and t.create_by  =  #{r.createBy}
+            </if>
+
+            <if test="r.auditStatus != null and r.auditStatus != ''">
+                and t.audit_status  =  #{r.auditStatus}
+            </if>
+
+        </where>
+
+    </sql>
+
+    <select id="findOrg" resultType="string">
+        SELECT name FROM `csp_sys_org`
+        <where>
+            company_level in ('1','2') and is_delete = '0' and type =1
+            <if test="province != null and province != ''">
+                and province=#{province}
+            </if>
+        </where>
+        order by company_level
+    </select>
+
+
+    <select id="getItemsByDictKey" resultType="map">
+        select item.item_key as itemKey,item.item_value as itemValue from csp_sys_dict_item item
+        join csp_sys_dict t on item.dict_id = t.id
+        where t.dict_key = #{dictKey}
+        order by item.sort asc , item.id desc
+    </select>
+
+    <select id="getKeyByDictName" resultType="string">
+        select dict_key as dictKey from csp_sys_dict
+        where dict_name = #{dictName} order by sort
+    </select>
+
+    <select id="selectByOrgId" resultType="com.yirong.csp.common.vo.user.UserVo">
+		SELECT
+			tuser.*,tuser.full_name as name,org.id as orgId,org.code as orgCode, org.name as orgName
+		FROM
+			csp_sys_user tuser,
+			csp_sys_org_user orguser,
+			csp_sys_org org,
+			csp_sys_user_role userrole,
+			csp_sys_role trole
+		WHERE
+			org.id = orguser.org_id
+			AND orguser.user_id = tuser.id
+			and userrole.role_id = trole.id
+			and userrole.user_id = tuser.id
+			AND org.id = #{orgId}
+            <if test="roleCodeList!=null">
+                and trole.role_code in
+                <foreach collection="roleCodeList" item="roleCode" index="index" open="(" close=")" separator=",">
+                    #{roleCode}
+                </foreach>
+            </if>
+	</select>
+
+    <select id="selectCountGroupByRole" resultType="com.yirong.review.entity.vo.ReviewOrgVo">
+        SELECT count(tuser.id)as "count",trole.role_code as "code",trole.role_name as "name" FROM
+        csp_sys_user tuser,
+        csp_sys_org_user orguser,
+        csp_sys_org org,
+        csp_sys_user_role userrole,
+        csp_sys_role trole
+        WHERE
+        org.id = orguser.org_id
+        AND orguser.user_id = tuser.id
+        and userrole.role_id = trole.id
+        and userrole.user_id = tuser.id
+
+        <if test="orgId != null and orgId!= ''">
+            AND org.id = #{orgId}
+        </if>
+
+        <if test="roleCodeList!=null">
+            and trole.role_code in
+            <foreach collection="roleCodeList" item="roleCode" index="index" open="(" close=")" separator=",">
+                #{roleCode}
+            </foreach>
+        </if>
+
+        GROUP BY trole.role_code,trole.role_name
+    </select>
+
+    <update id="createExcuteBackTable">
+        CREATE TABLE ${fileTableName} (
+            id VARCHAR(32 char) NOT NULL,
+            back_id VARCHAR(32 char) NULL,
+            file_path VARCHAR(1024 char) NOT NULL,
+            file_type VARCHAR(50 char) NULL,
+            file_name VARCHAR(255 char) NULL,
+            file_size INT4 NULL,
+            group_type VARCHAR(128 char) NULL,
+            create_by VARCHAR(32 char) NOT NULL,
+            create_time TIMESTAMP(6) NOT NULL DEFAULT NOW(),
+            update_by VARCHAR(32 char) NULL,
+            update_time TIMESTAMP(6) NULL,
+            orig_name VARCHAR(100 char) NULL,
+            file_ext VARCHAR(30 char) NULL,
+            upload_url VARCHAR(1024 char) NULL,
+            file_source VARCHAR(1 char) NULL DEFAULT '0'::CHARACTER VARYING,
+            CONSTRAINT ${fileTableName}_PKEY PRIMARY KEY (id)
+        )WITH (
+            OIDS=FALSE
+        );
+        CREATE UNIQUE INDEX RMANAGE_${fileTableName}_INDEX_1 ON ${fileTableName} (id);
+        CREATE INDEX RMANAGE_${fileTableName}_INDEX_2 ON ${fileTableName} (back_id);
+
+        ALTER TABLE ${fileTableName} OWNER TO review_admin;
+        COMMENT ON TABLE ${fileTableName} IS '任务执行反馈表';
+        COMMENT ON COLUMN ${fileTableName}.id IS '主键';
+        COMMENT ON COLUMN ${fileTableName}.back_id IS 'rm_task_execute_back主键';
+        COMMENT ON COLUMN ${fileTableName}.file_path IS '文件上传路径';
+        COMMENT ON COLUMN ${fileTableName}.file_type IS '文件类型';
+        COMMENT ON COLUMN ${fileTableName}.file_name IS '文件名称';
+        COMMENT ON COLUMN ${fileTableName}.file_size IS '文件大小';
+        COMMENT ON COLUMN ${fileTableName}.group_type IS '文件分组';
+        COMMENT ON COLUMN ${fileTableName}.create_by IS '创建人';
+        COMMENT ON COLUMN ${fileTableName}.create_time IS '创建时间';
+        COMMENT ON COLUMN ${fileTableName}.update_by IS '更新人';
+        COMMENT ON COLUMN ${fileTableName}.update_time IS '更新时间';
+        COMMENT ON COLUMN ${fileTableName}.orig_name IS '文件原始名称';
+        COMMENT ON COLUMN ${fileTableName}.file_ext IS '文件后缀';
+        COMMENT ON COLUMN ${fileTableName}.upload_url IS '静态资源路径';
+        COMMENT ON COLUMN ${fileTableName}.file_source IS '文件来源 0上传 1自动评论截屏';
+
+        CREATE TABLE ${backTableName} (
+            	id VARCHAR(32 char) NOT NULL,
+                task_id VARCHAR(32 char) NOT NULL,
+                execute_id VARCHAR(32 char) NULL,
+                user_id VARCHAR(32 char) NOT NULL,
+                user_name VARCHAR(30 char) NULL,
+                unit_id VARCHAR(32 char) NULL,
+                unit_name VARCHAR(100 char) NULL,
+                dept_id VARCHAR(32 char) NULL,
+                dept_name VARCHAR(100 char) NULL,
+                province VARCHAR(32 char) NULL,
+                city VARCHAR(32 char) NULL,
+                country VARCHAR(32 char) NULL,
+                create_by VARCHAR(32 char) NULL,
+                create_time TIMESTAMP(6) NULL DEFAULT NOW(),
+                comment_txt TEXT NULL,
+                update_by VARCHAR(32 char) NULL,
+                update_time TIMESTAMP(6) NULL,
+                back_status VARCHAR(1 char) NULL DEFAULT '0'::CHARACTER VARYING,
+                score INT4 NULL,
+                score_flag VARCHAR(1 char) NULL DEFAULT '0'::CHARACTER VARYING,
+                back_remark TEXT NULL,
+                CONSTRAINT RMANAGE_${backTableName}_CONSTRAINT_1 PRIMARY KEY (id)
+        )
+        WITH (
+	      OIDS=FALSE
+        );
+        CREATE UNIQUE INDEX RMANAGE_${backTableName}_INDEX_1 ON ${backTableName} (id);
+        CREATE INDEX RMANAGE_${backTableName}_INDEX_2 ON ${backTableName} (task_id);
+        CREATE INDEX RMANAGE_${backTableName}_INDEX_3 ON ${backTableName} (execute_id);
+        CREATE INDEX RMANAGE_${backTableName}_INDEX_4 ON ${backTableName} (user_id);
+
+        ALTER TABLE ${backTableName} OWNER TO review_admin;
+        COMMENT ON TABLE ${backTableName} IS '任务执行反馈表';
+        COMMENT ON COLUMN ${backTableName}.id IS '主键';
+        COMMENT ON COLUMN ${backTableName}.task_id IS 'rm_task_manage主键';
+        COMMENT ON COLUMN ${backTableName}.execute_id IS 'rm_task_execute主键';
+        COMMENT ON COLUMN ${backTableName}.user_id IS '执行人id';
+        COMMENT ON COLUMN ${backTableName}.user_name IS '执行人名称';
+        COMMENT ON COLUMN ${backTableName}.unit_id IS '单位id';
+        COMMENT ON COLUMN ${backTableName}.unit_name IS '单位名称';
+        COMMENT ON COLUMN ${backTableName}.dept_id IS '部门id';
+        COMMENT ON COLUMN ${backTableName}.dept_name IS '部门名称';
+        COMMENT ON COLUMN ${backTableName}.province IS '省公司编号';
+        COMMENT ON COLUMN ${backTableName}.city IS '市公司编号';
+        COMMENT ON COLUMN ${backTableName}.country IS '县公司编号';
+        COMMENT ON COLUMN ${backTableName}.create_by IS '执行人';
+        COMMENT ON COLUMN ${backTableName}.create_time IS '执行时间';
+        COMMENT ON COLUMN ${backTableName}.comment_txt IS '评论';
+        COMMENT ON COLUMN ${backTableName}.update_by IS '更新人(评分人)';
+        COMMENT ON COLUMN ${backTableName}.update_time IS '更新时间(评分时间)';
+        COMMENT ON COLUMN ${backTableName}.back_status IS '执行状态0未完成 1完成';
+        COMMENT ON COLUMN ${backTableName}.score IS '评分';
+        COMMENT ON COLUMN ${backTableName}.score_flag IS '是否手动评分 0否 1是';
+        COMMENT ON COLUMN ${backTableName}.back_remark IS '反馈说明';
+
+    </update>
+
+
+
+
+</mapper>

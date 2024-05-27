@@ -2,6 +2,7 @@ package com.yirong.review.dao;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.common.mapper.BaseMapper;
+import com.yirong.csp.common.vo.PageResult;
 import com.yirong.review.entity.UserPoints;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -24,4 +25,22 @@ public interface UserPointsDao extends BaseMapper<UserPoints> {
      */
     List<UserPoints> findList(Page<UserPoints> page, @Param("r") Map<String, Object> params);
 
+	/**
+	 * 根据用户id查询总分
+	 * @param userId
+	 * @return
+	 */
+	Integer queryUserScore(String userId);
+
+	/**
+	 * 查询到期积分，前三天
+	 * @return
+	 */
+	List<UserPoints> listPointsExpiration();
+
+	/**
+	 * 积分排行榜
+	 * @return
+	 */
+	List<UserPoints> pointsOrderList(Page<UserPoints> page, @Param("r") Map<String, Object> params);
 }

@@ -1,4 +1,4 @@
-//package weibo4j.util;
+package weibo4j.util;//package weibo4j.util;
 //
 //import java.io.FileNotFoundException;
 //import java.io.IOException;

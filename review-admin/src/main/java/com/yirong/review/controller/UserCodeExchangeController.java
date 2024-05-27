@@ -92,7 +92,7 @@ public class UserCodeExchangeController extends BaseController {
         return UserCodeExchange == null ? Result.failed("未找到对应实体") : Result.succeed(UserCodeExchange);
     }
 
-    @ApiOperation("积分管理")
+    /*@ApiOperation("积分管理")
     @RequestMapping(value = {"/userPointManage"}, method = {RequestMethod.GET})
     public Result<UserPoints> userPointManage(@RequestParam(name = "userId") String userId) {
         List<UserPoints> userPointsList = UserPointsService.list(new LambdaQueryWrapper<UserPoints>().eq(UserPoints::getUserId, userId));
@@ -104,6 +104,6 @@ public class UserCodeExchangeController extends BaseController {
                 ));
         log.info("totalPointsByUserId: " + totalPointsByUserId);
         return null;
-    }
+    }*/
 
 }

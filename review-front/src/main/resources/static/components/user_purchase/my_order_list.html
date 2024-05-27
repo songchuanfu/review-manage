@@ -1,0 +1,308 @@
+﻿<!-- add noscript start-->
+<noscript>
+    <meta http-equiv="refresh" content="0; url=/components/noscript.html"/>
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">商品名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="user_purchase-search-goodName" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)"
+                                               placeholder="请输入商品名称" maxlength="100"/>
+                                    </div>
+
+                                    <label class="layui-form-label w-auto">用户名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="user_purchase-search-userName" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)"
+                                               placeholder="请输入用户名称" maxlength="100"/>
+                                    </div>
+
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="user_purchase-btn-search" lay-submit
+                                            lay-filter="user_purchase-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="layui-toolbar">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn layui-btn-perm" id="user_purchase-btn-add"
+                                    perm-show="user_purchase-btn-add"><i
+                                    class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>订单新增
+                            </button>
+                            <button class="layui-btn icon-btn layui-btn-perm" id="user_purchase-btn-deliver"
+                                    perm-show="user_purchase-btn-deliver"><i
+                                    class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>订单发货
+                            </button>
+                            <button class="layui-btn icon-btn layui-btn-perm" id="user_purchase-btn-receive"
+                                    perm-show="user_purchase-btn-receive"><i
+                                    class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>订单收货
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="user_purchase-table" lay-filter="user_purchase-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 表格操作列 -->
+<script type="text/html" id="user_purchase-table-bar">
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="user_purchase-btn-add">详情</a>
+    <!--  <a class="layui-btn-opt layui-btn-xs" lay-event="detail">查看</a>-->
+    {{# if(d.sendStatus==0){ }}
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="add" perm-show="user_purchase-btn-release">添加</a>
+    {{# }}}
+    <!--{{# if(d.sendStatus==1){ }}
+     <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="revoke"  perm-show="user_purchase-btn-revoke">撤销</a>
+    {{# }}}-->
+
+    <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="del"
+       perm-show="user_purchase-btn-del">删除</a>
+
+</script>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects'], function () {
+                var table = layui.table;
+                var layer = layui.layer;
+                var admin = layui.admin;
+                var config = layui.config;
+                var form = layui.form;
+                var laydate = layui.laydate;
+                var $ = layui.jquery;
+                form.render('select');
+                // 渲染表格
+                var renderTable = function (param) {
+                    table.render({
+                        elem: '#user_purchase-table',
+                        skin: "line",
+                        height: admin.calTableHeight('user_purchase-table'),
+                        url: config.base_server + config.ms_admin_api + 'user_purchase/myOrderList',
+                        page: {
+                            layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                        },
+                        defaultToolbar : [ 'filter', 'print', 'exports'],
+                        toolbar: '#user_purchase-table',
+                        autoSort: false,
+                        cellMinWidth: 100,
+                        headers: config.getAjaxHeadersJo(),
+                        parseData: function (res) {
+                            config.layuiAjaxSuccessBefore(res)
+                        },
+                        done: admin.renderPerm,
+                        cols: [[
+                            {type: 'checkbox', fixed: 'left'},
+                            {field: 'goodsName', title: '商品名称', minWidth: 150},
+                            {field: 'goodsPrice', title: '商品价格'},
+                            {field: 'goodsJf', title: '商品消耗积分', width: 120},
+                            {field: 'orderNum', title: '订单数量'},
+                            {field: 'userAccount', title: '用户账号'},
+                            {field: 'userAddress', title: '用户地址', minWidth: 150},
+                            {field: 'courierNumber', title: '快递单号', minWidth: 120},
+                            {field: 'courierCompany', title: '快递公司'},
+                            {
+                                field: 'shipStatus', title: '发货状态', templet: function (d) {
+                                    if (d.shipStatus === 0) {
+                                        return '<button class="layui-btn layui-btn-xs layui-btn-warm top-btn">未发货</button>';
+                                    } else {
+                                        return '<button class="layui-btn layui-btn-xs layui-btn-normal top-btn">已发货</button>';
+                                    }
+                                }
+                            },
+                            {field: 'shipDate', title: '发货时间', minWidth: 170},
+                            {field: 'receiveDate', title: '收货时间', minWidth: 170},
+                            {
+                                field: 'receiveStatus', title: '收货状态', templet: function (d) {
+                                    if (d.receiveStatus === 0) {
+                                        return '<button class="layui-btn layui-btn-xs layui-btn-warm top-btn">未收货</button>';
+                                    } else {
+                                        return '<button class="layui-btn layui-btn-xs layui-btn-normal top-btn">已收货</button>';
+                                    }
+                                }
+                            },
+                            {field: 'remark', title: '备注'},
+                            {field: 'createBy', minWidth: 100, title: '创建人'},
+                            {field: 'createTime', minWidth: 200, title: '创建时间'}/*,
+
+                    {align: 'center', toolbar: '#user_purchase-table-bar', title: '操作', width: 200, fixed: 'right'}*/
+                        ]]
+                    });
+                };
+                renderTable();
+
+                table.on('sort(user_purchase-table)', function (obj) { //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                    table.reload('user_purchase-table', {
+                        initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                        , where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                            orderField: obj.field //排序字段
+                            , orderType: obj.type //排序方式
+                        }
+                    });
+                });
+
+                function getWhere() {
+                    var goodName = $('#user_purchase-search-goodName').val();
+                    var userName = $('#user_purchase-search-userName').val();
+                    var where = {};
+                    where = {goodsName: goodName, userName: userName};
+                    return where;
+                }
+
+                //表单自定义验证
+                form.verify({
+                    ip: function (value, item) {
+                        var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                        if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                            return "ip格式不正确";
+                            return false;
+                        }
+                    }
+                });
+
+                // 工具条点击事件
+                table.on('tool(user_purchase-table)', function (obj) {
+                    var data = obj.data;
+                    var layEvent = obj.event;
+                    if (layEvent === 'edit') { // 修改
+                        showEditModel(data);
+                    } else if (layEvent === 'add') { // 新增订单
+                        showEditModel(data);
+                    } else if (layEvent === 'revoke') {//撤回
+                        doRevoke(obj);
+                    } else if (layEvent === 'del') {//删除
+                        doDelete(obj);
+                    }
+                });
+
+                // 搜索按钮点击事件
+                // 查询按钮事件
+                form.on('submit(user_purchase-btn-search)', function (data) {
+                    table.reload('user_purchase-table', {where: getWhere()});
+                    return false;
+                });
+
+
+                // 新增
+                $('#user_purchase-btn-add').click(function () {
+                    showEditModel();
+                    return false;
+                });
+
+                // 显示编辑弹窗
+                var showEditModel = function (data) {
+                    var title = data ? '订单详情' : '添加模拟订单';
+                    admin.popupCenter({
+                        title: title,
+                        data: data,
+                        area: '750px',
+                        url: 'components/user_purchase/form.html',
+                        finish: function () {
+                            renderTable();
+                        }
+                    });
+                };
+
+                // 发货
+                $('#user_purchase-btn-deliver').click(function () {
+                    showDeliverModel();
+                    return false;
+                });
+                // 显示编辑弹窗
+                var showDeliverModel = function () {
+                    var data = table.checkStatus('user_purchase-table').data;
+                    var ids = '';
+                    if(data.length != 1) {
+                        layer.msg('请选择一条发货记录');
+                        return false;
+                    }
+                    for(var i=0; i<data.length;i++){
+                        if(i==data.length-1){
+                            ids += data[i].id
+                        }else{
+                            ids += data[i].id+','
+                        }
+                    }
+                    if(ids==''){
+                        layer.msg('请选择要发货的记录');
+                        return false;
+                    }
+                    var title = data ? '订单发货' : '添加模拟订单';
+
+                    if(data) {
+                        //用sessionStorage存储数据
+                        sessionStorage.setItem('userPurchaseId', ids);
+                    }
+                    admin.popupCenter({
+                        title: title,
+                        data: data,
+                        area: '750px',
+                        url: 'components/user_purchase/ship_form.html',
+                        finish: function () {
+                            renderTable();
+                        }
+                    });
+                };
+
+
+                function doDelete(obj) {
+                    layer.confirm('确定要删除吗？', function (i) {
+                        layer.close(i);
+                        layer.load(2);
+                        admin.req(config.ms_admin_api + 'user_purchase/delete', {"id": obj.data.id}, function (data) {
+                            layer.closeAll('loading');
+                            if (data.code == 0) {
+                                admin.success(data.msg);
+                                renderTable();
+                            } else {
+                                admin.error(data.msg);
+                            }
+                        }, 'POST');
+                    });
+                }
+
+                function doRevoke(obj) {
+                    layer.confirm('确定要撤回吗？', function (i) {
+                        layer.close(i);
+                        layer.load(2);
+                        admin.req(config.ms_admin_api + 'user_purchase/doRevokeData', {"id": obj.data.id}, function (data) {
+                            layer.closeAll('loading');
+                            if (data.code == 0) {
+                                admin.success(data.msg);
+                                renderTable();
+                            } else {
+                                admin.error(data.msg);
+                            }
+                        }, 'GET');
+                    });
+                }
+
+            }
+    )
+    ;
+</script>

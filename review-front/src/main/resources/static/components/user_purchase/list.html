@@ -19,9 +19,16 @@
                                 <div class="layui-inline">
                                     <label class="layui-form-label w-auto">商品名称:</label>
                                     <div class="layui-input-inline mr10">
-                                        <input id="user_purchase-search-type" class="layui-input" type="text"
+                                        <input id="user_purchase-search-goodName" class="layui-input" type="text"
                                                onkeyup="layui.admin.util.dealInputSpace(this)"
                                                placeholder="请输入商品名称" maxlength="100"/>
+                                    </div>
+
+                                    <label class="layui-form-label w-auto">用户名称:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="user_purchase-search-userName" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)"
+                                               placeholder="请输入用户名称" maxlength="100"/>
                                     </div>
 
                                 </div>
@@ -100,6 +107,8 @@
                 page: {
                     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
                 },
+                defaultToolbar : [ 'filter', 'print', 'exports'],
+                toolbar: '#user_purchase-table',
                 autoSort: false,
                 cellMinWidth: 100,
                 headers: config.getAjaxHeadersJo(),
@@ -158,9 +167,10 @@
             });
 
             function getWhere() {
-                var title = $('#user_purchase-search-title').val();
+                var goodName = $('#user_purchase-search-goodName').val();
+                var userName = $('#user_purchase-search-userName').val();
                 var where = {};
-                where = {title: title};
+                where = {goodsName: goodName, userName: userName};
                 return where;
             }
 
@@ -224,11 +234,11 @@
                 return false;
             });
             // 显示编辑弹窗
-            var showDeliverModel = function (data) {
+            var showDeliverModel = function () {
                 var data = table.checkStatus('user_purchase-table').data;
                 var ids = '';
                 if(data.length != 1) {
-                    layer.msg('请选择一条记录');
+                    layer.msg('请选择一条发货记录');
                     return false;
                 }
                 for(var i=0; i<data.length;i++){
@@ -239,7 +249,7 @@
                     }
                 }
                 if(ids==''){
-                    layer.msg('请选择要操作的记录');
+                    layer.msg('请选择要发货的记录');
                     return false;
                 }
                 var title = data ? '订单发货' : '添加模拟订单';

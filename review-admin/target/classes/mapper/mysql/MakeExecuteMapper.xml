@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.MakeExecuteDao">
+
+    <select id="findMakeManageList" resultType="com.yirong.review.entity.MakeExecute">
+        select * from rm_make_execute e
+        <include refid="querywhere"/>
+        order by t.create_time desc
+    </select>
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.makeId != null and r.makeId != ''">
+                and t.make_id  =  #{r.makeId}
+            </if>
+
+
+        </where>
+
+    </sql>
+
+</mapper>

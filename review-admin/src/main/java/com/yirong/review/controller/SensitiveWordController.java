@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +35,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping({"/sensitive_word"})
-@Api(tags = {"系统通告模块api"})
+@Api(tags = {"敏感词管理模块api"})
 public class SensitiveWordController extends BaseController {
     private static final Logger log = LoggerFactory.getLogger(SensitiveWordController.class);
     @Autowired
@@ -57,9 +58,12 @@ public class SensitiveWordController extends BaseController {
     public Result saveOrUpdateSensitiveWord(@RequestBody @Valid SensitiveWord sensitiveWord, @LoginUser User user) {
         if (StringUtils.isBlank(sensitiveWord.getId())) {
             sensitiveWord.setCreateBy(user.getId());
+            sensitiveWord.setCreateTime(new Date());
             this.sensitiveWordService.saveSensitiveWord(sensitiveWord);
             return Result.succeed("操作成功");
         } else {
+            sensitiveWord.setUpdateBy(user.getId());
+            sensitiveWord.setUpdateTime(new Date());
             this.sensitiveWordService.upDateSensitiveWord(sensitiveWord);
             return Result.succeed("操作成功");
         }
@@ -93,7 +97,6 @@ public class SensitiveWordController extends BaseController {
         if(StringUtils.isNotBlank(commentTxt)){
             // 使用默认单例（加载默认词典）
             SensitiveFilter filter = SensitiveFilter.DEFAULT;
-
             // 向过滤器增加词
             List<SensitiveWord> list = sensitiveWordService.list();
             for (SensitiveWord sensitiveWord : list) {
@@ -101,7 +104,6 @@ public class SensitiveWordController extends BaseController {
             }
             // 进行过滤
             String filted = filter.filter(commentTxt, '*');
-
             // 如果未过滤，则返回输入的String引用
             if(!commentTxt.equals(filted)){
                 // 句子中有敏感词

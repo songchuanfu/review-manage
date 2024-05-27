@@ -394,7 +394,7 @@
                 <div class="integral-ranking-wrap">
                     <div class="u-flex u-row-between title-wrap">
                         <div>积分排行</div>
-                        <div class="more m-icli-card-pane" lay-href="">更多 ></div>
+                        <div class="more m-icli-card-pane" lay-href="#/user_points/list_order">更多 ></div>
                     </div>
                     <table id="integralTable"></table>
                 </div>
@@ -454,7 +454,7 @@
             <div>Hi，{{d.fullName}}</div>
             <div class="u-flex" style="margin-top: 13px;">
                 <img src="../../assets/images/index/integral_icon.png" alt="" width="30px" height="28px">
-                <div class="integral-info">积分：1008</div>
+                <div class="integral-info">积分：<span id='my_point_total'></span></div>
             </div>
         </div>
         <div style="cursor: pointer;position: relative;" id="slices-add-task-div">
@@ -598,7 +598,11 @@
             permShow:""
         }
         ]
-        renderSlices();
+
+        // 调用初始化数据-延迟处理，否则请求会有问题
+        setTimeout(function () {
+            renderSlices();
+        }, 300);
         //渲染
         function renderSlices(){
             admin.req(config.ms_user_api + 'res/current', {}, function (res) {
@@ -610,6 +614,10 @@
                     let resource = res;
                     loopSlices(res)
                     loadData(resource);
+                    
+                    // 查询我的积分
+                    myPointTotal();
+                    
                     setTimeout(function() {
                         bindEvent();
                     }, 500);
@@ -686,6 +694,20 @@
             // })
 
         }
+
+        function myPointTotal(){
+            // 查询我的总积分
+            admin.req(config.ms_user_api + 'user_points/myPointTotal', {}, function (res) {
+                // 移除loading动画
+                setTimeout(function () {
+                    admin.removeLoading();
+                }, 300);
+                if(res){
+                    $('#my_point_total').text(res.jfNum);
+                }
+            },'GET');
+        }
+        
 
         //获取第一个url
         function getMenuFirstUrl(menus) {
@@ -899,25 +921,26 @@
                     }
                 },
                 {
-                    field : 'username',
+                    field : 'userName',
                     title : '用户名称',
                     // width:240,
                     templet: function (d) {
                         let html = `<div style="font-size: 18px;">
-                                        <span style="color: #2A2A2A;">${d.username}</span>
-                                        <span style="color: #999999;">[${d.companyName}]</span>
+                                        <span style="color: #2A2A2A;">${d.userName}</span>
+                                        <span style="color: #999999;">[${d.orgName}]</span>
                                     </div>`
                         return html;
                     }
                 },
                 {
-                    field : 'integral',
+                    field : 'jfNum',
                     align : 'center',
                     title : '积分数',
                     width:80
                 },
             ];
-            let tableData = [{
+            
+            /*let tableData = [{
                 username:"李雷 ",
                 companyName:"国网北京市电力公司",
                 integral:"1023"
@@ -957,7 +980,9 @@
                 username:"周明明 ",
                 companyName:"国网黑龙江省电力有限公司",
                 integral:"542"
-            }];
+            }];*/
+            
+            let tableData = [];
             table.render({
                 elem: '#integralTable',
                 skin: "nob",
@@ -965,10 +990,10 @@
                 //     backStatus:backStatus
                 // },
                 method: 'get',
-                // url: config.base_server+ 'makeBack/findMakeBackList',
-                // page: {
-                //     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
-                // },
+                url: config.base_server+ 'user_points/pointsOrderList',
+                page: {
+                     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                 },
                 // toolbar : '#feedBack-list-table-toolbar',
                 // defaultToolbar : [ 'filter', 'print', 'exports'],
                 height: admin.calTableHeight('integralTable'),

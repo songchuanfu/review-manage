@@ -41,7 +41,7 @@
         order by t.create_time desc
     </select>
 
-    <sql id="querywhere">
+    <sql id="querywhere"> 
         <where>
             <if test="r.title != null and r.title != ''">
                 and t.title  =  #{r.title}
@@ -53,6 +53,10 @@
 
             <if test="r.channelId != null and r.channelId != ''">
                 and t.channel_id  =  #{r.channelId}
+            </if>
+
+            <if test="r.topStatus != null and r.topStatus != ''">
+                and t.top_status  =  #{r.topStatus}
             </if>
         </where>
 

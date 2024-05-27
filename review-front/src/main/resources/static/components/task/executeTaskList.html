@@ -206,7 +206,7 @@
                         title : '发布日期',
                         templet: function (d) {
                             if(d.publishTime){
-                                return layui.util.toDateString(d.publishTime, 'yyyy-MM-dd');
+                                return layui.util.toDateString(d.publishTime, 'yyyy-MM-dd HH:mm:ss');
                             }
                             return "";
                         }

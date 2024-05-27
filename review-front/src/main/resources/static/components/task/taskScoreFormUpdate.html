@@ -172,6 +172,9 @@
 </head>
 <body>
 <div class="layui-layout layui-layout-admin">
+    
+    <input id='userId' type='hidden' >
+    
     <!-- 头部 -->
     <div class="layui-header">
         <div class="layui-logo">
@@ -447,6 +450,9 @@
                                 $("#execute-task-form .taskShow").hide();
                                 $("#execute-task-form textarea[name=commentTxt]").attr('readonly','readonly');
                             }
+                            
+                            $('#userId').val(data.userId);
+                            
                             form.render("select");
                            showFileDetail(data.taskBackFiles);
                         }
@@ -469,6 +475,7 @@
         function save(data) {
             layer.load(2);
             data.field.scoreFlag='1';
+            data.field.userId = $('#userId').val();
             admin.req('taskBack/saveOrUpdateBackScore', JSON.stringify(data.field), function(res){
                 layer.closeAll('loading');
                 if(res.code == 0){

@@ -1,7 +1,9 @@
 package com.yirong.review.service.impl;
 
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.admin.dao.UserRoleDao;
 import com.yirong.csp.admin.service.IRBACService;
@@ -234,4 +236,23 @@ public class MakeManageServiceImpl extends BaseServiceImpl<MakeManageDao, MakeMa
         List<MakeManage> list = this.baseMapper.findMakeExecuteBackList(page, params);
         return PageResult.<MakeManage>builder().data(list).code(0).count(page.getTotal()).build();
     }
+
+    public PageResult<MakeManage> listData(Map<String, Object> params) {
+        Integer curPage = org.apache.commons.collections.MapUtils.getInteger(params, "page");
+        Integer limit = org.apache.commons.collections.MapUtils.getInteger(params, "limit");
+        String orderField = org.apache.commons.collections.MapUtils.getString(params, "orderField");
+        String orderType = org.apache.commons.collections.MapUtils.getString(params, "orderType");
+        Page<MakeManage> page = new Page(curPage == null ? 0L : (long)curPage, limit == null ? -1L : (long)limit);
+        if (StringUtils.isNotBlank(orderField)) {
+            page.addOrder(new OrderItem[]{"asc".equalsIgnoreCase(orderType) ? OrderItem.asc(StrUtil.toUnderlineCase(orderField)) : OrderItem.desc(StrUtil.toUnderlineCase(orderField))});
+        }
+
+        if (!"createTime".equalsIgnoreCase(orderField)) {
+            page.addOrder(new OrderItem[]{OrderItem.desc("create_time")});
+        }
+
+        List<MakeManage> list = this.baseMapper.findMakeManageList(page, params);
+        return PageResult.<MakeManage>builder().data(list).code(0).count(page.getTotal()).build();
+    }
+
 }

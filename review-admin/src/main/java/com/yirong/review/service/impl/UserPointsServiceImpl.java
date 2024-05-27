@@ -11,6 +11,7 @@ import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.enumeration.EventTypeEnum;
 import com.yirong.csp.common.enumeration.OperEventEnum;
 import com.yirong.csp.common.service.impl.BaseServiceImpl;
+import com.yirong.csp.common.utils.DateUtils;
 import com.yirong.csp.common.utils.StringUtils;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +45,10 @@ public class UserPointsServiceImpl extends BaseServiceImpl<UserPointsDao, UserPo
     @Transactional
     public Result saveOrUpdateUserPoints(UserPoints UserPoints) {
         if (StringUtils.isBlank(UserPoints.getId())) {
+            // 三个月后过期时间
+            if(UserPoints.getJfNum() > 0) {
+                UserPoints.setExpireTime(DateUtils.addMonths(new Date(), 3));
+            }
             this.saveUserPoints(UserPoints);
         } else {
             this.upDateUserPoints(UserPoints);
@@ -52,8 +58,12 @@ public class UserPointsServiceImpl extends BaseServiceImpl<UserPointsDao, UserPo
     }
 
     @Transactional
-    @CspOperLog(description = "新增KOL信息信息",eventType = EventTypeEnum.SYS,operEvent = OperEventEnum.ADD)
+    @CspOperLog(description = "新增信息",eventType = EventTypeEnum.SYS,operEvent = OperEventEnum.ADD)
     public void saveUserPoints(UserPoints UserPoints) {
+        // 三个月后过期时间
+        if(UserPoints.getJfNum() > 0) {
+            UserPoints.setExpireTime(DateUtils.addMonths(new Date(), 3));
+        }
         this.UserPointsDao.insert(UserPoints);
     }
 
@@ -66,7 +76,7 @@ public class UserPointsServiceImpl extends BaseServiceImpl<UserPointsDao, UserPo
     }
 
     @Transactional
-    @CspOperLog(description = "修改KOL信息信息",eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.EDITOR)
+    @CspOperLog(description = "修改信息",eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.EDITOR)
     public boolean upDateUserPoints(UserPoints UserPoints) {
         this.UserPointsDao.updateById(UserPoints);
         return true;
@@ -89,5 +99,40 @@ public class UserPointsServiceImpl extends BaseServiceImpl<UserPointsDao, UserPo
         List<UserPoints> list = this.baseMapper.findList(page, params);
         return PageResult.<UserPoints>builder().data(list).code(0).count(page.getTotal()).build();
     }
+
+    @Override
+    public Integer queryUserScore(String userId) {
+        return this.baseMapper.queryUserScore(userId);
+    }
+
+    @Override
+    public List<UserPoints> listPointsExpiration() {
+        return this.baseMapper.listPointsExpiration();
+    }
+
+    @Override
+    public PageResult<UserPoints> pointsOrderList(Map<String, Object> params) {
+        Integer curPage = MapUtils.getInteger(params, "page");
+        Integer limit = MapUtils.getInteger(params, "limit");
+        String orderField = MapUtils.getString(params, "orderField");
+        String orderType = MapUtils.getString(params, "orderType");
+        Page<UserPoints> page = new Page(curPage == null ? 0L : (long)curPage, limit == null ? -1L : (long)limit);
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(orderField)) {
+            page.addOrder(new OrderItem[]{"asc".equalsIgnoreCase(orderType) ? OrderItem.asc(StrUtil.toUnderlineCase(orderField)) : OrderItem.desc(StrUtil.toUnderlineCase(orderField))});
+        }
+
+        if (!"createTime".equalsIgnoreCase(orderField)) {
+            page.addOrder(new OrderItem[]{OrderItem.desc("create_time")});
+        }
+
+        List<UserPoints> list = this.baseMapper.pointsOrderList(page, params);
+        return PageResult.<UserPoints>builder().data(list).code(0).count(page.getTotal()).build();
+    }
+
+    @Override
+    public UserPoints myPointTotal(Map<String, Object> params) {
+        return this.baseMapper.pointsOrderList(null, params).get(0);
+    }
+
 
 }

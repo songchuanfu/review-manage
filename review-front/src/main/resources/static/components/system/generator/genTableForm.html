@@ -298,7 +298,7 @@
             var tableData = table.cache['sysGenTableColumn-table'];
             var param = jPost;
             param.columnList = JSON.stringify(tableData);
-            var url = config.ms_generator_api + 'sysgentable/updateGenTable';
+            var url = config.base_server + config.ms_admin_api + 'sysgentable/updateGenTable';
 
             admin.req(url, param, function (res) {
                 layer.closeAll('loading');

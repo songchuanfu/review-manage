@@ -214,7 +214,8 @@
                         elem: '#generator-table',
                         skin: "line",
                         where : {},
-                        url: config.ms_generator_api  + 'generator/list',
+                        // url: config.ms_generator_api  + 'generator/list',
+                        url: config.base_server + config.ms_admin_api+ 'generator/list',
                         page: {
                             layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
                         },
@@ -302,7 +303,7 @@
 
         // 生成
         var genCode = function (obj) {
-            var url = admin.util.addURLParam(config.ms_generator_api  + 'sysgentable/genCode','t',(new Date()).getTime().toString());
+            var url = admin.util.addURLParam(config.base_server + config.ms_admin_api + 'sysgentable/genCode','t',(new Date()).getTime().toString());
             url += '&tableIds=' + obj.tableIds;
             // 设置请求头类型
             var headers = signUtils.geSignHeadersByToken(config.getToken(), {url: url});

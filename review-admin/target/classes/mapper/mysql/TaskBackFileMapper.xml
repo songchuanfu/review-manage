@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.TaskBackFileDao">
+
+    <select id="findById" resultType="com.yirong.review.entity.TaskBackFile">
+        select * from ${excuteBackTable} where id = #{id}
+    </select>
+
+    <insert id="insertData">
+        INSERT INTO ${f.excuteBackTable} (
+            id,
+            back_id,
+            file_path,
+            file_type,
+            file_name,
+            file_size,
+            group_type,
+            create_by,
+            create_time,
+            update_by,
+            update_time,
+            orig_name,
+            file_ext,
+            upload_url
+        )
+        VALUES(
+        #{f.id},
+        #{f.backId},
+        #{f.filePath},
+        #{f.fileType},
+        #{f.fileName},
+        #{f.fileSize},
+        #{f.groupType},
+        #{f.createBy},
+        #{f.createTime},
+        #{f.updateBy},
+        #{f.updateTime},
+        #{f.origName},
+        #{f.fileExt},
+        #{f.uploadUrl}
+        );
+    </insert>
+
+    <update id="updateDataById">
+       UPDATE ${f.excuteBackTable} 
+       <trim prefix="set" suffixOverrides=",">
+           <if test="f.backId != null and f.backId != ''">
+               back_id = #{f.backId},
+           </if>
+           <if test="f.filePath != null and f.filePath != ''">
+               file_path = #{f.filePath},
+           </if>
+           <if test="f.fileType != null and f.fileType != ''">
+               file_type = #{f.fileType},
+           </if>
+           <if test="f.fileName != null and f.fileName != ''">
+               file_name = #{f.fileName},
+           </if>
+           <if test="f.fileSize != null and f.fileSize != ''">
+               file_size = #{f.fileSize},
+           </if>
+           <if test="f.groupType != null and f.groupType != ''">
+               group_type = #{f.groupType},
+           </if>
+           <if test="f.createBy != null and f.createBy != ''">
+               create_by = #{f.createBy},
+           </if>
+           <if test="f.createTimestr != null and f.createTimestr != ''">
+               create_time = #{f.createTimestr},
+           </if>
+           <if test="f.updateBy != null and f.updateBy != ''">
+               update_by = #{f.updateBy},
+           </if>
+           <if test="f.updateTimestr != null and f.updateTimestr != ''">
+               update_time = #{f.updateTimestr},
+           </if>
+           <if test="f.origName != null and f.origName != ''">
+               orig_name = #{f.origName},
+           </if>
+           <if test="f.fileExt != null and f.fileExt != ''">
+               file_ext = #{f.fileExt},
+           </if>
+           <if test="f.uploadUrl != null and f.uploadUrl != ''">
+               upload_url = #{f.uploadUrl},
+           </if>
+       </trim>
+         where id=#{f.id}
+    </update>
+    <delete id="deleteDataById">
+      delete from ${excuteBackTable} where id = #{id}
+    </delete>
+
+</mapper>

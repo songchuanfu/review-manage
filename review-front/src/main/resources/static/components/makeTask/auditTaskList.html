@@ -1,0 +1,319 @@
+<!-- add noscript start-->
+<noscript>
+    <meta http-equiv="refresh" content="0; url=/components/noscript.html"/>
+</noscript>
+<!-- add noscript end-->
+
+<!-- 正文开始 -->
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-content-breadcrumb">
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <!-- 右表 -->
+                <div class="layui-row-table layui-col-sm12 layui-col-md8 layui-col-lg12">
+                    <form class="layui-form">
+                        <div class="layui-form layui-form-collapse">
+                            <div class="layui-form-item">
+                                <div class="layui-inline">
+                                    <label class="layui-form-label w-auto">标题:</label>
+                                    <div class="layui-input-inline mr10">
+                                        <input id="make_manage-search-title" class="layui-input" type="text"
+                                               onkeyup="layui.admin.util.dealInputSpace(this)"
+                                               placeholder="请输入标题" maxlength="100"/>
+                                    </div>
+
+                                    <div class="layui-input-inline mr10">
+                                        <select id='auditStatus'>
+                                            <option value='0'>待审核</option>
+                                            <option value='1'>已审核</option>
+                                        </select>
+                                    </div>
+
+                                </div>
+                                <div class="layui-inline">
+                                    <button class="layui-btn icon-btn" id="make_manage-btn-search" lay-submit
+                                            lay-filter="make_manage-btn-search">
+                                        <i class="layui-icon">&#xe615;</i>查询
+                                    </button>
+                                    <button class="layui-btn icon-btn" type="reset">
+                                        <i class="layui-icon">&#xe666;</i>重置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="layui-toolbar">
+                        <div class="layui-inline">
+                            <button class="layui-btn icon-btn layui-btn-perm" id="make_manage-btn-audit"
+                                    perm-show="make_manage-btn-audit"><i
+                                    class=" layui-icon  iconfont layui-extend-changjingguanli"> </i>任务审核
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 数据表格 -->
+                    <table class="layui-table" id="make_manage-table" lay-filter="make_manage-table"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/web.js"></script>
+<script>
+    layui.use(['form', 'table', 'util', 'config', 'admin', 'laydate', 'formSelects'], function () {
+            var table = layui.table;
+            var layer = layui.layer;
+            var admin = layui.admin;
+            var config = layui.config;
+            var form = layui.form;
+            var laydate = layui.laydate;
+            var $ = layui.jquery;
+            form.render('select');
+            // 渲染表格
+            var renderTable = function (param) {
+                table.render({
+                    elem: '#make_manage-table',
+                    skin: "line",
+                    height: admin.calTableHeight('make_manage-table'),
+                    url: config.base_server + config.ms_admin_api + 'makeManage/findMakeManageList',
+                    page: {
+                        layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
+                    },
+                    where: {
+                        auditStatus: 0
+                    },
+                    autoSort: false,
+                    cellMinWidth: 100,
+                    headers: config.getAjaxHeadersJo(),
+                    parseData: function (res) {
+                        config.layuiAjaxSuccessBefore(res)
+                    },
+                    done: admin.renderPerm,
+                    cols: [[
+                        {
+                            type: 'checkbox',
+                            fixed: 'left'
+                        },
+                        {
+                            type: 'numbers',
+                            title: '序号',
+                            fixed: 'left'
+                        },
+                        {
+                            field: 'title',
+                            align: 'left',
+                            width: 200,
+                            sort: true,
+                            title: '任务标题',
+                            fixed: 'left',
+                            event: 'view',
+                            style: 'cursor: pointer;'
+                        },
+                        {
+                            field: 'reportRequireName',
+                            align: 'center',
+                            title: '任务要求'
+                        },
+                        /*{
+                            field: 'taskUrl',
+                            align: 'center',
+                            width: 170,
+                            title: '任务链接'
+                        },
+                        {
+                            field: 'shareChannelName',
+                            align: 'center',
+                            width: 170,
+                            title: '分享渠道'
+                        },*/
+
+                        {
+                            field: '',
+                            align: 'center',
+                            title: '完成期限',
+                            templet: function (d) {
+                                if (d.endTime) {
+                                    return layui.util.toDateString(d.endTime, 'yyyy-MM-dd');
+                                }
+                                return "";
+                            }
+                        },
+                        {
+                            field: 'auditStatus',
+                            align: 'center',
+                            width: 130,
+                            title: '审核状态',
+                            templet: function (d) {
+                                if (d.auditStatus == '0') {
+                                    return "待审核";
+                                }
+                                if (d.auditStatus == '1') {
+                                    return "已审核";
+                                }
+                                if (d.auditStatus == '2') {
+                                    return "不通过";
+                                }
+                            }
+                        },
+                        {
+                            field: '',
+                            align: 'center',
+                            title: '创建日期',
+                            templet: function (d) {
+                                if (d.createTime) {
+                                    return layui.util.toDateString(d.createTime, 'yyyy-MM-dd');
+                                }
+                                return "";
+                            }
+                        },
+                        {
+                            field: 'doneMethod',
+                            align: 'center',
+                            title: '完成方式',
+                            width: 170,
+                            templet: function (d) {
+                                if (d.doneMethod && d.doneMethod == '0') {
+                                    return "手动";
+                                }
+                                return "自动";
+                            }
+                        }
+                    ]]
+                });
+            };
+            renderTable();
+
+            table.on('sort(make_manage-table)', function (obj) { //注：tool是工具条事件名，test是table原始容器的属性 lay-filter="对应的值"
+                table.reload('make_manage-table', {
+                    initSort: obj //记录初始排序，如果不设的话，将无法标记表头的排序状态。
+                    , where: { //请求参数（注意：这里面的参数可任意定义，并非下面固定的格式）
+                        orderField: obj.field //排序字段
+                        , orderType: obj.type //排序方式
+                    }
+                });
+            });
+
+            function getWhere() {
+                var title = $('#make_manage-search-title').val();
+                var where = {};
+                where = {title: title, auditStatus: $('#auditStatus').val() };
+                return where;
+            }
+
+            //表单自定义验证
+            form.verify({
+                ip: function (value, item) {
+                    var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/
+                    if (!(null == value || undefined == value || value.length == 0) && !reg.test(value)) {
+                        return "ip格式不正确";
+                        return false;
+                    }
+                }
+            });
+
+            // 工具条点击事件
+            table.on('tool(make_manage-table)', function (obj) {
+                var data = obj.data;
+                var layEvent = obj.event;
+                if (layEvent === 'edit') { // 修改
+                    showEditModel(data);
+                } else if (layEvent === 'add') { // 新增订单
+                    showEditModel(data);
+                } else if (layEvent === 'revoke') {//撤回
+                    doRevoke(obj);
+                } else if (layEvent === 'del') {//删除
+                    doDelete(obj);
+                }
+            });
+
+            // 搜索按钮点击事件
+            // 查询按钮事件
+            form.on('submit(make_manage-btn-search)', function (data) {
+                table.reload('make_manage-table', {where: getWhere()});
+                return false;
+            });
+
+            // 审核
+            $('#make_manage-btn-audit').click(function () {
+                showAuditModel();
+                return false;
+            });
+            // 显示编辑弹窗
+            var showAuditModel = function (data) {
+                var data = table.checkStatus('make_manage-table').data;
+                var ids = '';
+                if (data.length != 1) {
+                    layer.msg('请选择一条记录');
+                    return false;
+                }
+                for (var i = 0; i < data.length; i++) {
+                    if (i == data.length - 1) {
+                        ids += data[i].id
+                    } else {
+                        ids += data[i].id + ','
+                    }
+                }
+
+                if (ids == '') {
+                    layer.msg('请选择要操作的记录');
+                    return false;
+                }
+
+                layer.confirm('确定要审核【"' + data[0].title + '"】记录吗？', function (i) {
+                    layer.close(i);
+                    layer.load(2);
+                    admin.req(config.ms_admin_api + 'makeManage/auditMakeManage',{"makeManageId": ids}, function (data) {
+                        layer.closeAll('loading');
+                        if (data.code == 0) {
+                            admin.success(data.msg);
+                            renderTable();
+                        } else {
+                            admin.error(data.msg);
+                        }
+                    }, 'POST');
+
+                    return false;
+                });
+            }
+
+
+            function doDelete(obj) {
+                layer.confirm('确定要删除吗？', function (i) {
+                    layer.close(i);
+                    layer.load(2);
+                    admin.req(config.ms_admin_api + 'make_manage/delete', {"id": obj.data.id}, function (data) {
+                        layer.closeAll('loading');
+                        if (data.code == 0) {
+                            admin.success(data.msg);
+                            renderTable();
+                        } else {
+                            admin.error(data.msg);
+                        }
+                    }, 'POST');
+                });
+            }
+
+            function doRevoke(obj) {
+                layer.confirm('确定要撤回吗？', function (i) {
+                    layer.close(i);
+                    layer.load(2);
+                    admin.req(config.ms_admin_api + 'make_manage/doRevokeData', {"id": obj.data.id}, function (data) {
+                        layer.closeAll('loading');
+                        if (data.code == 0) {
+                            admin.success(data.msg);
+                            renderTable();
+                        } else {
+                            admin.error(data.msg);
+                        }
+                    }, 'GET');
+                });
+            }
+
+        }
+    )
+    ;
+</script>

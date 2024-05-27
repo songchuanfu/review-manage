@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.AccountDao">
+    <select id="findAccountList" resultType="com.yirong.review.entity.Account">
+        select * from rm_task_account t
+        <include refid="querywhere"/>
+        order by t.create_time desc
+    </select>
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.province != null and r.province != ''">
+                and t.province  =  #{r.province}
+            </if>
+            <if test="r.city != null and r.city != ''">
+                and t.city  =  #{r.city}
+            </if>
+            <if test="r.country != null and r.country != ''">
+                and t.country  =  #{r.country}
+            </if>
+            <if test="r.unitId != null and r.unitId != ''">
+                and t.unit_id  =  #{r.unitId}
+            </if>
+
+            <if test="r.deptId != null and r.deptId != ''">
+                and t.dept_id  =  #{r.deptId}
+            </if>
+
+            <if test="r.delStatus != null and r.delStatus != ''">
+                and t.del_status  =  #{r.delStatus}
+            </if>
+            <if test="r.channelCode != null and r.channelCode != ''">
+                and t.channel_code  =  #{r.channelCode}
+            </if>
+
+            <if test="r.startCreateTime != null and r.startCreateTime != ''">
+                and t.create_time <![CDATA[>=]]> #{r.startCreateTime}
+            </if>
+            <if test="r.endCreateTime != null and r.endCreateTime != ''">
+                and t.create_time <![CDATA[<=]]> #{r.endCreateTime}
+            </if>
+
+
+            <if test="r.createBy != null and r.createBy != ''">
+                and t.create_by  =  #{r.createBy}
+            </if>
+
+        </where>
+
+    </sql>
+</mapper>

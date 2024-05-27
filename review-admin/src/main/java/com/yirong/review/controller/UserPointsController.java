@@ -6,6 +6,7 @@ import com.yirong.csp.common.constant.CommonConstant;
 import com.yirong.csp.common.entity.User;
 import com.yirong.csp.common.enumeration.EventTypeEnum;
 import com.yirong.csp.common.enumeration.OperEventEnum;
+import com.yirong.csp.common.utils.DateUtils;
 import com.yirong.csp.common.utils.StringUtils;
 import com.yirong.csp.common.utils.VerifyUtil;
 import com.yirong.csp.common.vo.PageResult;
@@ -21,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -41,13 +44,28 @@ public class UserPointsController extends BaseController {
     public UserPointsController() {
     }
 
-    @ApiOperation("用户获得积分明细表分页列表查询")
+    @ApiOperation("用户获得积分明细表")
     @RequestMapping(value = {"/list"}, method = {RequestMethod.GET})
     @CspOperLog(description = "分页列表查询", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
     public PageResult<UserPoints> queryPageList(@RequestParam Map<String, Object> params) {
         params.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
-        params.put("msgCategory", "1");
-        return VerifyUtil.lenCheck(params.get("title"), 100) ? PageResult.failed("标题长度超过100字符！") : this.UserPointsService.listData(params);
+        return VerifyUtil.lenCheck(params.get("userName"), 100) ? PageResult.failed("用户名长度超过100字符！") : this.UserPointsService.listData(params);
+    }
+
+    @ApiOperation("积分排行榜")
+    @RequestMapping(value = {"/pointsOrderList"}, method = {RequestMethod.GET})
+    @CspOperLog(description = "积分排行榜列表查询", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
+    public PageResult<UserPoints> pointsOrderList(@RequestParam Map<String, Object> params) {
+        params.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
+        return this.UserPointsService.pointsOrderList(params);
+    }
+
+    @ApiOperation("我的积分")
+    @RequestMapping(value = {"/myPointTotal"}, method = {RequestMethod.GET})
+    @CspOperLog(description = "我的积分", eventType = EventTypeEnum.SYS, operEvent = OperEventEnum.QUERY)
+    public UserPoints myPointTotal(@RequestParam Map<String, Object> params, @LoginUser User user) {
+        params.put("userId", user.getId());
+        return this.UserPointsService.myPointTotal(params);
     }
 
     @ApiOperation("新增或修改用户获得积分明细表")

@@ -15,6 +15,9 @@ import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
 import com.yirong.review.dao.ContentSingleStatisticsDao;
 import com.yirong.review.entity.ContentSingleStatistics;
+import com.yirong.review.entity.vo.ContentByOrgVO;
+import com.yirong.review.entity.vo.ContentOrderVO;
+import com.yirong.review.entity.vo.ContentTotal;
 import com.yirong.review.service.IContentSingleStatisticsService;
 import org.apache.commons.collections.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,6 +82,29 @@ public class ContentSingleStatisticsImpl extends BaseServiceImpl<ContentSingleSt
 
         List<ContentSingleStatistics> list = this.baseMapper.findList(page, params);
         return PageResult.<ContentSingleStatistics>builder().data(list).code(0).count(page.getTotal()).build();
+    }
+
+    @Override
+    public PageResult<ContentByOrgVO> queryContentByOrgList(Map<String, Object> params) {
+        Integer curPage = MapUtils.getInteger(params, "page");
+        Integer limit = MapUtils.getInteger(params, "limit");
+        Page<ContentSingleStatistics> page = new Page(curPage == null ? 0L : (long)curPage, limit == null ? -1L : (long)limit);
+        List<ContentByOrgVO> list = this.baseMapper.queryContentByOrgList(page, params);
+        return PageResult.<ContentByOrgVO>builder().data(list).code(0).count(page.getTotal()).build();
+    }
+
+    @Override
+    public PageResult<ContentOrderVO> queryContentOrderList(Map<String, Object> params) {
+        Integer curPage = MapUtils.getInteger(params, "page");
+        Integer limit = MapUtils.getInteger(params, "limit");
+        Page<ContentSingleStatistics> page = new Page(curPage == null ? 0L : (long)curPage, limit == null ? -1L : (long)limit);
+        List<ContentOrderVO> list = this.baseMapper.queryContentOrderList(page, params);
+        return PageResult.<ContentOrderVO>builder().data(list).code(0).count(page.getTotal()).build();
+    }
+
+    @Override
+    public ContentTotal queryContentTotal() {
+        return this.baseMapper.queryContentTotal();
     }
 
 }

@@ -52,6 +52,9 @@ public class ContentSingleStatistics extends BaseEntity implements Serializable 
     @ApiModelProperty(value = "分享次数", example = "10")
     private Integer shares;
 
+    @ApiModelProperty(value = "转发次数", example = "10")
+    private Integer pushCount;
+
     @ApiModelProperty("创建人")
     private String createBy;
 

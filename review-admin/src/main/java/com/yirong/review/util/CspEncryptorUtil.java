@@ -28,7 +28,7 @@ public class CspEncryptorUtil {
          3. 前端登录username、password敏感信息传参使用SM2加密 */
 
         //明文
-        String mingwen = "root";
+        String mingwen = "csp";
         //pbe密文
 //        String miwen = "xuXAZrjkbVASEn6hPd8JnPxRnRErDfji";
         //sm2密文

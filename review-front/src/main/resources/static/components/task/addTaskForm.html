@@ -151,13 +151,13 @@
                 <div class="layui-form-item">
                     <label class="layui-form-label wpy-task-form-item-required">任务标题：</label>
                     <div class="layui-input-block">
-                        <input class="layui-input task-title" name="title" placeholder="请输入任务标题" type="text" lay-verify="title|required" required>
+                        <input id='title' class="layui-input task-title" name="title" placeholder="请输入任务标题" type="text" lay-verify="title|required" required>
                     </div>
                 </div>
                 <div class="layui-form-item">
                     <label class="layui-form-label wpy-task-form-item-required">任务链接：</label>
                     <div class="layui-input-block">
-                        <input class="layui-input task-link" name="taskUrl" placeholder="请输入任务链接" type="text" lay-verify="taskUrl|required" required autocomplete="off">
+                        <input id='taskUrl' class="layui-input task-link" name="taskUrl" placeholder="请输入任务链接" type="text" lay-verify="taskUrl|required" required autocomplete="off">
                     </div>
                 </div>
                 <div class="layui-form-item">
@@ -198,7 +198,7 @@
                     <div class="layui-form-item layui-form-text" style="flex:6;">
                         <label class="layui-form-label">任务说明：</label>
                         <div class="layui-input-block">
-                            <textarea class="layui-textarea" name="remark" placeholder="请输入内容"></textarea>
+                            <textarea id='remark' class="layui-textarea" name="remark" placeholder="请输入内容"></textarea>
                         </div>
                     </div>
                 </div>
@@ -384,6 +384,13 @@
         if (!reloadTableId){
             reloadTableId = "";
         }
+        
+        if(!taskid) {
+            taskid = admin.util.getUrlParam("backId")
+        }
+        var makeId = admin.util.getUrlParam("makeId");
+        var userId = admin.util.getUrlParam("userId");
+
         if (eventWay ==='view'){
             $("#add-task-form .taskShow").hide();
         }
@@ -843,6 +850,9 @@
             }else{
                 //采用遍历字典配置urlIconMap是因为暂时没有更好的办法区分任务链接taskUrl是微博还是其他url
                 urlIconMap.forEach(function (value, key, map) {
+                    if(taskUrl == '' || taskUrl == null) {
+                        return false;
+                    }
                     if (taskUrl.indexOf(key)>-1){
                         $(".task-link").css({
                             backgroundImage:`url(/assets/images/task/${value}-small-icon.png)`
@@ -871,7 +881,7 @@
 
         //加载表单数据
         if(taskid){
-            admin.req('taskManage/selectById', {'id' : taskid}, function (res) {
+            admin.req('taskManage/selectById', {'id' : taskid, 'makeId': makeId, 'userId': userId}, function (res) {
                 if (res.code === 0) {
                     let roleCode = res.data.roleCode;
                     if (roleCode){
@@ -942,6 +952,7 @@
                                 attrParam.unitId = item.unitId;
                                 let index = attrParam.dallid.split(',').length;
                                 attrParam.index = index;
+                                
                                 $('#task-execute-data').addTag(attrParam.dname,undefined,attrParam);
                                 transfer.changeCheck("transfer-id-"+index,attrParam.did,true)
                             })
@@ -977,7 +988,7 @@
                 admin.info('当前任务已发布');
                 return false;
             }
-            layer.confirm(`您是否要发布该任务，发布成功后不能再次修改该任务内容？`, {
+            layer.confirm(`您是否要发布该任务，发布成功后不能再次修改该任务内容且审核通过？`, {
                 skin: 'layui-layer-admin',
                 shade: .1
             }, function (index) {
@@ -1038,7 +1049,6 @@
                 data.field.shareChannelCode = shareChannelCode;
                 data.field.shareChannelName = shareChannelName;
             }
-
 
             if (data.field.organizeType == '0'){
                 // 获取taginput所有的span属性值

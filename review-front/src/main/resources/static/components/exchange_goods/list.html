@@ -88,6 +88,8 @@
                 },
                 autoSort:false,
                 cellMinWidth: 100,
+                defaultToolbar : [ 'filter', 'print', 'exports'],
+                toolbar: '#exchange_goods-table',
                 headers:config.getAjaxHeadersJo(),
                 parseData:function(res){config.layuiAjaxSuccessBefore(res)},
                 done: admin.renderPerm,

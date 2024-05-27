@@ -63,10 +63,14 @@ public class ExchangeGoodsFileServiceImpl extends BaseServiceImpl<ExchangeGoodsF
     public Boolean deleteFile(String id) {
         ExchangeGoodsFile fileInfo = ExchangeGoodsFileDao.selectById(id);
         ExchangeGoodsFileDao.deleteById(id);
-        if (this.deleteFile(fileInfo)) {
-            return true;
-        }else{
-            log.error("删除失败fileid=" +id + ", fileInfo.getFilePath()="+fileInfo.getFilePath());
+        try {
+            if (this.deleteFile(fileInfo)) {
+                return true;
+            }else{
+                log.error("删除失败fileid=" +id + ", fileInfo.getFilePath()="+fileInfo.getFilePath());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return false;
     }

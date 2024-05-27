@@ -1,7 +1,6 @@
 package com.yirong.review.controller;
 
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.annotation.LoginUser;
 import com.yirong.csp.common.entity.User;
@@ -9,23 +8,23 @@ import com.yirong.csp.common.enumeration.CodeEnum;
 import com.yirong.csp.common.enumeration.EventTypeEnum;
 import com.yirong.csp.common.enumeration.OperEventEnum;
 import com.yirong.csp.common.service.AbstractAdminService;
-import com.yirong.csp.common.service.IUserService;
 import com.yirong.csp.common.utils.StringUtils;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
-import com.yirong.review.entity.TaskExecute;
-import com.yirong.review.entity.TaskFile;
 import com.yirong.review.entity.Channel;
-import com.yirong.review.service.*;
+import com.yirong.review.service.IChannelService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**

@@ -23,12 +23,6 @@
                                                onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入文章标题" maxlength="100"/>
                                     </div>
 
-                                    <label class="layui-form-label w-auto">用户名称:</label>
-                                    <div class="layui-input-inline mr10">
-                                        <input id="content_single_statistics-search-userName" class="layui-input" type="text"
-                                               onkeyup="layui.admin.util.dealInputSpace(this)" placeholder="请输入用户名称" maxlength="100"/>
-                                    </div>
-
                                 </div>
                                 <div class="layui-inline">
                                     <button class="layui-btn icon-btn"  id="content_single_statistics-btn-search"  lay-submit lay-filter="content_single_statistics-btn-search">
@@ -92,6 +86,8 @@
                 page: {
                     layout: ['count', 'prev', 'page', 'next', 'limit', 'skip']
                 },
+                defaultToolbar : [ 'filter', 'print', 'exports'],
+                toolbar: '#content_single_statistics-table',
                 autoSort:false,
                 cellMinWidth: 100,
                 headers:config.getAjaxHeadersJo(),
@@ -99,11 +95,13 @@
                 done: admin.renderPerm,
                 cols: [[
                     {field: 'contentTitle', align: 'left',  title: '文章标题'},
-                    {field: 'userName', align: 'left',title: '用户名称'},
-                    {field: 'views', align: 'left', sort: true, title: '浏览次数'},
-                    {field: 'likes', align: 'left', sort: true, title: '点赞次数'},
-                    {field: 'comments', align: 'left', sort: true, title: '评论次数'},
-                    {field: 'shares', align: 'left', sort: true, title: '分享次数'}
+                    /*{field: 'userName', align: 'center',title: '用户名称'},*/
+                    {field: 'views', align: 'center', sort: true, title: '浏览数'},
+                    {field: 'visitors', align: 'center', sort: true, title: '访客数'},
+                    {field: 'likes', align: 'center', sort: true, title: '点赞数'},
+                    {field: 'shares', align: 'center', sort: true, title: '分享数'},
+                    {field: 'comments', align: 'center', sort: true, title: '评论数'},
+                    {field: 'pushCount', align: 'center', sort: true, title: '转发数'}
                 ]]
             });
         };

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.FileBizTypeDao">
+
+    <sql id="where">
+        <where>
+            <if test="r.pid != null and r.pid != ''">
+                and m.pid = #{ r.pid }
+            </if>
+            <if test="r.isSys != null and r.isSys != ''">
+                and m.is_sys = #{ r.isSys }
+            </if>
+            <if test="r.fileKey != null and r.fileKey != ''">
+                and m.file_key = #{ r.fileKey }
+            </if>
+            <if test="r.fileName != null and r.fileName != ''">
+                and m.file_name = #{ r.fileName }
+            </if>
+            <if test="r.fileValue != null and r.fileValue != ''">
+                and m.file_value = #{ r.fileValue }
+            </if>
+            <if test="r.isShow != null and r.isShow != ''">
+                and m.is_show = #{ r.isShow }
+            </if>
+            <choose>
+              <when test="r.province != null and r.province != ''">
+                  and m.province = #{ r.province }
+              </when>
+                <otherwise>
+                    and  (m.province is null or m.province = '')
+                </otherwise>
+            </choose>
+        </where>
+    </sql>
+
+    <!--查询所有的文件上传类型-->
+    <select id="findList" resultType="com.yirong.review.entity.FileBizType">
+        select m.*  from rm_file_biz_type m
+        <include refid="where"></include>
+    </select>
+
+    <!--根据条件查询类型的值-->
+    <select id="findByEmptyProvince" resultType="com.yirong.review.entity.FileBizType">
+        select m.*  from rm_file_biz_type m
+        where m.province is null or m.province = ''
+    </select>
+
+    <delete id="deleteByCondition">
+        delete from rm_file_biz_type m
+        <include refid="where"></include>
+    </delete>
+
+
+</mapper>

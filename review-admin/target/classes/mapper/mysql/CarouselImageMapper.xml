@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.CarouselImageDao">
+
+    <select id="findList" resultType="com.yirong.review.entity.CarouselImage">
+        select t.id id, t.image_url, t.title, t.description, t.carousel_images_type, t.order_index,
+        (SELECT full_name from csp_sys_user WHERE id = t.create_by) create_by,
+        t.create_time,
+        t.enable_status
+        from biz_carousel_images t
+        <include refid="querywhere"/>
+        order by t.create_time desc
+    </select>
+
+
+    <select id="findMakeExecuteBackList" resultType="com.yirong.review.entity.CarouselImage">
+        SELECT t.* FROM rm_make_manage t  LEFT JOIN rm_make_execute e ON t.id = e.make_id
+        <include refid="querywhere"/>
+        <if test="r.groupIdList!=null">
+            and e.group_id in
+            <foreach collection="r.groupIdList" item="groupId" index="index" open="(" close=")" separator=",">
+                #{groupId}
+            </foreach>
+        </if>
+
+        order by t.create_time desc
+    </select>
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.city != null and r.city != ''">
+                and t.city  =  #{r.city}
+            </if>
+
+            <if test="r.id != null and r.id != ''">
+                and t.id  =  #{r.id}
+            </if>
+
+
+        </where>
+
+    </sql>
+
+
+</mapper>

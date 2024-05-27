@@ -3,9 +3,9 @@ spring:
   # redis单机配置，需要将【单机】配置根节点改成redis，并将【集群】配置根节点改成redis-media-cluster。
   redis:
     database: 1
-    host: 192.168.11.140
-    port: 6379
-    password: 123456
+    host: 27.196.43.127
+    port: 16379
+    password: yfeb_2020
     timeout: 2000
   # redis集群配置，需要将【集群】配置根节点改成redis，并将【单机】配置根节点改成redis-media-single。
 #  redis-cluster:
