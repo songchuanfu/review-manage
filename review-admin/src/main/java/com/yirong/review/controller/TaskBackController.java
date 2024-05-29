@@ -1,6 +1,7 @@
 package com.yirong.review.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.annotation.LoginUser;
@@ -11,7 +12,6 @@ import com.yirong.csp.common.enumeration.EventTypeEnum;
 import com.yirong.csp.common.enumeration.OperEventEnum;
 import com.yirong.csp.common.exception.BusinessException;
 import com.yirong.csp.common.service.AbstractAdminService;
-import com.yirong.csp.common.utils.StringUtils;
 import com.yirong.csp.common.utils.VerifyUtil;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
@@ -19,25 +19,23 @@ import com.yirong.review.entity.TaskBack;
 import com.yirong.review.entity.TaskBackFile;
 import com.yirong.review.entity.TaskManage;
 import com.yirong.review.entity.UserPoints;
-import com.yirong.review.es.config.EsSearchConfig;
-import com.yirong.review.es.model.*;
-import com.yirong.review.es.service.IEsService;
-import com.yirong.review.exception.ErrorCodeException;
-import com.yirong.review.service.*;
+import com.yirong.review.rocketmq.enums.MessageCodeEnum;
+import com.yirong.review.rocketmq.producer.MessageProducer;
+import com.yirong.review.service.IKafkaService;
+import com.yirong.review.service.ITaskBackService;
+import com.yirong.review.service.ITaskManageService;
+import com.yirong.review.service.IUserPointsService;
 import com.yirong.review.util.ChannelCodeUrlUtils;
 import com.yirong.review.util.StringUtil;
-import com.yirong.review.util.WPDateUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.MapUtils;
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.search.sort.SortOrder;
+import org.apache.rocketmq.client.producer.SendResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -231,16 +229,24 @@ public class TaskBackController {
         if(StringUtil.isNullOrEmpty(channelCode)){
             throw new BusinessException("渠道编号为空taskId=" + taskManage.getId());
         }
-        
+
         taskExecuteBack.setExcuteBackTable(taskManage.getExcuteBackTable());
         //查询当前用户信息
         user = adminService.findByUserName(user.getUserName());
         taskExecuteBack.setUser(user);
-        Map map = new HashMap();
+
+        /*Map map = new HashMap();
         map.put("type", "updateTaskBack");
-        map.put("taskBack", taskExecuteBack);
-        kafkaService.sendMsg(null, map);
-        
+        map.put("taskBack", taskExecuteBack);*/
+
+        MessageProducer messageProducer = new MessageProducer();
+        //调用MessageProducer配置好的消息方法
+        SendResult sendResult = messageProducer.sendAsyncProducerMessage(MessageCodeEnum.TASK_BACK_MESSAGE_TOPTC.getCode(),
+                MessageCodeEnum.TASK_BACK_MESSAGE_TAG.getCode(), "updateTaskBack", JSON.toJSONString(taskExecuteBack));
+        Map<String,Object> result = new HashMap<>();
+        result.put("data",sendResult);
+        log.info("消息发送成功！");
+
         return Result.succeedWith(null, CodeEnum.SUCCESS.getCode(), "操作成功");
     }
 

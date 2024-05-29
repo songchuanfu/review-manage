@@ -384,7 +384,7 @@
         if (!reloadTableId){
             reloadTableId = "";
         }
-        
+
         if(!taskid) {
             taskid = admin.util.getUrlParam("backId")
         }
@@ -952,7 +952,7 @@
                                 attrParam.unitId = item.unitId;
                                 let index = attrParam.dallid.split(',').length;
                                 attrParam.index = index;
-                                
+
                                 $('#task-execute-data').addTag(attrParam.dname,undefined,attrParam);
                                 transfer.changeCheck("transfer-id-"+index,attrParam.did,true)
                             })
@@ -1131,7 +1131,7 @@
                     if (data.field.publishStatus == '1'){
                         admin.info('发布失败');
                     }else{
-                        admin.error('保存失败');
+                        admin.error('保存失败: '+res.msg);
                     }
 
                 }
