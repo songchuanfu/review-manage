@@ -1,8 +1,11 @@
 package com.yirong.review.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.annotation.LoginUser;
 import com.yirong.csp.common.entity.User;
@@ -21,6 +24,8 @@ import com.yirong.review.entity.TaskBackFile;
 import com.yirong.review.entity.TaskExecute;
 import com.yirong.review.entity.TaskFile;
 import com.yirong.review.entity.TaskManage;
+import com.yirong.review.rocketmq.enums.MessageCodeEnum;
+import com.yirong.review.rocketmq.producer.MessageProducer;
 import com.yirong.review.service.IKafkaService;
 import com.yirong.review.service.IMakeBackService;
 import com.yirong.review.service.IMakeExecuteService;
@@ -35,6 +40,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.MapUtils;
+import org.apache.rocketmq.client.producer.SendResult;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -145,19 +151,29 @@ public class TaskManageController {
 			// 编辑或者新增页面，点击发布
 			entityPraise = taskManage;
 
-			entityPraise.setAuditBy(user.getId());
+			/*entityPraise.setAuditBy(user.getId());
 			entityPraise.setAuditStatus("1");
-			entityPraise.setAuditTime(new Date());
+			entityPraise.setAuditTime(new Date());*/
 		}
 
 		entity = taskManageService.saveOrUpdateTaskManage(entityPraise, user, taskFileService);
 
 		//任务发布需要生成任务反馈表，用于统计用户是否执行反馈
 		if (entity.getPublishStatus().equals("1")) {
-			Map map = new HashMap(16);
+			// 发布成功，生成反馈表
+			/*Map map = new HashMap(16);
 			map.put("type", "addTaskBack");
 			map.put("taskManage", entity);
-			kafkaService.sendMsg(null, map);
+			kafkaService.sendMsg(null, map);*/
+
+			MessageProducer messageProducer = new MessageProducer();
+			// 调用MessageProducer配置好的消息方法
+			SendResult sendResult = messageProducer.sendAsyncProducerMessage(MessageCodeEnum.TASK_MANAGE_MESSAGE_TOPTC.getCode(),
+					MessageCodeEnum.TASK_MANAGE_MESSAGE_TAG.getCode(), "addTaskBack", JSON.toJSONString(entity));
+			Map<String,Object> result = new HashMap<>();
+			result.put("data",sendResult);
+			log.info("消息发送成功！");
+
 		}
 		return Result.succeedWith(entity, CodeEnum.SUCCESS.getCode(), "发布成功");
 	}
@@ -198,7 +214,7 @@ public class TaskManageController {
 					entity.setTaskFiles(taskFileList);
 				}
 			}
-			
+
 			// 满足新增条件，置空或者草稿状态
 			entity.setPublishStatus("0");
 			entity.setId("");
