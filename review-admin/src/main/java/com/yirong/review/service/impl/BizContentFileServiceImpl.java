@@ -2,13 +2,6 @@ package com.yirong.review.service.impl;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
-import com.aliyun.oss.OSS;
-import com.aliyun.oss.OSSClientBuilder;
-import com.aliyun.oss.internal.OSSHeaders;
-import com.aliyun.oss.model.CannedAccessControlList;
-import com.aliyun.oss.model.ObjectMetadata;
-import com.aliyun.oss.model.PutObjectResult;
-import com.aliyun.oss.model.StorageClass;
 import com.yirong.csp.common.entity.User;
 import com.yirong.csp.common.service.impl.BaseServiceImpl;
 import com.yirong.csp.common.utils.StringUtils;
@@ -16,11 +9,9 @@ import com.yirong.csp.common.vo.Result;
 import com.yirong.review.constant.GlobalConstant;
 import com.yirong.review.dao.BizContentFileDao;
 import com.yirong.review.entity.BizContentFile;
-import com.yirong.review.properties.FileServerProperties;
 import com.yirong.review.service.IBizContentFileService;
 import com.yirong.review.util.DownloadUtils;
 import com.yirong.review.util.FileUtils;
-import lombok.extern.slf4j.Slf4j;
 import net.coobird.thumbnailator.Thumbnails;
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,10 +26,9 @@ import java.io.*;
 import java.net.URLEncoder;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-@Slf4j
+
 @Service
 public class BizContentFileServiceImpl extends BaseServiceImpl<BizContentFileDao, BizContentFile> implements IBizContentFileService {
     @Autowired
@@ -56,22 +46,9 @@ public class BizContentFileServiceImpl extends BaseServiceImpl<BizContentFileDao
     @Value("${review.file.proxy-pass}")
     private String proxyPass;
 
-
-    @Autowired
-    private FileServerProperties fileProperties;
-
     @Override
     public BizContentFile uploadFile(InputStream inputStream, BizContentFile BizContentFile, User user) {
-        Result<?> result;
-        String type = fileProperties.getType();
-        String accessKeyId = fileProperties.getOss().getAccessKeyId();
-        if(type.equals("disk")){ //disk文件上传
-            result = this.uploadByStream(inputStream, BizContentFile);
-        }else{
-            //oss
-            result = this.uploadByStreamOss(inputStream, BizContentFile);
-        }
-
+        Result<?> result = this.uploadByStream(inputStream, BizContentFile);
         if (result.getCode() == 0) {
             if (StringUtils.isNotBlank(BizContentFile.getId())) {
                 this.baseMapper.updateById(BizContentFile);
@@ -191,7 +168,6 @@ public class BizContentFileServiceImpl extends BaseServiceImpl<BizContentFileDao
         return null;
     }
 
-    //disk本地存储
     protected Result<?> uploadByStream(InputStream inputStream, BizContentFile fileInfo) {
         String tmpTaskpublish = "taskpublish";
         if (StringUtils.isNotBlank(fileInfo.getFileType())){
@@ -229,108 +205,6 @@ public class BizContentFileServiceImpl extends BaseServiceImpl<BizContentFileDao
 //        this.convertImageThumbnail(fileInfo, outFile,fileDir);
 
         return Result.succeed(fileInfo);
-    }
-
-
-
-    private Result<?> uploadByStreamOss(InputStream inputStream, BizContentFile fileInfo) {
-        String tmpTaskpublish = "taskpublish";
-        if (StringUtils.isNotBlank(fileInfo.getFileType())){
-            if ("BizContentFile".equals(fileInfo.getFileType())){
-                tmpTaskpublish = "taskpublish";
-            }else if ("makeFile".equals(fileInfo.getFileType())){
-                tmpTaskpublish = "makepublish";
-            }else if ("makeBackFile".equals(fileInfo.getFileType())){
-                tmpTaskpublish = "makeback";
-            }
-        }
-
-        String filePath = tmpTaskpublish + "/" + DateUtil.format(new Date(),"yyyy/MM/dd/");
-        // 文件名称统一改成时间格式并以微秒显示
-        String fileName = FileUtils.getFileName(fileInfo.getFileExt());
-        // 判断图片 是否需要转换
-        String suffix = fileInfo.getFileExt().toUpperCase(Locale.ENGLISH);
-        if (needToSwitchFormatfileExts.contains(suffix.trim())) {
-            fileInfo.setFileExt("png");
-        }
-
-        fileInfo.setFileName(fileName);
-        fileInfo.setFilePath(filePath + fileName);
-        if(log.isInfoEnabled()) {
-            log.info("======rmt-uploadByStream=======fileProperties.getOss:{}", fileProperties.getOss().getNginxProxy());
-        }
-        if (fileProperties.getOss().getNginxProxy()) {
-            fileInfo.setUrl(fileProperties.getOss().getNginxProxyPass() + filePath + fileName);
-        } else {
-            fileInfo.setUrl(filePath + fileName);
-        }
-
-
-        fileInfo.setFileName(fileName);
-        fileInfo.setFilePath(filePath + fileName);
-        fileInfo.setUploadUrl(fileProperties.getOss().getNginxProxyPass() + filePath + fileName);
-
-
-        String bucketName = fileProperties.getOss().getBucketName();
-        ObjectMetadata metadata = new ObjectMetadata();
-        metadata.setHeader(OSSHeaders.OSS_STORAGE_CLASS, StorageClass.Standard.toString());//标准存储
-        metadata.setObjectAcl(CannedAccessControlList.PublicRead);//公共读
-        String contentType = this.getImageContentType(fileInfo.getFileExt());
-        if(StringUtils.isNotEmpty(contentType)) {
-            metadata.setContentType(contentType);
-        }
-        String endpoint = fileProperties.getOss().getEndpoint();
-        String accessKeyId = fileProperties.getOss().getAccessKeyId();
-        String accessKeySecret = fileProperties.getOss().getAccessKeySecret();
-        OSS ossClient = new OSSClientBuilder().build(endpoint, accessKeyId, accessKeySecret);
-        try {
-            PutObjectResult result = ossClient.putObject(bucketName, fileInfo.getFilePath(), inputStream, metadata);
-            if(result != null) {
-                if(log.isInfoEnabled()) {
-                    log.info("ETag=" + result.getETag() + "\tVersionId=" + result.getVersionId());
-                }
-                if(result.getResponse() != null) {
-                    if(log.isInfoEnabled()) {
-                        log.info("Status=" + result.getResponse().getStatusCode() + "\tError=" + result.getResponse().getErrorResponseAsString());
-                    }
-                }
-            }
-        }catch (Exception e) {
-            if(log.isErrorEnabled()) {
-                log.error("上传文件失败", e);
-            }
-            return Result.failed("上传文件失败");
-        }finally {
-            ossClient.shutdown();
-        }
-
-        return Result.succeed(fileInfo);
-
-    }
-    private String getImageContentType(String fileExt) {
-        String contentType = "";
-        switch (fileExt) {
-            case "bmp":
-                contentType = "image/bmp";
-                break;
-            case "gif":
-                contentType = "image/gif";
-                break;
-            case "svg":
-                contentType = "image/svg+xml";
-                break;
-            case "jpeg":
-            case "jpg":
-            case "png":
-                contentType = "image/jpg";
-                break;
-            case "pdf":
-                contentType = "application/pdf";
-                break;
-            default:
-                break;
-        }
-        return contentType;
     }
 
     /**
