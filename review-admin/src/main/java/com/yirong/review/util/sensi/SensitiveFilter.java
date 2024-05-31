@@ -5,7 +5,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.NavigableSet;
+import java.util.Objects;
 
 /**
  * 敏感词过滤器，以过滤速度优化为主。<br/>
@@ -20,13 +23,33 @@ public class SensitiveFilter implements Serializable{
 
 	private static final long serialVersionUID = 1L;
 
+	public static SensitiveFilter DEFAULT = new SensitiveFilter();
+
 	/**
 	 * 默认的单例，使用自带的敏感词库
 	 */
-	public static final SensitiveFilter DEFAULT = new SensitiveFilter(
-			new BufferedReader(new InputStreamReader(
-					ClassLoader.getSystemResourceAsStream("sensi_words.txt")
-					, StandardCharsets.UTF_8)));
+	static {
+		String os = System.getProperty("os.name").toLowerCase();
+		if (os.contains("win")) {
+			System.out.println("This is Windows operating system.");
+			DEFAULT = new SensitiveFilter(
+					new BufferedReader(new InputStreamReader(
+							Objects.requireNonNull(ClassLoader.getSystemResourceAsStream("sensi_words.txt"))
+							, StandardCharsets.UTF_8)));
+		} else if (os.contains("nix") || os.contains("nux") || os.contains("aix")) {
+			System.out.println("This is Linux operating system.");
+			String filePath = "/mnt/review-manage/code/review-manage/review-admin/conf/sensi_words.txt";
+			try (BufferedReader reader = Files.newBufferedReader(Paths.get(filePath), StandardCharsets.UTF_8)) {
+				DEFAULT = new SensitiveFilter(reader);
+			} catch (IOException e) {
+				throw new RuntimeException("Failed to load sensitive words file", e);
+			}
+		} else {
+			System.out.println("Cannot recognize the operating system.");
+		}
+	}
+
+
 
 	/**
 	 * 为2的n次方，考虑到敏感词大概在10k左右，

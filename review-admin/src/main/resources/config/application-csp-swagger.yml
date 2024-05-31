@@ -1,6 +1,6 @@
 csp:
   swagger:
-    enabled: false
+    enabled: true
     title: 单体工程
     description: 单体工程接口文档
     version: 1.0

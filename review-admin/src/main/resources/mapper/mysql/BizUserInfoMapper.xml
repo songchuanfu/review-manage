@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yirong.review.dao.BizUserInfoDao">
+
+    <select id="findList" resultType="com.yirong.review.entity.BizUserInfo">
+
+        SELECT t.id, t.user_id, t.user_address, t.sort_num, t.default_status,
+        (SELECT full_name from csp_sys_user WHERE id = t.user_id) userName,
+        t.create_time,
+        t.update_time,
+        t.deleted_flag
+        FROM biz_user_info t
+        <include refid="querywhere"/>
+        order by t.update_time desc, t.create_time desc
+    </select>
+
+
+    <sql id="querywhere">
+        <where>
+            <if test="r.userId != null and r.userId != ''">
+                and t.user_id  =  #{r.userId}
+            </if>
+            <if test="r.userName != null and r.userName != ''">
+                and (SELECT full_name from csp_sys_user WHERE id = t.user_id) like CONCAT('%',#{r.userName},'%')
+            </if>
+
+            <if test="r.id != null and r.id != ''">
+                and t.id  =  #{r.id}
+            </if>
+
+        </where>
+
+    </sql>
+
+
+</mapper>

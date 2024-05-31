@@ -1,10 +1,12 @@
 package com.yirong.review.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.yirong.csp.common.entity.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import kotlin.jvm.Transient;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -94,4 +96,8 @@ public class BizUserPurchaseInfo extends BaseEntity implements Serializable {
 
     @ApiModelProperty("主图片路径")
     private String imgPath;
+
+    @ApiModelProperty("用户地址id")
+    @TableField(exist = false)
+    private String userAddressId;
 }

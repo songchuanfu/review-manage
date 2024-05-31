@@ -120,9 +120,9 @@ public class MakeManageController {
             // 编辑或者新增页面，点击发布
             entityPraise=makeManage;
 
-            entityPraise.setAuditBy(user.getId());
+            /*entityPraise.setAuditBy(user.getId());
             entityPraise.setAuditStatus("1");
-            entityPraise.setAuditTime(new Date());
+            entityPraise.setAuditTime(new Date());*/
         }
 
         entity=makeManageService.saveOrUpdateMakeManage(entityPraise,user,taskFileService);

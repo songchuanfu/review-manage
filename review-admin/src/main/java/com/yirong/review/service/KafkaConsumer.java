@@ -1,3 +1,4 @@
+/*
 package com.yirong.review.service;
 
 import com.alibaba.fastjson.JSON;
@@ -21,13 +22,15 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+*/
 /**
  * @Author: Wubt
  * @Date: 2021/12/3 11:29
  * @Description: kafka消费者监听
  * @Version 1.0
  * @Modified By:
- */
+ *//*
+
 
 @Component
 @Slf4j
@@ -42,12 +45,14 @@ public class KafkaConsumer {
     @Autowired
     private ITaskBackService taskBackService;
 
-    /**
+    */
+/**
      * @return void
      * @Title 指定topic、partition、offset消费
      * @Description 同时监听topic1和topic2，监听topic1的0号分区、topic2的 "0号和1号" 分区，指向1号分区的offset初始值为8
      * @Param [record]
-     **/
+     **//*
+
     @KafkaListener(id = "consumer1", groupId = "${spring.kafka.consumer.group-id}", topicPartitions = {
             @TopicPartition(topic = "${spring.kafka.template.default-topic}", partitions = {"${spring.kafka.consumer.partion.first}", "${spring.kafka.consumer.partion.second}"})
 //            ,@TopicPartition(topic = "topic2", partitions = "0", partitionOffsets = @PartitionOffset(partition = "1", initialOffset = "8"))
@@ -112,3 +117,4 @@ public class KafkaConsumer {
     }
 
 }
+*/

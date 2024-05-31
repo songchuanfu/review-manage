@@ -9,7 +9,7 @@
     <div class="layui-card">
         <div class="layui-card-header layui-content-breadcrumb">
         </div>
-        
+
         <div class="layui-card-body">
             <div class="layui-row">
                 <!-- 右表 -->
@@ -96,12 +96,13 @@
                 done: admin.renderPerm,
                 cols: [[
                     {field: 'userName', title: '用户名称',align: 'center'},
-                    {field: 'kind', title: '任务类型', align: 'center'},
-                    {field: 'jfNum', title: '到账积分', xalign: 'center'},
-                    {field: 'taskId', title: '任务id', align: 'center', width: 300},
+                    /*{field: 'kind', title: '任务类型', align: 'center'},*/
+                    {field: 'jfNum', title: '到账积分', align: 'center'},
+                    {field: 'orgName', title: '组织名称', align: 'center'},
+                    /*{field: 'taskId', title: '任务id', align: 'center', width: 300},
                     {field: 'createTime', title: '到账时间', align: 'center'},
                     {field: 'expireTime', title: '过期时间', align: 'center'},
-                    {field: 'remark', title: '备注', align: 'center'}/*,
+                    {field: 'remark', title: '备注', align: 'center'},
                     {align: 'center', toolbar: '#user_points-table-bar', title: '操作', width: 200,fixed: 'right'}*/
                 ]]
             });

@@ -1,12 +1,12 @@
 server:
   port: 19302
-  #嵌入式tongweb打包启用
-  #tongweb:
+    #嵌入式tongweb打包启用
+    #tongweb:
     #license:
-      #type: file
-      #本地license路径
-      #path: D:\\license.dat
-      #测试环境license路径
+    #type: file
+    #本地license路径
+  #path: D:\\license.dat
+  #测试环境license路径
 #      path: /mnt/application/license/license.dat
 
 #嵌入式tongweb7.0.E.4配置，不配置启动后会报错
@@ -21,8 +21,8 @@ management:
 
 #本地服务器文件存储路径
 review:
-#  type: disk #文件存储方式disk、oss
-#  type: oss #文件存储方式disk、oss
+  type: disk #文件存储方式disk、oss
+  #  type: oss #文件存储方式disk、oss
   #任务反馈表最大数据量(单位：万)，用于新增任务发布时，判断当前任务反馈表是否达到该配置值，达到则新建表
   taskExecuteBack:
     count: 100
@@ -31,22 +31,22 @@ review:
     #windows 路径
     dir: C:\\mnt\\application\\file
     #linux 路径
-#    dir: /mnt/application/file
+    #    dir: /mnt/application/file
     switch-format: BMP
     #服务代理上下文地址
     proxy-pass: /file/
   selenium:
     #driverPath: http://192.168.18.156:19207/selenium/wd/hub
     driverPath: http://127.0.0.1:19302/selenium/wd/hub
-#    driverPath: D:\\chromedriver.exe
-#  oss:
-#
-#    endpoint: http://oss-cn-shanghai.aliyuncs.com  # 阿里云OSS域名
-#    access-key-id: LTAI4FxvVBZJFyZYrwqKHYrK   # 用户身份ID
-#    access-key-secret: qlShgOpKczcNtURCwyw9aCan4soqAI # 用户密钥
-#    bucket-name: wanpinyuan # 存储空间的名字
-#    nginx-proxy: true
-#    proxy-pass: /wangpingyuan/aliyun/oss/
+  #    driverPath: D:\\chromedriver.exe
+  oss:
+
+    endpoint: http://oss-cn-shanghai.aliyuncs.com  # 阿里云OSS域名
+    access-key-id: LTAI4FxvVBZJFyZYrwqKHYrK   # 用户身份ID
+    access-key-secret: qlShgOpKczcNtURCwyw9aCan4soqAI # 用户密钥
+    bucket-name: wanpinyuan # 存储空间的名字
+    nginx-proxy: true
+    proxy-pass: /wangpingyuan/aliyun/oss/
 elasticsearch:
   #集群地址，多个用,隔开192.168.55.192:19200  114.115.137.148:39200  114.115.137.148:39200
   #nodes: 27.196.143.14:39200
@@ -79,6 +79,7 @@ elasticsearch:
 #    split-unit: month
 
 rocketmq:
+  #name-server: ${medium.rocketmq.servers:27.196.43.127:19876}
   name-server: ${medium.rocketmq.servers:192.168.11.140:9876}
   topic: wpy_content_topic
   sendSyncMsgTimeout: 30000
@@ -96,17 +97,26 @@ rocketmq:
     consumeThreadMax: 100
     consumeMessageBatchMaxSize: 100
 
+# 手机短信
+mas:
+  url: http://0.0.0.0:15992/sms/norsubmit
+  appid: 8a216da87a1c4a11b95a1a1d9d511111
+  secretKey: 8a216da87a1c4a11b95a1a1d9d511111
+  ecName: 云片网
+  sign: 云片网
+  appGxhLoginTitle: 网评员系统
+
 spring:
-    #kafka配置
+  #kafka配置
   kafka:
     #集群
-#    bootstrap-servers: 127.0.0.1:19092
+    #    bootstrap-servers: 127.0.0.1:19092
     #测试环境
-#    bootstrap-servers: 192.168.18.156:19092
+    #    bootstrap-servers: 192.168.18.156:19092
     bootstrap-servers: 192.168.11.140:19092,192.168.11.140:29092
     listener:
       #listner负责ack，每调用一次，就立即commit,如果是手动消费此项必须配置不然会报错
-#      ack-mode: manual_immediate
+      #      ack-mode: manual_immediate
       # 消费端监听的topic不存在时，项目启动会报错(关掉)
       missing-topics-fatal: false
       # 线程数,应对应一台server消费的分区数。
@@ -162,8 +172,8 @@ spring:
         #读取分区2
         second: "1"
         partionArr:
-        - "0"
-        - "1"
+          - "0"
+          - "1"
     template:
       #默认主题
       default-topic: topic-wp-transcode

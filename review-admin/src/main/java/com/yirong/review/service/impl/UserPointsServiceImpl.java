@@ -121,9 +121,9 @@ public class UserPointsServiceImpl extends BaseServiceImpl<UserPointsDao, UserPo
             page.addOrder(new OrderItem[]{"asc".equalsIgnoreCase(orderType) ? OrderItem.asc(StrUtil.toUnderlineCase(orderField)) : OrderItem.desc(StrUtil.toUnderlineCase(orderField))});
         }
 
-        if (!"createTime".equalsIgnoreCase(orderField)) {
+        /*if (!"createTime".equalsIgnoreCase(orderField)) {
             page.addOrder(new OrderItem[]{OrderItem.desc("create_time")});
-        }
+        }*/
 
         List<UserPoints> list = this.baseMapper.pointsOrderList(page, params);
         return PageResult.<UserPoints>builder().data(list).code(0).count(page.getTotal()).build();

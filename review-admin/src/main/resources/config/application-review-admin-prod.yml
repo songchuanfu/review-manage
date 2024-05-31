@@ -34,7 +34,7 @@ review:
     #服务代理上下文地址
     proxy-pass: /file/
   selenium:
-    driverPath: http://27.196.43.127:49154/wd/hub
+    driverPath: http://27.196.43.127:49156/wd/hub
 
 elasticsearch:
   #集群地址，多个用,隔开192.168.55.192:19200  114.115.137.148:39200  114.115.137.148:39200
@@ -63,6 +63,33 @@ elasticsearch:
     types: type
     #index 拆分颗粒度 week:周 month:月 false:关闭
 #    split-unit: month
+
+rocketmq:
+  name-server: ${medium.rocketmq.servers:27.196.43.127:19876}
+  topic: wpy_content_topic
+  sendSyncMsgTimeout: 30000
+  producer:
+    group: wpy_producer_group
+    send-message-timeout: 30000
+    retry-times-when-send-async-failed: 3
+    retryTimesWhenSendFailed: 3
+    maxMessageSize: 128000
+    sendMsgTimeout: 10000
+
+  consumer:
+    group: wpy_consumer_group
+    consumeThreadMin: 10
+    consumeThreadMax: 100
+    consumeMessageBatchMaxSize: 100
+
+# 手机短信
+mas:
+  url: http://0.0.0.0:15992/sms/norsubmit
+  appid: 8a216da87a1c4a11b95a1a1d9d511111
+  secretKey: 8a216da87a1c4a11b95a1a1d9d511111
+  ecName: 云片网
+  sign: 云片网
+  appGxhLoginTitle: 网评员系统
 
 spring:
     #kafka配置

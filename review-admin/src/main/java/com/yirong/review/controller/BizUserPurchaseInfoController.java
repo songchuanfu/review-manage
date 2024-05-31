@@ -1,5 +1,6 @@
 package com.yirong.review.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.yirong.csp.admin.service.IAnnouncementService;
 import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.annotation.LoginUser;
@@ -11,10 +12,12 @@ import com.yirong.csp.common.utils.VerifyUtil;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
 import com.yirong.csp.common.web.BaseController;
+import com.yirong.review.entity.BizUserInfo;
 import com.yirong.review.entity.BizUserPurchaseInfo;
 import com.yirong.review.entity.ExchangeGoods;
 import com.yirong.review.entity.UserPoints;
 import com.yirong.review.entity.dto.BizUserPurchaseDeliverDTO;
+import com.yirong.review.service.IBizUserInfoService;
 import com.yirong.review.service.IBizUserPurchaseInfoService;
 import com.yirong.review.service.IExchangeGoodsService;
 import com.yirong.review.service.IUserPointsService;
@@ -23,6 +26,7 @@ import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.beans.Transient;
 import java.util.Map;
 
 /**
@@ -55,6 +60,8 @@ public class BizUserPurchaseInfoController extends BaseController {
     private IUserPointsService UserPointsService;
     @Autowired
     private IAnnouncementService announcementService;
+    @Autowired
+    private IBizUserInfoService bizUserInfoService;
 
     public BizUserPurchaseInfoController() {
     }
@@ -81,13 +88,14 @@ public class BizUserPurchaseInfoController extends BaseController {
     @ApiOperation("新增订单")
     @PostMapping({"/createOrder"})
     @CspOperLog(description = "新增订单", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.ADD)
+    @Transactional(rollbackFor = Exception.class)
     public Result saveOrUpdateBizUserPurchaseInfo(@RequestBody @Valid BizUserPurchaseInfo BizUserPurchaseInfo, @LoginUser User user) {
         // 当前兑换商品
         String goodsId = BizUserPurchaseInfo.getGoodsId();
         // 获取订单数量
         Integer orderNum = BizUserPurchaseInfo.getOrderNum();
         ExchangeGoods exchangeGood = exchangeGoodsService.getById(goodsId);
-        
+
         if (exchangeGood == null) {
             return Result.failed("兑换商品不存在");
         }
@@ -106,8 +114,8 @@ public class BizUserPurchaseInfoController extends BaseController {
         BizUserPurchaseInfo.setGoodsPrice(exchangeGood.getGoodsPrice());
         BizUserPurchaseInfo.setGoodsName(exchangeGood.getGoodsName());
         BizUserPurchaseInfo.setImgPath(exchangeGood.getImgPath());
-        
-        // 需要总积分 
+
+        // 需要总积分
         Integer scoreTotal = orderNum * BizUserPurchaseInfo.getGoodsJf();
         // 校验用户积分是否足够
         Integer scoreUser = queryUserScore(user.getId());
@@ -115,7 +123,12 @@ public class BizUserPurchaseInfoController extends BaseController {
             return Result.failed("积分不足,无法兑换");
         }
 
-        BizUserPurchaseInfo.setUserAddress("用户地址");
+        // 获取用户地址
+        BizUserInfo bizUserInfo = bizUserInfoService.getOne(new LambdaQueryWrapper<BizUserInfo>().eq(BizUserInfo::getUserId, BizUserPurchaseInfo.getUserAddressId()));
+        if (bizUserInfo == null) {
+            return Result.failed("用户地址不存在");
+        }
+        BizUserPurchaseInfo.setUserAddress(bizUserInfo.getUserAddress());
         BizUserPurchaseInfo.setUserAccount(user.getFullName());
         BizUserPurchaseInfo.setUserId(user.getId());
         BizUserPurchaseInfo.setCreateTime(new java.util.Date());
@@ -161,7 +174,7 @@ public class BizUserPurchaseInfoController extends BaseController {
         bizUserPurchaseInfo.setShipDate(new java.util.Date());
         bizUserPurchaseInfo.setShipStatus(1);
         this.BizUserPurchaseInfoService.upDateBizUserPurchaseInfo(bizUserPurchaseInfo);
-        
+
         // 下发系统消息通知
         String fromUser = bizUserPurchaseInfo.getUserId();
         String toUser = bizUserPurchaseInfo.getUserId();

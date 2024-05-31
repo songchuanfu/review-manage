@@ -14,9 +14,9 @@
         t.expire_time,
         t.remark
         FROM biz_user_points t
-        
+
         <include refid="querywhere"/>
-        
+
         order by t.create_time desc
     </select>
 
@@ -42,7 +42,7 @@
             <if test="r.id != null and r.id != ''">
                 and t.id  =  #{r.id}
             </if>
-            
+
             <if test="r.userName != null and r.userName != '' ">
                 and (SELECT full_name from csp_sys_user WHERE id = t.user_id) like CONCAT('%',#{r.userName},'%')
             </if>
@@ -69,29 +69,23 @@
         group BY x.user_id
 
     </select>
-    
-    
+
+
 	<select id="listPointsExpiration" resultType="com.yirong.review.entity.UserPoints">
         SELECT  *
         FROM biz_user_points t
         WHERE date_sub(t.expire_time, INTERVAL 3 DAY) &lt;= curdate() AND t.id NOT IN (SELECT t1.data_record_id  FROM biz_announcement_record t1)
     </select>
-    
+
     <select id="pointsOrderList" resultType="com.yirong.review.entity.UserPoints">
-        SELECT t.id,
-               (SELECT full_name from csp_sys_user WHERE id = t.user_id) user_name,
-               t.kind,
-               t.task_id,
+        SELECT
+               (SELECT full_name from csp_sys_user a1 WHERE a1.id = t.user_id) user_name,
                sum(t.jf_num) jf_num,
-               (SELECT full_name from csp_sys_user WHERE id = t.create_by) create_by,
-               t.create_time,
-               t.expire_time,
-               t.remark,
                (SELECT t2.name FROM csp_sys_org t2 LEFT JOIN csp_sys_org_user t3 ON t2.id = t3.org_id WHERE t3.user_id = t.user_id) orgName
         FROM biz_user_points t
 
         <include refid="querywhere"/>
-        
+
         GROUP BY t.user_id
         ORDER BY jf_num DESC
     </select>
