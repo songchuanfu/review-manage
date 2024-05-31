@@ -46,7 +46,7 @@ csp:
           /**/file/**
     #开启请求唯一性签名验证和重放验证(默认开启)
     noRepeat:
-      #enable: true
+      enable: true
       #配置忽略签名验证url
       ignoreUrls: >
         /**/oauth/**,
