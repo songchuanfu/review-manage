@@ -1,6 +1,6 @@
 ﻿<!-- add noscript start-->
 <noscript>
-<meta http-equiv="refresh" content="0; url=/components/noscript.html" />
+    <meta http-equiv="refresh" content="0; url=/components/noscript.html" />
 </noscript>
 <!-- add noscript end-->
 
@@ -131,13 +131,13 @@
     <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="visit_record"  perm-show="biz_content-btn-add">浏览记录</a>
     <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="detail" perm-show="biz_content-btn-add">详情</a>
     <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="edit" perm-show="biz_content-btn-add">编辑</a>
-  <!--  <a class="layui-btn-opt layui-btn-xs" lay-event="detail">查看</a>-->
+    <!--  <a class="layui-btn-opt layui-btn-xs" lay-event="detail">查看</a>-->
     {{# if(d.sendStatus==0){ }}
-        <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="add"  perm-show="biz_content-btn-release">添加</a>
+    <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="add"  perm-show="biz_content-btn-release">添加</a>
     {{# }}}
-   <!-- {{# if(d.sendStatus==1){ }}
-     <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="revoke"  perm-show="biz_content-btn-revoke">撤销</a>
-    {{# }}}-->
+    <!-- {{# if(d.sendStatus==1){ }}
+      <a class="layui-btn-opt layui-btn-xs layui-btn-perm" lay-event="revoke"  perm-show="biz_content-btn-revoke">撤销</a>
+     {{# }}}-->
 
     <a class="layui-btn-opt layui-btn-danger layui-btn-xs layui-btn-perm" lay-event="del"  perm-show="biz_content-btn-del">删除</a>
 
@@ -397,7 +397,7 @@
                             {field: 'shares', align: 'left', sort: true, title: '分享数'},
                             {field: 'comments', align: 'left', sort: true, title: '评论数'},
                             {field: 'pushCount', align: 'center', sort: true, title: '转发数'}
-                            
+
                         ]]
                     });
 
