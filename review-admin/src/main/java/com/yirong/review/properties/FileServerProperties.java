@@ -22,8 +22,8 @@ public class FileServerProperties {
 
     //远程图片抓取url白名单
 
-    /*private OssProperties oss = new OssProperties();
+    private OssProperties oss = new OssProperties();
 
 
-    private FileProperties disk = new FileProperties();*/
+    private FileProperties disk = new FileProperties();
 }

@@ -22,7 +22,7 @@ management:
 #本地服务器文件存储路径
 review:
   type: disk #文件存储方式disk、oss
-  #  type: oss #文件存储方式disk、oss
+#  type: oss #文件存储方式disk、oss
   #任务反馈表最大数据量(单位：万)，用于新增任务发布时，判断当前任务反馈表是否达到该配置值，达到则新建表
   taskExecuteBack:
     count: 100
@@ -81,6 +81,7 @@ elasticsearch:
 rocketmq:
   #name-server: ${medium.rocketmq.servers:27.196.43.127:19876}
   name-server: ${medium.rocketmq.servers:192.168.11.140:9876}
+#  name-server: ${medium.rocketmq.servers:192.168.80.128:9876}
   topic: wpy_content_topic
   sendSyncMsgTimeout: 30000
   producer:

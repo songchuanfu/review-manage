@@ -21,6 +21,8 @@ management:
 
 #本地服务器文件存储路径
 review:
+  type: disk #文件存储方式disk、oss
+  #  type: oss #文件存储方式disk、oss
   #任务反馈表最大数据量(单位：万)，用于新增任务发布时，判断当前任务反馈表是否达到该配置值，达到则新建表
   taskExecuteBack:
     count: 100
@@ -35,7 +37,14 @@ review:
     proxy-pass: /file/
   selenium:
     driverPath: http://27.196.43.127:49156/wd/hub
+  oss:
 
+    endpoint: http://oss-cn-shanghai.aliyuncs.com  # 阿里云OSS域名
+    access-key-id: LTAI4FxvVBZJFyZYrwqKHYrK   # 用户身份ID
+    access-key-secret: qlShgOpKczcNtURCwyw9aCan4soqAI # 用户密钥
+    bucket-name: wanpinyuan # 存储空间的名字
+    nginx-proxy: true
+    proxy-pass: /wangpingyuan/aliyun/oss/
 elasticsearch:
   #集群地址，多个用,隔开192.168.55.192:19200  114.115.137.148:39200  114.115.137.148:39200
   nodes: 27.196.43.128:39200
