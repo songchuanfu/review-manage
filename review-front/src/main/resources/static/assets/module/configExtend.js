@@ -11,6 +11,7 @@ layui.define(['jquery','signUtils','sm'], function (exports) {
         isolationVersion: '', // 隔离版本
         // base_server: bMs?'http://127.0.0.1:9900/':'http://192.168.50.79:19027/review/',//上下文地址，生产环境下微服务模式需启用置方向代理 '/csp/'    测试环境地址192.168.18.156
         base_server: bMs?'http://127.0.0.1:9900/':'http://127.0.0.1:19302/',//上下文地址，生产环境下微服务模式需启用置方向代理 '/csp/'    测试环境地址192.168.18.156
+        ossAddress: 'https://wanpinyuan.oss-cn-shanghai.aliyuncs.com/',//alliyun地址
         ms_auth_api: bMs?'api-auth/':'',//认证中心微服务
         ms_user_api: bMs?'api-user/':'',//用户微服务
         ms_admin_api:bMs?'csp-admin/':'',//admin微服务
@@ -36,7 +37,7 @@ layui.define(['jquery','signUtils','sm'], function (exports) {
         appName:"网评管理系统",//系统名称。业务系统可自定义。
         appBootName:"Copyright ©2019 Powered By 网评管理系统",//系统底部描述。业务系统可自定义。
         appVersion:"Version 2.1.6",//系统版本号。业务系统可自定义。
-
+        upType: true, //是否disk
 		//获取缓存数据
 		getLocalStorage: function(key){
             var cacheData = layui.data(configExtend.tableName);
