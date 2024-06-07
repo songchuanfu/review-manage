@@ -134,5 +134,11 @@ public class UserPointsServiceImpl extends BaseServiceImpl<UserPointsDao, UserPo
         return this.baseMapper.pointsOrderList(null, params).get(0);
     }
 
+    @Override
+    public List<UserPoints> queryUserScoreList(String id) {
+        return this.baseMapper.queryUserScoreList(id);
+
+    }
+
 
 }

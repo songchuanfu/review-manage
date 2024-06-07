@@ -82,7 +82,7 @@ public class MakeManageController {
         user = adminService.findByUserName(user.getUserName());
 
         // 发布id
-        String publishId = makeManage.getPublishId();
+        String publishId = makeManage.getPublishId();  //publishid=rm_make_manage表的id
         MakeManage entity;
         MakeManage entityPraise;
         if (StringUtil.isNotNullOrEmpty(publishId)) {

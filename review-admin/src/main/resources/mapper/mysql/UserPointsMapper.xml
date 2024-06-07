@@ -71,10 +71,18 @@
     </select>
 
 
+    <select id="queryUserScoreList" resultType="com.yirong.review.entity.UserPoints">
+        SELECT *
+        FROM biz_user_points x
+        where x.user_id = #{userId}
+        and x.is_exchange=0
+order by x.create_time asc
+    </select>
+
 	<select id="listPointsExpiration" resultType="com.yirong.review.entity.UserPoints">
         SELECT  *
         FROM biz_user_points t
-        WHERE date_sub(t.expire_time, INTERVAL 3 DAY) &lt;= curdate() AND t.id NOT IN (SELECT t1.data_record_id  FROM biz_announcement_record t1)
+        WHERE date_sub(t.expire_time, INTERVAL 3 DAY) &lt;= curdate() AND t.is_exchange=0 AND t.id NOT IN (SELECT t1.data_record_id  FROM biz_announcement_record t1)
     </select>
 
     <select id="pointsOrderList" resultType="com.yirong.review.entity.UserPoints">

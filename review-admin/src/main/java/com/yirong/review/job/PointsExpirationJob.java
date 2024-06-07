@@ -44,7 +44,7 @@ public class PointsExpirationJob extends BaseJob {
                 String fromUser = userPoints.get(i).getUserId();
                 String toUser = userPoints.get(i).getUserId();
                 String title = "积分即将到期清理";
-                String msgContent = "您有" + userPoints.get(i).getJfNum() + "积分即将在" + DateUtils.formatDate(userPoints.get(i).getExpireTime(), "yyyy-MM-dd") + "到期";
+                String msgContent = "您有" + (userPoints.get(i).getJfNum()-userPoints.get(i).getXfjfNum()) + "积分即将在" + DateUtils.formatDate(userPoints.get(i).getExpireTime(), "yyyy-MM-dd") + "到期";
                 announcementService.sendAnnouncement(userPoints.get(i).getId(), userPoints.get(i).getUserId(), fromUser, toUser, title, msgContent);
             }
 

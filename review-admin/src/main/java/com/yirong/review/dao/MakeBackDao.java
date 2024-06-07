@@ -18,6 +18,7 @@ import java.util.Map;
 public interface MakeBackDao extends BaseMapper<MakeBack> {
 
     List<MakeManage> findMakeBackList(Page<MakeManage> page, @Param("r") Map<String, Object> params);
+    List<MakeManage> findMakeBackListNojudge(Page<MakeManage> page, @Param("r") Map<String, Object> params);
     List<MakeBack> getBackCountByMakeId(@Param("makeId") String makeId);
 
     List<MakeBack> getCountGroupByUnitId(Page<MakeBack> page, @Param("r") Map<String, Object> params);

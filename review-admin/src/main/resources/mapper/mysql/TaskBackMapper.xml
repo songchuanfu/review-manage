@@ -176,7 +176,9 @@
             <if test="f.scoreFlag != null and f.scoreFlag != ''">
                 and t1.score_flag = #{f.scoreFlag}
             </if>
-        
+            <if test="f.title != null and f.title != ''">
+                and t2.title like CONCAT('%', #{f.title}, '%')
+            </if>
             <if test="f.expireStatus != null ">
                 and date_sub(t2.end_time, INTERVAL 3 DAY) &lt;= curdate() AND t2.id NOT IN (SELECT t1.data_record_id  FROM biz_announcement_record t1)
             </if>

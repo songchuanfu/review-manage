@@ -32,6 +32,8 @@ public interface UserPointsDao extends BaseMapper<UserPoints> {
 	 */
 	Integer queryUserScore(String userId);
 
+
+	List<UserPoints> queryUserScoreList(String userId);
 	/**
 	 * 查询到期积分，前三天
 	 * @return

@@ -1,6 +1,7 @@
 package com.yirong.review.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.yirong.csp.admin.service.IAnnouncementService;
 import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.annotation.LoginUser;
@@ -8,6 +9,7 @@ import com.yirong.csp.common.constant.CommonConstant;
 import com.yirong.csp.common.entity.User;
 import com.yirong.csp.common.enumeration.EventTypeEnum;
 import com.yirong.csp.common.enumeration.OperEventEnum;
+import com.yirong.csp.common.service.AbstractAdminService;
 import com.yirong.csp.common.utils.VerifyUtil;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
@@ -37,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.beans.Transient;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -63,6 +66,8 @@ public class BizUserPurchaseInfoController extends BaseController {
     @Autowired
     private IBizUserInfoService bizUserInfoService;
 
+    @Autowired
+    private AbstractAdminService adminService;
     public BizUserPurchaseInfoController() {
     }
 
@@ -123,8 +128,10 @@ public class BizUserPurchaseInfoController extends BaseController {
             return Result.failed("积分不足,无法兑换");
         }
 
+        user = adminService.findByUserName(user.getUserName());
         // 获取用户地址
-        BizUserInfo bizUserInfo = bizUserInfoService.getOne(new LambdaQueryWrapper<BizUserInfo>().eq(BizUserInfo::getUserId, BizUserPurchaseInfo.getUserAddressId()));
+//        BizUserInfo bizUserInfo = bizUserInfoService.getOne(new LambdaQueryWrapper<BizUserInfo>().eq(BizUserInfo::getUserId, BizUserPurchaseInfo.getUserAddressId()));
+        BizUserInfo bizUserInfo = bizUserInfoService.getOne(new QueryWrapper<BizUserInfo>().eq("user_id", user.getId()));
         if (bizUserInfo == null) {
             return Result.failed("用户地址不存在");
         }
@@ -135,11 +142,44 @@ public class BizUserPurchaseInfoController extends BaseController {
         // 创建订单
         this.BizUserPurchaseInfoService.saveBizUserPurchaseInfo(BizUserPurchaseInfo);
 
-        // 扣减积分 在明细表中增加扣减记录
+
+        // 扣减积分
+        /*1.查UserPoints查出当前用户所有积分is_change=0 and  xfjf_num!=null and xfjf_num<jf_num的集合
+         * 2.遍历集合先判断xfjf_num是否有数值，与需要的积分做比较
+         * */
+        List<UserPoints> UserScoreList=UserPointsService.queryUserScoreList(user.getId()); //查询所有未兑换的积分列表
+        for (UserPoints points : UserScoreList) {
+            if(points.getXfjfNum()!=0){
+                scoreTotal=scoreTotal-(points.getJfNum()-points.getXfjfNum());
+                if(scoreTotal<0){ //总分小于0
+                    points.setXfjfNum(scoreTotal+points.getXfjfNum());
+                    UserPointsService.saveOrUpdateUserPoints(points);
+                    break;
+                }else{
+                    points.setXfjfNum(points.getJfNum());
+                    points.setIsExchange(1);
+                }
+            }else{
+                scoreTotal= scoreTotal-points.getJfNum();
+                if(scoreTotal<0){
+                    points.setXfjfNum(scoreTotal+points.getJfNum());
+                    UserPointsService.saveOrUpdateUserPoints(points);
+                    break;
+                }
+                points.setXfjfNum(points.getJfNum());
+                points.setIsExchange(1);
+            }
+            UserPointsService.saveOrUpdateUserPoints(points);
+        }
+
+
+
+        // 扣减积分 在明细表中增加扣减记录（为了查询收入支出判断jf_num的正负）
         UserPoints userPoints = new UserPoints();
         // 当前兑换人id
         userPoints.setUserId(user.getId());
         userPoints.setJfNum(-orderNum * BizUserPurchaseInfo.getGoodsJf());
+        userPoints.setIsExchange(2);//0积分未兑换  1积分已兑换  2 代表是支出
         userPoints.setKind("兑换商品扣减");
         // 订单id
         userPoints.setTaskId(BizUserPurchaseInfo.getId());

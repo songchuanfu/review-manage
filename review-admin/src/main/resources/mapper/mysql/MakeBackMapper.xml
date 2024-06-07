@@ -10,6 +10,16 @@
         order by t.publish_time desc
     </select>
 
+
+    <select id="findMakeBackListNojudge" resultType="com.yirong.review.entity.MakeManage">
+        SELECT t.*,e.back_status,e.score_flag,e.user_name backUserName,e.unit_name backUnitName,e.task_url,e.score,e.id backId,
+        e.user_id
+        FROM rm_make_manage t  LEFT JOIN rm_make_execute_back e ON t.id = e.make_id
+        LEFT JOIN biz_user_points p on p.task_id=e.id
+        <include refid="querywhere"/>
+        and p.is_exchange=0
+        order by t.publish_time desc
+    </select>
     <select id="selectByMakeId" resultType="com.yirong.review.entity.MakeBack">
         select * from rm_make_execute_back where make_id=#{r.makeId}
         <if test="r.backStatus != null and r.backStatus != ''">

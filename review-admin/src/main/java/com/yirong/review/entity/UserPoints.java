@@ -36,7 +36,7 @@ public class UserPoints extends BaseEntity implements Serializable {
 
     @ApiModelProperty(value = "备注")
     private String remark;
-    
+
     @ApiModelProperty(value = "状态 0删除 1正常")
     private Integer status;
 
@@ -63,6 +63,12 @@ public class UserPoints extends BaseEntity implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("更新时间")
     private Date updateTime;
+
+    @ApiModelProperty(value = "消分分值")
+    private Integer xfjfNum;
+
+    @ApiModelProperty(value = "是否兑换 0否 1是 2支出数据")
+    private Integer isExchange;
 
     @ApiModelProperty(value = "用户名")
     @TableField(exist = false)

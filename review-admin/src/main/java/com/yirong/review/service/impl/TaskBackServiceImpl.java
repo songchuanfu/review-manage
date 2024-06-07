@@ -552,7 +552,7 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
 
     @Transactional
     @Override
-    public void updateBackEs(TaskBack taskBack) throws Exception{
+    public void updateBackEs(TaskBack taskBack) throws Exception{ //完成任务默认5分
         if (taskBack.getScore() == null){
             taskBack.setScore(5);
             taskBack.setScoreFlag("0");

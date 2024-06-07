@@ -47,4 +47,6 @@ public interface IUserPointsService extends IBaseService<UserPoints> {
      * @return
      */
 	UserPoints myPointTotal(Map<String, Object> params);
+
+    List<UserPoints> queryUserScoreList(String id);
 }

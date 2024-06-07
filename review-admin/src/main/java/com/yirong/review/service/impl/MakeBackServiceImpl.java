@@ -58,23 +58,19 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
 
     @Override
     public PageResult findMakeBackList(Map<String, Object> params, User user) throws Exception {
-//        params.put("province",user.getProvince());
-//        params.put("city",user.getCity());
-//        params.put("unitId",user.getCompanyId());
-//        params.put("delFlag",'0');
+
         params.put("userId",user.getId());
         long curPage = MapUtils.getLong(params, "page");
         long limit = MapUtils.getLong(params, "limit");
 
         Page<MakeManage> page = new Page<>(curPage, limit);
-        List<MakeManage> list = this.baseMapper.findMakeBackList(page, params);
-//        if (list != null){
-//            for(MakeManage makeManage:list){
+        List<MakeManage> list=this.baseMapper.findMakeBackList(page, params);
+//        if(params.get("scoreFlag").equals("0")){//查询未评分且积分还没有被兑换的
+//            list = this.baseMapper.findMakeBackListNojudge(page, params);
+//        }else{//查询已经评分
+//             list = this.baseMapper.findMakeBackList(page, params);
 //
-//
-//            }
 //        }
-
         return PageResult.<MakeManage>builder().data(list).code(0).count(page.getTotal()).build();
     }
 
@@ -131,6 +127,7 @@ public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> 
 
         if (makeBack.getScore() == null){
             makeBack.setScore(5);
+            makeBack.setScoreFlag("0"); //手动完成评分
         }
 
         if(StringUtils.isEmpty(makeBack.getId())){
