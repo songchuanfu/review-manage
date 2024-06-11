@@ -30,7 +30,6 @@ import com.yirong.review.entity.*;
 import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.EsArticleData;
 import com.yirong.review.es.model.EsRequestModel;
-import com.yirong.review.es.service.IEsService;
 import com.yirong.review.exception.ErrorCodeException;
 import com.yirong.review.service.ITaskBackFileService;
 import com.yirong.review.service.ITaskBackService;
@@ -65,8 +64,7 @@ import java.util.*;
 public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> implements ITaskBackService {
     @Autowired
     private TaskBackFileDao taskBackFileDao;
-    @Autowired
-    private IEsService esService;
+
     @Autowired
     private OrgnizationDao orgnizationDao;
     @Autowired
@@ -539,15 +537,15 @@ public class TaskBackServiceImpl extends BaseServiceImpl<TaskBackDao, TaskBack> 
     @Transactional
     @Override
     public void delBackEs(String taskId) throws Exception{
-        //先删除执行范围
-        TaskManage taskManage = taskManageDao.selectById(taskId);
-        // this.baseMapper.deleteDataByTaskId("rm_task_execute_back_"+taskManage.getExcuteBackTable(),taskId);
-        this.baseMapper.deleteDataByTaskId("rm_task_execute_back",taskId);
-
-        EsRequestModel model = new EsRequestModel();
-        model.setTaskId(taskId);
-        BoolQueryBuilder queryBuilder = this.esService.createQueryBuilder(model);
-        this.esService.deleteByQuery(queryBuilder);
+//        //先删除执行范围
+//        TaskManage taskManage = taskManageDao.selectById(taskId);
+//        // this.baseMapper.deleteDataByTaskId("rm_task_execute_back_"+taskManage.getExcuteBackTable(),taskId);
+//        this.baseMapper.deleteDataByTaskId("rm_task_execute_back",taskId);
+//
+//        EsRequestModel model = new EsRequestModel();
+//        model.setTaskId(taskId);
+//        BoolQueryBuilder queryBuilder = this.esService.createQueryBuilder(model);
+//        this.esService.deleteByQuery(queryBuilder);
     }
 
     @Transactional

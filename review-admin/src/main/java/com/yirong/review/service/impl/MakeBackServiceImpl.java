@@ -18,7 +18,6 @@ import com.yirong.review.dao.MakeManageDao;
 import com.yirong.review.dao.TaskFileDao;
 import com.yirong.review.entity.*;
 import com.yirong.review.es.model.EsArticleData;
-import com.yirong.review.es.service.IEsService;
 import com.yirong.review.service.IMakeBackService;
 import com.yirong.review.service.IUserPointsService;
 import com.yirong.review.util.ChannelCodeUrlUtils;
@@ -39,8 +38,7 @@ import java.util.UUID;
 public class MakeBackServiceImpl extends BaseServiceImpl<MakeBackDao, MakeBack> implements IMakeBackService {
     @Autowired
     private TaskFileDao taskFileDao;
-    @Autowired
-    private IEsService esService;
+
     @Autowired
     private OrgnizationDao orgnizationDao;
     @Autowired

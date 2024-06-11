@@ -796,6 +796,7 @@
                     }
                     //当前待办数
                     $('#taskBackWaitCount').text(res.count);
+                    $('#taskManageTodoCount').text(res.count);
                 }else{
                     admin.error(res.msg);
                 }
@@ -839,12 +840,12 @@
             //     }
             // });
 
-            //当前进行中任务，统计规则按期限结束时间
-            admin.req('statis/getHomeTodo', {}, function (res) {
-                if (res.code === 0) {
-                    $('#taskManageTodoCount').text(res.data);
-                }
-            });
+            // //当前进行中任务，统计规则按期限结束时间
+            // admin.req('statis/getHomeTodo', {}, function (res) {
+            //     if (res.code === 0) {
+            //         $('#taskManageTodoCount').text(res.data);
+            //     }
+            // });
 
              if (admin.hasPerm("home-AllDoneBack")){
                  //累计办理任务执行反馈

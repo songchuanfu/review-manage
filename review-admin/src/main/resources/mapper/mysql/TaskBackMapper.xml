@@ -182,7 +182,13 @@
             <if test="f.expireStatus != null ">
                 and date_sub(t2.end_time, INTERVAL 3 DAY) &lt;= curdate() AND t2.id NOT IN (SELECT t1.data_record_id  FROM biz_announcement_record t1)
             </if>
-           
+
+            <if test="f.beginTimeStr != null and f.beginTimeStr != ''">
+                and t1.create_time <![CDATA[>=]]> #{f.beginTimeStr}
+            </if>
+            <if test="f.endTimeStr != null and f.endTimeStr != ''">
+                and t1.create_time <![CDATA[<=]]> #{f.endTimeStr}
+            </if>
         </where>
         
         order by t1.create_time desc

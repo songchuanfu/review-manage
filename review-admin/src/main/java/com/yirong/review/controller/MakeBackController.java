@@ -18,7 +18,6 @@ import com.yirong.review.entity.TaskFile;
 import com.yirong.review.entity.MakeManage;
 import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.*;
-import com.yirong.review.es.service.IEsService;
 import com.yirong.review.service.IKafkaService;
 import com.yirong.review.service.ITaskFileService;
 import com.yirong.review.service.IMakeBackService;
@@ -61,8 +60,7 @@ public class MakeBackController {
     private ITaskFileService taskFileService;
     @Autowired
     private IMakeBackService makeBackService;
-    @Autowired
-    private IEsService esService;
+
     @Autowired
     private IKafkaService kafkaService;
 

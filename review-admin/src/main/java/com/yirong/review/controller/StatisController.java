@@ -14,6 +14,7 @@ import com.yirong.csp.admin.dao.OrgnizationDao;
 import com.yirong.csp.admin.service.IRBACService;
 import com.yirong.csp.common.annotation.CspOperLog;
 import com.yirong.csp.common.annotation.LoginUser;
+import com.yirong.csp.common.constant.CommonConstant;
 import com.yirong.csp.common.entity.LoginAppUser;
 import com.yirong.csp.common.entity.Orgnization;
 import com.yirong.csp.common.entity.Resource;
@@ -25,6 +26,7 @@ import com.yirong.csp.common.service.AbstractAdminService;
 import com.yirong.csp.common.service.IUserService;
 import com.yirong.csp.common.service.SecurityService;
 import com.yirong.csp.common.utils.DateUtils;
+import com.yirong.csp.common.utils.VerifyUtil;
 import com.yirong.csp.common.vo.PageResult;
 import com.yirong.csp.common.vo.Result;
 import com.yirong.csp.starter.redis.template.RedisRepository;
@@ -32,7 +34,6 @@ import com.yirong.review.entity.*;
 import com.yirong.review.entity.vo.ContentTotal;
 import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.*;
-import com.yirong.review.es.service.IEsService;
 import com.yirong.review.service.*;
 import com.yirong.review.util.StringUtil;
 import com.yirong.review.util.WPDateUtil;
@@ -76,8 +77,7 @@ public class StatisController {
 	private IMakeBackService makeBackService;
 	@Autowired
 	private ITaskBackService taskBackService;
-	@Autowired
-	private IEsService esService;
+
 	@Autowired
 	private IContentSingleStatisticsService contentSingleStatisticsService;
 	@Autowired
@@ -614,51 +614,26 @@ public class StatisController {
 
 //===========================加载网评任务反馈数据==========================================
 			if (userFlags.contains("2")) {
-				EsSearchRequest.EsSearchRequestBuilder searchRequestBuilder = EsSearchRequest.builder();
-				//bool的子句
-				EsRequestModel model = new EsRequestModel();
-				model.setUserId(user.getId());
-				model.setPage(page_int);
-				model.setLimit(limit_int);
-				model.setBackStatus(status);
-//            model.setGtEndTime(MapUtils.getString(params,"gtEndTime"));
-//            String backStatus = MapUtils.getString(params,"backStatus");
-//            if (StringUtil.isNotNullOrEmpty(backStatus)){
-//                model.setBackStatus(backStatus);
-//            }
-//
-//            String curWeek = MapUtils.getString(params,"curWeek");
-//            if (StringUtil.isNotNullOrEmpty(curWeek)){
-//                LocalDate date = LocalDate.now();
-//                model.setBeginTimestr(WPDateUtil.getStartOrEndDayOfWeek(date,true));
-//                model.setEndTimestr(WPDateUtil.getStartOrEndDayOfWeek(date,false));
-//            }
-				BoolQueryBuilder boolQueryBuilder = esService.createQueryBuilder(model);
-				//设置页码及每页显示条数
-				searchRequestBuilder.curPage(model.getPage()).pageSize(model.getLimit());
-				//添加排序
-				EsSort esSort = new EsSort("publishTime", SortOrder.DESC);
-				//searchRequestBuilder.esSort(esSort);
+				params.put("page", page_long);
+				params.put("limit", limit_long);
+				params.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
+				params.put("userId", user.getId());
+				params.put("backStatus", "0");
 
-				EsSearchRequest searchRequest = searchRequestBuilder.queryBuilder(boolQueryBuilder).build();
-				searchRequest.setIndexName(StringUtils.isBlank(model.getIndexAlias()) ? EsSearchConfig.indexName : model.getIndexAlias());
-				try {
-					EsSearchResponse response = esService.search(searchRequest, EsArticleData.class);
-					if (!response.getList().isEmpty()) {
-						List<EsArticleData> tmplist = response.getList();
-						for (EsArticleData entity : tmplist) {
-							HomePageField homePageField = new HomePageField();
-							homePageField.setDataType("2");
-							homePageField.setDataId(entity.getTaskId());
-							homePageField.setTitle(entity.getTitle());
-							homePageField.setDemandName(entity.getDemandName());
-							homePageField.setDataTime(StringUtil.isNotNullOrEmpty(entity.getPublishTime()) ? entity.getPublishTime() : "");
-							resultList.add(homePageField);
-						}
-						total = total + response.getCount();
+				PageResult makeBackResult = taskBackService.listData(params);
+
+				if (!makeBackResult.getData().isEmpty()) {
+					List<TaskBack> tmplist = makeBackResult.getData();
+					for (TaskBack entity : tmplist) {
+						HomePageField homePageField = new HomePageField();
+						homePageField.setDataType("4");
+						homePageField.setDataId(entity.getId());
+						homePageField.setTitle(entity.getTitle());
+						homePageField.setDemandName(entity.getDemandName());
+						homePageField.setDataTime(DateUtils.formatDateTime(entity.getCreateTime()));
+						resultList.add(homePageField);
 					}
-				} catch (Exception e) {
-					e.printStackTrace();
+					total = total + makeBackResult.getCount();
 				}
 			}
 //========================================================================================================
@@ -727,7 +702,7 @@ public class StatisController {
 	}
 
 
-	@RequestMapping(value = "/getHomeTodo", method = RequestMethod.GET)
+	/*@RequestMapping(value = "/getHomeTodo", method = RequestMethod.GET)
 	@CspOperLog(description = "首页-任务统计-当前进行中", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.QUERY)
 	public Result getHomeTodo(HttpServletRequest request) {
 		//查询当前用户信息
@@ -792,38 +767,53 @@ public class StatisController {
 			log.error("查询异常", e);
 			return Result.failed("查询异常");
 		}
-	}
+	}*/
 
 	@RequestMapping(value = "/getAllDoneBack", method = RequestMethod.GET)
 	@CspOperLog(description = "首页-任务统计-累计办理", eventType = EventTypeEnum.BUSINESS, operEvent = OperEventEnum.QUERY)
 	public Result getAllDoneBack(HttpServletRequest request) {
+		try {
+
+			////===========================加载网评任务反馈数据==========================================
+
+			Map<String, Object> params1=new HashMap<>();
 		//查询当前用户信息
 		LoginAppUser user = securityService.getCurrentUser();
-		try {
-			long total = 0;
-//===========================加载网评任务反馈数据==========================================
-			EsSearchRequest.EsSearchRequestBuilder searchRequestBuilder = EsSearchRequest.builder();
-			//bool的子句
-			EsRequestModel model = new EsRequestModel();
-			model.setUserId(user.getId());
-			model.setPage(1);
-			model.setLimit(1);
-			model.setBackStatus("1");
-			BoolQueryBuilder boolQueryBuilder = esService.createQueryBuilder(model);
-			//设置页码及每页显示条数
-			searchRequestBuilder.curPage(model.getPage()).pageSize(model.getLimit());
-			//添加排序
-			EsSort esSort = new EsSort("publishTime", SortOrder.DESC);
-			//searchRequestBuilder.esSort(esSort);
+		params1.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
+		params1.put("msgCategory", "1");
+		params1.put("userId", user.getId());
+		params1.put("backStatus", "1");
+		PageResult<TaskBack> taskBackPageResult = this.taskBackService.listData(params1);
+		long total = 0;
+		total = total + taskBackPageResult.getData().size();
+//========================================================================================================
 
-			try {
-				EsSearchRequest searchRequest = searchRequestBuilder.queryBuilder(boolQueryBuilder).build();
-				searchRequest.setIndexName(StringUtils.isBlank(model.getIndexAlias()) ? EsSearchConfig.indexName : model.getIndexAlias());
-				EsSearchResponse response = esService.search(searchRequest, EsArticleData.class);
-				total = total + response.getCount();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
+
+//		try {
+//			long total = 0;
+////===========================加载网评任务反馈数据==========================================
+//			EsSearchRequest.EsSearchRequestBuilder searchRequestBuilder = EsSearchRequest.builder();
+//			//bool的子句
+//			EsRequestModel model = new EsRequestModel();
+//			model.setUserId(user.getId());
+//			model.setPage(1);
+//			model.setLimit(1);
+//			model.setBackStatus("1");
+//			BoolQueryBuilder boolQueryBuilder = esService.createQueryBuilder(model);
+//			//设置页码及每页显示条数
+//			searchRequestBuilder.curPage(model.getPage()).pageSize(model.getLimit());
+//			//添加排序
+//			EsSort esSort = new EsSort("publishTime", SortOrder.DESC);
+//			//searchRequestBuilder.esSort(esSort);
+//
+//			try {
+//				EsSearchRequest searchRequest = searchRequestBuilder.queryBuilder(boolQueryBuilder).build();
+//				searchRequest.setIndexName(StringUtils.isBlank(model.getIndexAlias()) ? EsSearchConfig.indexName : model.getIndexAlias());
+//				EsSearchResponse response = esService.search(searchRequest, EsArticleData.class);
+//				total = total + response.getCount();
+//			} catch (Exception e) {
+//				e.printStackTrace();
+//			}
 //========================================================================================================
 
 
@@ -849,33 +839,49 @@ public class StatisController {
 		//查询当前用户信息
 		LoginAppUser user = securityService.getCurrentUser();
 		try {
-			long total = 0;
-//===========================加载网评任务反馈数据==========================================
+			//===========================加载网评任务反馈数据==========================================
 			LocalDate date = LocalDate.now();
-			EsSearchRequest.EsSearchRequestBuilder searchRequestBuilder = EsSearchRequest.builder();
-			//bool的子句
-			EsRequestModel model = new EsRequestModel();
-			model.setUserId(user.getId());
-			model.setPage(1);
-			model.setLimit(1);
-			model.setBackStatus("1");
-			model.setBeginTimestr(WPDateUtil.getStartOrEndDayOfWeek(date, true));
-			model.setEndTimestr(WPDateUtil.getStartOrEndDayOfWeek(date, false));
-			BoolQueryBuilder boolQueryBuilder = esService.createQueryBuilder(model);
-			//设置页码及每页显示条数
-			searchRequestBuilder.curPage(model.getPage()).pageSize(model.getLimit());
-			//添加排序
-			EsSort esSort = new EsSort("publishTime", SortOrder.DESC);
-			//searchRequestBuilder.esSort(esSort);
+			long total = 0;
+			Map params1 = new HashMap();
 
-			try {
-				EsSearchRequest searchRequest = searchRequestBuilder.queryBuilder(boolQueryBuilder).build();
-				searchRequest.setIndexName(StringUtils.isBlank(model.getIndexAlias()) ? EsSearchConfig.indexName : model.getIndexAlias());
-				EsSearchResponse response = esService.search(searchRequest, EsArticleData.class);
-				total = total + response.getCount();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
+			params1.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
+			params1.put("msgCategory", "1");
+			params1.put("userId", user.getId());
+			params1.put("backStatus", "1");
+			params1.put("beginTimeStr", WPDateUtil.getStartOrEndDayOfWeek(date, true));
+			params1.put("endTimeStr", WPDateUtil.getStartOrEndDayOfWeek(date, false));
+			PageResult<TaskBack> taskBackPageResult = this.taskBackService.listData(params1);
+			total = total + taskBackPageResult.getData().size();
+//========================================================================================================
+
+//===========================加载网评任务反馈数据==========================================
+//			LocalDate date = LocalDate.now();
+//			EsSearchRequest.EsSearchRequestBuilder searchRequestBuilder = EsSearchRequest.builder();
+//			//bool的子句
+//			EsRequestModel model = new EsRequestModel();
+//			model.setUserId(user.getId());
+//			model.setPage(1);
+//			model.setLimit(1);
+//			model.setBackStatus("1");
+//			model.setBeginTimestr(WPDateUtil.getStartOrEndDayOfWeek(date, true));
+//			model.setEndTimestr(WPDateUtil.getStartOrEndDayOfWeek(date, false));
+//			BoolQueryBuilder boolQueryBuilder = esService.createQueryBuilder(model);
+//			//设置页码及每页显示条数
+//			searchRequestBuilder.curPage(model.getPage()).pageSize(model.getLimit());
+//			//添加排序
+//			EsSort esSort = new EsSort("publishTime", SortOrder.DESC);
+//			//searchRequestBuilder.esSort(esSort);
+//
+//			try {
+//				EsSearchRequest searchRequest = searchRequestBuilder.queryBuilder(boolQueryBuilder).build();
+//				searchRequest.setIndexName(StringUtils.isBlank(model.getIndexAlias()) ? EsSearchConfig.indexName : model.getIndexAlias());
+//				EsSearchResponse response = esService.search(searchRequest, EsArticleData.class);
+//				total = total + response.getCount();
+//			} catch (Exception e) {
+//				e.printStackTrace();
+//			}
+
+
 //========================================================================================================
 
 //=================================加载制作任务反馈数据==========================================
@@ -1003,53 +1009,28 @@ public class StatisController {
 
 //===========================加载网评任务反馈数据==========================================
 				if (opeStatus.equals("0") && userFlags.contains("2")) {
-					EsSearchRequest.EsSearchRequestBuilder searchRequestBuilder = EsSearchRequest.builder();
-					//bool的子句
-					EsRequestModel model = new EsRequestModel();
-					model.setUserId(user.getId());
-					model.setPage(page_int);
-					model.setLimit(limit_int);
-					model.setBackStatus(status);
-					model.setTitle(title);
-//            model.setGtEndTime(MapUtils.getString(params,"gtEndTime"));
-//            String backStatus = MapUtils.getString(params,"backStatus");
-//            if (StringUtil.isNotNullOrEmpty(backStatus)){
-//                model.setBackStatus(backStatus);
-//            }
-//
-//            String curWeek = MapUtils.getString(params,"curWeek");
-//            if (StringUtil.isNotNullOrEmpty(curWeek)){
-//                LocalDate date = LocalDate.now();
-//                model.setBeginTimestr(WPDateUtil.getStartOrEndDayOfWeek(date,true));
-//                model.setEndTimestr(WPDateUtil.getStartOrEndDayOfWeek(date,false));
-//            }
-					BoolQueryBuilder boolQueryBuilder = esService.createQueryBuilder(model);
-					//设置页码及每页显示条数
-					searchRequestBuilder.curPage(model.getPage()).pageSize(model.getLimit());
-					//添加排序
-					EsSort esSort = new EsSort("publishTime", SortOrder.DESC);
-					//searchRequestBuilder.esSort(esSort);
+					params.put("publishStatus", status);
+					params.put("page", page_long);
+					params.put("limit", limit_long);
+					params.put("title", title);
+					params.put("delFlag", CommonConstant.DEL_FLAG_0.toString());
+					params.put("userId", user.getId());
+					params.put("backStatus", "0");
 
-					try {
-						EsSearchRequest searchRequest = searchRequestBuilder.queryBuilder(boolQueryBuilder).build();
-						searchRequest.setIndexName(StringUtils.isBlank(model.getIndexAlias()) ? EsSearchConfig.indexName : model.getIndexAlias());
-						EsSearchResponse response = esService.search(searchRequest, EsArticleData.class);
-						if (!response.getList().isEmpty()) {
-							List<EsArticleData> tmplist = response.getList();
-							for (EsArticleData entity : tmplist) {
-								HomePageField homePageField = new HomePageField();
-								homePageField.setDataType("2");
-								homePageField.setDataId(entity.getTaskId());
-								homePageField.setTitle(entity.getTitle());
-								homePageField.setDemandName(entity.getDemandName());
-								homePageField.setDataTime(StringUtil.isNotNullOrEmpty(entity.getPublishTime()) ? entity.getPublishTime() : "");
-								homePageField.setEndTime(entity.getEndTime());
-								resultList.add(homePageField);
-							}
-							total = response.getCount();
+					PageResult<TaskBack> taskResult = taskBackService.listData(params);
+					if (!taskResult.getData().isEmpty()) {
+						List<TaskBack> tmplist = taskResult.getData();
+						for (TaskBack taskBack : tmplist) {
+							HomePageField homePageField = new HomePageField();
+							homePageField.setDataType("1");
+							homePageField.setDataId(taskBack.getId());
+							homePageField.setTitle(taskBack.getTitle());
+							homePageField.setDemandName(taskBack.getDemandName());
+							homePageField.setDataTime(DateUtils.formatDateTime(taskBack.getCreateTime()));
+//							homePageField.setEndTime(DateUtils.formatDateTime(taskBack.getEndTime()));
+							resultList.add(homePageField);
 						}
-					} catch (Exception e) {
-						e.printStackTrace();
+						total = taskResult.getCount();
 					}
 				} else
 //========================================================================================================
