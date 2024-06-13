@@ -194,7 +194,11 @@
                             // 判空检查
                             if (d.bizContentFile && d.bizContentFile[0] && d.bizContentFile[0].uploadUrl) {
                                 // 如果所有必要的属性都存在，则返回图片的HTML代码
-                                return '<img src="' + config.base_server + d.bizContentFile[0].uploadUrl + '" style="max-width:50px;max-height:50px;" />';
+                                if(config.upType){//disk
+                                    return '<img src="' + config.base_server + d.bizContentFile[0].uploadUrl + '" style="max-width:50px;max-height:50px;" />';
+                                }else{
+                                    return '<img src="'+ d.bizContentFile[0].uploadUrl + '" style="max-width:50px;max-height:50px;" />';
+                                }
                             } else {
                                 return '';
                             }

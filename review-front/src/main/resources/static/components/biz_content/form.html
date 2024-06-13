@@ -139,7 +139,7 @@
             $.each(res.data, function(k, item){
                 let checked = ''; // 默认不选中
                 let demandHtml = '';
-
+debugger
                 admin.req(config.ms_admin_api + 'biz_content/list', {id: contentId}, function (res) {
                     $.each(res.data, function(i, itemContent){
                         var targetChannelId = JSON.stringify(itemContent.channelId);
@@ -333,7 +333,7 @@
                             var $ul = $('#material-upload-file').find('ul');
                             var $li = $('<li lay-id="' + fileInputId + '-' + k + '"></li>');
                             var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + name + '">';
-                            var imgs = '<img src="/assets/module/fileChoose/img/' + type + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + type + '，文件大小为：' + fileFn.getFileSize(size) + '</font>';
+                            var imgs = '<img src="/assets/module/fileChoose/img/' + type + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + type + '，文件大小3为：' + fileFn.getFileSize(size) + '</font>';
                             var icon = '<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
                             $ul.append($li.append(cbox).append(imgs).append(icon));
                             fileFn.bindDel();
@@ -346,7 +346,7 @@
                             var $li = $('<li lay-id="' + fileInputId + '-' + k + '" class="picture"></li>');
                             var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + name + '">';
                             var imgs = '<img src="' + src + '" width="20px" height="20px"/>';
-                            var desc = '<font>文件大小为：' + fileFn.getFileSize(size) + '</font>';
+                            var desc = '<font>文件大小4为：' + fileFn.getFileSize(size) + '</font>';
                             var icon = '<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
                             $ul.append($li.append(cbox).append(imgs).append(desc).append(icon));
                             fileFn.bindDel();
@@ -374,7 +374,7 @@
                 var formData = new FormData();
                 formData.append('file', data.file);
                 $.ajax({
-                    url: config.base_server + "bizContentFile/upload?fileBizName=makeFile&access_token=" + config.getToken().access_token,
+                    url: config.base_server + "bizContentFile/upload?fileBizName=bizContentFile&access_token=" + config.getToken().access_token,
                     data: formData,
                     type: 'post',
                     headers: config.getAjaxHeadersJo(),
@@ -520,15 +520,30 @@
                     var $ul = $('#material-upload-file').find('ul');
                     var $li = $('<li lay-id="' + files[i].id + '-' + i + '" class="picture"></li>');
                     var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + files[i].origName + '">';
-                    var imgs = '<img src="/review/' + files[i].uploadUrl + '" width="20px" height="20px"/>';
-                    var desc = '<font>文件大小为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
+                    var imgs;
+                    if(config.upType){//disk
+                         imgs = '<img src="/review/' + files[i].uploadUrl + '" width="20px" height="20px"/>';
+                    }else{
+                        imgs = '<img src="' + files[i].uploadUrl + '" width="20px" height="20px"/>';
+                    }
+                    var desc = '<font>文件大小1为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
 
-                    let pictureicon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下载</i><a>';
+                    let pictureicon;
+                    if(config.upType){//disk
+                         pictureicon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下disk载</i><a>';
+                    }else{
+                        pictureicon = '<a href="'+config.ossAddress+files[i].filePath+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下oss载</i><a>';
+                    }
 
                     if (eventWay!=='view'){
                         pictureicon = pictureicon + '&nbsp;&nbsp;<a href="javascript:;"><i class="layui-icon" style="font-size: inherit" lay-filter="file-delete">&#x1006;移除</i><a>';
                     }
-                    pictureicon = pictureicon +'&nbsp;&nbsp;<a href="'+ config.base_server+files[i].uploadUrl+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预览</i></a>';
+
+                    if(config.upType){//disk
+                        pictureicon = pictureicon +'&nbsp;&nbsp;<a href="'+ config.base_server+files[i].uploadUrl+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预disk览</i></a>';
+                    }else{
+                        pictureicon = pictureicon +'&nbsp;&nbsp;<a href="'+ config.ossAddress+files[i].filePath+'" target="view_window"><i class="layui-icon" lay-filter="file-View" style="font-size: inherit">&#xe638;预oss览</i></a>';
+                    }
                     $ul.append($li.append(cbox).append(imgs).append(desc).append(pictureicon));
                     fileFn.bindDel();
                     form.render();
@@ -536,7 +551,7 @@
                     var $ul = $('#material-upload-file').find('ul');
                     var $li = $('<li lay-id="' + files[i].id + '-' + i + '"></li>');
                     var cbox = '<input type="checkbox" lay-filter="file-checkbox" lay-skin="primary" title="' + files[i].origName + '">';
-                    var imgs = '<img src="/assets/module/fileChoose/img/' +  files[i].fileType + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + files[i].fileType + '，文件大小为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
+                    var imgs = '<img src="/assets/module/fileChoose/img/' +  files[i].fileType + '.png" onerror="this.src=\'/assets/module/fileChoose/img/file.png\'" style="width:20px; height:20px;"> <font>文件类型为' + files[i].fileType + '，文件大小2为：' + fileFn.getFileSize(files[i].fileSize) + '</font>';
 
                     let aotoricon = '<a href="'+config.base_server+files[i].uploadUrl+'" download="'+files[i].origName+'"><i class="layui-icon" style="font-size: inherit">&#xe601;下载</i><a>';
                     if (eventWay!=='view'){

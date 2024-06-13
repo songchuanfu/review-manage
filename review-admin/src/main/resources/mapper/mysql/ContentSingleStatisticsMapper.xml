@@ -21,7 +21,7 @@
         <include refid="querywhere"/>
 
         <if test="r.visitRecord == null">
-            GROUP BY t.content_id
+            GROUP BY t.content_id,t.id
         </if>
 
         <if test="r.visitRecord != null and r.visitRecord != '' ">

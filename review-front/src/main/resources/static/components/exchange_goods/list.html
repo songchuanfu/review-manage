@@ -98,7 +98,13 @@
                     {field: 'goodsName', title: '商品名称'},
                     {field: 'filePath', title: '图片路径', templet: function(d){
                             // 假设你需要在表格中直接显示图片，你可以返回图片的HTML代码
-                            return '<img src="' + config.base_server + d.exchangeGoodsFile[0].uploadUrl + '" style="max-width:50px;max-height:50px;" />';
+                            if(config.upType){//disk
+                                return '<img src="' + config.base_server + d.exchangeGoodsFile[0].uploadUrl + '" style="max-width:50px;max-height:50px;" />';
+                            }else{
+                                return '<img src="'+ d.exchangeGoodsFile[0].uploadUrl + '" style="max-width:50px;max-height:50px;" />';
+                            }
+
+
                         }},
                     {field: 'goodsPrice', title: '商品价格', sort: true},
                     {field: 'goodsJf', title: '所需积分', sort: true},

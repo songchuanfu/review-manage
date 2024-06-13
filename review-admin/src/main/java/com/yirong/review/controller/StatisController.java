@@ -32,7 +32,6 @@ import com.yirong.csp.common.vo.Result;
 import com.yirong.csp.starter.redis.template.RedisRepository;
 import com.yirong.review.entity.*;
 import com.yirong.review.entity.vo.ContentTotal;
-import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.*;
 import com.yirong.review.service.*;
 import com.yirong.review.util.StringUtil;

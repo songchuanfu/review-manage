@@ -1,3 +1,4 @@
+/*
 package com.yirong.review.es.service;
 
 import com.alibaba.fastjson.JSON;
@@ -63,13 +64,15 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
+*/
 /**
  * @author cyf
  * @Company 福建亿榕信息技术有限公司
  * @date 2020/3/10 9:56
  * @description Es检索服务类
  * @modified
- */
+ *//*
+
 @Service
 @Slf4j
 public class EsServiceImpl implements IEsService {
@@ -134,13 +137,15 @@ public class EsServiceImpl implements IEsService {
         return true;
     }
 
-    /**
+    */
+/**
      * Es搜索服务：支持分页、高亮、排序、自定义返回字段、过滤字段、聚合等查询方式
      * @param request 封装请求对象
      * @param clz     返回数据对象
      * @return
      * @throws Exception
-     */
+     *//*
+
     @Override
     public <T extends EsBaseData> EsSearchResponse<T> search(EsSearchRequest request, Class<T> clz) throws Exception {
 
@@ -262,13 +267,15 @@ public class EsServiceImpl implements IEsService {
         return search(searchRequest, clz);
     }
 
-    /**
+    */
+/**
      * 原生查询
      * @param searchRequest 原生查询对象
      * @param clz           结果数据泛型映射
      * @return
      * @throws Exception
-     */
+     *//*
+
     @Override
     public <T extends EsBaseData> EsSearchResponse<T> search(SearchRequest searchRequest, Class<T> clz) throws Exception {
         log.info("query={}", searchRequest.source());
@@ -323,14 +330,16 @@ public class EsServiceImpl implements IEsService {
         return null;
     }
 
-    /**
+    */
+/**
      * 分组统计（支持二级分组）
      * 类似SQL：group by media_type, pub_date
      * @param esSearchRequest 查询条件
      * @param fieldList       分组字段列表 非关键词字段需要加上.keyword
      * @return
      * @throws Exception
-     */
+     *//*
+
     @Override
     public List<Map<String, Object>> groupBy(EsSearchRequest esSearchRequest, List<EsGroupField> fieldList) throws Exception {
 
@@ -440,14 +449,16 @@ public class EsServiceImpl implements IEsService {
         return null;
     }
 
-    /*
+    */
+/*
      * @Override public <T extends EsBaseData> T getById(String index, String type,
      * String id, Class<T> clz) throws Exception { GetRequest getRequest = new
      * GetRequest(index, type, id); GetResponse getResponse =
      * restHighLevelClient.get(getRequest, RequestOptions.DEFAULT); if
      * (getResponse.isExists()) { return
      * JsonUtils.string2Obj(getResponse.getSourceAsString(), clz); } return null; }
-     */
+     *//*
+
     @Override
     public <T extends EsBaseData> T getById(User user, String index, String id, Class<T> clz) throws Exception {
         EsSearchRequest.EsSearchRequestBuilder searchRequestBuilder = EsSearchRequest.builder();
@@ -495,12 +506,14 @@ public class EsServiceImpl implements IEsService {
         return list;
     }
 
-    /**
+    */
+/**
      * 更新Es数据
      * @param esData Es数据对象
      * @return
      * @throws Exception
-     */
+     *//*
+
     @Override
     public <T extends EsBaseData> UpdateResponse update(T esData) throws Exception {
         if (StringUtils.isEmpty(esData.getEsId())) {
@@ -516,11 +529,13 @@ public class EsServiceImpl implements IEsService {
         return updateResponse;
     }
 
-    /**
+    */
+/**
      * 批量更新Es数据
      * @param esDataList Es数据列表
      * @throws Exception
-     */
+     *//*
+
     @Override
     public <T extends EsBaseData> BulkResponse updateBatch(List<T> esDataList) throws Exception {
         BulkRequest bulkRequest = new BulkRequest();
@@ -539,14 +554,16 @@ public class EsServiceImpl implements IEsService {
         return bulkResponse;
     }
 
-    /**
+    */
+/**
      * 删除Es数据
      * @param indexName 索引
      * @param indexType 类型
      * @param esId      Id
      * @return
      * @throws Exception
-     */
+     *//*
+
     @Override
     public DeleteResponse delete(String indexName, String indexType, String esId) throws Exception {
         if (org.springframework.util.StringUtils.isEmpty(esId)) {
@@ -586,9 +603,11 @@ public class EsServiceImpl implements IEsService {
         return -1;
     }
 
-    /**
+    */
+/**
      * 将对象转成Map映射
-     */
+     *//*
+
     private Map<String, Object> getFieldValue(Object obj) throws IllegalAccessException {
         Map retMap = new HashMap();
         Field[] fs = obj.getClass().getDeclaredFields();
@@ -603,11 +622,13 @@ public class EsServiceImpl implements IEsService {
         return retMap;
     }
 
-    /**
+    */
+/**
      * 将ES集合结果转化成列表
      * @param aggregations
      * @return
-     */
+     *//*
+
     private List<Map<String, Object>> getAggsDataList(Aggregations aggregations) {
         List<Map<String, Object>> retList = new ArrayList<>();
         List<Aggregation> aggregationList = aggregations.asList();
@@ -679,11 +700,13 @@ public class EsServiceImpl implements IEsService {
     }
 
 
-    /**
+    */
+/**
      * 构造查询语句
      * @param model 查询条件
      * @return
-     */
+     *//*
+
     @Override
     public BoolQueryBuilder createQueryBuilder(EsRequestModel model) {
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
@@ -732,12 +755,14 @@ public class EsServiceImpl implements IEsService {
 
 
 
-    /**
+    */
+/**
      * 获取站点build 因为微博、微信需要同时限制 站点+作者所以需要，微博、微信、其他站点各一个boolQueryBuilder
      * @param mainWebsiteList 站点名称，微博微信为 站点名称~作者  这样的格式
      * @param queryBuilder    父级 boolQueryBuilder
      * @return
-     */
+     *//*
+
     private void getMainWebsiteBuild(List<Object> mainWebsiteList, BoolQueryBuilder queryBuilder) {
         if (CollectionUtils.isEmpty(mainWebsiteList)) {
             return;
@@ -768,13 +793,15 @@ public class EsServiceImpl implements IEsService {
     }
 
 
-    /**
+    */
+/**
      * 原生查询
      * @param searchRequest 原生查询对象
      * @param clz           结果数据泛型映射
      * @return
      * @throws Exception
-     */
+     *//*
+
     @Override
     public <T extends EsBaseData> EsSearchResponse<T> searchScroll(SearchRequest searchRequest, Class<T> clz, Scroll scroll) throws Exception {
         log.info("query={}", searchRequest.source());
@@ -859,11 +886,13 @@ public class EsServiceImpl implements IEsService {
         return retList;
     }
 
-    /**
+    */
+/**
      * 排除条件构造
      * @param group
      * @return
-     */
+     *//*
+
     @Override
     public String getNotTopicGroup(String group) {
         if (StringUtils.isEmpty(group)) {
@@ -879,10 +908,12 @@ public class EsServiceImpl implements IEsService {
         return result.substring(0, result.length() - 4);
     }
 
-    /**
+    */
+/**
      * 查找index
      * @return前缀
-     */
+     *//*
+
     private String[] findIndex(String indexPrefix) {
         GetIndexRequest request = new GetIndexRequest();
         if (StringUtils.isNotEmpty(indexPrefix)) {
@@ -898,12 +929,14 @@ public class EsServiceImpl implements IEsService {
         return indices;
     }
 
-    /**
+    */
+/**
      * 判断用哪个Alias
      * @param curDateStr
      * @param preDateStr
      * @return
-     */
+     *//*
+
     private String getIndexAlias(String curDateStr, String preDateStr) {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         // 关闭index拆分
@@ -957,3 +990,4 @@ public class EsServiceImpl implements IEsService {
         return alias;
     }
 }
+*/

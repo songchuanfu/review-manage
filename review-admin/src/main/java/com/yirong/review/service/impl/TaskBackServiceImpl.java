@@ -27,7 +27,6 @@ import com.yirong.review.dao.TaskBackDao;
 import com.yirong.review.dao.TaskBackFileDao;
 import com.yirong.review.dao.TaskManageDao;
 import com.yirong.review.entity.*;
-import com.yirong.review.es.config.EsSearchConfig;
 import com.yirong.review.es.model.EsArticleData;
 import com.yirong.review.es.model.EsRequestModel;
 import com.yirong.review.exception.ErrorCodeException;

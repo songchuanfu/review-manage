@@ -1,3 +1,4 @@
+/*
 package com.yirong.review.es.config;
 
 import org.apache.http.HttpHost;
@@ -19,72 +20,96 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+*/
 /**
  * @author cyf
  * @Company 福建亿榕信息科技有限公司
  * @date 2020/3/9 15:10
  * @description ES搜索引擎相关配置
  * @modified
- */
+ *//*
+
 @Configuration
 public class EsSearchConfig {
 
-    /**
+    */
+/**
      * 索引名称
-     */
+     *//*
+
     public static String indexName;
 
-    /**
+    */
+/**
      * 索引类型
-     */
+     *//*
+
     public static String[] indexTypes;
 
-    /**
+    */
+/**
      * 集群地址，多个用,隔开
-     */
+     *//*
+
     @Value("${elasticsearch.nodes}")
     private List<String> nodes;
-    /**
+    */
+/**
      * 使用的协议
-     */
+     *//*
+
     @Value("${elasticsearch.schema}")
     private String schema;
 
-    /**
+    */
+/**
      * 用户名称
-     */
+     *//*
+
     @Value("${elasticsearch.user-name}")
     private String userName;
 
-    /**
+    */
+/**
      * 密码
-     */
+     *//*
+
     @Value("${elasticsearch.password}")
     private String password;
 
-    /**
+    */
+/**
      * 连接超时时间
-     */
+     *//*
+
     @Value("${elasticsearch.connect-timeout}")
     private int connectTimeOut;
-    /**
+    */
+/**
      * 连接超时时间
-     */
+     *//*
+
     @Value("${elasticsearch.socket-timeout}")
     private int socketTimeOut;
-    /**
+    */
+/**
      * 获取连接的超时时间
-     */
+     *//*
+
     @Value("${elasticsearch.connection-request-timeout}")
     private int connectionRequestTimeOut;
-    /**
+    */
+/**
      * 最大连接数
-     */
+     *//*
+
     @Value("${elasticsearch.max-connect-total}")
     private int maxConnectNum;
-    /**
+    */
+/**
      * 最大路由连接数
-     */
+     *//*
+
     @Value("${elasticsearch.max-connect-per-route}")
     private int maxConnectPerRoute;
 
@@ -147,3 +172,4 @@ public class EsSearchConfig {
     }
 }
 
+*/
