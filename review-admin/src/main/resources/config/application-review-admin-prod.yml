@@ -45,33 +45,33 @@ review:
     bucket-name: wanpinyuan # 存储空间的名字
     nginx-proxy: true
     proxy-pass: /wangpingyuan/aliyun/oss/
-elasticsearch:
-  #集群地址，多个用,隔开192.168.55.192:19200  114.115.137.148:39200  114.115.137.148:39200
-  nodes: 27.196.43.128:39200
-  #nodes: 139.196.105.72:19200,139.196.105.120:39200 192.168.55.195:39200 101.132.138.10:39200
-  #使用的协议
-  schema: http
-  #用户名
-  user-name: elastic
-  #密码
-  password: Rmtes@2021+
-  #最大连接数
-  max-connect-total: 100
-  #最大路由连接数
-  max-connect-per-route: 50
-  #获取连接的超时时间（秒）
-  connection-request-timeout: 500
-  #连接超时时间（秒）
-  socket-timeout: 30000
-  #连接超时时间（秒）
-  connect-timeout: 1000
-  #索引信息
-  index:
-    name: wp_info_1
-    #多个类型,隔开
-    types: type
-    #index 拆分颗粒度 week:周 month:月 false:关闭
-#    split-unit: month
+#elasticsearch:
+#  #集群地址，多个用,隔开192.168.55.192:19200  114.115.137.148:39200  114.115.137.148:39200
+#  nodes: 27.196.43.128:39200
+#  #nodes: 139.196.105.72:19200,139.196.105.120:39200 192.168.55.195:39200 101.132.138.10:39200
+#  #使用的协议
+#  schema: http
+#  #用户名
+#  user-name: elastic
+#  #密码
+#  password: Rmtes@2021+
+#  #最大连接数
+#  max-connect-total: 100
+#  #最大路由连接数
+#  max-connect-per-route: 50
+#  #获取连接的超时时间（秒）
+#  connection-request-timeout: 500
+#  #连接超时时间（秒）
+#  socket-timeout: 30000
+#  #连接超时时间（秒）
+#  connect-timeout: 1000
+#  #索引信息
+#  index:
+#    name: wp_info_1
+#    #多个类型,隔开
+#    types: type
+#    #index 拆分颗粒度 week:周 month:月 false:关闭
+##    split-unit: month
 
 rocketmq:
   name-server: ${medium.rocketmq.servers:27.196.43.127:19876}
